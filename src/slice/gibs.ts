@@ -8,7 +8,7 @@ const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', '
 const ICE = ['ice1', 'ice1', 'ice2', 'ice2', 'ice2', 'ice3', 'ice3', 'ice3'], CLOTH = new Set(['shred', 'wisp', 'robe', 'cowlrag', 'sack', 'hood']);
 const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], CHAR: RGB = [.42, .3, .28];
 const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst']), BOLT = new Set(['zap', 'cast']);
-export const fate = (e: Ev): Fate => (e.id === 'boss' ? 'rend' : e.id === 'brute' ? 'fall' : e.ice ? 'break' : FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) ? 'shock' : 'break');
+export const fate = (e: Ev): Fate => (e.id === 'boss' ? 'rend' : e.id === 'brute' ? 'fall' : e.ice ? 'break' : e.elite === 'ember' || FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) ? 'shock' : 'break');
 const R = Math.random, TAU2 = Math.PI * 2;
 /** The pieces one death throws. `late` holds them back for bodies that burn or flash first. */
 export function shatter(e: Ev, out: Gib[], room: number) {

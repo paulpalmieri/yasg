@@ -1,4 +1,4 @@
-# History: passes 1 to 24
+# History: passes 1 to 25
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -232,3 +232,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - First versions that were changed: violins too shrill (most of their sound sits two octaves above the note), and the candles of pass 23 could not be heard under the wind (22%, now 89%).
 - Candles and shrine candles ignored the chosen light and burned orange in Witchlight. Fixed.
 - Measured on a whole won run: warnings and key moments heard 95%, his own warnings 92%, small speakers lose 3 dB, never clips. No rules changed. No new recordings, no credits.
+
+**Pass 25: the Abbot learns to fight**
+- Measured first: in his first part he attacked 22% of the time, was dazed 50%, and touched an expert 0.2 times a fight. His balance kept dropping while he was already dazed.
+- Now he fights in phrases with a rhythm (see "The game now"), rests visibly after each, and answers a daze. New to see: the rush leaves his gold shadow behind, graves burst in his gold and no longer in the Red Martyr's red, the ground chips under his lines, and his balance has a gauge that shines when he is open and runs out in gold while he is down. New to hear: the rush, from sounds we had.
+- First versions that were changed: he never moved in the rush (another rule reset the number), glowing cracks hid the second row of graves, he never took a step between phrases, and Old Sexton fell to 47% until the graves raised skeletons in the first part too.
+- Expert, first part: attacking 39%, dazed 22%, out of breath 20%. Average player: hit once in it instead of 0.4 times.
+- Balance: his health 53,000 to 55,000, the free daze after the first ward 2.6 to 1.8 s. 140 runs each: novice 1%, average 22%, expert 76%, random 36%, no dash 0%. Gods (100 runs) 64/61/74/82/60. Tolls 1/2/3/5/9 = 69/64/59/41/10 (70 runs). Whole tree: average 38%, expert 90%, 74% at toll 5, 50% at toll 9 (50 runs). Boss fight 38 to 65 s by god.
+- His warnings are heard 97%, all warnings 93%. 30 new checks on an uneven clock, and each complains when its rule is broken on purpose.

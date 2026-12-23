@@ -14,7 +14,7 @@ uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; un
 void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(uC,0); ivec2 w=((p+uCam)%s+s)%s; a=vec4(texelFetch(uC,w,0).rgb,1); b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1);
  // zones: (x,z,angle,kind) (r,half|len,w,progress) (rgb,strength). Drawn on the ground, under every sprite.
  ivec2 wp=p+uCam; vec2 P=vec2(float(wp.x),float(wp.y)/uSp); float d=bayer(wp);
- for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q);
+ float fire=1e3; for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q); if(k==7){ fire=min(fire,l-B.x); continue; }
   if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else if(k==6){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else { s=l-B.x; g=2.; }
   if(s>0.) continue; bool edge=s>-1.5;
 #if DITHER
@@ -36,7 +36,9 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
   else w2=edge?.8:.2;
   w2*=C.w; a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1);
 #endif
- } }`;
+ }
+ // the steps of a burning elite: however many overlap, one red rim round all of them
+ if(fire<0.){ vec3 col=fire>-1.5?vec3(.85,.25,.17):fire>-2.6?vec3(.1,.02,.05):vec3(.48,.09,.08); float w2=fire>-1.5?1.:fire>-2.6?.8:.42; a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2*.9),1); } }`;
 const V_SPR = `#version 300 es
 layout(location=0) in vec4 dst; layout(location=1) in vec2 src; layout(location=2) in vec4 tint; layout(location=3) in vec4 misc; uniform vec2 uRes; out vec2 vP; flat out vec2 vS; flat out vec4 vT; flat out vec4 vM; out float vY;
 void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); vec2 p=dst.xy+q*dst.zw; vP=q*dst.zw; vS=src; vT=tint; vM=misc; vY=p.y; gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;

@@ -9,11 +9,11 @@ export const NONE: Best = { time: 0, slain: 0, most: 0, perfect: 0, level: 0, wi
 export interface End { how: 'fell' | 'won' | 'left'; old: Best; opened: number; /** Ash it left behind. */ ash: number; /** Relics that came home. */ finds: number }
 export const better = (S: Sim, won: boolean, b: Best): Best => ({ time: Math.max(b.time, S.t), slain: Math.max(b.slain, S.p.kills), most: Math.max(b.most, S.m.most), perfect: Math.max(b.perfect, S.m.perfect), level: Math.max(b.level, S.p.lvl), win: won ? Math.min(b.win || 1e9, S.t) : b.win });
 export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const WHO: Record<string, string> = { skel: 'a skeleton', wraith: 'a wraith', archer: 'an archer', priest: 'a priest', brute: 'a giant', boss: 'the Hollow Abbot', blast: 'a dying curse', wall: 'the closing fire' };
+const WHO: Record<string, string> = { skel: 'a skeleton', wraith: 'a wraith', archer: 'an archer', priest: 'a priest', brute: 'a giant', boss: 'the Hollow Abbot', blast: 'a dying curse', cinder: 'burning ground', wall: 'the closing fire' };
 const steel = ['#38363f', '#92979c', '#d3d8d6'], of = (p: keyof typeof PATRONS) => [PATRONS[p].ramp[1], PATRONS[p].ramp[2], PATRONS[p].ramp[3]];
 /** Every source of damage, under the name the player knows it by. */
 const WORK: [string, string[], string[]][] = [['Sword', ['strike'], steel], ['Dash', ['dash'], ['#26356e', '#7f9cf0', '#b8d6ff']], ['Judgement', ['cast'], ['#80501b', '#bd842a', '#eabd4f']], ['Wrath', ['wrath'], ['#80501b', '#eabd4f', '#fff0ae']], ['Lightning', ['zap'], of('storm')], ['Fire', ['burn', 'stoke', 'burst', 'field'], of('ember')], ['Spilled coals', ['coals'], ['#6e1f1c', '#f0762a', '#ffc35c']], ['Gravestones', ['stone'], ['#343a48', '#6f7880', '#989e9c']], ['Frost', ['ice'], of('pale')], ['Steam', ['steam'], ['#4e5663', '#8c97a3', '#edf6ff']], ['Bleeding', ['bleed'], of('martyr')], ['Spirits', ['spirit', 'curse', 'thorn'], of('grave')], ['Clapper', ['toll'], ['#80501b', '#bd842a', '#eabd4f']]];
-const FOE: Record<string, string> = { skel: 'Skeletons', wraith: 'Wraiths', archer: 'Archers', priest: 'Priests', brute: 'Giants', boss: 'The Abbot', blast: 'Curses' }, BLOOD = ['#55121f', '#a83427', '#cf5b34'];
+const FOE: Record<string, string> = { skel: 'Skeletons', wraith: 'Wraiths', archer: 'Archers', priest: 'Priests', brute: 'Giants', boss: 'The Abbot', blast: 'Curses', cinder: 'Burning ground', wall: 'The closing fire' }, BLOOD = ['#55121f', '#a83427', '#cf5b34'];
 const big = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.round(n)));
 /** What a finished run says out loud, for screen readers and for the line under the verdict. */
 export function verdict(S: Sim, E: End): [string, string] {

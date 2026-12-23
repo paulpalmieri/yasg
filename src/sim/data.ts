@@ -154,7 +154,27 @@ export const TOLLS: { name: string; text: string }[] = [
   { name: 'Heavy Boots', text: 'Dashes recover 25% slower.' },
   { name: 'The Last Bell', text: 'The Abbot fights as if one toll further.' },
 ];
-export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const;
+export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const; export type Affix = typeof AFFIX[number];
+/** The four kinds of elite. The name and the rule are shown when one rises, so the rule is the answer to it, in one line. */
+export const ELITE: Record<Affix, { name: string; rule: string }> = {
+  swift: { name: 'Swift', rule: 'It strikes three times, then tires' },
+  ember: { name: 'Burning', rule: 'It leaves fire behind it, and bursts' },
+  warded: { name: 'Warded', rule: 'Your third strike breaks its shields' },
+  vampiric: { name: 'Thirsting', rule: 'It drinks from the dead around it' },
+};
+export const KIN: Record<string, string> = { skel: 'Skeleton', wraith: 'Wraith', archer: 'Archer', priest: 'Priest', brute: 'Giant' };
+/** What the four rules weigh. `body`: an elite has at least the health of a foe with this much. */
+export const RITE = {
+  body: 80,
+  /** Blows in a row, how much shorter the later warnings are (never under `least` seconds), and how long it is spent. */
+  swift: { blows: 3, quick: .8, least: .4, spent: 1.8 },
+  /** A flame every `gap` steps, its reach, how long it burns, and what it does. */
+  ember: { gap: 20, r: 13, dur: 2.8, dmg: 5 },
+  /** Shields, and the share of a blow that passes them. */
+  warded: { n: 3, through: .35, open: 1.6 },
+  /** How far it reaches, from how many at once, the share of their health it takes each second, and the share of its own it gains from each. */
+  vampiric: { reach: 105, n: 3, take: .12, gain: .025 },
+};
 // ---------------------------------------------------------------- formations
 export type March = 'noose' | 'tide' | 'flight' | 'rank' | 'cortege';
 /** Groups of foes that arrive in a shape. Each one asks for its own answer. `foe` is who marches, `n` how many at the start of the night and how many more per minute, `hp` and `xp` what each is worth next to a loner. */
@@ -171,17 +191,17 @@ export const MARCHES: Record<March, { name: string; /** Said the first times you
 export interface Candle { id: string; limb: 'blade' | 'crown' | 'vigil'; /** Must have at least one rank first. */ need: string; name: string; /** `{v}` is the total at the rank shown. */ text: string; v: number; /** Ash for each rank. */ cost: number[] }
 const LOW = [30, 60, 100], MID = [50, 90, 140], HIGH = [80, 140], TIP = [250];
 export const TREE: Candle[] = [
-  { id: 'm_edge', limb: 'blade', need: '', name: 'Whetted Edge', text: '{v}% more damage.', v: 3, cost: LOW },
+  { id: 'm_edge', limb: 'blade', need: '', name: 'Whetted Edge', text: '{v}% more damage.', v: 4, cost: LOW },
   { id: 'm_keen', limb: 'blade', need: 'm_edge', name: 'Keen Eye', text: '{v}% more critical chance.', v: 2, cost: MID },
   { id: 'm_long', limb: 'blade', need: 'm_keen', name: 'Long Arm', text: 'Everything you do is {v}% larger.', v: 4, cost: HIGH },
   { id: 'm_surge', limb: 'blade', need: 'm_long', name: 'Surge', text: 'A slam that kills gives a dash back.', v: 1, cost: TIP },
-  { id: 'm_hardy', limb: 'crown', need: '', name: 'Hardwood', text: '{v} more health.', v: 5, cost: LOW },
+  { id: 'm_hardy', limb: 'crown', need: '', name: 'Hardwood', text: '{v} more health.', v: 8, cost: LOW },
   { id: 'm_lore', limb: 'crown', need: 'm_hardy', name: 'Old Prayers', text: '{v}% more experience.', v: 3, cost: MID },
   { id: 'm_choice', limb: 'crown', need: 'm_lore', name: 'Second Thought', text: '{v} more rerolls in every run.', v: 1, cost: HIGH },
   { id: 'm_fury', limb: 'crown', need: 'm_choice', name: 'Holy Fury', text: 'Every foe slain during Wrath makes it last longer, up to 4 seconds more.', v: 4, cost: TIP },
   { id: 'm_stride', limb: 'vigil', need: '', name: 'Light Step', text: '{v}% faster movement.', v: 3, cost: LOW },
   { id: 'm_breath', limb: 'vigil', need: 'm_stride', name: 'Deep Breath', text: 'Dashes return {v}% faster.', v: 4, cost: MID },
-  { id: 'm_flask', limb: 'vigil', need: 'm_breath', name: 'Strong Wine', text: 'Flasks heal {v}% more.', v: 20, cost: HIGH },
+  { id: 'm_flask', limb: 'vigil', need: 'm_breath', name: 'Strong Wine', text: 'Flasks heal {v}% more.', v: 35, cost: HIGH },
   { id: 'm_mercy', limb: 'vigil', need: 'm_flask', name: 'Mercy', text: 'A perfect dash heals {v} health.', v: 3, cost: TIP },
 ];
 export const CANDLE = new Map(TREE.map(q => [q.id, q])); /** Ranks by candle. */ export type Lit = Record<string, number>;

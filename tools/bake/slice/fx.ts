@@ -121,3 +121,16 @@ export function scorch(v: number, f: number): Fx {
   return done(c.img(), 29, 19);
 }
 export const RAMPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(PATRONS).map(([k, v]) => [k, v.ramp])), gold: ['#4d2a14', '#80501b', '#bd842a', '#eabd4f', '#fff0ae'] };
+/** A shield of a warded elite, seen from eight sides as it circles: face, edge, and the dark inside. */
+export function plate(k: number): Fx {
+  const im = new Img(15, 19), a = k / 8 * TAU, c = Math.cos(a), s = Math.sin(a), H = [4, 5, 5, 5, 5, 5, 5, 5, 4, 4, 3, 2, 1, 0], w = Math.max(.18, Math.abs(c)), face = c > -.1;
+  const body = (x: number, y: number) => y >= 0 && y < H.length && Math.abs(x) <= Math.max(Math.abs(c) < .2 ? 1 : 0, Math.round(H[y] * w));
+  for (let y = -1; y <= H.length; y++) for (let x = -7; x <= 7; x++) {
+    if (!body(x, y)) { if (body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1)) im.hex(7 + x, 2 + y, '#0d1430'); continue; }
+    const rim = !body(x - 1, y) || !body(x + 1, y) || !body(x, y - 1) || !body(x, y + 1), side = x + s * 2.4 < 0;
+    let q = face ? side ? '#8fb0e6' : '#5b7cc4' : side ? '#34498c' : '#26356b'; if (rim) q = face ? y < 2 || side ? '#edf6ff' : '#b8d6ff' : '#5b7cc4';
+    if (face && !rim && Math.abs(c) > .6 && (x === Math.round(-s * 1.4) && y > 1 && y < 10 || y === 4 && Math.abs(x + s * 1.4) < 2.6)) q = '#edf6ff';
+    im.hex(7 + x, 2 + y, q);
+  }
+  return done(im, 7, 9);
+}
