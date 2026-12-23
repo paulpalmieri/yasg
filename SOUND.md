@@ -10,7 +10,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 5. **Every foe warns in its own voice.** Skeleton: bone creak. Wraith: breath drawn in. Archer: bow straining. Priest: low throat hum. Brute: iron dragged on stone. Abbot: rope and chain taking weight.
 6. **One room.** Every sound sits in the same crypt. Near is dry and full, far is wet and dull.
 7. **Never the same sound twice in a row.** Common sounds have at least four takes.
-8. **Quiet is part of the mix.** Music follows the danger, falls away when you earn it, and stops completely before the Abbot.
+8. **There is always music.** (User request.) The run's tune plays from the first card on, with no foes needed. Danger only adds layers on top: pulse, then drums, then strings and brass. The one silence is the six seconds before the Abbot.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

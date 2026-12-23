@@ -1,0 +1,12 @@
+// Music must load and be turned up. Runs the real mixer against a stand-in for the browser's audio.
+import fs from 'node:fs'; import { Audio2, cueStems } from '../../src/slice/audio.ts';
+const bad: string[] = []; const param = () => ({ value: 0, to: null as number | null, setTargetAtTime(v: number) { this.to = v; }, cancelScheduledValues() {}, setValueAtTime() {} });
+const node = (): any => new Proxy({ gain: param(), frequency: param(), Q: param(), pan: param(), playbackRate: param(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() } as any, { get: (t, k) => k === 'connect' ? (n: any) => n : k in t ? t[k] : k === 'then' ? undefined : () => {} });
+class Ctx { sampleRate = 8000; currentTime = 0; state = 'running'; destination = node(); createBuffer(c: number, n: number) { const d = Array.from({ length: c }, () => new Float32Array(n)); return { getChannelData: (i: number) => d[i] }; } decodeAudioData(b: ArrayBuffer) { return Promise.resolve({ bytes: b.byteLength }); } resume() {} }
+for (const k of ['createGain', 'createBiquadFilter', 'createBufferSource', 'createStereoPanner', 'createConvolver', 'createDynamicsCompressor']) (Ctx.prototype as any)[k] = node;
+const g = globalThis as any; g.AudioContext = Ctx; g.localStorage = { getItem: () => null, setItem() {} }; g.fetch = async (f: string) => { const p = 'public/' + f, ok = fs.existsSync(p); return { ok, arrayBuffer: async () => { const b = fs.readFileSync(p); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };
+for (const cue of ['title', 'run', 'boss'] as const) for (const n of cueStems(cue)) { const f = `public/sfx/m_${n}.mp3`; if (!fs.existsSync(f) || fs.statSync(f).size < 1e5) bad.push(`${f} is missing or empty`); }
+const a: any = new Audio2(); a.music('title'); a.prefetch('title'); a.prefetch('run'); a.start(); await new Promise(r => setTimeout(r, 50)); // the order the page does it in: ask, fetch, then the first click
+if (!a.L[0]?.s.buffer?.bytes) bad.push('title music has no recording attached'); if (!(a.L[0]?.g.gain.to > .5)) bad.push('title music is never turned up');
+await a.music('run'); if (a.L.length !== 6 || a.L.some((l: any) => !l.s.buffer?.bytes)) bad.push('a run music layer did not load'); await a.music('title'); if (!(a.L[0]?.g.gain.to > .5)) bad.push('title music is not turned up after a run');
+console.log(bad.length ? bad.join('\n') : 'music checks passed'); process.exit(bad.length ? 1 : 0);

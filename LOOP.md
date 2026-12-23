@@ -93,6 +93,15 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - First visit: loading bar, 18.5 MB in all, clear message on phones. Slice textures ship as lossless WebP.
 - Wrath rebuilt alone; the other 172 takes are bit for bit the same. The old one was -28 dB on laptop speakers and over in half a second. Now a thunder crack, then a choir, monks and organ tuned to D major that build for a second and lock with a second blow. In a fight it lands 9 dB over what is around it and holds for two seconds.
 
+**Pass 9: music you always hear** (user request)
+- The title and end-of-run music had been silent since pass 6: nothing ever turned that layer up. Offline renders only covered the run and the boss, so it was missed. `tools/play/music.ts` now runs the real mixer in `npm run check`; it fails on the old version.
+- The run's bottom layer was a drone that laptop speakers barely carry (-34 dB above 200 Hz). It is now a tune: low cello, soft strings holding the chord, violas answering. With no foes, music is about 10 dB louder on laptop speakers than before.
+- Danger adds to it sooner: full pulse at heat .26 (was .36), drums from .24 (was .40), strings and brass from .52 (was .62). From calm to near death the music still rises 9 dB.
+- Opening boss layer has an upper voice, so it carries on small speakers. Default music volume 60% (was 50%).
+- Menus take input as soon as the fire uncovers them; before, quick key presses were lost.
+- Cost: quiet to loud range over a run is 8 dB (target 10). Warnings still heard 97% of the time.
+- Never judge frame rate from the hidden browser pane. Any page that draws is held to about 33 fps there, then drops to 2-3: a page with one colour-changing box does the same. An empty page shows 120, which proves nothing. Time the GPU instead (oath screen: 3.4 ms a frame at 2048x1536, no long tasks).
+
 ## Art rules (from the user)
 - Clean shapes, deliberate edges, flat areas of colour. Dithering is allowed only where it is placed on purpose, never as a stand-in for transparency.
 - Every new screen or effect: `dbg.grain().dots` stays under 1%.
@@ -107,5 +116,5 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Waiting on the user: mood, Abbot, hero look, and whether the new god style is right.
 - Boss fight length still depends too much on the patron (The Judge 31 s, The Red Martyr 84 s, target 40-75).
 - Which blessings are never worth taking, or always? Build depth has only been measured per patron, not per blessing.
-- Sound: only the user can judge how it feels. Ask about music, bell and hits. Quiet to loud range is still 1-2 dB short.
+- Sound: only the user can judge how it feels. Ask about music, bell and hits. Quiet to loud range is 8 dB against a target of 10, partly the price of music that never stops. Get it back from effects, not by lowering the base music.
 - Cleave is thin when facing straight up or down.
