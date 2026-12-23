@@ -18,7 +18,7 @@ export const BOONS: Boon[] = [
   b('em_kindle', 'ember', 'passive', 'Kindling', 'flame', [30, 45, 60], 'Burn deals {v}% more damage.'),
   b('em_wild', 'ember', 'passive', 'Wildfire', 'star', [2, 3, 4], 'Burning foes spread {v} Burn when they die.'),
   b('em_back', 'ember', 'passive', 'Backdraft', 'orb', [60, 90, 120], 'Your third strike detonates Burn for {v}% of what remains.'),
-  b('em_fever', 'ember', 'passive', 'Fever', 'heart', [4, 6, 8], '{v}% attack speed for each Burning foe nearby, up to 5.'),
+  b('em_fever', 'ember', 'passive', 'Fever', 'heart', [5, 8, 11], '{v}% attack speed for each Burning foe nearby, up to 5.'),
   b('em_L', 'ember', 'legend', 'Crown of Cinders', 'crown', [1, 1, 1], 'Burn stacks without limit and ticks twice as fast.', { need: ['em_strike', 'em_kindle'] }),
   b('st_strike', 'storm', 'strike', 'Verdict', 'sword', [24, 36, 48], 'Every third hit arcs lightning to 2 foes for {v}.'),
   b('st_dash', 'storm', 'dash', 'Thunderstep', 'boot', [30, 45, 60], 'Dashing ends in a shock blast for {v}.'),
@@ -48,11 +48,11 @@ export const BOONS: Boon[] = [
   b('bl_vit', 'martyr', 'passive', 'Vitality', 'heart', [18, 27, 36], '{v} maximum health, and heal that much now.'),
   b('bl_L', 'martyr', 'legend', 'Red Communion', 'crown', [2, 2, 2], 'Bleed bursts heal {v} and inflict 2 Bleed around them.', { need: ['bl_strike', 'bl_open'] }),
   b('gr_strike', 'grave', 'strike', 'Gravebite', 'sword', [44, 66, 88], 'Attacks Curse. Cursed foes explode for {v} when they die.'),
-  b('gr_dash', 'grave', 'dash', 'Bone Ward', 'boot', [7, 10, 13], 'Dashing grants a ward that absorbs {v} damage.'),
-  b('gr_cast', 'grave', 'cast', 'Ossuary', 'bolt', [2, 3, 4], 'Judgement releases {v} hunting spirits.'),
-  b('gr_wrath', 'grave', 'wrath', 'Exhume', 'halo', [6, 9, 12], 'Wrath releases {v} hunting spirits.'),
-  b('gr_rest', 'grave', 'passive', 'Restless Dead', 'skull', [14, 20, 26], 'Kills have a {v}% chance to release a spirit. Spirits hunt the foe you last struck.'),
-  b('gr_choir', 'grave', 'passive', 'Bone Choir', 'bone', [40, 60, 80], 'Spirits deal {v}% more damage.'),
+  b('gr_dash', 'grave', 'dash', 'Bone Ward', 'boot', [5, 7, 10], 'Dashing grants a ward that absorbs {v} damage.'),
+  b('gr_cast', 'grave', 'cast', 'Ossuary', 'bolt', [2, 3, 4], 'Judgement raises {v} spirits that follow your blade.'),
+  b('gr_wrath', 'grave', 'wrath', 'Exhume', 'halo', [6, 9, 12], 'Wrath raises {v} spirits that follow your blade.'),
+  b('gr_rest', 'grave', 'passive', 'Restless Dead', 'skull', [14, 20, 26], 'Kills have a {v}% chance to raise a spirit. Spirits fight only while you strike.'),
+  b('gr_choir', 'grave', 'passive', 'Bone Choir', 'bone', [30, 45, 60], 'Spirits deal {v}% more damage.'),
   b('gr_reap', 'grave', 'passive', 'Reaper', 'scythe', [2.5, 3.8, 5], '{v}% more damage per kill in the last 4s, up to 10.'),
   b('gr_thorn', 'grave', 'passive', 'Barrow Thorns', 'shield', [45, 68, 90], 'When struck, deal {v} around you and stagger.'),
   b('gr_L', 'grave', 'legend', 'The Ferryman', 'crown', [1, 1, 1], 'Spirits strike twice as often and pierce.', { need: ['gr_rest', 'gr_choir'] }),
@@ -84,7 +84,7 @@ export const RELIC = new Map(RELICS.map(q => [q.id, q]));
 export const OATHS = [
   { id: 'blade', name: 'Oath of the Blade', icon: 'sword', text: 'Your third strike deals 40% more damage and staggers harder.' },
   { id: 'vigil', name: 'Oath of the Vigil', icon: 'eye', text: 'Perfect dodges are easier and Vigil adds 80% damage. Outside it, 12% less.' },
-  { id: 'ash', name: 'Oath of Ash', icon: 'flame', text: 'Start with 70 health. Judgement has 2 charges and Grace fills 30% faster.' },
+  { id: 'ash', name: 'Oath of Ash', icon: 'flame', text: 'Start with 80 health. Judgement has 2 charges and Grace fills 30% faster.' },
 ];
 export type Shape = { k: 'circle'; r: number; fwd: number } | { k: 'arc'; r: number; a: number } | { k: 'line'; len: number; w: number };
 export interface Foe { id: string; hp: number; speed: number; r: number; dmg: number; range: number; wind: number; rec: number; cd: number; poise: number; xp: number; cost: number; shape?: Shape; lunge?: number; keep?: number; from: number }
