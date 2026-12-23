@@ -128,3 +128,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Virtues made everyone stronger, random pickers most of all (20% to 57% wins), so: foes gain health faster, late blows hurt more, the Abbot has 38,000 health (was 26,000), Devotion gives 18% per blessing (was 16%), spirits hit for 13 (was 12).
 - Result (100 runs each): novice 0%, average 23%, expert 75%, random picks 50%, no dash 0%. Gods (90 runs) 68 / 89 / 71 / 87 / 79%, 21 points apart. Boss fight 38 to 66 s. Tolls 1/2/3/5/9 at 78/77/65/38/8%.
 - Two ranks of any virtue help an expert at toll 5 (`worth.ts 200 3300 virtues`): Reach most (+18 points of wins), Swiftness and Endurance least (+6, +7). Bots do not use speed well, so do not raise Swiftness on that alone.
+
+**Pass 15: the end of a run**
+- Before: the pause menu with another title. It never said what killed you or what your build did, the HUD sat on top of your death for two seconds, and everything in the world froze, arrows in mid-air included.
+- The moment itself: the HUD goes, the light closes in on the hero, arrows fly on, fires burn out and the dead shuffle closer. Killing the Abbot turns the blue night into a warm morning and the hero straightens up. The verdict is carved letter by letter, in red for a death.
+- The page: "Slain by an archer, 2:50 before the Abbot". Time, slain, slain in one blow, perfect dodges and level count up, each with your best under it. The night is a line of columns, one per five seconds, dark from where you fell to his bell. Point at anything you held (mouse, arrows) to read it and see when you took it.
+- A victory names the toll it unlocked.
+- Everything has arrived after two seconds. A click or key shows it at once, and nothing can be skipped by mashing in the first half second. Space no longer restarts, because it is the dash key.
+- Also fixed: a gamepad could play but press nothing in a menu. It now can (stick or cross, A, B, Y to reroll, Start to pause).
+- The rules only gained a memory (`log`, `m.pace`, `m.most`, `killer`): 48 seeded runs are identical to pass 14. 204 new checks compare the page with the run.
+- One sound: the existing seal, lower, when the verdict starts.
+- A crash found on the way, live since pass 12: a burning piece thrown to the west of the start asked for a negative animation frame, and nothing was drawn until it landed. Fixed. The live game now skips a missing picture instead of losing the frame, and the dev build still throws. `node tools/play/soak.ts` plays bots in four corners of the map while drawing.

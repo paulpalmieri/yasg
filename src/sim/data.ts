@@ -135,7 +135,7 @@ export const FOES: Record<string, Foe> = {
   archer: { id: 'archer', hp: 24, speed: 42, r: 7, dmg: 11, range: 210, wind: .75, rec: .5, cd: 2.1, poise: 1, xp: 1.6, cost: 1.6, from: 65, keep: 140 },
   priest: { id: 'priest', hp: 58, speed: 32, r: 8, dmg: 15, range: 240, wind: .7, rec: .8, cd: 2.9, poise: 2, xp: 4, cost: 4, from: 125, keep: 165 },
   brute: { id: 'brute', hp: 210, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 6, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
-  boss: { id: 'boss', hp: 41000, speed: 36, r: 20, dmg: 21, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
+  boss: { id: 'boss', hp: 43500, speed: 36, r: 20, dmg: 22.5, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
 /** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
 export const TOLLS: { name: string; text: string }[] = [
@@ -150,6 +150,16 @@ export const TOLLS: { name: string; text: string }[] = [
   { name: 'The Last Bell', text: 'The Abbot fights as if one toll further.' },
 ];
 export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const;
+// ---------------------------------------------------------------- formations
+export type March = 'noose' | 'tide' | 'flight' | 'rank' | 'cortege';
+/** Groups of foes that arrive in a shape. Each one asks for its own answer. `foe` is who marches, `n` how many at the start of the night and how many more per minute, `hp` and `xp` what each is worth next to a loner. */
+export const MARCHES: Record<March, { name: string; /** Said the first times you meet it. */ tip: string; foe: string; n: [number, number]; hp: number; xp: number; /** How fast they march. */ v: number; from: number }> = {
+  noose: { name: 'The Noose', tip: 'Cut a way out, or slam them as they close', foe: 'skel', n: [12, 2.6], hp: .55, xp: .4, v: 44, from: 0 },
+  tide: { name: 'The Tide', tip: 'They are weak. Mow them down', foe: 'skel', n: [17, 3.4], hp: .4, xp: .32, v: 56, from: 0 },
+  flight: { name: 'The Flight', tip: 'They charge as one. Dash through them', foe: 'wraith', n: [5, .6], hp: .75, xp: .6, v: 84, from: 60 },
+  rank: { name: 'The Rank', tip: 'Your sword cuts arrows. Get close', foe: 'archer', n: [5, .5], hp: .75, xp: .6, v: 0, from: 65 },
+  cortege: { name: 'The Cortege', tip: 'They guard a flask. Strike, or let them pass', foe: 'skel', n: [8, .8], hp: .7, xp: .7, v: 38, from: 125 },
+};
 
 // ---------------------------------------------------------------- the ash tree
 /** What you keep between runs. Every run leaves ash, and ash lights candles on the tree: plain boosts near the ground, a talent that changes how you fight at the end of each limb. */

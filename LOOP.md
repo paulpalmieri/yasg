@@ -4,6 +4,7 @@
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - 50 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
+- **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
@@ -23,7 +24,7 @@ The bar: "always have a really high bar". Inspired by Vampire Survivors and Deat
 6. ~~**Randomised items.**~~ Done in pass 17 (rolled relics and the Reliquary).
 
 Their list is done, so passes are now independent improvements, one at a time, in this order unless they say otherwise:
-7. **A bigger world to fight in.** The foes and the ground are the same from the first minute to the last. Look at waves with a shape, one or two new foes with their own telegraph, and places on the map worth walking to. New foes are new art: show the user options first.
+7. **A bigger world to fight in.** Waves with a shape: done in pass 18. Still open: one or two new foes with their own telegraph (new art, so show the user options first), and places on the map worth walking to.
 8. **Blessings that change how you play.** The weakest set (Wildfire, Immolation, Conductor, Blood Price, Twin Judgement), and more duos.
 9. **Art and effects, again.** Judgement, the giant's fall, Cleave straight up and down, the slam that hides the hero.
 
@@ -71,6 +72,8 @@ Each one is its own pass, finished and polished before the next starts.
 - A stronger set of blessings makes the whole game easier. Rebalance the Abbot at the end of the pass, not blessing by blessing.
 - Never judge frame rate from the hidden browser pane or from `shot.ts`. Time the GPU.
 - `x % n` is negative west and north of the start. Use `Math.abs` when a position picks a frame. Bots play near the start, so run `tools/play/soak.ts` after touching `view.ts`.
+- Changing the rules shifts every seed, and the new runs find old bugs. Read a failing check before blaming the new code.
+- Experts only die to blows, not to long fights: to make the end harder raise late damage, not health.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
@@ -78,23 +81,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Boss music still uses synthesised strings. If the user likes the recorded instruments, rebuild it too.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
 - Cleave is thin when facing straight up or down.
-- Saint Cinder's boss fight is short (34 s, the others 40 to 63).
+- Saint Cinder's boss fight is short (35 s, the others 39 to 67).
+- Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 and 18. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
+- Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 7% before).
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 11 (`worth.ts`, 48 runs each, so retest before acting): Wildfire and Immolation (-15), Conductor (-9), Blood Price (-8), Twin Judgement (-7). Saint Cinder's extras are the thinnest set. Strongest: Final Verdict (+28), Red Communion (+21), Ossuary (+20).
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 15: the end of a run**
-- Before: the pause menu with another title. It never said what killed you or what your build did, the HUD sat on top of your death for two seconds, and everything in the world froze, arrows in mid-air included.
-- The moment itself: the HUD goes, the light closes in on the hero, arrows fly on, fires burn out and the dead shuffle closer. Killing the Abbot turns the blue night into a warm morning and the hero straightens up. The verdict is carved letter by letter, in red for a death.
-- The page: "Slain by an archer, 2:50 before the Abbot". Time, slain, slain in one blow, perfect dodges and level count up, each with your best under it. The night is a line of columns, one per five seconds, dark from where you fell to his bell. Point at anything you held (mouse, arrows) to read it and see when you took it.
-- A victory names the toll it unlocked.
-- Everything has arrived after two seconds. A click or key shows it at once, and nothing can be skipped by mashing in the first half second. Space no longer restarts, because it is the dash key.
-- Also fixed: a gamepad could play but press nothing in a menu. It now can (stick or cross, A, B, Y to reroll, Start to pause).
-- The rules only gained a memory (`log`, `m.pace`, `m.most`, `killer`): 48 seeded runs are identical to pass 14. 204 new checks compare the page with the run.
-- One sound: the existing seal, lower, when the verdict starts.
-- A crash found on the way, live since pass 12: a burning piece thrown to the west of the start asked for a negative animation frame, and nothing was drawn until it landed. Fixed. The live game now skips a missing picture instead of losing the frame, and the dev build still throws. `node tools/play/soak.ts` plays bots in four corners of the map while drawing.
 
 **Pass 16: the Ash Tree**
 - Before: nothing carried over but records and tolls. A lost run left you where you started.
@@ -117,3 +111,12 @@ Each one is its own pass, finished and polished before the next starts.
 - 1,366 new checks: rolls, names, every mark does something, broken saves, no relic offered twice, the Abbot always pays.
 - Also fixed: in small windows the chains of the choice screen ran through its heading.
 - No new sounds: the seal when a relic is hung, fire when one is burned.
+
+**Pass 18: formations, and a night with a shape**
+- Before: one loner every 0.4 s at a random spot, all night. Between one and three foes were close to you from the first minute to the last, and a slam that can kill ten rarely had ten to hit.
+- Now eight formations a run (0:56, 1:30, 2:07, 2:50, 3:31, 4:08, 4:38, 5:03), in a different order each time and never the same twice in a row. The first is always a Noose or a Tide. They rise together, march in step, and most bring 10 to 13 foes close at once. Kills in the best five seconds went from about 13 to 24.
+- On screen: the name under the clock with one stroke for each foe still standing, a hint the first two times you meet a kind, and when the last one falls, rings of light that close on you with the souls. The first version reused Wrath's sunburst and was replaced. The Cortege's flask floats over the one who carries it.
+- No new art for the foes. Groups never rise straight below you, where the health bar would hide them.
+- Balance: late foes hit harder (18% more per minute after 2:50, was 10%), the Abbot has 43,500 health and hits for 22.5 (were 41,000 and 21). Novice 0%, average 20%, expert 76%, random picks 35%, no dash 0%. Gods 60 / 75 / 65 / 80 / 60%. Tolls 1/2/3/5/9 at 67/62/63/38/0%. Whole tree: average 58%, expert 70% at toll 5 and 35% at toll 9.
+- Sound: a low quake as they rise, feet that fall together, a seal when they break. All existing recordings. Warnings stand out as well as before.
+- Also fixed: steam (the Cinder and Rime pair) had no name on the end page. A check now reads every kind of damage from the rules.
