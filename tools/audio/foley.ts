@@ -23,7 +23,10 @@ def('hit', 6, -17, i => mix(.3, [rate(at(bone, i), .8 + i * .05), 0, .85], [gain
 def('hitw', 4, -20, i => mix(.3, [lp(at(flap, i + 1), 2600), 0, .8], [thump(120, 58, .09), 0, .6], [lp(at(meat, i), 900), 0, .5], [breath(.2, 'out', .9), .02, .16]));
 def('hitb', 4, -16, i => mix(.4, [lp(rate(plate[0], .72 + i * .05), 2400), 0, .5], [at(clat, i), 0, .5], [thump(120, 46, .16), 0, 1], [rate(at(crunch, i + 1), .7), .004, .35]));
 def('crit', 4, -13, i => mix(.55, [rate(at(bone, i + 1), .58), 0, .9], [rate(at(crunch, i + 2), .66), .006, .75], [rate(at(bone, i + 3), .8), .034, .45], [thump(120, 38, .26), 0, 1.1], [rate(at(meat, i), .7), .004, .4]));
-def('slam', 3, -13, i => mix(.9, [rate(at(clat, i), .72), 0, .8], [thump(130, 34, .36), 0, 1.2], [rate(at(fall, i), .75), .05, .3], [lp(rate(at(dirt, i), .8), 2200), .03, .35], [lp(plate[0], 1500), 0, .3]));
+/* the split runs away from you: four breaks, each smaller, higher and closer to the last, over one breath of fire */
+/** How loud a break is where a small speaker can play it. */
+const SPLIT = .075, rmsOf = (a: B) => { const b = lp(hp(a, 900), 6000), n = Math.min(b.length, Math.round(.05 * SR)); let e = 0; for (let i = 0; i < n; i++) e += b[i] ** 2; return Math.sqrt(e / n); };
+def('slam', 3, -13, i => mix(.9, [rate(at(clat, i), .72), 0, .8], [thump(130, 34, .36), 0, 1.2], [rate(at(fall, i), .75), .05, .3], [lp(rate(at(dirt, i), .8), 2200), .03, .35], [lp(plate[0], 1500), 0, .3], ...[[.045, .8, 1], [.09, .95, .72], [.128, 1.12, .5], [.16, 1.3, .34]].map(([t, r, g], k) => { const b = decay(hp(rate(at(clat, i + k + 1), r), 420), .14, .015); return [b, t, g * SPLIT / rmsOf(b)] as [B, number, number]; }), [lp(decay(rate(at(roar, i), .8), .34, .05), 3000), .01, 1.1]));
 def('dash', 4, -20, i => mix(.4, [at(flap, i), 0, .7], [swish(.26, 260, 1300 + i * 120, .35), 0, .55], [lp(at(boot, i), 2600), 0, .5]));
 def('step', 6, -31, i => mix(.25, [lp(at(boot, i), 2400), 0, 1], [thump(95, 60, .06), 0, .3]));
 def('hurt', 3, -11, i => mix(.6, [lp(plate[0], 2600), 0, .55], [rate(at(meat, i), .72), 0, .7], [thump(140, 40, .24), 0, 1.1], [lp(at(grunt, i), 3400), .035, .8]));

@@ -13,6 +13,8 @@
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
 - **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
 - **Heavy things shake the floor** (`quake`, `hop`, `tremble`, `pound` in `view.ts`): a wave runs out from the blow, and bones, souls and light foes jump as it passes. Only looks, never rules. What stone does is grey: gold is the hero's, red is a warning.
+- **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
+- **The sprite sheet is 3840 rows of at most 4096.** The next large set of sprites has to replace something or go on a second sheet.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -47,7 +49,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 16. ~~**Warnings of the wraith and the archer.**~~ Done in pass 27 (the blow travels with the wraith, an archer's aim lies on the ground, each warning has its own voice).
 17. ~~**Elites worth noticing.**~~ Done in pass 28 (four kinds, each with its own rule, sign, colour and death).
 18. ~~**The giant.**~~ Done in pass 29 (every foe's weapon lands when the blow counts, the floor breaks under his hammer, he falls like something heavy, and his warning is heard).
-19. **Your slam.** The giant's hammer now does more to the floor than your own third strike, which should be the best thing in the game. Same tools (`heave`, `dustring`, `rift`, the wave in `quake()`), but yours: hot, sharp and forward. It also hides the hero for about a tenth of a second in a big crowd. Fix that in the same pass.
+19. ~~**Your slam.**~~ Done in pass 30 (the floor splits away from you, fire comes up through it, the killed are black shapes in its light, and you are never hidden).
+20. **Getting hurt.** The whole screen turns red for a moment, which hides the next blow just when you need to see it. Show it on the hero and at the edges instead, and show where it came from. Nothing about the damage changes.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -121,16 +124,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 27: the wraith and the archer**
-- Found by filming one of each: the wraith's blow landed on its whole line while its body still stood at the far end, so you were hit by nothing. The archer had no mark on the ground at all, and its arrow was a teal sliver, the colour of souls.
-- Now the blow is where the body is, the wraith draws cold mist in, leaves itself behind as it rushes and eats up its line. An archer's aim runs toward you, locks white, and the arrow is hot with a streak below it. A rank of archers reads as a volley.
-- First versions that were changed: the aim line faded near the hero, where it matters; the blow had its own clock and ran two ticks ahead of the body.
-- Sound: a hollow climbing throat for the wraith, straining wood and a dry knock for the archer. The first try made things worse (45% stood out against 90% on the same run), because the new layers stole level from the air that carries. Final, same runs: wraith 94% (90 before), archer 92% (85). The priest was the one that sounded like the wraith, so it now says a word of two syllables. No new recordings.
-- Wraiths deal 24% of what a beginner loses (37 before). Novice median life 166 to 176 s (149 before).
-- Red Martyr at 86% and The Judge at 60% were too far apart (250 runs): bleeding trimmed to 45 and 0.65%, Verdict and Final Verdict raised. Now 80 and 67.
-- Final (140 runs each): novice 0%, average 21%, expert 76%, random picks 36%, no dash 0%. Gods 72 / 67 / 66 / 80 / 64%. Tolls 1/2/3/5/9 at 60/60/68/43/8% (40 each), whole tree average 40%, expert 91% (45 each).
-- 22 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns 0.4%.
-
 **Pass 28: four kinds of elite**
 - Before: a coloured outline, 2.4 times the health and nothing else that showed. They died 1.4 to 2.9 s after you met them, all four the same way.
 - Now each has a rule, a sign you see before you read, its own colour, a health bar of its own and its own death. They last 3 to 6 s and get to do their thing. The numbers live in `RITE`.
@@ -149,3 +142,12 @@ Each one is its own pass, finished and polished before the next starts.
 - The fall: one knee, a hand on the other, one look up, then flat with a jump. He lies there for 0.8 s before the earth takes him (dead giants stay 2.15 s, the others 1.6).
 - Sound: his warning stood out in 3 of 9 cases, now in 20 of 20 on four nights: chain snatched up, stone grinding faster and faster, a grunt. New: his own slam and his steps. All cut from recordings we had.
 - Rules unchanged: 18 whole runs end the same to the last digit, so no playtest. Dot patterns 0.4%. No crash.
+
+**Pass 30: your slam**
+- Before: a small gold star under a heap of gashes, sixteen numbers and flying bones. In a ring of 18 foes the hero was down to 11% visible at worst and under half visible for nearly half of the strike.
+- Now the blade throws a white spearhead forward, the floor splits along it and cools from white to black in two seconds, shards of fire come up one after the other, and paving is thrown to the sides. It turns in 16 directions and grows with area. The hero stays at least 94% visible.
+- First versions: the flash was a blob, the split looked like lightning and the spikes like carrots. White flashes on every body made one white cloud, so the killed are now black shapes edged with fire.
+- One large total instead of a pile of numbers, and it steps aside for banners.
+- Bug fixed: dashing out of a swing before it landed left its arc playing alone.
+- Sound: four breaks run away from you, each quieter. My first try was 41 dB under the mix, so "no warning lost" was true because nothing had changed. Measure the take itself before the mix. Now audible, and still no warning lost on two nights (the same share stands out as before, foe by foe).
+- Rules untouched, so no playtest. Dot patterns 0.4%. No crash.

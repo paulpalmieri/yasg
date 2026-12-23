@@ -1,4 +1,4 @@
-# History: passes 1 to 26
+# History: passes 1 to 27
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -249,3 +249,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - The Red Martyr had drifted to 85% (200 runs). Switching blessings off one at a time showed Leech (18 points) and Penance (15) carried him, not the bleeding. Both trimmed: 77%.
 - Final (140 runs each): novice 0%, average 21%, expert 69%, random picks 34%, no dash 0%. Gods 63 / 59 / 68 / 77 / 60% (200 each). Before the trim: tolls 1/2/3/5/9 at 66/60/52/34/8% (50 each), whole tree (70 each) average 46%, expert 91%, 74% at toll 5 and 43% at toll 9.
 - `npm run check` runs its parts side by side, whole nights in their own file: 12 s instead of 31. `playtest.ts` takes `+500` for other seeds and the name of one god. 13 new checks, tried against four rules broken on purpose.
+
+**Pass 27: the wraith and the archer**
+- Found by filming one of each: the wraith's blow landed on its whole line while its body still stood at the far end, so you were hit by nothing. The archer had no mark on the ground at all, and its arrow was a teal sliver, the colour of souls.
+- Now the blow is where the body is, the wraith draws cold mist in, leaves itself behind as it rushes and eats up its line. An archer's aim runs toward you, locks white, and the arrow is hot with a streak below it. A rank of archers reads as a volley.
+- First versions that were changed: the aim line faded near the hero, where it matters; the blow had its own clock and ran two ticks ahead of the body.
+- Sound: a hollow climbing throat for the wraith, straining wood and a dry knock for the archer. The first try made things worse (45% stood out against 90% on the same run), because the new layers stole level from the air that carries. Final, same runs: wraith 94% (90 before), archer 92% (85). The priest was the one that sounded like the wraith, so it now says a word of two syllables. No new recordings.
+- Wraiths deal 24% of what a beginner loses (37 before). Novice median life 166 to 176 s (149 before).
+- Red Martyr at 86% and The Judge at 60% were too far apart (250 runs): bleeding trimmed to 45 and 0.65%, Verdict and Final Verdict raised. Now 80 and 67.
+- Final (140 runs each): novice 0%, average 21%, expert 76%, random picks 36%, no dash 0%. Gods 72 / 67 / 66 / 80 / 64%. Tolls 1/2/3/5/9 at 60/60/68/43/8% (40 each), whole tree average 40%, expert 91% (45 each).
+- 22 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns 0.4%.

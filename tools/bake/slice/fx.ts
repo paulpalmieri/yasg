@@ -163,6 +163,41 @@ export function rift(v: number, f: number): Fx {
   const n = 7; for (let i = 0; i < n; i++) arm(cx, cy, i / n * TAU + (r() - .5) * .5 + v, 30 + r() * 22, 1.9, 1); if (f < 4) for (let y = -4; y <= 4; y++) for (let x = -7; x <= 7; x++) if ((x / 7.5) ** 2 + (y / 4.4) ** 2 < .8 + r() * .3) put(cx + x, cy + y);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (!hole[y * W + x] && hole[(y - 1) * W + x]) im.hex(x, y, f < 3 ? SLAB[3] : SLAB[2]); for (let i = 0; i < W * H; i++) if (hole[i]) im.hex(i % W, Math.floor(i / W), '#08060d'); return done(im, cx, cy);
 }
+/** Your third strike splits the floor from under the blade and away from you. `d` is one of 16 headings. White hot for an instant, then it cools to black over nine steps. */
+const HOT = ['#08060d', '#6e1f1c', '#b2391a', '#f0762a', '#ffc35c', '#fff3c4', '#ffffff'];
+export function cleft(d: number, f: number, m = 1): Fx {
+  const L = 88 * m, S = Math.ceil(L + 14) * 2, H = Math.ceil((L + 14) * SP) * 2, im = new Img(S, H), ox = S / 2, oy = H / 2, yaw = d / 16 * TAU, sx = Math.sin(yaw), cz = Math.cos(yaw), r = rng(31 + d);
+  // the spine: a few long straight breaks, never a wobble. Side cracks leave at the breaks and point the way the blade went
+  const u0 = 17, knot: [number, number][] = [[u0, 0]]; for (let i = 1, g = r() < .5 ? 1 : -1; i <= 6; i++, g = -g) knot.push([u0 + (L - u0) * i / 6 + (i < 6 ? (r() - .5) * 5 : 0), i < 6 ? g * (2.2 + r() * 2.6) : 0]);
+  type Arm = { a: [number, number]; b: [number, number]; w0: number; w1: number; at: number }; const arms: Arm[] = [], prof = (u: number) => { const q = (u - u0) / (L - u0); return (q < .2 ? .3 + q / .2 * .7 : Math.pow(1 - (q - .2) / .8, .75)) * 6.6 * Math.sqrt(m); };
+  for (let i = 0; i < 6; i++) arms.push({ a: knot[i], b: knot[i + 1], w0: prof(knot[i][0]), w1: prof(knot[i + 1][0]), at: knot[i][0] / L });
+  const reach = [.7, 1, 1, 1, 1, 1, 1, .62, .3][f]; for (let i = 1; i < 6; i++) for (const g of i < 5 ? [-1, 1] : [i % 2 ? 1 : -1]) { const l = [0, 24, 20, 15, 11, 7][i] * m * (.7 + r() * .55) * reach, a = g * (.72 + r() * .45), e: [number, number] = [knot[i][0] + Math.cos(a) * l * .55, knot[i][1] + Math.sin(a) * l * .55], b = a - g * .38; arms.push({ a: knot[i], b: e, w0: 1.7, w1: 1, at: .5 }, { a: e, b: [e[0] + Math.cos(b) * l * .5, e[1] + Math.sin(b) * l * .5], w0: 1, w1: .3, at: .5 }); }
+  // how wide it gapes, how thick the glowing lip is, and what each depth looks like, from the rim inward
+  const fat = [1, 1.15, 1.05, 1, 1, .95, .9, .7, .5][f], lip = [0, 1.8, 1.3, 1, .8, 0, 0, 0, 0][f], C = [[3, 4, 6, 6], [2, 4, 5, 6], [2, 3, 4, 5], [1, 2, 3, 4], [1, 0, 2, 3], [0, 0, 1, 2], [0, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0]][f];
+  if (!f) {
+    const c = new Cel(S, H), at = (u: number, w: number): P => [ox + u * sx + w * cz, oy + (u * cz - w * sx) * SP, 1], q = m;
+    const spear = (col: string, k: number, len: number) => { const t = 24 * q, w = 12 * q * k; c.part(1, col, [at(t - 14 * q * k, 0), at(t - 3 * q, -w * .62), at(t + 7 * q, -w), at(t + 20 * q, -w * .5), at(lerp(t, L, len), 0), at(t + 20 * q, w * .5), at(t + 7 * q, w), at(t - 3 * q, w * .62)], 1); };
+    const barb = (col: string, k: number) => { for (const [u, l, w] of [[27, 27, 4.4], [43, 17, 3.2]]) for (const g of [-1, 1]) c.part(1, col, [at((u - w * k) * q, 0), at((u + l * .72 * k) * q, g * l * .8 * k * q), at((u + w * 1.5 * k) * q, 0)], 1); };
+    barb(HOT[3], 1); spear(HOT[3], 1.3, 1.06); barb(HOT[4], .84); spear(HOT[4], 1, .98); barb(HOT[6], .55); spear(HOT[6], .66, .86); return done(c.img(), ox, oy);
+  }
+  const Z = new Int8Array(S * H).fill(-1); for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) {
+    const X = x + .5 - ox, Y = (y + .5 - oy) / SP, u = X * sx + Y * cz, w = X * cz - Y * sx; let best = -1; if (u < u0 - 8 || u > L + 6) continue;
+    for (const s of arms) { const vx = s.b[0] - s.a[0], vy = s.b[1] - s.a[1], l2 = vx * vx + vy * vy; if (l2 < .5) continue; const t = clamp(((u - s.a[0]) * vx + (w - s.a[1]) * vy) / l2), dx = u - s.a[0] - vx * t, dy = w - s.a[1] - vy * t, D = Math.hypot(dx, dy) * lerp(1, SP / Math.max(SP, Math.hypot((dx * sx + dy * cz), (dx * cz - dy * sx) * SP) / (Math.hypot(dx, dy) || 1)), .35), hw = Math.max(.72, lerp(s.w0, s.w1, t) * fat); if (D < hw + lip) best = Math.max(best, D > hw ? 0 : D > hw * .66 ? 1 : D > hw * .34 ? 2 : 3); }
+    if (best >= 0) Z[y * S + x] = best;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) { const k = Z[y * S + x]; if (k >= 0) im.hex(x, y, HOT[C[k]]); else if (f > 3 && y > 0 && Z[(y - 1) * S + x] >= 0) im.hex(x, y, f < 6 ? SLAB[3] : SLAB[2]); }
+  return done(im, ox, oy);
+}
+/** Shards of fire thrown up out of the split: one tall blade and its splinters, all with hollow flanks. Up at once, then they thin from the foot and break. `v` 0 to 2 lean left, none, right; past 2 the tall ones. */
+export function spike(v: number, f: number): Fx {
+  const tall = v > 2, k = tall ? 1.42 : 1, W = 78, H = 74, x = 39, y = 68, c = new Cel(W, H), lean = (v % 3 - 1) * .3, grow = [.7, 1, 1.05, 1.02, .98, .95][f], thin = [1.15, 1, .74, .5, .32, .2][f], foot = [0, 0, .05, .24, .5, .74][f];
+  // where it stands, how tall, how wide, how far its tip leans
+  const S: [number, number, number, number][] = [[-7, 21, 3.4, -.42], [8, 17, 3, .5], [3, 28, 3.6, .2], [0, 37, 4.6, 0]];
+  const shard = (col: string, [bx, h0, w0, l0]: [number, number, number, number], len: number, fat: number) => { const h = h0 * k * grow, w = w0 * Math.sqrt(k) * thin * fat, X = x + bx * Math.sqrt(k), at = (t: number, g: number): P => [X + (l0 + lean) * h * t + g, y - h * t, 1], a = Math.min(foot, len - .1), mid = lerp(a, len, .3); c.part(1, col, [at(a, -w), at(mid, -w * .5), at(len, 0), at(mid, w * .5), at(a, w)], 1); };
+  const R = [[EMB[2], EMB[3], '#ffffff'], [EMB[2], EMB[3], '#ffffff'], [EMB[1], EMB[2], EMB[3]], [EMB[1], EMB[2], EMB[3]], [EMB[1], EMB[2], ''], [EMB[0], EMB[1], '']][f];
+  for (const s of S) { shard(R[0], s, 1, 1.35); shard(R[1], s, .86, .86); if (R[2]) shard(R[2], s, .64, .46); }
+  return done(c.img(), x, y);
+}
 /** The first instant of a stone hammer on a stone floor: a hard white clap, close to the ground, gone in three frames. */
 export function clap(f: number): Fx {
   const W = 96, H = 66, cx = 48, cy = 36, c = new Cel(W, H), r = rng(9), n = 13, out = [30, 42, 45][f], inn = [13, 17, 0][f]; const star = (R: number, q: number): P[] => seqN(n * 2).map(i => { const a = i / (n * 2) * TAU + .12, k = i % 2 ? q : R * (.7 + r() * .42); return [cx + Math.cos(a) * k, cy + Math.sin(a) * k * SP, 1]; });
