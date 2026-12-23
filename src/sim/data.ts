@@ -117,3 +117,29 @@ export const TOLLS: { name: string; text: string }[] = [
   { name: 'The Last Bell', text: 'The Abbot fights as if one toll further.' },
 ];
 export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const;
+
+// ---------------------------------------------------------------- the ash tree
+/** What you keep between runs. Every run leaves ash, and ash lights candles on the tree: plain boosts near the ground, a talent that changes how you fight at the end of each limb. */
+export interface Candle { id: string; limb: 'blade' | 'crown' | 'vigil'; /** Must have at least one rank first. */ need: string; name: string; /** `{v}` is the total at the rank shown. */ text: string; v: number; /** Ash for each rank. */ cost: number[] }
+const LOW = [30, 60, 100], MID = [50, 90, 140], HIGH = [80, 140], TIP = [250];
+export const TREE: Candle[] = [
+  { id: 'm_edge', limb: 'blade', need: '', name: 'Whetted Edge', text: '{v}% more damage.', v: 3, cost: LOW },
+  { id: 'm_keen', limb: 'blade', need: 'm_edge', name: 'Keen Eye', text: '{v}% more critical chance.', v: 2, cost: MID },
+  { id: 'm_long', limb: 'blade', need: 'm_keen', name: 'Long Arm', text: 'Everything you do is {v}% larger.', v: 4, cost: HIGH },
+  { id: 'm_surge', limb: 'blade', need: 'm_long', name: 'Surge', text: 'A slam that kills gives a dash back.', v: 1, cost: TIP },
+  { id: 'm_hardy', limb: 'crown', need: '', name: 'Hardwood', text: '{v} more health.', v: 5, cost: LOW },
+  { id: 'm_lore', limb: 'crown', need: 'm_hardy', name: 'Old Prayers', text: '{v}% more experience.', v: 3, cost: MID },
+  { id: 'm_choice', limb: 'crown', need: 'm_lore', name: 'Second Thought', text: '{v} more rerolls in every run.', v: 1, cost: HIGH },
+  { id: 'm_fury', limb: 'crown', need: 'm_choice', name: 'Holy Fury', text: 'Every foe slain during Wrath makes it last longer, up to 4 seconds more.', v: 4, cost: TIP },
+  { id: 'm_stride', limb: 'vigil', need: '', name: 'Light Step', text: '{v}% faster movement.', v: 3, cost: LOW },
+  { id: 'm_breath', limb: 'vigil', need: 'm_stride', name: 'Deep Breath', text: 'Dashes return {v}% faster.', v: 4, cost: MID },
+  { id: 'm_flask', limb: 'vigil', need: 'm_breath', name: 'Strong Wine', text: 'Flasks heal {v}% more.', v: 20, cost: HIGH },
+  { id: 'm_mercy', limb: 'vigil', need: 'm_flask', name: 'Mercy', text: 'A perfect dash heals {v} health.', v: 3, cost: TIP },
+];
+export const CANDLE = new Map(TREE.map(q => [q.id, q])); /** Ranks by candle. */ export type Lit = Record<string, number>;
+export const spent = (t: Lit) => TREE.reduce((a, q) => a + q.cost.slice(0, t[q.id] ?? 0).reduce((x, y) => x + y, 0), 0);
+/** Ash for the next rank of a candle, or 0 when it is full. */
+export const price = (t: Lit, id: string) => CANDLE.get(id)!.cost[t[id] ?? 0] ?? 0;
+export const reached = (t: Lit, id: string) => { const n = CANDLE.get(id)!.need; return !n || (t[n] ?? 0) > 0; };
+/** A saved tree, with anything that cannot be true taken out. */
+export const prune = (t: unknown): Lit => { const o: Lit = {}; if (t && typeof t === 'object') for (const q of TREE) { const n = Math.floor(Number((t as Lit)[q.id]) || 0); if (n > 0 && reached(o, q.id)) o[q.id] = Math.min(n, q.cost.length); } return o; };

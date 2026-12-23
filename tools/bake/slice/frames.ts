@@ -8,7 +8,7 @@ export const METAL: Record<string, string[]> = {
 };
 type XY = [number, number]; const L = (() => { const v = [-.52, -.66, .54], n = Math.hypot(...v); return v.map(q => q / n); })(); const step = (l: number) => (l > .95 ? 4 : l > .76 ? 3 : l > .44 ? 2 : l > .08 ? 1 : 0);
 const line = (a: XY, b: XY): XY[] => [a, b], arc = (x: number, y: number, r: number, a: number, b: number, n = 24): XY[] => [...Array(n + 1).keys()].map(i => { const t = a + (b - a) * i / n; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }), flip = (p: XY[], ax: number): XY[] => p.map(([x, y]) => [ax * 2 - x, y]), bez = (p: P[]): XY[] => curve(p, 10);
-class Work {
+export class Work {
   c: Cel; n = 0; ink = new Set<number>(); constructor(w: number, h: number) { this.c = new Cel(w, h); }
   px(x: number, y: number, col: string) { const i = this.c.at(x, y); if (i >= 0) { this.c.c[i] = col; this.c.tag[i] = this.n; this.c.keep[i] = 1; } }
   rect(col: string, x: number, y: number, w: number, h: number) { this.n++; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, col); return this; }

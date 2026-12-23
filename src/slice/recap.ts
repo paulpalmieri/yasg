@@ -6,7 +6,7 @@ const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', HOT = '
 export interface Best { time: number; slain: number; most: number; perfect: number; level: number; win: number }
 export const NONE: Best = { time: 0, slain: 0, most: 0, perfect: 0, level: 0, win: 0 };
 /** How a run ended. `old` is the best before it. `opened` is the toll this victory unlocked, 0 if none. */
-export interface End { how: 'fell' | 'won' | 'left'; old: Best; opened: number }
+export interface End { how: 'fell' | 'won' | 'left'; old: Best; opened: number; /** Ash it left behind. */ ash: number }
 export const better = (S: Sim, won: boolean, b: Best): Best => ({ time: Math.max(b.time, S.t), slain: Math.max(b.slain, S.p.kills), most: Math.max(b.most, S.m.most), perfect: Math.max(b.perfect, S.m.perfect), level: Math.max(b.level, S.p.lvl), win: won ? Math.min(b.win || 1e9, S.t) : b.win });
 export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const WHO: Record<string, string> = { skel: 'a skeleton', wraith: 'a wraith', archer: 'an archer', priest: 'a priest', brute: 'a giant', boss: 'the Hollow Abbot', blast: 'a dying curse' };

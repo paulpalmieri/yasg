@@ -108,3 +108,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Drawing costs 0.1 ms of script a frame in a fight, dots 0.3-0.4%. No rule changed: 40 runs each gave average 18%, expert 80%, no dash 0%, in line with pass 11.
 - New tools: `dbg.strip()` lays frames side by side over the page (options in `src/slice/strip.ts`), `node tools/bake/tumblesheet.ts out.png 4` prints the pieces.
 - Still weak: the giant falls stiffly, and a big slam hides the hero for about a tenth of a second.
+
+**Pass 13: a calmer HUD**
+- Before: four gilded niches in the middle, health in one corner, up to 15 icons in another, and an experience strip across the top that looked like a glitch when empty.
+- Now one object at the bottom centre. The skills stand on a ledge, and the ledge is the health bar, with a notch every 25 health. Level sits in a ring of souls on the left, Wrath in a ring of grace on the right. Rays appear behind Wrath only when it is ready.
+- A skill's frame is bare until blessed, then iron, steel or gold for its rarity. Dash charges are small lozenges on its frame. Vigil shows on the Attack frame, which is what it strengthens.
+- Key hints leave once a skill has been used a few times. After the first blessing a line says where to find what you hold.
+- Pause screen: a row per god with candles for devotion, a row of relics, and a panel that describes the one you point at (mouse, or arrows) with your numbers under it. The old one silently left out powers that did not fit: at 960x600 it showed 5 of 15. Tested with 21 powers at 960x600 and in a tall window.
+- `sim.sheet()` is the list of numbers. Pass 14 (modifiers) should add to it.
+- The display letters gained numerals (`type.ts`), which the end screen can use.
+- No rules changed: the same 612 seeded bot runs gave identical results.

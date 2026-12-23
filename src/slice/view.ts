@@ -62,7 +62,7 @@ export class View {
       case 'won': this.kick(10, .35); this.flash('#fff6d8', .3); this.light(x, z, 40, 380, LIT.gold, 2, 2); this.sigil(x, z, 260, 'gold'); this.burst(x, z, 30, 80, ['#fff3c4', '#ffc35c', '#f0762a'], 180, 60, 1.6); break;
       case 'dead': this.kick(8, .3); this.flash('#6e1f1c', .3); break; case 'candle': this.sigil(x, z, 230, 'gold'); this.add('seraph_gold', x, z, 0, 4, 's', true); this.wc = 'gold'; this.impact = .1; this.kick(8, .3); this.pop(x, z, 'THE CANDLE GUTTERS', '#fff0ae'); break;
       case 'soul': this.burst(x, z, 20, 2, ['#1c5a6e', '#6fe0c4', '#e6fff2'], 34, 40, .4); break; case 'lvlup': this.blast(x, z, 48, 'pale', 'g'); this.light(x, z, 26, 200, [.9, 1.4, 1.2], 1.4, .7); this.burst(x, z, 10, 40, ['#1c5a6e', '#6fe0c4', '#e6fff2'], 130, 90, .9); break; 
-      case 'heal': this.pop(x, z, '+' + e.n, '#c4dc84'); this.burst(x, z, 10, 5, PATRONS.grave.ramp, 40, -30, .6); break; case 'grace': this.pop(x, z, 'WRATH READY', '#eabd4f'); break; case 'ward': this.burst(x, z, 18, 3, ['#7f9cf0', '#ffffff'], 60, 100, .25); break; case 'wardbreak': this.pop(x, z, 'WARD BROKEN', '#b8d6ff'); this.kick(3, .06); break;
+      case 'surge': this.burst(x, z, 14, 9, ['#eabd4f', '#fff0ae', '#ffffff'], 70, 40, .35); break; case 'heal': this.pop(x, z, '+' + e.n, '#c4dc84'); this.burst(x, z, 10, 5, PATRONS.grave.ramp, 40, -30, .6); break; case 'grace': this.pop(x, z, 'WRATH READY', '#eabd4f'); break; case 'ward': this.burst(x, z, 18, 3, ['#7f9cf0', '#ffffff'], 60, 100, .25); break; case 'wardbreak': this.pop(x, z, 'WARD BROKEN', '#b8d6ff'); this.kick(3, .06); break;
     }
   }
   /** A burst on the ground, painted at the size nearest to its real reach. Past the largest one a ring of light marks the edge. */

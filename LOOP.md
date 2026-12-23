@@ -8,6 +8,7 @@
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
 - **The end** (`src/slice/recap.ts`): the HUD leaves, the light goes out around the fallen (or morning comes), the verdict is carved, then one page: what ended it, five numbers against your best, the night as a line, what you held, what did the work. Giving up shows it too. Bests live in `localStorage` as `ashen.best`, the toll as `ashen.toll`. A new kind of damage or foe needs a name there (`npm run check` fails without one).
+- **The Ash Tree** (`src/slice/ashtree.ts`, `TREE` in `src/sim/data.ts`, shape in `src/slice/treemap.ts`): every run leaves ash, also a lost one, and ash lights candles on a tree. Three limbs of four: a basic boost near the ground, two or three ranks each, and at the tip a talent that changes how you fight (Surge, Holy Fury, Mercy). `new Sim(seed, toll, tree)`; `S.lit(id)` is what a candle adds. Saved as `ashen.tree`. An empty tree must change nothing. Candles mean progress everywhere in this game: lit is yours, flickering is next.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
@@ -16,7 +17,7 @@ The bar: "always have a really high bar". Inspired by Vampire Survivors and Deat
 2. ~~**Calmer HUD.**~~ Done in pass 13. Waiting on how it feels to the user.
 3. ~~**Modifiers.**~~ Done in pass 14 (area, damage, attack speed, move speed, recovery, duration, health, experience).
 4. ~~**End screen.**~~ Done in pass 15.
-5. **Meta progression, early form.** Basic boosts and a talent tree.
+5. ~~**Meta progression, early form.**~~ Done in pass 16 (basic boosts and a talent tree).
 6. **Randomised items.**
 
 Each one is its own pass, finished and polished before the next starts.
@@ -53,6 +54,7 @@ Each one is its own pass, finished and polished before the next starts.
 | Levels per full run | 13-18 |
 | Expert boss fight length | 40-75 s |
 | Expert hands, random picks | at least 25 points below expert |
+| Average with the whole Ash Tree | 45-60%, and tolls 3 to 9 still bite |
 
 ## Lessons
 - Bots run on an even clock and browsers do not. Anything that depends on exact numbers needs an uneven-clock check (the Abbot once jammed at 66% health for good).
@@ -77,16 +79,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 13: a calmer HUD**
-- Before: four gilded niches in the middle, health in one corner, up to 15 icons in another, and an experience strip across the top that looked like a glitch when empty.
-- Now one object at the bottom centre. The skills stand on a ledge, and the ledge is the health bar, with a notch every 25 health. Level sits in a ring of souls on the left, Wrath in a ring of grace on the right. Rays appear behind Wrath only when it is ready.
-- A skill's frame is bare until blessed, then iron, steel or gold for its rarity. Dash charges are small lozenges on its frame. Vigil shows on the Attack frame, which is what it strengthens.
-- Key hints leave once a skill has been used a few times. After the first blessing a line says where to find what you hold.
-- Pause screen: a row per god with candles for devotion, a row of relics, and a panel that describes the one you point at (mouse, or arrows) with your numbers under it. The old one silently left out powers that did not fit: at 960x600 it showed 5 of 15. Tested with 21 powers at 960x600 and in a tall window.
-- `sim.sheet()` is the list of numbers. Pass 14 (modifiers) should add to it.
-- The display letters gained numerals (`type.ts`), which the end screen can use.
-- No rules changed: the same 612 seeded bot runs gave identical results.
-
 **Pass 14: virtues and shrines**
 - Before: only sword swings had a size, and it was drawn the same whatever the number said. Blasts from 34 to 100 across all used one picture. Nothing in a run gave you a reason to go somewhere.
 - Size now reaches every swing, blast, flame, lightning jump, spirit, Judgement and Wrath. Duration reaches burning, frost, ground fire, spirits, wards, Vigil and Wrath. Sweeps are painted at four sizes and blasts at two to four, so nothing is stretched.
@@ -96,7 +88,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Virtues made everyone stronger, random pickers most of all (20% to 57% wins), so: foes gain health faster, late blows hurt more, the Abbot has 38,000 health (was 26,000), Devotion gives 18% per blessing (was 16%), spirits hit for 13 (was 12).
 - Result (100 runs each): novice 0%, average 23%, expert 75%, random picks 50%, no dash 0%. Gods (90 runs) 68 / 89 / 71 / 87 / 79%, 21 points apart. Boss fight 38 to 66 s. Tolls 1/2/3/5/9 at 78/77/65/38/8%.
 - Two ranks of any virtue help an expert at toll 5 (`worth.ts 200 3300 virtues`): Reach most (+18 points of wins), Swiftness and Endurance least (+6, +7). Bots do not use speed well, so do not raise Swiftness on that alone.
-- The sprite sheet is full: 4096x4096. The baker now packs tightly, but the next big set of pictures needs a second sheet or something removed.
 
 **Pass 15: the end of a run**
 - Before: the pause menu with another title. It never said what killed you or what your build did, the HUD sat on top of your death for two seconds, and everything in the world froze, arrows in mid-air included.
@@ -108,3 +99,14 @@ Each one is its own pass, finished and polished before the next starts.
 - The rules only gained a memory (`log`, `m.pace`, `m.most`, `killer`): 48 seeded runs are identical to pass 14. 204 new checks compare the page with the run.
 - One sound: the existing seal, lower, when the verdict starts.
 - A crash found on the way, live since pass 12: a burning piece thrown to the west of the start asked for a negative animation frame, and nothing was drawn until it landed. Fixed. The live game now skips a missing picture instead of losing the frame, and the dev build still throws. `node tools/play/soak.ts` plays bots in four corners of the map while drawing.
+
+**Pass 16: the Ash Tree**
+- Before: nothing carried over but records and tolls. A lost run left you where you started.
+- Now every run leaves ash: a pinch for every four slain, 10 for each virtue, up to 60 for the Abbot's health, 100 for killing him, 15% more per toll. Average runs leave about 180, so the first candle comes after one run and the whole tree (2,820 ash) after about fifteen.
+- A bare old tree on a heap of ash. Buying the first candle of a limb sends fire up the wood, then the candle catches. Limbs you do not own stay cold. Twelve new hand-placed icons; six were redrawn after a first look.
+- Reached from the page at the end of a run (the button glows when something can be lit) and from a small line on the title, which only appears once you have ash. Mouse, keys and gamepad. All ash can be taken back for free, after asking once.
+- Balance: the first version took the average player from 22% to 70% wins, so every boost was cut by about a third. Final (100 runs each): novice 1%, average 34% with half a tree and 58% with all of it; expert 86%, and 91 / 78 / 38% at tolls 3 / 5 / 9 (65% at toll 3 and 8% at toll 9 without a tree). The tree is what opens the high tolls.
+- Without a tree nothing changed: 48 seeded runs identical to pass 15. 95 new checks (costs, order, broken saves, every candle does what it says).
+- `worth.ts 120 7700 tree` measures each candle; `playtest.ts` has a `tree` section.
+- The baker packs better (`tools/bake/fit.ts`): the tree went in and the sheet is still a little shorter than before.
+- Two sounds, both existing recordings: fire and the seal when a candle is lit.
