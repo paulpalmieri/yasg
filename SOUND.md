@@ -35,3 +35,5 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 | Same take twice in a row | never |
 
 Changing a warning: compare old and new on the same seed and the same rules, because another run has other music. Adding a layer steals level from the others (every take is set to one loudness), so raise the total by what you add. What cuts through is the air above 3.6 kHz; the middle belongs to the music, and a voice there gives a warning its character, not its reach.
+
+The giant has four sounds of his own: `t_brute` (chain, stone hauled over stone in catches that speed up, a grunt), `pound` (his hammer), `tramp` (his feet and knee) and `d_brute`. The grinding is slow and heavy at the start, so it is not taken for a bow.

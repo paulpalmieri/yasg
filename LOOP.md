@@ -11,6 +11,8 @@
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and a banner names it and says its rule. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
+- **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
+- **Heavy things shake the floor** (`quake`, `hop`, `tremble`, `pound` in `view.ts`): a wave runs out from the blow, and bones, souls and light foes jump as it passes. Only looks, never rules. What stone does is grey: gold is the hero's, red is a warning.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -44,7 +46,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 15. ~~**A second look at the first two minutes.**~~ Done in pass 26 (the night waits for your first step, each control is taught once by doing it, new foes are met alone).
 16. ~~**Warnings of the wraith and the archer.**~~ Done in pass 27 (the blow travels with the wraith, an archer's aim lies on the ground, each warning has its own voice).
 17. ~~**Elites worth noticing.**~~ Done in pass 28 (four kinds, each with its own rule, sign, colour and death).
-18. **The giant.** The heaviest ordinary foe should feel like it. Its iron drag did not stand out in the strict sound measure (measure it on runs past 3:00), its body falls stiffly, and its slam should shake the ground around it. Same look, better weight.
+18. ~~**The giant.**~~ Done in pass 29 (every foe's weapon lands when the blow counts, the floor breaks under his hammer, he falls like something heavy, and his warning is heard).
+19. **Your slam.** The giant's hammer now does more to the floor than your own third strike, which should be the best thing in the game. Same tools (`heave`, `dustring`, `rift`, the wave in `quake()`), but yours: hot, sharp and forward. It also hides the hero for about a tenth of a second in a big crowd. Fix that in the same pass.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -106,7 +109,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Button labels in menus always name keyboard keys, also when a gamepad is in use. The lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) could be used there too.
 - The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
-- Warnings are now measured strictly by `listen.ts` (last table). The giant's drag did not stand out in the two times it was heard. Measure it on runs past 3:00 and fix it.
+- Warnings are measured strictly by `listen.ts` (last table). For foes that come late, `dbg.ship({ from: 172, max: 60, … })` plays up to that second silently. Sounds the view starts itself (a giant's steps, bodies landing) are not in those recordings.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
@@ -117,15 +120,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 26: the first two minutes**
-- Before: whoever had not found the controls was dead at 0:23 without one swing, while four hints passed on a timer. Wraiths went from none to four within 20 seconds, on top of the first shrine and a new blessing.
-- Now the night waits for the first step, each control is taught once by doing it (see "The first lesson"), and wraiths and archers are met alone first. Wraiths also carry a faint cold light, because dark cloth on dark stone was hard to see.
-- First versions that were changed: a sound for each lesson learned (noise), prompts that only stood there (the caps now press themselves until you do), and a beginner who could still die to the one skeleton that waits.
-- Novice bot: median life 129 to 148 s, first under half health at 110 s instead of 92, wraiths at 0:40 to 1:00 down from 3.9 to 1.6.
-- The Red Martyr had drifted to 85% (200 runs). Switching blessings off one at a time showed Leech (18 points) and Penance (15) carried him, not the bleeding. Both trimmed: 77%.
-- Final (140 runs each): novice 0%, average 21%, expert 69%, random picks 34%, no dash 0%. Gods 63 / 59 / 68 / 77 / 60% (200 each). Before the trim: tolls 1/2/3/5/9 at 66/60/52/34/8% (50 each), whole tree (70 each) average 46%, expert 91%, 74% at toll 5 and 43% at toll 9.
-- `npm run check` runs its parts side by side, whole nights in their own file: 12 s instead of 31. `playtest.ts` takes `+500` for other seeds and the name of one god. 13 new checks, tried against four rules broken on purpose.
 
 **Pass 27: the wraith and the archer**
 - Found by filming one of each: the wraith's blow landed on its whole line while its body still stood at the far end, so you were hit by nothing. The archer had no mark on the ground at all, and its arrow was a teal sliver, the colour of souls.
@@ -147,3 +141,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Final (140 each): novice 0%, average 16%, expert 74%, random picks 33%, no dash 0%. Gods 69 / 72 / 69 / 78 / 57% (90 each). Tolls 1/2/3/5/9 at 70/73/48/50/5% (40 each). The average player is near the low end of the target (18% over 520 runs): make nothing harder for them next.
 - Warnings that stand out (seed 47): skeleton 93%, wraith 91%, archer 83% (goal 85), priest 100%. New sounds are cut from old recordings.
 - 88 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns 0.5%.
+
+**Pass 29: the giant, and blows that land on time**
+- Found while filming the giant: the hit counted while his hammer was still over his head. Then the same for everyone: skeletons, archers, wraiths and the Abbot's slam all showed the blow about 0.1 s after it had hurt you. The rules were right, the picture was late.
+- Now one small file picks the frame, heavy blows get a falling frame just before, and the frozen instant of a hit shows the weapon down. 144 new checks, tried against two ways of breaking it.
+- The slam: a white clap, the floor split for five seconds, paving levered up in a ring on the far side, dust rolling out, and a wave that makes bones and light foes hop. First versions of the stones looked like little gravestones and the dust like a pearl necklace. Both were painted again.
+- The fall: one knee, a hand on the other, one look up, then flat with a jump. He lies there for 0.8 s before the earth takes him (dead giants stay 2.15 s, the others 1.6).
+- Sound: his warning stood out in 3 of 9 cases, now in 20 of 20 on four nights: chain snatched up, stone grinding faster and faster, a grunt. New: his own slam and his steps. All cut from recordings we had.
+- Rules unchanged: 18 whole runs end the same to the last digit, so no playtest. Dot patterns 0.4%. No crash.

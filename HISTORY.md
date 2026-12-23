@@ -1,4 +1,4 @@
-# History: passes 1 to 25
+# History: passes 1 to 26
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -240,3 +240,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - Expert, first part: attacking 39%, dazed 22%, out of breath 20%. Average player: hit once in it instead of 0.4 times.
 - Balance: his health 53,000 to 55,000, the free daze after the first ward 2.6 to 1.8 s. 140 runs each: novice 1%, average 22%, expert 76%, random 36%, no dash 0%. Gods (100 runs) 64/61/74/82/60. Tolls 1/2/3/5/9 = 69/64/59/41/10 (70 runs). Whole tree: average 38%, expert 90%, 74% at toll 5, 50% at toll 9 (50 runs). Boss fight 38 to 65 s by god.
 - His warnings are heard 97%, all warnings 93%. 30 new checks on an uneven clock, and each complains when its rule is broken on purpose.
+
+**Pass 26: the first two minutes**
+- Before: whoever had not found the controls was dead at 0:23 without one swing, while four hints passed on a timer. Wraiths went from none to four within 20 seconds, on top of the first shrine and a new blessing.
+- Now the night waits for the first step, each control is taught once by doing it (see "The first lesson"), and wraiths and archers are met alone first. Wraiths also carry a faint cold light, because dark cloth on dark stone was hard to see.
+- First versions that were changed: a sound for each lesson learned (noise), prompts that only stood there (the caps now press themselves until you do), and a beginner who could still die to the one skeleton that waits.
+- Novice bot: median life 129 to 148 s, first under half health at 110 s instead of 92, wraiths at 0:40 to 1:00 down from 3.9 to 1.6.
+- The Red Martyr had drifted to 85% (200 runs). Switching blessings off one at a time showed Leech (18 points) and Penance (15) carried him, not the bleeding. Both trimmed: 77%.
+- Final (140 runs each): novice 0%, average 21%, expert 69%, random picks 34%, no dash 0%. Gods 63 / 59 / 68 / 77 / 60% (200 each). Before the trim: tolls 1/2/3/5/9 at 66/60/52/34/8% (50 each), whole tree (70 each) average 46%, expert 91%, 74% at toll 5 and 43% at toll 9.
+- `npm run check` runs its parts side by side, whole nights in their own file: 12 s instead of 31. `playtest.ts` takes `+500` for other seeds and the name of one god. 13 new checks, tried against four rules broken on purpose.

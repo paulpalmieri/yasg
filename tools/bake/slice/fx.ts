@@ -134,3 +134,38 @@ export function plate(k: number): Fx {
   }
   return done(im, 7, 9);
 }
+// ---- what a giant does to the ground. Stone and dust only: gold is the hero's and red is a warning
+const SLAB = ['#0d0b14', '#262a37', '#3b4252', '#596273', '#868f97', '#b3b8b6'], DUST = ['#2a2c37', '#454a56', '#666e78', '#8b9296'];
+/** A paving stone levered out of the floor: a tilted plate with its worn top to the light and its broken edge below. `v` picks the shape, past 3 it leans the other way. It jumps up, hangs and drops back. */
+export function heave(v: number, f: number): Fx {
+  const W = 38, H = 32, gx = 19, gy = 25, up = [.5, 1, .92, .72, .4, .14][f], c = new Cel(W, H), n = v % 4, flip = v > 3 ? -1 : 1, dn = (1 - up) * 16;
+  // top: the walked-on face, seen at a slant. thick: how far down the broken edge goes under it
+  const [top, thick] = ([[[[-12, 1], [-5, -7], [9, -15], [6, -5]], 5], [[[-11, -2], [-1, -6], [12, -10], [5, 0]], 4], [[[-8, 0], [-4, -9], [6, -18], [5, -7]], 6], [[[-10, -1], [-4, -5], [8, -11], [7, -3]], 4]] as [[number, number][], number][])[n];
+  const T = (x: number, y: number): P => [gx + x * flip, gy + y + dn, 1], [a, b, d, e] = top; c.part(1, SLAB[1], [T(a[0], a[1]), T(e[0], e[1]), T(d[0], d[1]), T(d[0] + 1, d[1] + thick), T(e[0] + 2, e[1] + thick + 9), T(a[0] + 3, a[1] + thick + 9)], 1).on(1, SLAB[2], [T(e[0], e[1]), T(d[0], d[1]), T(d[0] + 1, d[1] + thick), T(e[0] + 2, e[1] + thick + 9)], 1);
+  c.part(2, SLAB[3], [T(...a), T(...b), T(...d), T(...e)], 1).on(2, SLAB[4], [T(b[0] - 2, b[1] - 2), T(d[0], d[1] - 2), T(d[0] - 1, d[1] + 3), T(b[0] + 3, b[1] + 3)], 1).rim(2, SLAB[5], 0, -1);
+  const put = c.img(), im = new Img(W, H), edge = (x: number) => gy + [0, 1, 0, -1, 0, 1, 1, 0, -1][(x + v * 4) % 9], solid = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && y <= edge(x) && put.d[(y * W + x) * 4 + 3] > 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = (y * W + x) * 4; if (solid(x, y)) im.set(x, y, put.d[q], put.d[q + 1], put.d[q + 2]); else if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y + 1) || solid(x, y - 1) || y === edge(x) + 2 && solid(x, y - 2)) im.hex(x, y, SLAB[0]); } return done(im, gx, gy);
+}
+/** Dust pushed outward along the floor by something very heavy: a rolling wall of clouds that thins into tufts. */
+export function dustring(f: number): Fx {
+  const W = 156, H = 110, cx = 78, cy = 62, im = new Img(W, H), r = rng(77), R = [18, 31, 42, 50, 56, 60, 63, 65][f], big = [9, 12, 12, 10.5, 8.6, 6.6, 4.6, 2.8][f], N = 26;
+  // heavy banks with gaps between them, so it breaks up as it rolls instead of thinning evenly
+  const bank = (a: number) => .62 + .38 * Math.sin(a * 3 + .8) * Math.sin(a * 2 - .4), puffs = seqN(N).map(i => { const a = (i + r() * .8) / N * TAU, k = .88 + r() * .24, w = bank(a) + r() * .3; return { x: cx + Math.cos(a) * R * k, y: cy + Math.sin(a) * R * k * SP - f * .8, s: big * w, w }; }).filter(p => p.w > (f - 2) * .15 + .3);
+  // one layer at a time, so the clouds melt into a single mass with one outline
+  for (const [k, dx, dy, m, last] of [[0, 0, .12, 1, 9], [1, -.04, -.1, .86, 9], [2, -.2, -.34, .58, 5], [3, -.32, -.52, .28, 2]] as number[][]) if (f <= last) for (const p of puffs) { const q = p.s * m, X = p.x + p.s * dx, Y = p.y + p.s * dy; if (q < 1) continue; for (let y = Math.floor(Y - q); y <= Y + q; y++) for (let x = Math.floor(X - q); x <= X + q; x++) if (((x + .5 - X) / q) ** 2 + ((y + .5 - Y) / (q * .74)) ** 2 <= 1 && x >= 0 && y >= 0 && x < W && y < H) im.hex(x, y, DUST[k]); }
+  return done(im, cx, cy);
+}
+const seqN = (n: number) => [...Array(n).keys()];
+/** The floor split by a hammer: black gaps with a pale lip where the light catches the edge. It opens in two frames, stays, and is filled in from the ends. */
+export function rift(v: number, f: number): Fx {
+  const W = 112, H = 74, cx = 56, cy = 37, im = new Img(W, H), r = rng(41 + v * 23), reach = [.5, 1, 1, .72, .42, .2][f], fat = [1.2, 1, 1, .8, .6, .5][f], hole = new Uint8Array(W * H), put = (x: number, y: number) => { x = Math.round(x); y = Math.round(y); if (x > 0 && y > 0 && x < W - 1 && y < H - 1) hole[y * W + x] = 1; };
+  const arm = (x: number, y: number, a: number, L: number, w: number, deep: number) => { for (let s = 0; s < L * reach; s++) { if (s % 7 === 0) a += (r() - .5) * 1.15; else r(); x += Math.cos(a); y += Math.sin(a) * SP; const q = w * (1 - s / L) * fat; for (let j = -q; j <= q; j += .5) put(x - Math.sin(a) * j, y + Math.cos(a) * j * SP); if (deep && s > 8 && s % 15 === 9) arm(x, y, a + (r() < .5 ? .9 : -.9), L * .36, w * .55, 0); } };
+  const n = 7; for (let i = 0; i < n; i++) arm(cx, cy, i / n * TAU + (r() - .5) * .5 + v, 30 + r() * 22, 1.9, 1); if (f < 4) for (let y = -4; y <= 4; y++) for (let x = -7; x <= 7; x++) if ((x / 7.5) ** 2 + (y / 4.4) ** 2 < .8 + r() * .3) put(cx + x, cy + y);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (!hole[y * W + x] && hole[(y - 1) * W + x]) im.hex(x, y, f < 3 ? SLAB[3] : SLAB[2]); for (let i = 0; i < W * H; i++) if (hole[i]) im.hex(i % W, Math.floor(i / W), '#08060d'); return done(im, cx, cy);
+}
+/** The first instant of a stone hammer on a stone floor: a hard white clap, close to the ground, gone in three frames. */
+export function clap(f: number): Fx {
+  const W = 96, H = 66, cx = 48, cy = 36, c = new Cel(W, H), r = rng(9), n = 13, out = [30, 42, 45][f], inn = [13, 17, 0][f]; const star = (R: number, q: number): P[] => seqN(n * 2).map(i => { const a = i / (n * 2) * TAU + .12, k = i % 2 ? q : R * (.7 + r() * .42); return [cx + Math.cos(a) * k, cy + Math.sin(a) * k * SP, 1]; });
+  if (f < 2) c.part(1, '#868f97', star(out, inn), 1).part(2, '#d3d8d6', star(out * .74, inn * .8), 1).part(3, '#ffffff', star(out * .44, inn * .6), 1); else for (let i = 0; i < n; i++) { const a = i / n * TAU + .12 + r() * .1, k = out * (.8 + r() * .24), l = 5 + r() * 6; c.part(1, '#868f97', [[cx + Math.cos(a) * k, cy + Math.sin(a) * k * SP, 1], [cx + Math.cos(a + .05) * (k - l * .5), cy + Math.sin(a + .05) * (k - l * .5) * SP, 1], [cx + Math.cos(a) * (k - l), cy + Math.sin(a) * (k - l) * SP, 1], [cx + Math.cos(a - .05) * (k - l * .5), cy + Math.sin(a - .05) * (k - l * .5) * SP, 1]], 1); }
+  return done(c.img(), cx, cy);
+}
