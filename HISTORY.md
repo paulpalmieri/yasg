@@ -1,4 +1,4 @@
-# History: passes 1 to 31
+# History: passes 1 to 32
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -295,3 +295,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - Bug found by looking: left thorns were short because the baker filed three shapes per side as four. A row of equal thorns looked like a saw, so they now grow in clumps.
 - Lesson: to compare two pictures of the same frame, freeze `Math.random` (the camera shakes per picture) and give each case a fresh page.
 - The rules only pass on where the blow came from. No balance change, so no playtest. Dot patterns 0.4%. No crash.
+
+**Pass 32: numbers in a crowd**
+- Before, in four staged crowd fights (fire, storm, blood, grave): up to 28 numbers at once, 11 to 24 new ones a second, and 30 to 50% of them lying on another number. Now up to 11, 4 to 6 a second, and none overlap.
+- Over an enemy warning: 0.1 a frame before in three of the four fights, now none. Over the hero: down from as much as 0.8 a frame to under 0.1 (he runs under one, and it hurries off).
+- Words had the same fault: three giants wrote STAGGERED three times on top of each other. A word is now said once and steps over any other. Small healings add up into one number.
+- Two bugs found on the way: ghosts struck by the sword never bled their own colour, and a burning giant could stop the drawing in the first seconds after loading (no player could have met one that early).
+- `check.ts` holds it: totals add up to the damage dealt, nothing on a warning, the hero or another number. Four rules broken on purpose, four caught.
+- The rules only say more about each hit. No balance change, so no playtest. Dot patterns 0.2%. No crash.

@@ -14,6 +14,7 @@
 - **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
 - **Heavy things shake the floor** (`quake`, `hop`, `tremble`, `pound` in `view.ts`): a wave runs out from the blow, and bones, souls and light foes jump as it passes. Only looks, never rules. What stone does is grey: gold is the hero's, red is a warning.
 - **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
+- **You show through whoever covers you** (`F_MEM` and the end of `F_LIT` in `src/gl.ts`). The third target of the renderer marks every body in front of the hero, one remembered pixel fades the effect in at 40% covered and out at 22%, and the last step paints only the covered part, with a pale edge. Over a foe that is winding up, striking or flashing from a blow only the hood and the edge are shown (`who` in `spr`). It never touches a hero who is in the clear.
 - **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
 - **One number for one thing you did** (`notes.ts`). A blow into three or more foes is one total. Burning, lightning, frost, bleeding and spirits each keep one running count over the crowd, with their sign beside it, and it lifts off when they stop. Giants, elites and the Abbot keep their own number for your blows. Figures are pale and the sign carries the colour, or they vanish on fire. A new source of damage needs a line in `KINDS`, or it counts as a blow.
 - **Three sheets** (`tools/bake/main.ts`). `S` holds bodies, which take light, with their normals in `S_n`: 1664 of 4096 rows. `S_fx` holds effects, letters and interface, which take none: 2304 rows. `S_sh` holds cast shadows. A frame on `S_fx` has `FLAT` (8192) added to its row, and only the shader and the tools need to know. Anything made with `addFx` goes there by itself.
@@ -56,7 +57,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 21. ~~**Numbers in a crowd.**~~ Done in pass 32 (one number per blow, one running count per element, never on the hero, a warning or each other).
 22. ~~**Room for more art.**~~ Done in pass 33 (effects, letters and interface have a sheet of their own: 2432 rows free for bodies, 1792 for effects).
 23. ~~**Warnings you can hear.**~~ Done in pass 34 (distance no longer muffles a foe on the screen, and the Abbot's chain is heard over his music).
-24. **Finding yourself in a crowd.** Your hero is drawn over the crowd only during the slam. Between blows, in a ring of giants, only the hood shows. Make the hero easy to find at any moment without drawing over the foe about to strike.
+24. ~~**Finding yourself in a crowd.**~~ Done in pass 35 (you show through whoever covers you, and a foe about to strike stays on top).
+25. **Banners out of the fight.** An elite's name and rule are written just above the hero, over the crowd it arrives in. Find a place, a size or a moment where they are read without covering the fight.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -130,14 +132,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 32: numbers in a crowd**
-- Before, in four staged crowd fights (fire, storm, blood, grave): up to 28 numbers at once, 11 to 24 new ones a second, and 30 to 50% of them lying on another number. Now up to 11, 4 to 6 a second, and none overlap.
-- Over an enemy warning: 0.1 a frame before in three of the four fights, now none. Over the hero: down from as much as 0.8 a frame to under 0.1 (he runs under one, and it hurries off).
-- Words had the same fault: three giants wrote STAGGERED three times on top of each other. A word is now said once and steps over any other. Small healings add up into one number.
-- Two bugs found on the way: ghosts struck by the sword never bled their own colour, and a burning giant could stop the drawing in the first seconds after loading (no player could have met one that early).
-- `check.ts` holds it: totals add up to the damage dealt, nothing on a warning, the hero or another number. Four rules broken on purpose, four caught.
-- The rules only say more about each hit. No balance change, so no playtest. Dot patterns 0.2%. No crash.
-
 **Pass 33: room for more art**
 - The one sheet was 3904 of 4096 rows, and every effect and letter carried a blank set of normals. Now bodies and effects have a sheet each, and effects need no normals.
 - Nothing looks different: all 511 sprites identical, and 17 whole pictures (six fights with every elite, five menus, the cards, five moments of the Abbot) match the live game pixel for pixel.
@@ -150,3 +144,10 @@ Each one is its own pass, finished and polished before the next starts.
 - The other 189 takes are identical, the music is untouched, the peak of the full mix is the same.
 - New tool `warnings.ts`, and a rule in `check.ts` that fails if a foe on the screen is muffled (it catches the old fault).
 - Lesson: read `loud` against `want` in `foley.ts --table`. A take that is all peaks ends up far quieter than asked and loses its weight.
+
+**Pass 35: finding yourself in a crowd**
+- Measured over whole runs, pixel by pixel: more than 60% covered for 3.5 to 4.3 s a run, up to 0.43 s at a time, always in the thick of it. Now the longest is 0.05 s.
+- The hero shows through in his own colours, with what is behind him darkened, so he reads on bone, on teal and on the Abbot's red. This replaces the special case for the Abbot.
+- First version flickered: 107 appearances a run, 77 of them shorter than a tenth of a second. With a memory: 54, fading both ways. The card agreed with the model on all 260 frames compared.
+- A picture with 100 foes takes 1.4 ms (1.25 before) on an M1 Pro. No rule changed. `soak.ts` now hides the hero behind four giants and fails if he does not show, or does not stop.
+- Lesson: an effect that depends on a threshold in a moving crowd needs a memory. Count its switches before judging it from stills.
