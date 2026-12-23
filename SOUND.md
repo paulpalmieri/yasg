@@ -1,0 +1,28 @@
+# Sound direction: Ashen Reliquary
+
+One sentence: **you are alone in a dead stone place, and something with a bell is coming.**
+
+## Rules
+1. **The bell belongs to the Abbot.** Nothing else in the game rings. He tolls far away during the run, closer each time, until he arrives. When he dies the bell cracks and stays silent.
+2. **Bone, iron, stone, cloth, breath.** No chimes, shimmer, sparkle or magic risers. Rewards are physical too: a breath, a weight lifted, a seal pressed.
+3. **Menus are silent until you commit.** No hover sound, ever. One dry press when you choose.
+4. **Threat is louder than reward.** Order of the mix: attack warnings, being hurt, your blows, kills, everything else. Pickups are felt, barely heard.
+5. **Every foe warns in its own voice.** Skeleton: bone creak. Wraith: breath drawn in. Archer: bow straining. Priest: low throat hum. Brute: iron dragged on stone. Abbot: rope and chain taking weight.
+6. **One room.** Every sound sits in the same crypt. Near is dry and full, far is wet and dull.
+7. **Never the same sound twice in a row.** Common sounds have at least four takes.
+8. **Quiet is part of the mix.** Music follows the danger, falls away when you earn it, and stops completely before the Abbot.
+
+## How a sound is made
+- Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.
+- `tools/audio/raw.ts` fetches raw material, `tools/audio/foley.ts` cuts it into takes and layers it with modelled weight and air, `tools/audio/score.ts` composes the music.
+- `src/slice/sound.ts` decides what plays and when, `src/slice/audio.ts` mixes it.
+
+## What is measured (nobody on the build side can hear)
+| Measure | Target |
+|---|---|
+| Ringing sounds that are not the Abbot | 0 per minute |
+| Menu sounds without a click | 0 |
+| Warning sounds audible over the mix around them | over 90% |
+| Peak level | never clips |
+| Loud to quiet range over a run | at least 10 dB |
+| Same take twice in a row | never |

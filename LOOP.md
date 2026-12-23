@@ -68,6 +68,17 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Blasts are a hard star that snaps into shards, with no noise.
 - Measured: dots 0.1% on the Wrath frame, 0.1% on cards, 0.3-0.4% in fights. 4.4 ms per frame at 1280x720 on a 2x screen.
 
+**Pass 6: sound rebuilt around tension** (user feedback: effects feel AI generated, too many chimes, no hover sound, music must create real tension. Direction and rules in `SOUND.md`)
+- Cause: every effect was one prompt for a finished "epic" sound, in one take, with its own fake room. A chime detector found ringing in the old soul pickup, level-up, menu confirm and even the sword hit. Souls chimed 82 times a minute. The bell was used for six things.
+- ElevenLabs now supplies only plain raw foley (22 short recordings: bones, canvas, chain, rope, gravel). `tools/audio/foley.ts` cuts them into takes and layers them with modelled weight: 55 sounds, 173 takes, one shared crypt reverb.
+- The bell belongs to the Abbot. He tolls nine times during the run, closer each time.
+- Music is ten layers on one harmony. A director reads the danger (foes near, blows charging, health, time) and fades layers. Heartbeat near death, a monks' procession from about 3:45, silence, then him.
+- Pacing changed with it: deeper lulls between waves, 3.5 s of calm after an elite falls, and six seconds before the Abbot every foe drops dead and nothing rises.
+- Hover sound removed. Cooldown-ready sparkle removed.
+- New tools: `npm run tension` (music against danger, no audio), `dbg.ship()` renders a whole bot run offline, `tools/play/listen.ts` reports on it.
+- Measured on an expert run: warnings heard over the mix 100% of 570, no clipping, fight -19 dB, silence before the Abbot -32 dB, chimes 0. Quiet to loud range 8-9 dB (target 10, still short).
+- Balance after the pacing change: patrons 68-70% (160 runs each), expert 77%, random picks 20%, average 8% (60 runs, target 12-35, short), novice 0%.
+
 ## Art rules (from the user)
 - Clean shapes, deliberate edges, flat areas of colour. Dithering is allowed only where it is placed on purpose, never as a stand-in for transparency.
 - Every new screen or effect: `dbg.grain().dots` stays under 1%.
@@ -82,5 +93,6 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Waiting on the user: mood, Abbot, hero look, and whether the new god style is right.
 - Boss fight length still depends too much on the patron (The Judge 31 s, The Red Martyr 84 s, target 40-75).
 - Which blessings are never worth taking, or always? Build depth has only been measured per patron, not per blessing.
-- Sound mix has only been checked by level, never by ear.
+- Sound: only the user can judge how it feels. Ask about music, bell and hits. Quiet to loud range is still 1-2 dB short.
+- Average player wins are under target since the pacing change.
 - Cleave is thin when facing straight up or down.
