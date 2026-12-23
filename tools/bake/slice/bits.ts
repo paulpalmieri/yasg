@@ -1,7 +1,7 @@
 // What is left of a foe: small tumbling pieces of the same bones, cloth and iron the foes are built from. The game throws them along the killing blow.
 import { type V3, at, frame, lerp, moved, rot, TAU, noise } from '../math.ts';
 import { Model } from '../mesh.ts'; import type { Style } from '../raster.ts'; import type { Char } from '../registry.ts';
-import { S } from './foes.ts'; import { sword } from '../styleA.ts';
+import { S, grow, maul } from './foes.ts'; import { sword } from '../styleA.ts';
 const src = ['tools/bake/slice/bits.ts', 'tools/bake/slice/foes.ts', 'tools/bake/styleA.ts'], O = frame([0, 0, 0]), N = 8;
 /** Pieces are modelled around their own centre, so nothing may be cut off at ground level. They are lit softer than whole bodies: at ten pixels a hard shadow eats the shape. */
 const B: Style = { ...S, floor: false, shadow: .12, ao: .2, base: .27, contrast: 1.05, mats: { ...S.mats, icy: { ramp: ['#1c4a5e', '#2f8a9e', '#6fd0d8', '#bdf2ee', '#ffffff'], gain: 1.2, glow: .35, edge: 1 }, clay: { ramp: ['#1c1012', '#3b211c', '#66392a', '#93583a', '#bb8056', '#dcae80'], gain: 1.12, edge: 1 } } };
@@ -35,6 +35,7 @@ piece('staff', .12, m => { m.limb('bark', [0, -11, 0], [0, 4, 0], .85, .95, { gr
 piece('mask', .4, m => { const H = frame([0, -2.4, 0]); m.loft('iron', H, [{ y: -5, rx: 4.5, rz: 4.7, z: 1.4 }, { y: 0, rx: 5.7, rz: 6, z: 1 }, { y: 5.5, rx: 5.7, rz: 5.8, z: .5 }, { y: 9.4, rx: 3.7, rz: 4, z: 0 }], { group: 40, frag: (_, w) => (Math.abs(w - .62) < .035 ? { tone: -.35 } : undefined) }); for (const s of [-1, 1]) m.mark(at(H, [s * 2.3, 3.4, 6.8]), '#120a10', 0, [[0, 0], [s, 0], [s * 2, 0]], 3.4); });
 piece('cuff', .8, m => m.loft('iron', O, [{ y: -2.8, rx: 5.6, rz: 5.6 }, { y: 2.8, rx: 5.1, rz: 5.1 }], { group: 34, cap: false }));
 const slab = (m: Model, pts: [number, number][], th: number, s: number) => m.plate('stone', O, pts, th, { group: 52, frag: (u, v) => { const n = noise(u * 5 + s, v * 7, 4); return n > .72 ? { mat: 'moss' } : { tone: (n - .5) * .35 }; } });
+piece('maul', .3, m => { maul(m, frame([0, -14, 0])); grow(m, 1.26); }, 110);
 piece('slab', .5, m => slab(m, [[-7, -6], [4, -7.4], [8, -1], [5.4, 5], [-1, 8], [-6.4, 4]], 4, 1)); piece('chip', .35, m => slab(m, [[-4, -3], [2.4, -4], [4.6, .6], [1, 4], [-3.6, 2.4]], 3, 5)); piece('grit', .6, m => slab(m, [[-2.4, -1.6], [1.6, -2.4], [2.6, 1], [-.6, 2.4]], 2, 9), 40);
 // ---------------------------------------------------------------- burial urns: curved sherds, a lip and a foot
 const sherd = (m: Model, k: number, pts: [number, number][], band: number) => m.plate('clay', O, pts.map(([x, y]): [number, number] => [x * k, y * k]), 1.3, { group: 1, frag: (_, v) => (Math.abs(v - band) < .07 ? { tone: -.36 } : { tone: (v - .5) * .3 }) });

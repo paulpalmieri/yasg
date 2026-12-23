@@ -1,4 +1,4 @@
-# History: passes 1 to 17
+# History: passes 1 to 18
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -161,3 +161,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - 1,366 new checks: rolls, names, every mark does something, broken saves, no relic offered twice, the Abbot always pays.
 - Also fixed: in small windows the chains of the choice screen ran through its heading.
 - No new sounds: the seal when a relic is hung, fire when one is burned.
+
+**Pass 18: formations, and a night with a shape**
+- Before: one loner every 0.4 s at a random spot, all night. Between one and three foes were close to you from the first minute to the last, and a slam that can kill ten rarely had ten to hit.
+- Now eight formations a run (0:56, 1:30, 2:07, 2:50, 3:31, 4:08, 4:38, 5:03), in a different order each time and never the same twice in a row. The first is always a Noose or a Tide. They rise together, march in step, and most bring 10 to 13 foes close at once. Kills in the best five seconds went from about 13 to 24.
+- On screen: the name under the clock with one stroke for each foe still standing, a hint the first two times you meet a kind, and when the last one falls, rings of light that close on you with the souls. The first version reused Wrath's sunburst and was replaced. The Cortege's flask floats over the one who carries it.
+- No new art for the foes. Groups never rise straight below you, where the health bar would hide them.
+- Balance: late foes hit harder (18% more per minute after 2:50, was 10%), the Abbot has 43,500 health and hits for 22.5 (were 41,000 and 21). Novice 0%, average 20%, expert 76%, random picks 35%, no dash 0%. Gods 60 / 75 / 65 / 80 / 60%. Tolls 1/2/3/5/9 at 67/62/63/38/0%. Whole tree: average 58%, expert 70% at toll 5 and 35% at toll 9.
+- Sound: a low quake as they rise, feet that fall together, a seal when they break. All existing recordings. Warnings stand out as well as before.
+- Also fixed: steam (the Cinder and Rime pair) had no name on the end page. A check now reads every kind of damage from the rules.

@@ -28,7 +28,9 @@ The bar: "always have a really high bar". Inspired by Vampire Survivors and Deat
 Their list is done, so passes are now independent improvements, one at a time, in this order unless they say otherwise:
 7. **A bigger world to fight in.** Waves with a shape: done in pass 18. A map you can fight with: done in pass 19. Still open: one or two new foes with their own telegraph (new art, so show the user options first).
 8. ~~**Blessings that change how you play.**~~ Done in pass 20 (five reworked, five new duos, so every pair of gods has one).
-9. **Art and effects, again.** Judgement, the giant's fall, Cleave straight up and down, the slam that hides the hero.
+9. ~~**Art and effects, again.**~~ Done in pass 21 (Judgement, the giant's fall, Cleave straight up and down, the slam that hid the hero).
+10. **New foes: options first.** Draw two or three designs each with its own telegraph, show them to the user as a picture, and build only what they pick. While waiting, go on with 11.
+11. **The Abbot's fight.** The end of the run should be its peak: look at it blow by blow, and give it a harder, clearer last third (random picks win too often, see below).
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -76,13 +78,13 @@ Each one is its own pass, finished and polished before the next starts.
 - `x % n` is negative west and north of the start. Use `Math.abs` when a position picks a frame. Bots play near the start, so run `tools/play/soak.ts` after touching `view.ts`.
 - Changing the rules shifts every seed, and the new runs find old bugs. Read a failing check before blaming the new code.
 - Experts only die to blows, not to long fights: to make the end harder raise late damage, not health.
+- One sheet of sprites must stay under 4096 pixels tall, or some computers cannot load it. The baker stops if it does not. Cast shadows have their own sheet (`S_sh`).
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
 - Button labels always name keyboard keys, also when a gamepad is in use.
 - Boss music still uses synthesised strings. If the user likes the recorded instruments, rebuild it too.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
-- Cleave is thin when facing straight up or down.
 - Saint Cinder's boss fight is short (35 s, the others 39 to 67).
 - Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 to 19. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
@@ -94,15 +96,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 18: formations, and a night with a shape**
-- Before: one loner every 0.4 s at a random spot, all night. Between one and three foes were close to you from the first minute to the last, and a slam that can kill ten rarely had ten to hit.
-- Now eight formations a run (0:56, 1:30, 2:07, 2:50, 3:31, 4:08, 4:38, 5:03), in a different order each time and never the same twice in a row. The first is always a Noose or a Tide. They rise together, march in step, and most bring 10 to 13 foes close at once. Kills in the best five seconds went from about 13 to 24.
-- On screen: the name under the clock with one stroke for each foe still standing, a hint the first two times you meet a kind, and when the last one falls, rings of light that close on you with the souls. The first version reused Wrath's sunburst and was replaced. The Cortege's flask floats over the one who carries it.
-- No new art for the foes. Groups never rise straight below you, where the health bar would hide them.
-- Balance: late foes hit harder (18% more per minute after 2:50, was 10%), the Abbot has 43,500 health and hits for 22.5 (were 41,000 and 21). Novice 0%, average 20%, expert 76%, random picks 35%, no dash 0%. Gods 60 / 75 / 65 / 80 / 60%. Tolls 1/2/3/5/9 at 67/62/63/38/0%. Whole tree: average 58%, expert 70% at toll 5 and 35% at toll 9.
-- Sound: a low quake as they rise, feet that fall together, a seal when they break. All existing recordings. Warnings stand out as well as before.
-- Also fixed: steam (the Cinder and Rime pair) had no name on the end page. A check now reads every kind of damage from the rules.
 
 **Pass 19: a map you can fight with**
 - Before: graves, pillars and braziers were scenery you bumped into. Nothing on the map reacted to a sword.
@@ -123,3 +116,12 @@ Each one is its own pass, finished and polished before the next starts.
 - In small windows, cards with three lines of text ran onto their frame. Fixed.
 - Final (120 runs each): novice 0%, average 21%, expert 73%, random picks 48%, no dash 0%. Gods 69 / 75 / 73 / 84 / 63%. Measured before the last small lift (100 runs): tolls 1/2/3/5/9 at 81/67/60/39/9%, whole tree average 53%, expert 79% at toll 5 and 38% at toll 9.
 - No new recordings. Warnings stand out as often as before (51, 52, 46%). The crash test now plays with the duos too.
+
+**Pass 21: Judgement, the giant, and a slam you can see**
+- Before: Judgement was a hairline bolt with nothing marking where it would land, and left a brown heap. The giant froze for half a second and folded up. Cleave facing up or down was a line six pixels wide. In a crowd the slam turned everything white and the hero was lost in it.
+- Judgement: bright arcs close on its true edge while the hand comes down, then a sword of light drives into the ground, stands, cracks and shatters. Bones burst outward, and the cracks glow blue. The version paid for with Blood Price is red.
+- The giant is thrown back, loses his hammer (it flies off as its own piece), drops to his knees, topples, bounces once and shakes the ground when he lands. Bodies now sink behind a broken line, not a ruled one.
+- Cleave facing up or down is a full crescent over one shoulder.
+- Slam: for a fifth of a second the hero is drawn in front of the crowd with a dark outline, foes near him flash less, and damage numbers keep off his head.
+- The first bake was taller than 4096 pixels. Cast shadows were a quarter of the sheet, so they moved to a small one of their own: 4096x3136 now, a quarter smaller, with room for new foes.
+- No rules changed, so no playtest. 5563 checks, no crash in the crash test, dot patterns at 0.3 to 0.4%. Judged from still frames: only the user can say how the timing feels.

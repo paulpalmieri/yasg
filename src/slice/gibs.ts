@@ -4,7 +4,7 @@ type RGB = [number, number, number];
 export interface Gib { c: string; x: number; z: number; h: number; vx: number; vz: number; vh: number; t: number; L: number; f: number; w: number; down: boolean; tint: RGB; trail: string[] | null; flame?: boolean; k: number }
 /** How a foe went: `break` in pieces, `ash` burned from inside, `shock` lit up by lightning, `fall` too big to throw. */
 export type Fate = 'break' | 'ash' | 'shock' | 'fall';
-const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['cuff', 'slab', 'chip', 'chip', 'grit', 'grit', 'sack'] };
+const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['maul', 'cuff', 'chip', 'chip', 'grit', 'grit', 'sack'] };
 const ICE = ['ice1', 'ice1', 'ice2', 'ice2', 'ice2', 'ice3', 'ice3', 'ice3'], CLOTH = new Set(['shred', 'wisp', 'robe', 'cowlrag', 'sack', 'hood']);
 const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], CHAR: RGB = [.42, .3, .28];
 const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst']), BOLT = new Set(['zap', 'cast']);
@@ -13,11 +13,11 @@ const R = Math.random;
 /** The pieces one death throws. `late` holds them back for bodies that burn or flash first. */
 export function shatter(e: Ev, out: Gib[], room: number) {
   const how = fate(e), kit = e.ice ? (e.id === 'brute' ? [...ICE, ...ICE] : [...ICE, ...(KIT[e.id] ?? []).filter(k => k === 'skull')]) : KIT[e.id]; if (!kit) return;
-  const slam = e.n === 3 || e.src === 'wrath' || e.src === 'toll', soft = how === 'ash' || how === 'shock', a0 = Math.atan2(e.x - e.fx, e.z - e.fz), sp = (soft ? 34 : slam ? 135 : 175) * (1 + (e.over ?? 0) * .55), up = soft ? 60 : slam ? 205 : 105;
-  const trail = e.ice ? FROST : e.fire || how === 'ash' ? EMBER : how === 'shock' ? SPARK : e.src === 'bleed' ? BLOOD : e.src === 'spirit' || e.src === 'curse' ? GRAVE : null, tint: RGB = soft ? CHAR : e.fire && !e.ice ? [.8, .55, .45] : [1.15, 1.12, 1.08];
+  const slam = e.n === 3 || e.src === 'wrath' || e.src === 'toll', holy = e.src === 'cast', soft = !holy && (how === 'ash' || how === 'shock'), a0 = Math.atan2(e.x - e.fx, e.z - e.fz), sp = (soft ? 34 : holy ? 120 : slam ? 135 : 175) * (1 + (e.over ?? 0) * .55), up = soft ? 60 : holy ? 175 : slam ? 205 : 105;
+  const trail = e.ice ? FROST : e.fire || how === 'ash' ? EMBER : how === 'shock' ? SPARK : e.src === 'bleed' ? BLOOD : e.src === 'spirit' || e.src === 'curse' ? GRAVE : null, tint: RGB = holy ? [.62, .74, 1.1] : soft ? CHAR : e.fire && !e.ice ? [.8, .55, .45] : [1.15, 1.12, 1.08];
   kit.forEach((c, i) => {
-    if (out.length >= room) return; const cloth = CLOTH.has(c), heavy = c === 'slab' || c === 'cuff', a = a0 + (R() + R() - 1) * (soft ? 3.1 : slam ? 1.15 : .62), v = sp * (.45 + R() * .85) * (cloth ? .62 : heavy ? .6 : 1);
-    out.push({ c: 'b_' + c, x: e.x + (R() - .5) * 8, z: e.z + (R() - .5) * 6, h: c === 'skull' || c === 'hood' ? 34 : 10 + R() * 20, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up * (.55 + R() * .8) * (heavy ? .7 : 1), t: how === 'ash' ? -.2 - R() * .1 : how === 'shock' ? -.13 : 0, L: 1.7 + R() * 1.6 + i * .05, f: R() * 8, w: (R() < .5 ? -1 : 1) * (soft ? 9 : 17) * (.6 + R() * .8) * (cloth ? .6 : 1), down: false, tint, trail: trail && (trail === EMBER ? i % 2 === 0 : i < 5) ? trail : null, flame: trail === EMBER, k: cloth ? 1 : 0 });
+    if (out.length >= room) return; const cloth = CLOTH.has(c), heavy = c === 'slab' || c === 'cuff' || c === 'maul', a = a0 + (R() + R() - 1) * (soft ? 3.1 : holy ? .9 : slam ? 1.15 : .62), v = sp * (.45 + R() * .85) * (cloth ? .62 : heavy ? .6 : 1);
+    out.push({ c: 'b_' + c, x: e.x + (R() - .5) * 8, z: e.z + (R() - .5) * 6, h: c === 'maul' ? 46 : c === 'skull' || c === 'hood' ? 34 : 10 + R() * 20, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up * (.55 + R() * .8) * (heavy ? .7 : 1), t: how === 'ash' ? -.2 - R() * .1 : how === 'shock' ? -.13 : 0, L: 1.7 + R() * 1.6 + i * .05, f: R() * 8, w: (R() < .5 ? -1 : 1) * (soft ? 9 : 17) * (.6 + R() * .8) * (cloth ? .6 : c === 'maul' ? .5 : 1), down: false, tint, trail: trail && (trail === EMBER ? i % 2 === 0 : i < 5) ? trail : null, flame: trail === EMBER, k: cloth ? 1 : 0 });
   });
 }
 /** What flies when the map itself is struck: sherds from an urn, stone from a grave. `a` is where the blow went. */
