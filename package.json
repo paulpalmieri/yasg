@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "bake": "node tools/bake/all.ts",
-    "build": "vite build"
+    "build": "vite build",
+    "playtest": "node tools/play/playtest.ts"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
