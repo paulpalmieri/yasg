@@ -1,4 +1,4 @@
-// Every blessing, relic and oath has its own hand-placed 24x24 picture of what it does.
+// Every blessing and relic has its own hand-placed 24x24 picture of what it does.
 // Rules: one idea per tile, ink outline, light from the upper left, flat colours from one patron plus one plain material, no dithering.
 import { Cel, type P } from '../cel.ts'; import { Img } from '../png.ts'; import { PATRONS, type Patron } from '../../../src/sim/data.ts';
 export const IW = 24; const INK = '#0b080d', TAU = Math.PI * 2;
@@ -102,10 +102,6 @@ const D: Record<string, (q: Ic, R: string[]) => void> = {
   chain: q => q.hoop(t3(ST, 1), 6, 5.5, 2.4, 5).hoop(t3(ST, 1), 12, 12, 2.4, 5).hoop(t3(ST, 1), 18, 18.5, 2.4, 5).l(ST[1], '8,9 10,7', 2).l(ST[1], '14,15 16,13', 2).d('#c0283a', '4,13 5,17').d('#7c1424', '4,14 5,18'),
   eye: q => q.o(['#6f97a5', '#cfe4e8', '#ffffff'], 12, 12, 9.6).o(['#1c4a5e', '#2f8a9e', '#6fd0d8'], 13, 12, 5.4).o(INK, 13, 12, 2.4).d('#ffffff', '10,8 11,8 10,9').l('#c0283a', '3,14 6,15 7,18').l('#c0283a', '5,7 7,6').l('#ffffff', '6,6 8,4'),
   coin: q => q.o(t3(GO), 12, 12, 10.4).hoop(GO[0], 12, 12, 8, 8.8).skull(12, 11.6, .95, [GO[0], GO[1], GO[2], GO[3]], GO[0]),
-  // ---- oaths
-  blade: q => q.s(t3(ST, 1), '10,3 12,0 14,3 14,15 10,15').l(ST[1], '12,3 12,14').s(t3(GO), '4,14 20,14 20,17 4,17').s(t3(WD), '11,17 13,17 13,21 11,21').o(t3(GO), 12, 21.5, 2).l('#f0762a', '3,3 5,7').l('#f0762a', '20,3 18,7'),
-  vigil: q => q.s(t3(ST), '8,3 16,3 18,7 18,19 16,22 8,22 6,19 6,7').s('#1c2338', '8,8 16,8 16,18 8,18').r('#b8d6ff', '8,13! 12,9 16,13! 12,17').o('#2b2f6e', 12, 13, 1.8).l(ST[2], '9,2 12,0 15,2').d('#ffffff', '10,12').l('#7f9cf0', '2,13 4,13').l('#7f9cf0', '20,13 22,13'),
-  ash: (q, R) => { q.r('#3a3036', '8,10 5,6 9,4 8,1! 14,3 13,6 18,7 16,11').r('#5e5058', '10,9 9,6 12,5 14,8'); q.s(['#251d22', '#4c4046', '#7d6d70'], '4,11 20,11 19,17 15,22 9,22 5,17').s(['#251d22', '#5e5058', '#97878a'], '3,9 21,9 21,12 3,12').l('#f0762a', '10,13 12,16 10,18 13,21').l('#ffc35c', '11,15 12,16').d('#f0762a', '17,14 16,3 6,3'); },
 };
 const dark = (h: string, k: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * k + 7).toString(16).padStart(2, '0')).join('');
 const RELIC = ['#4d2a14', '#80501b', '#bd842a', '#eabd4f', '#fff0ae']; const owner = (id: string): Patron | null => { const m: Record<string, Patron> = { em: 'ember', st: 'storm', fr: 'pale', bl: 'martyr', gr: 'grave' }; return m[id.split('_')[0]] ?? null; }; const DUO: Record<string, [Patron, Patron]> = { d_plasma: ['ember', 'storm'], d_steam: ['ember', 'pale'], d_pact: ['martyr', 'grave'], d_super: ['storm', 'pale'], d_boil: ['ember', 'martyr'] };

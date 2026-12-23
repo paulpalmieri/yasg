@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 const KEY = process.env.ELEVENLABS_API_KEY; if (!KEY) { console.error('ELEVENLABS_API_KEY is not set'); process.exit(1); }
 const mic = 'Raw foley recording, close microphone, dead quiet room, no reverb, no music, no processing.';
+const note = 'Professional orchestral sample library recording, one single sustained note, constant pitch, no melody, no chord changes, no percussion, dry studio, high quality.', hit = 'Professional percussion sample library recording, single isolated hits, no rhythm, no other instruments, high quality studio.';
 const RAW: Record<string, [number, string]> = {
   bone: [5, `${mic} Dry chicken bones snapped by hand, one at a time, seven separate snaps with pauses.`],
   bonefall: [4, `${mic} A handful of dry bones dropped onto a flagstone, three separate drops with pauses.`],
@@ -30,6 +31,16 @@ const RAW: Record<string, [number, string]> = {
   monks: [5, 'Forty monks chant one long low "oh" note in unison at full chest voice, powerful and dark. Sudden start, held steady. No melody, no instruments.'],
   organ: [5, 'Enormous cathedral pipe organ, full organ with the lowest pedal pipes, one massive sustained power chord held steady. Sudden start. No melody.'],
   thunder: [5, 'Lightning strikes a few metres away: one violent sharp crack, then an enormous deep rolling boom. No rain, no wind, no music.'],
+  // Single notes and single hits for the score. The music itself is written in score.ts; these are only its instruments.
+  n_cello: [6, `${note} Solo cello, one long low D on the open string, slow heavy bow, rich and woody, no vibrato.`],
+  n_cello2: [6, `${note} Solo cello, one long A in the middle of its range, expressive slow bow, gentle vibrato.`],
+  n_bass: [6, `${note} A section of eight double basses, one long very low D in unison, dark and powerful.`],
+  n_strings: [6, `${note} A full orchestral string section, one long D in unison in the middle register, warm and intense, slow bows.`],
+  n_high: [6, `${note} Orchestral violins, one long quiet high A in unison, tense tremolo.`],
+  n_short: [5, `${note} Orchestral cellos and basses, six separate very short hard staccato strokes on the same low D, with pauses between them.`],
+  n_taiko: [8, `${hit} An enormous taiko drum hit with heavy wooden sticks, five separate single hits, two seconds apart, each ringing out.`],
+  n_bassdrum: [8, `${hit} A huge orchestral bass drum struck with a soft felt mallet, five separate single hits, each ringing out.`],
+  n_tom: [6, `${hit} Low floor toms and frame drums played by an ensemble in unison, six separate single hits with pauses.`],
   rope: [4, `${mic} A thick hemp rope and old wooden beam creaking slowly under a great weight.`],
 };
 const dir = 'tools/audio/raw/'; fs.mkdirSync(dir, { recursive: true }); const H = { 'xi-api-key': KEY, 'content-type': 'application/json' };

@@ -1,0 +1,3 @@
+// Contact sheet of the interface metalwork. usage: node tools/bake/framesheet.ts out.png zoom names(comma)
+import { Img } from './png.ts'; import { FRAMES } from './slice/frames.ts';
+const [out, z = '3', ids = Object.keys(FRAMES).join()] = process.argv.slice(2), Z = +z, L = ids.split(',').map(n => FRAMES[n]()); let x = 6, y = 6, row = 0, W = 0; const P = L.map(i => { if (x + i.w * Z > 1500) { x = 6; y += row + 8; row = 0; } const p = [x, y]; x += i.w * Z + 8; W = Math.max(W, x); row = Math.max(row, i.h * Z); return p; }); const o = new Img(W, y + row + 6).fill('#3a4a50'); L.forEach((i, k) => o.blit(i, P[k][0], P[k][1], Z)); o.save(`.preview/${out}`);

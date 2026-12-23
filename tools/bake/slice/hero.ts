@@ -11,6 +11,4 @@ export const heroAnims: Record<string, { n: number; fps: number; pose: (t: numbe
 };
 void gait; void TAU;
 const mats = styleA.mats, R = (a: string[]) => ({ ramp: a });
-export const vigilStyle: Style = { ...styleA, floor: true, mats: { ...mats, cape: { ...mats.cape, ...R(['#0c1024', '#172146', '#25386c', '#3a5a96', '#6a8fc0', '#b0cde0']) }, gold: { ...mats.gold, ...R(['#22181a', '#4a3a34', '#7e6c58', '#b8a888', '#e2dabc', '#fffbe8']) } } };
-export const ashStyle: Style = { ...styleA, floor: true, mats: { ...mats, cape: { ...mats.cape, ...R(['#0c0a0d', '#1a1619', '#2c2527', '#443a39', '#665853', '#94857a']) }, hood: { ...mats.hood, ...R(['#0c0a0d', '#1a1619', '#2c2527', '#443a39', '#665853', '#94857a']) }, steel: { ...mats.steel, ...R(['#100c10', '#211b20', '#383033', '#574a48', '#80706a', '#b09c8c', '#ecdcc0']) }, blade: { ramp: ['#4a1420', '#8c2a1e', '#d9541f', '#ffa040', '#ffd98a', '#fffbe4'], weight: 1.9, gain: 1.2, glow: .75, line: '#2a0c10' } } };
 export const heroBuild = (v: number) => (p: any) => heroA(p, v);
