@@ -1,0 +1,18 @@
+// Bakes one or more worlds into atlases. usage: node tools/bake/main.ts [A B C]
+import fs from 'node:fs';
+import { Img } from './png.ts'; import { chars } from './registry.ts'; import { bakeAll, type Job } from './pool.ts'; import { crop } from './raster.ts';
+import * as FX from './fx.ts';
+fs.mkdirSync('public/art', { recursive: true });
+for (const k of process.argv.length > 2 ? process.argv.slice(2) : ['A', 'B', 'C']) {
+  const t0 = performance.now(); const names = Object.keys(chars).filter(n => n.startsWith(k + '_')); const jobs: Job[] = []; const meta: any = { chars: {}, fx: {}, glyph: {}, frames: [] };
+  for (const n of names) { const c = chars[n]; meta.chars[n.slice(2)] = {}; for (const [an, a] of Object.entries(c.anims)) { const f: number[][] = []; for (let d = 0; d < (c.dirs ?? 8); d++) { f.push([]); for (let i = 0; i < a.n; i++) { f[d].push(jobs.length); jobs.push({ char: n, anim: an, frame: i, dir: d }); } } meta.chars[n.slice(2)][an] = { n: a.n, fps: a.fps, f }; } }
+  const baked = await bakeAll(jobs); interface It { im: Img; nr: Img | null; i: number; s: number; ox: number; oy: number } const items: It[] = []; const solid = (im: Img) => { const n = new Img(im.w, im.h); for (let i = 0; i < n.d.length; i += 4) if (im.d[i + 3]) n.d.set([128, 200, 255, 255], i); return n; };
+  baked.forEach((b, i) => { items.push({ im: b.col, nr: b.nrm, i, s: 0, ox: b.ox, oy: b.oy }); if (!names.some(n => n.includes('_i_') && jobs[i].char === n)) items.push({ im: b.sh, nr: null, i, s: 1, ox: b.sx, oy: b.sy }); }); let next = jobs.length;
+  const addFx = (n: string, fps: number, frs: FX.Fx[][]) => { meta.fx[n] = { n: frs[0].length, fps, f: frs.map(fr => fr.map(f => { const c = crop(f.col); items.push({ im: c.img, nr: solid(c.img), i: next, s: 0, ox: f.ox - c.x, oy: f.oy - c.y }); return next++; })) }; }; const seq = (n: number) => [...Array(n).keys()];
+  addFx('slash', 22, seq(8).map(d => seq(6).map(f => FX.slash(k, d, f)))); addFx('spark', 24, [seq(5).map(f => FX.spark(k, f))]); addFx('flame', 12, [seq(8).map(f => FX.flame(k, f))]); addFx('puff', 14, [seq(5).map(f => FX.puff(k, f))]); if (k === 'A') addFx('strike', 18, [seq(7).map(f => FX.bolt(k, f))]); if (k === 'C') addFx('strike', 18, [seq(9).map(f => FX.star(k, f))]);
+  for (const g of FX.glyphs()) { items.push({ im: g.a, nr: solid(g.a), i: next, s: 0, ox: 0, oy: 0 }); items.push({ im: g.b, nr: solid(g.b), i: next + 1, s: 0, ox: 1, oy: 1 }); meta.glyph[g.ch] = [next, next + 1, g.w]; next += 2; }
+  const px = new Img(4, 4).fill('#ffffff'); items.push({ im: px, nr: solid(px), i: next, s: 0, ox: 0, oy: 0 }); meta.px = next++;
+  items.sort((a, b) => b.im.h - a.im.h || b.im.w - a.im.w); const W = 2048; let x = 0, y = 0, row = 0; const pos = items.map(it => { if (x + it.im.w + 1 > W) { x = 0; y += row; row = 0; } const p = [x, y]; x += it.im.w + 1; row = Math.max(row, it.im.h + 1); return p; }); const H = Math.ceil((y + row) / 64) * 64; const A = new Img(W, H), N = new Img(W, H); for (let i = 0; i < next; i++) meta.frames.push([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  items.forEach((it, q) => { const [px2, py] = pos[q]; A.blit(it.im, px2, py, 1, true); if (it.nr) N.blit(it.nr, px2, py, 1, true); const f = meta.frames[it.i], o = it.s * 6; f[o] = px2; f[o + 1] = py; f[o + 2] = it.im.w; f[o + 3] = it.im.h; f[o + 4] = it.ox; f[o + 5] = it.oy; });
+  meta.w = W; meta.h = H; meta.hero = undefined; A.save(`public/art/${k}.png`); N.save(`public/art/${k}_n.png`); fs.writeFileSync(`public/art/${k}.json`, JSON.stringify(meta)); console.log(k, jobs.length + ' frames', W + 'x' + H, Math.round(performance.now() - t0) + 'ms');
+}

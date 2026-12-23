@@ -1,0 +1,62 @@
+// Low-resolution deferred renderer. Everything is drawn at 1:1 internal pixels, lit in stepped
+// bands, then enlarged by a whole number so every art pixel is a perfect square on screen.
+export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
+export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
+export const hex = (s: string): [number, number, number] => { const n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const V_FULL = `#version 300 es
+void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }`;
+const HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+float bayer(ivec2 p){ int x=p.x&3,y=p.y&3; int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[y*4+x])+.5)/16.; }`;
+const F_GROUND = HEAD + `
+uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(uC,0); ivec2 w=((p+uCam)%s+s)%s; a=vec4(texelFetch(uC,w,0).rgb,1); b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1); }`;
+const V_SPR = `#version 300 es
+layout(location=0) in vec4 dst; layout(location=1) in vec2 src; layout(location=2) in vec4 tint; layout(location=3) in vec4 misc; uniform vec2 uRes; out vec2 vP; flat out vec2 vS; flat out vec4 vT; flat out vec4 vM; out float vY;
+void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); vec2 p=dst.xy+q*dst.zw; vP=q*dst.zw; vS=src; vT=tint; vM=misc; vY=p.y; gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
+// misc: mode, flash, footY, clip   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite
+const F_SPR = HEAD + `
+uniform sampler2D uC,uN; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+void main(){ int m=int(vM.x+.5); ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(vP)); vec4 t=texelFetch(uC,s,0); if(t.a<.5) discard; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
+ if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } vec4 n=texelFetch(uN,s,0); vec3 k=t.rgb*vT.rgb; k=mix(k,vec3(1),vM.y); a=vec4(k,1); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,1); }`;
+const F_LIT = HEAD + `
+uniform sampler2D uA,uB,uC; uniform ivec2 uCam; uniform int uH; uniform vec2 uRes; uniform float uSp,uTime,uVig,uBands; uniform vec3 uAmb,uEdge; uniform vec4 uFog; uniform int uCount; uniform vec4 uL[32]; uniform vec3 uK[32]; uniform int uPal; uniform vec3 uP[24]; uniform vec2 uHero; out vec4 o;
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 al=texelFetch(uA,f,0), nn=texelFetch(uB,f,0); float hp=texelFetch(uC,f,0).r*255.; vec3 n; n.x=nn.r*2.-1.; n.z=nn.g*2.-1.; n.y=sqrt(max(0.,1.-n.x*n.x-n.z*n.z)); ivec2 wp=p+uCam; float d=bayer(wp);
+ float cp=sqrt(1.-uSp*uSp); vec3 P=vec3(float(wp.x),hp/cp,(float(wp.y)+hp)/uSp); vec3 sum=vec3(0);
+ for(int i=0;i<uCount;i++){ vec3 q=vec3(uL[i].x,uL[i].z,uL[i].y)-P; float l=length(q); float a=max(0.,1.-l/uL[i].w); if(a<=0.) continue; float nl=clamp((dot(n,q/max(l,1.))+.35)/1.35,0.,1.); sum+=uK[i]*a*a*(.25+.75*nl); }
+ float m=max(sum.r,max(sum.g,sum.b)); if(m>.001){ float k=min(m,2.2); float qz=floor(k*uBands+.5+(d-.5)*.42)/uBands; sum*=qz/m; }
+ vec2 vd=(vec2(p)-uHero)/uRes; float vg=clamp(dot(vd,vd)*uVig,0.,1.); vg=floor(vg*9.+.5+(d-.5)*.5)/9.; vec3 amb=mix(uAmb,uEdge,vg); vec3 c=al.rgb*mix(amb+sum,vec3(1.),nn.b);
+ if(uFog.a>0.){ vec2 w=vec2(wp)*vec2(1.,1.7); float g=vn(w*.011+vec2(uTime*.05,0))*.6+vn(w*.027-vec2(uTime*.08,uTime*.02))*.4; g=clamp((g-.46)*2.6,0.,1.)*(1.-nn.b)*(1.-min(1.,hp/40.)); g=floor(g*5.+.5+(d-.5)*.5)/5.; c=mix(c,uFog.rgb*(amb+sum*.6),g*uFog.a); }
+ if(uPal>0){ vec3 t=c+(d-.5)*.03; float b=1e9; vec3 r=c; for(int i=0;i<uPal;i++){ vec3 e=(t-uP[i])*vec3(.9,1.2,.75); float q=dot(e,e); if(q<b){ b=q; r=uP[i]; } } c=r; }
+ o=vec4(c,1); }`;
+const F_OUT = HEAD + `
+uniform sampler2D uT; uniform int uS; uniform ivec2 uOff; out vec4 o; void main(){ o=vec4(texelFetch(uT,(ivec2(gl_FragCoord.xy)+uOff)/uS,0).rgb,1); }`;
+
+const STRIDE = 14, MAX = 9000;
+export class Renderer {
+  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
+  constructor(cv: HTMLCanvasElement) {
+    this.cv = cv; const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('This game needs WebGL2.'); this.gl = gl;
+    const mk = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + s); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)!); const u: any = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i)!; u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+    this.pg = { ground: mk(V_FULL, F_GROUND), spr: mk(V_SPR, F_SPR), lit: mk(V_FULL, F_LIT), out: mk(V_FULL, F_OUT) };
+    this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao); this.vb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.buf.byteLength, gl.DYNAMIC_DRAW); let o = 0; [4, 2, 4, 4].forEach((c, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, STRIDE * 4, o * 4); gl.vertexAttribDivisor(i, 1); o += c; }); gl.bindVertexArray(null);
+  }
+  async texture(url: string) { const r = await fetch(url); if (!r.ok) throw new Error(`Could not load ${url} (${r.status})`); const im = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); this.near(); return t; }
+  private near() { const gl = this.gl; for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
+  resize(targetH: number, zoom = 0) {
+    const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d)); const s = Math.max(1, Math.round(Math.min(h / targetH, w / (targetH * .92))) + zoom), W = Math.ceil(w / s), H = Math.ceil(h / s); if (this.cv.width === w && this.cv.height === h && s === this.scale && this.fb) return; this.cv.width = w; this.cv.height = h; this.scale = s; this.W = W; this.H = H;
+    const gl = this.gl; const tgt = (n: number) => { const f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); const t: WebGLTexture[] = []; for (let i = 0; i < n; i++) { const x = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); this.near(); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0); t.push(x); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t }; };
+    for (const q of [this.fb, this.lit]) if (q) { gl.deleteFramebuffer(q.f); q.t.forEach((x: WebGLTexture) => gl.deleteTexture(x)); } this.fb = tgt(3); this.lit = tgt(1);
+  }
+  push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0) { if (this.n >= MAX || x + w < 0 || y + h < 0 || x > this.W || y > this.H) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, 0], this.n++ * STRIDE); }
+  private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
+  private flush(col: WebGLTexture, nrm: WebGLTexture) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
+  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void) {
+    const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    this.n = 0; sprites(); this.flush(tex.col, tex.nrm);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.lit; gl.useProgram(p); this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); const L = lights.slice(0, 32); gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    hud(); this.flush(tex.col, tex.nrm);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); gl.uniform1i(u.uS, this.scale); gl.uniform2i(u.uOff, 0, H * this.scale - this.cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  }
+}

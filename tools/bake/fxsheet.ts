@@ -1,0 +1,4 @@
+import { Img } from './png.ts'; import * as FX from './fx.ts';
+const im = new Img(1560, 1500).fill('#1b1c26'); let y = 0; const Z = 2; const row = (fr: FX.Fx[], h: number, x0 = 0) => { let x = x0; for (const f of fr) { im.blit(f.col, x, y, Z); x += f.col.w * Z + 4; } y += h * Z; };
+row([0, 1, 2, 3, 4, 5].map(f => FX.slash('A', 1, f)), 100); row([0, 1, 2, 3, 4, 5].map(f => FX.slash('B', 2, f)), 100); row([0, 1, 2, 3, 4, 5].map(f => FX.slash('C', 0, f)), 100); row([0, 1, 2, 3, 4, 5, 6].map(f => FX.bolt('A', f)), 212); row([0, 1, 2, 3, 4, 5, 6].map(f => FX.star('C', f)), 192);
+const sy = 1500 - 72; y = sy; row([...Array(8).keys()].map(f => FX.flame('A', f)), 0); row([0, 1, 2, 3, 4].map(f => FX.spark('A', f)), 0, 420); row([0, 1, 2, 3, 4].map(f => FX.puff('A', f)), 0, 860); let x = 1060; for (const g of FX.glyphs()) { if (x > 1530) { x = 1060; y += 20; } im.blit(g.b, x, y, 2); x += (g.w + 2) * 2; } im.save('.preview/fx.png');
