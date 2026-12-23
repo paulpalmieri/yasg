@@ -8,8 +8,8 @@ export const FXR: Record<string, { slash: string[]; strike: string[]; flame: str
   C: { slash: ['#6638bd', '#d93a8a', '#ff7fc0', '#ffd9ef', '#ffffff'], strike: ['#d93a8a', '#ff9bd2', '#ffe27a', '#ffffff'], flame: ['#ff8a1f', '#ffd23f', '#fff7b8'], spark: ['#ff6f97', '#ffe27a', '#ffffff'], R: 42, sp: .56, from: -118, to: 134 },
 };
 const done = (im: Img, ox: number, oy: number): Fx => ({ col: im, ox, oy });
-export function slash(k: string, d: number, f: number): Fx {
-  const c = FXR[k], S = 132, im = new Img(S, S), o = S / 2, R = c.R, W = R * .66; const head = [.42, .86, 1, 1, 1, 1][f], tail = [0, .08, .3, .5, .68, .84][f], er = [0, 0, .08, .36, .56, .72][f], dim = [0, 0, 0, 1, 1, 2][f];
+export function slash(k: string, d: number, f: number, m = 1): Fx {
+  const c = FXR[k], S = Math.ceil(66 * m) * 2, im = new Img(S, S), o = S / 2, R = c.R * m, W = R * .66; const head = [.42, .86, 1, 1, 1, 1][f], tail = [0, .08, .3, .5, .68, .84][f], er = [0, 0, .08, .36, .56, .72][f], dim = [0, 0, 0, 1, 1, 2][f];
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const X = x - o + .5, Y0 = y - o + .5; let a = Math.atan2(X, Y0 / c.sp) * 180 / Math.PI - d * 45; a = ((a + 180) % 360 + 360) % 360 - 180; if (a < c.from) a += 360; const q = (a - c.from) / (c.to - c.from); if (q < tail || q > head) continue; const Y = (Y0 + lerp(5, -5, q)) / c.sp, r = Math.hypot(X, Y);
     const s = (q - tail) / (head - tail + 1e-6), w = W * Math.pow(s, .55) * (s > .93 ? (1 - s) / .07 * .75 + .25 : 1); const e = (R - r) / Math.max(w, .6); if (e < 0 || e > 1) continue; const n = noise(q * 16 + f * .7, r * .34, 4 + f); const streak = noise(q * 3.2, r * .75, 12); if (n < er + e * .18 - .08) continue; if (e > .62 && streak < .3 + e * .22) continue;

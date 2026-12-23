@@ -32,7 +32,7 @@ export class Sound {
       case 'phase': a.play('bell', { vary: 0, db: 1, rate: e.n === 2 ? .94 : .87, bus: 'tell' }); a.play('bearer', { at: .7 }); a.duck(.08, 1.3, .7); break;
       case 'hush': for (let i = 0; i < Math.min(4, e.n); i++) a.play('d_bone', { at: i * .07, gap: 0, pan: [.5, -.6, .2, -.3][i], far: .25, key: true, bus: 'tell', db: -3 }); a.play('heart', { at: 2.2, db: -8, bus: 'tell' }); a.play('heart', { at: 3.7, db: -6, bus: 'tell' }); break;
       case 'won': a.play('bellEnd', { vary: 0, db: 2, bus: 'tell' }); a.music('', 0, .12); break; case 'dead': a.play('dead', { vary: 0, bus: 'tell', db: 2 }); a.music('', 0, .35); break;
-      case 'soul': this.put('soul', e, { gap: .32, max: 1 }); break; case 'level': a.play('level', { vary: 0, bus: 'ui' }); break; case 'relic': a.play('relic', { vary: 0, bus: 'ui' }); break; case 'chosen': a.play('seal', { bus: 'ui' }); break; case 'heal': if (e.n > 6) this.put('heal', e, { gap: 1.5 }); break;
+      case 'soul': this.put('soul', e, { gap: .32, max: 1 }); break; case 'level': a.play('level', { vary: 0, bus: 'ui' }); break; case 'relic': a.play('relic', { vary: 0, bus: 'ui' }); break; case 'chosen': a.play('seal', { bus: 'ui' }); break; case 'shrine': if (e.n === 0) this.put('quake', e, { db: -5, key: true }); break; case 'taper': this.put('fire', e, { db: -9, gap: .1, max: 2 }); break; case 'virtue': this.put('grace', e, { vary: 0, key: true }); a.play('seal', { bus: 'ui' }); break; case 'crumble': this.put('quake', e, { db: -11, gap: .3, max: 1 }); break; case 'heal': if (e.n > 6) this.put('heal', e, { gap: 1.5 }); break;
     }
   }
   /** Several foes felled by one blow: a low knock under the bones. */

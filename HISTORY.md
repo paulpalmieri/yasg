@@ -1,4 +1,4 @@
-# History: passes 1 to 9
+# History: passes 1 to 11
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -87,3 +87,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Music: title, base tune and pulse are played from recorded cello, basses, violins and drums (nine short recordings) instead of synthesised strings. The old opening drums sounded E and F sharp under music in D; every new one is tuned to D or A. The layers above (`r2`, `r3`), which the user likes, are untouched. The boss still uses the synthesised strings.
 - Balance after all of it (100 runs each, same seeds as the tuning; a 160-run set agreed): average 15%, expert 77%, random picks 35%, patrons 61-81%, tolls 1/2/3/5/9 at 70/60/53/32/4%. Without a starting power average fell to 7%. Kinder needs per level and a gentler crowd ramp brought experts back but not average, who lose the boss fight itself, so the Abbot hits for 17 instead of 22. Healing before the boss was tried and changed nothing.
 - Boss fight by patron is still uneven (35-91 s).
+
+**Pass 11: blessings worth taking, and a fair boss fight for every god**
+- Measured first (3,120 runs): most Judge extras and Stillness made the player *worse*, Absolute Zero was a legendary worth nothing, and the boss took 35 to 91 s depending on the god.
+- Causes were rules, not numbers. Static Charge boosted the first strike after a dash, but a dash resets the combo, so it always boosted the weakest one. Execution raised critical damage for players who crit 5% of the time. Bleed did a flat 50 to a 24,000-health boss.
+- Reworked: Static Charge makes the strike after a dash the slam. Thunderstep blasts at both ends. Twin Judgement is real lightning. Execution always crits foes under 20% health. Stillness freezes everyone around a perfect dash. Absolute Zero passes the freeze on when a frozen foe dies. Bleed bursts add 0.8% of the foe's health. Leech and Vitality heal less, Ossuary raises one spirit fewer.
+- Lightning loses more per jump and wastes more on a lone target. The Abbot has 26,000 health and hits for 21 (was 24,000 and 17), because better blessings made everything easier.
+- Bots dash into the fight when their build pays for dashing.
+- Result (120 runs each): novice 0%, average 23%, expert 78%, random picks 25%, no dash 0%. Gods 56 / 75 / 64 / 78 / 57% (Cinder, Judge, Rime, Martyr, Sexton), 22 points apart. Boss fight 38 / 40 / 63 / 57 / 55 s. Tolls 1/2/3/5/9 at 75/67/53/28/4%.
+- On small windows the card icon covered the first letters of the text. It now sits in the empty top corner.
+- Housekeeping: one branch (`main`), history split out, the two retired heroes removed from the sprite code (all 2,018 frames redrawn identical).

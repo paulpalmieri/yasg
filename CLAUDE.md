@@ -19,7 +19,7 @@ Read `LOOP.md` before changing the game (what the game is now, what the user wan
 | `npm run dev` | the game, with the `dbg` tools in the page |
 | `npm run check` | types, rules and music. Run before every commit |
 | `npm run playtest` | win rates of bots at five skill levels, about 30 s on 8 cores. Targets are in `LOOP.md` |
-| `node tools/play/worth.ts` | what each blessing is worth |
+| `node tools/play/worth.ts` | what each blessing is worth, or each virtue: `worth.ts 130 5000 virtues` |
 | `npm run bake` | redraws the sprites (needs ffmpeg). `node tools/bake/main.ts S` does only this game's |
 | `npm run sound` | rebuilds effects and music from `tools/audio/raw` (needs ffmpeg) |
 | `node tools/play/shot.ts out.png "js" 1280x720` | picture of the running game, in `.preview/` |

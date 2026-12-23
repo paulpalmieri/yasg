@@ -76,11 +76,24 @@ export const RELICS: Relic[] = [
   { id: 'relic', name: "Saint's Finger", text: 'Gain Grace 50% faster.' },
   { id: 'whet', name: 'Grave Whetstone', text: 'Your third strike deals 60% more in a wider area.' },
   { id: 'candle', name: 'The Last Candle', text: 'Once, when you would die, return with 40% health.' },
-  { id: 'chain', name: 'Penitent Chain', text: '30% larger attacks. 10% slower movement.' },
+  { id: 'chain', name: 'Penitent Chain', text: 'Everything you do is 30% larger. 10% slower movement.' },
   { id: 'eye', name: 'Glass Eye', text: '18% critical chance. 15 less maximum health.' },
   { id: 'coin', name: 'Ferry Coin', text: 'Two more rerolls and luckier offerings.' },
 ];
 export const RELIC = new Map(RELICS.map(q => [q.id, q]));
+/** Virtues belong to no god. They are plain numbers that touch everything you do, won by holding the ground at a shrine. `v` is what one rank gives. */
+export interface Virtue { id: string; name: string; text: string; short: string; v: number }
+export const VIRTUES: Virtue[] = [
+  { id: 'v_reach', name: 'Reach', text: 'Blows, blasts and flames are {v}% larger.', short: '{v}% larger attacks', v: 15 },
+  { id: 'v_might', name: 'Might', text: 'Everything you do deals {v}% more damage.', short: '{v}% more damage', v: 15 },
+  { id: 'v_zeal', name: 'Zeal', text: 'You swing {v}% faster.', short: '{v}% faster swings', v: 12 },
+  { id: 'v_swift', name: 'Swiftness', text: 'You move {v}% faster.', short: '{v}% faster on foot', v: 15 },
+  { id: 'v_ready', name: 'Readiness', text: 'Dash and Judgement recover {v}% faster.', short: '{v}% faster recovery', v: 25 },
+  { id: 'v_endure', name: 'Endurance', text: 'Flames, frost, spirits, Vigil and Wrath last {v}% longer.', short: 'Effects last {v}% longer', v: 50 },
+  { id: 'v_vigour', name: 'Vigour', text: '{v} more maximum health.', short: '{v} more health', v: 20 },
+  { id: 'v_call', name: 'Calling', text: 'Souls come from twice as far and teach {v}% more.', short: '{v}% more experience', v: 15 },
+];
+export const VIRTUE = new Map(VIRTUES.map(q => [q.id, q]));
 export type Shape = { k: 'circle'; r: number; fwd: number } | { k: 'arc'; r: number; a: number } | { k: 'line'; len: number; w: number };
 export interface Foe { id: string; hp: number; speed: number; r: number; dmg: number; range: number; wind: number; rec: number; cd: number; poise: number; xp: number; cost: number; shape?: Shape; lunge?: number; keep?: number; from: number }
 export const FOES: Record<string, Foe> = {
@@ -89,7 +102,7 @@ export const FOES: Record<string, Foe> = {
   archer: { id: 'archer', hp: 24, speed: 42, r: 7, dmg: 11, range: 210, wind: .75, rec: .5, cd: 2.1, poise: 1, xp: 1.6, cost: 1.6, from: 65, keep: 140 },
   priest: { id: 'priest', hp: 58, speed: 32, r: 8, dmg: 15, range: 240, wind: .7, rec: .8, cd: 2.9, poise: 2, xp: 4, cost: 4, from: 125, keep: 165 },
   brute: { id: 'brute', hp: 210, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 6, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
-  boss: { id: 'boss', hp: 26000, speed: 36, r: 20, dmg: 21, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
+  boss: { id: 'boss', hp: 38000, speed: 36, r: 20, dmg: 21, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
 /** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
 export const TOLLS: { name: string; text: string }[] = [

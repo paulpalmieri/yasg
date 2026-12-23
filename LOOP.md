@@ -4,6 +4,8 @@
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - 50 blessings, up to four relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
+- **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
+- **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
@@ -11,7 +13,7 @@
 The bar: "always have a really high bar". Inspired by Vampire Survivors and Death Must Die, with a super high amount of polish. Art and effects are refined on every pass, not once.
 1. ~~**Sword and kill feel.**~~ First version done in pass 12 ("it's really all about the feeling of destroying monster"). Keep refining it.
 2. ~~**Calmer HUD.**~~ Done in pass 13. Waiting on how it feels to the user.
-3. **Modifiers.** Area of effect that applies to most things, move speed, and other standard ones.
+3. ~~**Modifiers.**~~ Done in pass 14 (area, damage, attack speed, move speed, recovery, duration, health, experience).
 4. **End screen.** Clean, recaps the whole run.
 5. **Meta progression, early form.** Basic boosts and a talent tree.
 6. **Randomised items.**
@@ -64,21 +66,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Boss music still uses synthesised strings. If the user likes the recorded instruments, rebuild it too.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
 - Cleave is thin when facing straight up or down.
-- Saint Cinder's boss fight is a little short (38 s).
+- Saint Cinder's boss fight is still a little short (38 s).
+- Random picks are only just 25 points below the expert. If builds matter less, look at what virtues give first.
+- Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 11 (`worth.ts`, 48 runs each, so retest before acting): Wildfire and Immolation (-15), Conductor (-9), Blood Price (-8), Twin Judgement (-7). Saint Cinder's extras are the thinnest set. Strongest: Final Verdict (+28), Red Communion (+21), Ossuary (+20).
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 11: blessings worth taking, and a fair boss fight for every god**
-- Measured first (3,120 runs): most Judge extras and Stillness made the player *worse*, Absolute Zero was a legendary worth nothing, and the boss took 35 to 91 s depending on the god.
-- Causes were rules, not numbers. Static Charge boosted the first strike after a dash, but a dash resets the combo, so it always boosted the weakest one. Execution raised critical damage for players who crit 5% of the time. Bleed did a flat 50 to a 24,000-health boss.
-- Reworked: Static Charge makes the strike after a dash the slam. Thunderstep blasts at both ends. Twin Judgement is real lightning. Execution always crits foes under 20% health. Stillness freezes everyone around a perfect dash. Absolute Zero passes the freeze on when a frozen foe dies. Bleed bursts add 0.8% of the foe's health. Leech and Vitality heal less, Ossuary raises one spirit fewer.
-- Lightning loses more per jump and wastes more on a lone target. The Abbot has 26,000 health and hits for 21 (was 24,000 and 17), because better blessings made everything easier.
-- Bots dash into the fight when their build pays for dashing.
-- Result (120 runs each): novice 0%, average 23%, expert 78%, random picks 25%, no dash 0%. Gods 56 / 75 / 64 / 78 / 57% (Cinder, Judge, Rime, Martyr, Sexton), 22 points apart. Boss fight 38 / 40 / 63 / 57 / 55 s. Tolls 1/2/3/5/9 at 75/67/53/28/4%.
-- On small windows the card icon covered the first letters of the text. It now sits in the empty top corner.
-- Housekeeping: one branch (`main`), history split out, the two retired heroes removed from the sprite code (all 2,018 frames redrawn identical).
 
 **Pass 12: foes break, and fire is fire**
 - Before: every foe sagged into the same heap on the spot, and the dash fire was three dim red discs that looked like an enemy warning.
@@ -100,3 +94,14 @@ Each one is its own pass, finished and polished before the next starts.
 - `sim.sheet()` is the list of numbers. Pass 14 (modifiers) should add to it.
 - The display letters gained numerals (`type.ts`), which the end screen can use.
 - No rules changed: the same 612 seeded bot runs gave identical results.
+
+**Pass 14: virtues and shrines**
+- Before: only sword swings had a size, and it was drawn the same whatever the number said. Blasts from 34 to 100 across all used one picture. Nothing in a run gave you a reason to go somewhere.
+- Size now reaches every swing, blast, flame, lightning jump, spirit, Judgement and Wrath. Duration reaches burning, frost, ground fire, spirits, wards, Vigil and Wrath. Sweeps are painted at four sizes and blasts at two to four, so nothing is stretched.
+- Won in the world, not on another card screen: two shrines with the virtue in the niche, six candles that light as you hold the ground, a marker at the edge of the screen when a shrine or a dropped relic is out of view.
+- Bleed bursts had no picture at all. They do now.
+- Pause and end screens: a row of virtues with pips for rank, and three new numbers (damage, duration, recovery).
+- Virtues made everyone stronger, random pickers most of all (20% to 57% wins), so: foes gain health faster, late blows hurt more, the Abbot has 38,000 health (was 26,000), Devotion gives 18% per blessing (was 16%), spirits hit for 13 (was 12).
+- Result (100 runs each): novice 0%, average 23%, expert 75%, random picks 50%, no dash 0%. Gods (90 runs) 68 / 89 / 71 / 87 / 79%, 21 points apart. Boss fight 38 to 66 s. Tolls 1/2/3/5/9 at 78/77/65/38/8%.
+- Two ranks of any virtue help an expert at toll 5 (`worth.ts 200 3300 virtues`): Reach most (+18 points of wins), Swiftness and Endurance least (+6, +7). Bots do not use speed well, so do not raise Swiftness on that alone.
+- The sprite sheet is full: 4096x4096. The baker now packs tightly, but the next big set of pictures needs a second sheet or something removed.

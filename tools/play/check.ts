@@ -1,5 +1,5 @@
 // Rule checks that must always hold. usage: node tools/play/check.ts   (exits 1 on failure)
-import { Sim, BOSS_AT, type Input } from '../../src/sim/sim.ts';
+import { Sim, BOSS_AT, HUSH, SHRINE, type Input } from '../../src/sim/sim.ts'; import { VIRTUES } from '../../src/sim/data.ts';
 const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, cast: false, dash: false, wrath: false }; const bad: string[] = []; let n = 0; const ok = (c: boolean, s: string) => { n++; if (!c) bad.push(s); };
 const settle = (S: Sim, t: number) => { for (let i = 0; i < t * 60; i++) { while (S.state === 'level' || S.state === 'relic') S.choose(0); S.p.hp = S.p.max; S.p.inv = 1; S.step(1 / 60, none); } };
 for (let tier = 0; tier <= 9; tier++) { // the Abbot must reach every phase, and his ward must break, at every toll
@@ -11,4 +11,11 @@ for (let tier = 0; tier <= 9; tier++) { // the Abbot must reach every phase, and
 for (let i = 0; i < 400; i++) { const S = new Sim(i + 1, i % 10); S.quiet = true; settle(S, .05); S.t = BOSS_AT + i * .000137; settle(S, 2.4); const b = S.boss!; S.hurtFoe(b, 1e7, 'strike'); settle(S, .1); ok(b.gate, `uneven clock ${i}: the Abbot stuck at ${(b.hp / b.max * 100).toFixed(2)}%`); }
 // a run opens in play with a moment of calm; the first level is a choice between three patrons' strikes
 for (let i = 0; i < 40; i++) { const S = new Sim(900 + i); S.quiet = true; ok(S.state === 'play' && !S.offers.length && !S.build.size, `run ${i}: starts with a choice`); for (let k = 0; k < 80; k++) { S.step(1 / 60, none); } ok(!S.en.length, `run ${i}: a foe in the first 1.3 s`); S.pend = 1; for (let k = 0; k < 90 && S.state === 'play'; k++) { S.p.hp = S.p.max; S.step(1 / 60, none); } ok(S.state === 'level' && S.offers.length === 3 && S.offers.every(o => o.boon?.slot === 'strike') && new Set(S.offers.map(o => o.boon!.p)).size === 3, `run ${i}: first choice is ${S.offers.map(o => `${o.boon?.id}/${o.boon?.slot}`)}`); }
+// shrines: two rise with different virtues, one can be won by standing at it, the other goes, and none is left for the Abbot
+for (let i = 0; i < 60; i++) {
+  const S = new Sim(300 + i); S.quiet = true; S.p.xp = -1e9; S.t = SHRINE.at[i % 4] - .05; settle(S, 1.2); const [a, b] = S.shrines; ok(S.shrines.length === 2 && a.v !== b.v, `shrines ${i}: not a pair of two virtues`); if (!b) continue; ok(Math.hypot(a.x - b.x, a.z - b.z) > SHRINE.r * 2, `shrines ${i}: their circles overlap`); ok(!S.virtues.size && !a.k && !b.k, `shrines ${i}: won without standing at one`);
+  const was = [S.p.max, S.area(), S.last(), S.pace(), S.atkSpeed(), S.castCd, S.dashCd]; for (let k = 0; k < SHRINE.hold * 60 + 30 && !a.lit; k++) { S.p.x = a.x + 20; S.p.z = a.z; S.p.hp = S.p.max; S.p.inv = 1; S.step(1 / 60, none); } ok(a.lit && S.virtues.get(a.v) === 1 && S.virtues.size === 1 && b.out >= 0, `shrines ${i}: standing at one did not win it and only it`); const now = [S.p.max, S.area(), S.last(), S.pace(), S.atkSpeed(), S.castCd, S.dashCd], moved = now.some((v, k) => v !== was[k]); ok(moved || a.v === 'v_might' || a.v === 'v_call', `shrines ${i}: ${a.v} changed nothing`);
+  S.t = BOSS_AT - HUSH; settle(S, HUSH + 1); ok(!S.shrines.length && !!S.boss, `shrines ${i}: one is still standing when the Abbot comes`);
+}
+for (const v of VIRTUES) { const S = new Sim(5); S.quiet = true; for (const q of VIRTUES) if (q !== v) for (let k = 0; k < SHRINE.max; k++) S.gain(q.id); const pool = VIRTUES.filter(q => (S.virtues.get(q.id) ?? 0) < SHRINE.max); ok(pool.length === 1, 'virtues: ranks are not counted'); }
 console.log(bad.length ? bad.join('\n') : `${n} checks passed`); process.exit(bad.length ? 1 : 0);
