@@ -2,10 +2,10 @@
 
 A hard survivors-style action game for the browser. TypeScript, Vite, a custom WebGL2 renderer, no game engine. Everything is made from scratch by code in this repository.
 
-Read `LOOP.md` (targets, log of every pass, what is next) before changing the game, and `SOUND.md` before touching sound.
+Read `LOOP.md` before changing the game (what the game is now, what the user wants next, how a pass runs, targets), and `SOUND.md` before touching sound. `HISTORY.md` is old and describes heroes and screens that are gone.
 
 ## Never
-- **Never push to `main` unless the user asks for it in this conversation.** `main` deploys straight to the site their friends play. Work on a branch.
+- **Never push anything unfinished.** There is one branch, `main`, and every push goes live for the user and their friends. The user wants each finished pass pushed: `npm run check` and `npm run build` must pass, and you must have looked at the game. No other branches, no force pushes.
 - Never commit keys, tokens or personal details. This repository is public.
 - No splash art or painted scenes. The menu is the empty map with burning torches, the name, Play and Options.
 - No hover sounds and no extra chimes. Only the Abbot has a bell. Base music is always audible; the one silence is the six seconds before the Abbot.
@@ -39,5 +39,5 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 ## In a cloud session
 - `tools/cloud/setup.sh` has already installed packages and ffmpeg. Its line at the start says if something is missing.
 - There is no Browser pane. Use `tools/play/shot.ts` and open the picture. Chrome draws in software there, so never judge frame rate from it.
-- The machine is temporary: commit and push your own branch, never `main`, or the work is lost.
-- One session at a time on the same files. If `slice-1-ashen-reliquary` has moved on, start from it.
+- The machine is temporary: push finished work to `main`, or it is lost. Pull first.
+- One session at a time on the same files. Ask the user whether the loop on their computer is running before starting game work.

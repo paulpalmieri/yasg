@@ -11,4 +11,4 @@ export const heroAnims: Record<string, { n: number; fps: number; pose: (t: numbe
 };
 void gait; void TAU;
 const mats = styleA.mats, R = (a: string[]) => ({ ramp: a });
-export const heroBuild = (v: number) => (p: any) => heroA(p, v);
+export const heroBuild = (p: any) => heroA(p);

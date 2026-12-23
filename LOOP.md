@@ -1,15 +1,39 @@
-# Improvement loop: Slice 1, Ashen Reliquary
+# Improvement loop: Ashen Reliquary
 
-Every pass: read the scorecard, take the weakest item, change it, playtest it, commit, log it here.
+## The game now
+- **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
+- **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
+- 50 blessings, up to four relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
+- **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
+
+## What the user wants next (their notes, in order)
+The bar: "always have a really high bar". Inspired by Vampire Survivors and Death Must Die, with a super high amount of polish. Art and effects are refined on every pass, not once.
+1. **Sword and kill feel.** "Most important feeling is about swinging the sword, it's already great but really it's all about the feeling of destroying monster." Includes the fire left behind by a dash, which is "a little weak", and effects in general.
+2. **Calmer HUD.** "The main icons feel too much. We want ornaments but that have a purpose. The UI should feel intentional." Powers taken move behind the pause screen, main skills sit on top of the health bar.
+3. **Modifiers.** Area of effect that applies to most things, move speed, and other standard ones.
+4. **End screen.** Clean, recaps the whole run.
+5. **Meta progression, early form.** Basic boosts and a talent tree.
+6. **Randomised items.**
+
+Each one is its own pass, finished and polished before the next starts.
+
+## How a pass runs
+1. Pull `main`. Read this file, the last log entries and `git log --oneline -8`. A number measured before the rules last changed is a hint, not a fact: measure it again.
+2. Take the top item above, unless something is broken: bugs first.
+3. Before building, look at it in the running game, at speed and frame by frame, and write down what great would look like in a few lines that can be checked.
+4. Build it, look again, name what is still weak, and do at least one more round. First versions are not shipped.
+5. `npm run check` always. `npm run playtest` when rules changed. Pictures of every screen touched, wide and at 960x600. `dbg.grain().dots` under 1%.
+6. Log it here in ten lines or fewer. Keep the last three passes, move older ones to `HISTORY.md`. Update "The game now" when it changes, and delete what is no longer true.
+7. Commit, `npm run build`, push to `main`, check that Vercel succeeded. Never push half a pass.
 
 ## Rules
 - Active first. The player aims, attacks, dodges. Nothing important happens on autopilot.
 - Hard but fair. Every hit on the player was telegraphed and avoidable.
 - Builds must change how you play, not only the numbers.
-- Art is made from scratch, at one pixel scale, and stays inside the Ashen Reliquary ramps.
-- Directions 2 and 3 stay playable in `styles.html` and tagged in git. Never delete them.
-- Art direction belongs to the user. Offer options at checkpoints instead of deciding big look changes alone.
-- Measurement scripts finish within about a minute. Commit locally on the slice branch. Push only when the user asks: `main` on GitHub is what friends play.
+- Art is made from scratch, at one pixel scale, inside the Ashen Reliquary ramps. Clean shapes, deliberate edges, flat colour. Dithering only where it is placed on purpose.
+- The three early art directions stay playable in `styles.html`.
+- Offer the user options before a big change to the look of the hero, foes or world. God portraits are parked until they bring them up.
+- Menus stay simple and use the map. No splash art.
 
 ## Targets (bot playtests: `npm run playtest`)
 | Measure | Target |
@@ -25,82 +49,24 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 | Expert boss fight length | 40-75 s |
 | Expert hands, random picks | at least 25 points below expert |
 
+## Lessons
+- Bots run on an even clock and browsers do not. Anything that depends on exact numbers needs an uneven-clock check (the Abbot once jammed at 66% health for good).
+- A bot only shows what it knows how to use. Before calling a blessing weak, check that the bot plays the way the blessing asks.
+- With 48 runs a win rate is only good to about 7 points. Retest outliers with 100 or more, on new seeds, before acting.
+- When numbers stop mattering, look for a rule. Test one change at a time in throwaway copies.
+- A stronger set of blessings makes the whole game easier. Rebalance the Abbot at the end of the pass, not blessing by blessing.
+- Never judge frame rate from the hidden browser pane or from `shot.ts`. Time the GPU.
+- Sound is measured, never heard. Offline renders miss screens they do not visit.
+
+## Next, smaller things
+- Boss music still uses synthesised strings. If the user likes the recorded instruments, rebuild it too.
+- Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
+- Cleave is thin when facing straight up or down.
+- Saint Cinder's boss fight is a little short (38 s).
+- Weakest blessings after pass 11 (`worth.ts`, 48 runs each, so retest before acting): Wildfire and Immolation (-15), Conductor (-9), Blood Price (-8), Twin Judgement (-7). Saint Cinder's extras are the thinnest set. Strongest: Final Verdict (+28), Red Communion (+21), Ossuary (+20).
+- Waiting on the user: mood, and how the new music and cards feel.
+
 ## Log
-
-**Pass 1: rules and difficulty** (headless sim, 5 bot skill levels, 312 runs in about 14 s)
-- Start: expert won 96%, boss died in 11 s, wraiths dealt 60-90% of all damage, skeletons dealt almost none.
-- Slower wraith tell that stops tracking earlier, tougher and faster skeletons, more simultaneous attackers, steeper scaling, 24,000 HP boss.
-- Builds were cosmetic: random picks won 93% against 97% for good picks. Added a chosen first blessing, one patron per card, Devotion, and stronger effects.
-- Grave played itself (28% active damage). Spirits now hunt the foe you last struck.
-
-**Pass 2: the boss and builds that decide runs** (60 runs per row)
-- First browser playthrough: a Saint Cinder build killed the Abbot in 9 s. The scorecard had never measured fight length, so it was added.
-- The Abbot now kneels behind a ward at 66% and 33%. Bell-bearers at the arena edge hold the ward; killing them staggers him. Bursts can no longer skip a phase. Bearers drop a flask.
-- Spirits only fight for 1.5 s after the player lands a strike. They now count as active damage (this is partly a change of definition, not only of play).
-- Lightning with no second target strikes the same foe again. Fever up; Bone Ward and Bone Choir down; Oath of Ash starts at 80 health; enemy damage ramps from 170 s.
-- Result: expert 70%, random picks 27%, average 10%, novice 0%, no dash 0%. Patrons 68-73%. Oaths: Vigil 75%, Ash 60%. Boss fight 45 s.
-- Still short: average wins 10% (target 12), Saint Cinder active damage 51% (target 55).
-- Fixed: drawing crashed whenever a soul or spirit was west of the start point.
-- Opening 18 seconds eased: a new player died in 7 s while still reading the controls hint. Average wins now 12-18%.
-
-**Pass 3: art direction and readability** (Checkpoint 2)
-- Three moods for the same slice, switched with M: Candlelit, Blood Moon (light of direction 2), Witchlight (light of direction 3).
-- Three fully animated Abbots: Mitre, Antlers, Candle Crown. Chosen from the title screen, used in the fight.
-- Slice has its own ground with quiet litter, so souls and flasks stand out. Characters are brighter than the stone.
-- The boss was a white silhouette for most of the fight because every hit flashed him. Flash is now rate-limited (17% of frames).
-- HUD hides behind menus. Afterimages draw behind the hero. Bots no longer save progress.
-- Measured: 120 fps with 13 foes, 0.4 ms of script per frame. Production build works.
-
-**Pass 4: the unkillable Abbot, Saint Cinder, and real tolls**
-- **Serious bug, introduced in pass 2 and present in checkpoint 2:** the Abbot's health stopped exactly at 66% but the next phase needed it to be *below* 66%. With uneven browser timing about 75% of toll 0 fights would have jammed there for good. Bots never saw it because their clock is perfectly even. Both rules now use one number (`gateHp`).
-- Added `npm run check`: every phase, ward and win at every toll, plus 400 fights with uneven clocks. The old rules fail it 263 times. The playtest table also flags jammed fights.
-- Kindling reworked: striking a Burning foe flares it. Saint Cinder's active damage 48% to 58% (first time over target).
-- Tolls were only bigger numbers. Each of the nine now adds a named rule, and the first relic comes early from toll 1 on. Expert wins (90 runs each): toll 1 69%, 2 67%, 3 58%, 5 26%, 9 3%.
-- Skill (120 runs each): expert 66%, random picks 33%, average 13%, novice 2%.
-- Saint Cinder, The Judge and Sister Rime have shaded crowns instead of flat ones.
-
-**Pass 5: art that looks drawn** (user feedback: too much dithering, art does not look intentional. Their examples: god portraits, the start of Wrath, enemy attack warnings)
-- Cause: every see-through thing was faked by deleting pixels in a dot grid, and portraits were tiny 3D renders. Dots covered 64% of the screen on the frame Wrath begins and about 7% of a normal fight.
-- Renderer now blends for real. Light bands end where the painting changes (stones, cracks, folds) instead of in dots. The three original art directions keep the old look on purpose.
-- Gods redrawn by hand as flat shapes at 142x100 with their own halo and a looping animation (`tools/bake/cel.ts` is the painter, `tools/bake/slice/gods.ts` the paintings). Relics get an altar in the same set.
-- Attack warnings: solid rim, ink line, flat fill, a line that shows how far the blow has charged, arrowheads on charges.
-- Wrath: ink impact frame, wings of light, then a ring of blades that spreads to its true reach. A halo stays while it lasts. All of it takes the colours of the patron who blessed Wrath.
-- Blasts are a hard star that snaps into shards, with no noise.
-- Measured: dots 0.1% on the Wrath frame, 0.1% on cards, 0.3-0.4% in fights. 4.4 ms per frame at 1280x720 on a 2x screen.
-
-**Pass 6: sound rebuilt around tension** (user feedback: effects feel AI generated, too many chimes, no hover sound, music must create real tension. Direction and rules in `SOUND.md`)
-- Cause: every effect was one prompt for a finished "epic" sound, in one take, with its own fake room. A chime detector found ringing in the old soul pickup, level-up, menu confirm and even the sword hit. Souls chimed 82 times a minute. The bell was used for six things.
-- ElevenLabs now supplies only plain raw foley (22 short recordings: bones, canvas, chain, rope, gravel). `tools/audio/foley.ts` cuts them into takes and layers them with modelled weight: 55 sounds, 173 takes, one shared crypt reverb.
-- The bell belongs to the Abbot. He tolls nine times during the run, closer each time.
-- Music is ten layers on one harmony. A director reads the danger (foes near, blows charging, health, time) and fades layers. Heartbeat near death, a monks' procession from about 3:45, silence, then him.
-- Pacing changed with it: deeper lulls between waves, 3.5 s of calm after an elite falls, and six seconds before the Abbot every foe drops dead and nothing rises.
-- Hover sound removed. Cooldown-ready sparkle removed.
-- New tools: `npm run tension` (music against danger, no audio), `dbg.ship()` renders a whole bot run offline, `tools/play/listen.ts` reports on it.
-- Measured on an expert run: warnings heard over the mix 100% of 570, no clipping, fight -19 dB, silence before the Abbot -32 dB, chimes 0. Quiet to loud range 8-9 dB (target 10, still short).
-- Balance after the pacing change: patrons 68-70% (160 runs each), expert 77%, random picks 20%, average 8% (60 runs, target 12-35, short), novice 0%.
-
-**Pass 7: hand-drawn icons** (user feedback: skill icons feel bad, wants carefully handcrafted ones)
-- Cause: 26 tiny 3D renders were recoloured and shared by 67 powers. Every attack blessing had the same sword.
-- 71 new 24x24 tiles in `tools/bake/slice/icons.ts`, one for every blessing, relic, oath and starting move, each showing what it does. Sheet: `node tools/bake/iconsheet.ts`.
-- Ability bar, cards, build strip and pause list resized so tiles are never cropped or scaled.
-- Upgraded blessings that count foes or spirits no longer offer half a foe.
-- 150 runs each: novice 0%, average 13%, expert 73%, random picks 23%, no dash 0%. Dots on screen 0.1% on cards, 0.3% in fights.
-
-**Pass 8: a title screen for friends, and a Wrath you can feel** (user requests)
-- Title: the empty map with five burning torches, the name, Play, and a small Options. A painted splash scene was tried and rejected by the user. **Keep menus simple and use the map; no splash art.**
-- Options hold sound, music, screen shake, full screen, light, the Abbot and the early art directions. Also reachable from the pause menu. The M key is gone.
-- Fire wipes the screen when you press Play, start, retry or quit. It is one shader step in `gl.ts` (`uBurn`).
-- First visit: loading bar, 18.5 MB in all, clear message on phones. Slice textures ship as lossless WebP.
-- Wrath rebuilt alone; the other 172 takes are bit for bit the same. The old one was -28 dB on laptop speakers and over in half a second. Now a thunder crack, then a choir, monks and organ tuned to D major that build for a second and lock with a second blow. In a fight it lands 9 dB over what is around it and holds for two seconds.
-
-**Pass 9: music you always hear** (user request)
-- The title and end-of-run music had been silent since pass 6: nothing ever turned that layer up. Offline renders only covered the run and the boss, so it was missed. `tools/play/music.ts` now runs the real mixer in `npm run check`; it fails on the old version.
-- The run's bottom layer was a drone that laptop speakers barely carry (-34 dB above 200 Hz). It is now a tune: low cello, soft strings holding the chord, violas answering. With no foes, music is about 10 dB louder on laptop speakers than before.
-- Danger adds to it sooner: full pulse at heat .26 (was .36), drums from .24 (was .40), strings and brass from .52 (was .62). From calm to near death the music still rises 9 dB.
-- Opening boss layer has an upper voice, so it carries on small speakers. Default music volume 60% (was 50%).
-- Menus take input as soon as the fire uncovers them; before, quick key presses were lost.
-- Cost: quiet to loud range over a run is 8 dB (target 10). Warnings still heard 97% of the time.
-- Never judge frame rate from the hidden browser pane. Any page that draws is held to about 33 fps there, then drops to 2-3: a page with one colour-changing box does the same. An empty page shows 120, which proves nothing. Time the GPU instead (oath screen: 3.4 ms a frame at 2048x1536, no long tasks).
 
 **Pass 10: one hero, carved cards, recorded instruments** (user feedback)
 - One hero (the Blade) and one Abbot (the Mitre). The other oaths and looks are gone from rules, menus and art; they are in git at `482e5a0`. Play goes straight into the run.
@@ -112,20 +78,12 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Balance after all of it (100 runs each, same seeds as the tuning; a 160-run set agreed): average 15%, expert 77%, random picks 35%, patrons 61-81%, tolls 1/2/3/5/9 at 70/60/53/32/4%. Without a starting power average fell to 7%. Kinder needs per level and a gentler crowd ramp brought experts back but not average, who lose the boss fight itself, so the Abbot hits for 17 instead of 22. Healing before the boss was tried and changed nothing.
 - Boss fight by patron is still uneven (35-91 s).
 
-## Art rules (from the user)
-- Clean shapes, deliberate edges, flat areas of colour. Dithering is allowed only where it is placed on purpose, never as a stand-in for transparency.
-- Every new screen or effect: `dbg.grain().dots` stays under 1%.
-- Offer the user options at checkpoints before changing the look of heroes, foes or the world.
-
-## Rules for the loop itself
-- Run `npm run check` before every commit.
-- Bots run on an even clock. Anything that depends on exact numbers also needs an uneven-clock check.
-
-## Next
-- Art: God portraits are parked by the user (three directions were offered). Cards on narrow windows use the simple layout.
-- Music: the boss layers still use synthesised strings. If the user likes the recorded instruments, rebuild those too.
-- Waiting on the user: mood, and how the new music and cards feel.
-- Boss fight length still depends too much on the patron (The Judge 35 s, The Red Martyr 91 s, target 40-75).
-- Blessing worth (`node tools/play/worth.ts`, one screening pass before pass 10, retest first): Martyr blessings are worth the most (Penance, Leech, Open Wounds), legendaries and most Judge and Cinder extras add little or nothing.
-- Sound: only the user can judge how it feels. Ask about music, bell and hits. Quiet to loud range is 7 dB (one rendered run, pass 10) against a target of 10, partly the price of music that never stops. Get it back from effects, not by lowering the base music.
-- Cleave is thin when facing straight up or down.
+**Pass 11: blessings worth taking, and a fair boss fight for every god**
+- Measured first (3,120 runs): most Judge extras and Stillness made the player *worse*, Absolute Zero was a legendary worth nothing, and the boss took 35 to 91 s depending on the god.
+- Causes were rules, not numbers. Static Charge boosted the first strike after a dash, but a dash resets the combo, so it always boosted the weakest one. Execution raised critical damage for players who crit 5% of the time. Bleed did a flat 50 to a 24,000-health boss.
+- Reworked: Static Charge makes the strike after a dash the slam. Thunderstep blasts at both ends. Twin Judgement is real lightning. Execution always crits foes under 20% health. Stillness freezes everyone around a perfect dash. Absolute Zero passes the freeze on when a frozen foe dies. Bleed bursts add 0.8% of the foe's health. Leech and Vitality heal less, Ossuary raises one spirit fewer.
+- Lightning loses more per jump and wastes more on a lone target. The Abbot has 26,000 health and hits for 21 (was 24,000 and 17), because better blessings made everything easier.
+- Bots dash into the fight when their build pays for dashing.
+- Result (120 runs each): novice 0%, average 23%, expert 78%, random picks 25%, no dash 0%. Gods 56 / 75 / 64 / 78 / 57% (Cinder, Judge, Rime, Martyr, Sexton), 22 points apart. Boss fight 38 / 40 / 63 / 57 / 55 s. Tolls 1/2/3/5/9 at 75/67/53/28/4%.
+- On small windows the card icon covered the first letters of the text. It now sits in the empty top corner.
+- Housekeeping: one branch (`main`), history split out, the two retired heroes removed from the sprite code (all 2,018 frames redrawn identical).

@@ -41,20 +41,7 @@ export function sword(m: Model, grip: V3, dir: V3, up: V3, L: number, W: number,
 }
 const moved2 = (f: ReturnType<typeof frame>, p: V3) => ({ ...f, o: at(f, p) });
 
-/** Oath of the Vigil: crested great helm with a lit visor. */
-function helm(m: Model, H: ReturnType<typeof frame>) {
-  m.loft('steel', H, [{ y: -2.6, rx: 3.9, rz: 4.1, z: .4 }, { y: 1, rx: 4.5, rz: 4.9, z: .5 }, { y: 5, rx: 4.7, rz: 5.0, z: .3 }, { y: 8.4, rx: 4.2, rz: 4.4 }, { y: 10.2, rx: 2.4, rz: 2.6 }], { group: 41, frag: (u, w) => (Math.abs(w - .62) < .03 ? { tone: -.3 } : Math.abs(u - .25) < .02 ? { tone: .2 } : undefined) });
-  m.loft('gold', H, [{ y: 5.6, rx: 4.85, rz: 5.15, z: .3 }, { y: 6.6, rx: 4.8, rz: 5.05, z: .3 }], { group: 43, cap: false });
-  m.grid('cape', 4, 12, (u, w) => { const a = lerp(1.15, -1.75, w), R = 6.2 + 3.4 * Math.sin(w * Math.PI) * u; return at(H, [(u - .5) * .4, 4.2 + Math.cos(a) * R, .2 + Math.sin(a) * R - w * w * 3.5]); }, { group: 44, frag: (u, w) => ({ tone: Math.sin(w * 46) * .12 + u * .1 }) });
-  for (const s of [-1, 1]) m.plate('gold', rot(moved2(H, [s * 4.9, 5.4, -.6]), .1, s * 1.35, s * .12), [[0, -1], [-3, 1], [-6.6, 5.4], [-4, 4.6], [-4.6, 7.6], [-2, 5.6], [-.6, 7], [1, 2]], .5, { group: 45 + (s > 0 ? 1 : 0) });
-  for (const x of [-2, -1, 1, 2]) m.mark(at(H, [x * .95, 3.6, 5.2]), Math.abs(x) === 1 ? '#e8fbff' : '#7fc4f0', 1, undefined, 3);
-}
-/** Oath of Ash: a hot iron halo of spikes. */
-function halo(m: Model, H: ReturnType<typeof frame>) {
-  const F = rot(moved2(H, [0, 6.4, -4.2]), -.12); m.grid('iron', 28, 5, (u, w) => { const a = u * TAU, q = w * TAU, R = 8.6 + Math.cos(q) * .75; return at(F, [Math.cos(a) * R, Math.sin(a) * R, Math.sin(q) * .75]); }, { group: 46, wrap: true });
-  for (let i = 0; i < 9; i++) { const a = (i / 8 - .06) * Math.PI * 1.12 - .02, c = Math.cos(a), s = Math.sin(a), L = i % 2 ? 11.6 : 13.6; m.limb('iron', at(F, [c * 8.6, s * 8.6, 0]), at(F, [c * L, s * L, 0]), .75, .3, { group: 46 }); m.mark(at(F, [c * L, s * L, .4]), i % 2 ? '#f0762a' : '#ffc35c', 1, undefined, 3); }
-}
-export function heroA(p: Pose, v = 0): Model {
+export function heroA(p: Pose): Model {
   const m = new Model(), d = HD, J = solve(d, p); const { pelvis: P, chest: C, head: H } = J;
   // legs
   for (const i of [0, 1]) {
@@ -76,7 +63,7 @@ export function heroA(p: Pose, v = 0): Model {
     const s = i ? -1 : 1; m.limb('mail', J.sh[i], J.el[i], 2.5, 2.1, { group: 30 + i }); m.limb('steel', mix(J.el[i], J.ha[i], .12), J.ha[i], 2.35, 1.75, { group: 32 + i, mid: 1.1 }); m.ball('steel', frame(J.ha[i]), 2.0, { group: 34 + i });
     const pf = rot(moved2(C, [s * (d.shoulder + .6), d.spine * .6 + 1, 0]), 0, 0, -s * .42); m.ball('steel', pf, [4.5, 3.7, 4.5], { group: 36 + i, frag: (_, w) => (w > .27 && w < .33 ? { tone: -.28 } : w < .12 ? { tone: .06 } : undefined) }); m.loft('gold', pf, [{ y: -1.7, rx: 4.5, rz: 4.5 }, { y: -.7, rx: 4.75, rz: 4.75 }], { group: 36 + i, cap: false });
   }
-  if (v === 1) helm(m, H); else {
+  {
   m.ball('hood', moved2(H, [0, 4.6, -.9]), [4.1, 4.9, 3.6], { group: 41 });
   // hood: outer shell with an opening, black interior, burning eyes
   m.ball('void', moved2(H, [0, 3.6, .6]), [3.7, 4.4, 3.9], { group: 40 });
@@ -88,7 +75,6 @@ export function heroA(p: Pose, v = 0): Model {
   m.grid('hood', 10, 4, (u, w) => { const s = u * 2 - 1, a = s * 1.3; return at(H, [Math.sin(a) * lerp(4.2, 3.7, w), 3.4 + Math.cos(a) * lerp(5.6, 4.6, w), 3.0 + w * 1.7 - s * s * 1.2]); }, { group: 41, frag: () => ({ tone: .08 }) });
   for (const s of [-1, 1]) m.mark(at(H, [s * 1.6, 4.0, 4.4]), '#ffd27a', 1, undefined, 3);
   }
-  if (v === 2) halo(m, H);
   // mantle over the shoulders
   m.loft('cape', C, [{ y: 14.4, rx: 3.6, rz: 3.4 }, { y: 12.8, rx: 6.2, rz: 5.2 }, { y: 9.2, rx: 8.6, rz: 6.4, z: -.3 }], { group: 42, cap: false, shape: (th, t) => 1 + .06 * t * Math.sin(th * 9) });
   m.ball('gold', moved2(C, [0, 10.2, 5.8]), 1.2, { group: 43 });

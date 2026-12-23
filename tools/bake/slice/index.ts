@@ -4,7 +4,7 @@ import { heroAnims, heroBuild } from './hero.ts'; import { skelAnims, archerAnim
 const S = 'tools/bake/', st = S + 'styleA.ts';
 import { items } from './items.ts';
 export const slice: Record<string, Char & { src: string[] }> = {
-  S_blade: { style: SA, build: heroBuild(0), anims: heroAnims, size: 144, src: [st, S + 'slice/hero.ts'] },
+  S_blade: { style: SA, build: heroBuild, anims: heroAnims, size: 144, src: [st, S + 'slice/hero.ts'] },
   S_skel: { style: SA, build: p => skeletonA(p), anims: skelAnims, src: [st, S + 'slice/bones.ts'] },
   S_archer: { style: SA, build: archerBuild, anims: archerAnims, src: [st, S + 'slice/bones.ts'] },
   S_priest: { style: SA, build: priest, anims: priestAnims, src: [st, S + 'slice/foes.ts'] },
