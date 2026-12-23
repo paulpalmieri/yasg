@@ -37,10 +37,15 @@ export class Hud {
 if (S.boss && S.boss.dead < 0) {
         // It comes down while he gets off his knees, and is full when he stands.
         const b = S.boss, up = b.st === 'rise' ? Math.max(0, Math.min(1, (b.t - COME.open - .35) / (b.T - COME.open - .45))) : 1, dy = -Math.round(44 * Math.pow(1 - Math.min(1, up * 4), 2)), k = b.hp / b.max * up, wide = W >= 330, w = wide ? 294 : W - 60, x = (W - w) >> 1;
-        if (up > 0) { if (b.gate || !v.banner) v.text(b.gate ? 'Warded by his bell-bearers' : 'The Hollow Abbot', W >> 1, 42, b.gate ? '#b8d6ff' : TXT, 1); if (wide) this.put('bar_boss', x - 5, 9 + dy); else this.frame(x, 21 + dy, w, 15, LINE, LT); this.bar(x + 3, 24 + dy, w - 6, 9, k, b.gate ? ['#26356e', '#4a5fc0', '#b8d6ff'] : ['#4d2a14', '#bd842a', '#fff0ae'], up < 1 ? 0 : this.bossS); for (const g of ABBOT.gates) v.rect(x + 3 + Math.round((w - 6) * g), 24 + dy, 1, 9, INK); if (up === 1) { const pk = 1 - b.poise / (40 * ABBOT.grit[b.phase]); v.rect(x + 3, 32, Math.round((w - 6) * Math.max(0, pk)), 1, '#b8d6ff'); } }
+        if (up > 0) { if (b.gate || !v.banner) v.text(b.gate ? 'Warded by his bell-bearers' : 'The Hollow Abbot', W >> 1, b.gate || up < 1 ? 42 : 46, b.gate ? '#b8d6ff' : TXT, 1); if (wide) this.put('bar_boss', x - 5, 9 + dy); else this.frame(x, 21 + dy, w, 15, LINE, LT); this.bar(x + 3, 24 + dy, w - 6, 9, k, b.gate ? ['#26356e', '#4a5fc0', '#b8d6ff'] : ['#4d2a14', '#bd842a', '#fff0ae'], up < 1 ? 0 : this.bossS); for (const g of ABBOT.gates) v.rect(x + 3 + Math.round((w - 6) * g), 24 + dy, 1, 9, INK); if (up === 1 && !b.gate) this.balance(b.st === 'stag' ? 1 - b.t / b.T : 1 - b.poise / S.steady(b), b.st); }
       }
     if (v.banner) { const b = v.banner, a = Math.min(1, b.t * 3, (b.T - b.t) * 3), yy = Math.min(Math.round(H * b.y), H - 111); if (a > .3) { this.head(b.s, yy); if (b.sub) v.text(b.sub, W >> 1, yy + 34, TXT, 1); } }
     if (S.t < 14 && !S.boss) this.teach(S, keys); else if (this.tip > 0 && !v.banner) v.text('Esc shows the blessings you hold', W >> 1, Math.round(H * .7), '#fff0ae', 1);
+  }
+  /** How close the Abbot is to losing his balance. It fills from the middle, shines while he is out of breath, because blows count double then, and runs out while he is down. */
+  private balance(k: number, st: string) {
+    const { v, W } = this, h = 58, c = W >> 1, y = 38, n = Math.round(h * Math.max(0, Math.min(1, k))), col = st === 'stag' ? '#ffc35c' : st === 'rec' ? '#ffffff' : '#7f9cf0'; v.rect(c - h - 1, y - 1, h * 2 + 2, 4, INK); v.rect(c - h, y, h * 2, 2, '#20232f'); if (n) { v.rect(c - n, y, n * 2, 2, col); if (st !== 'stag') v.rect(c - n, y + 1, n * 2, 1, st === 'rec' ? '#b8d6ff' : '#4a5fc0'); else v.rect(c - n, y + 1, n * 2, 1, '#bd842a'); }
+    for (const d of [-1, 1]) { const X = c + d * (h + 2) - (d < 0 ? 1 : 0); v.rect(X, y - 1, 1, 4, '#bd842a'); v.rect(X + d, y, 1, 2, '#eabd4f'); }
   }
   /** The roll of the formation on the field: one stroke for each foe that still stands, a stub for each that fell. */
   private roll(S: Sim) {

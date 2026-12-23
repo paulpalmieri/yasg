@@ -1,4 +1,4 @@
-# History: passes 1 to 21
+# History: passes 1 to 22
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -199,3 +199,15 @@ How the game got here. Read it only to learn why something is the way it is.
 - Slam: for a fifth of a second the hero is drawn in front of the crowd with a dark outline, foes near him flash less, and damage numbers keep off his head.
 - The first bake was taller than 4096 pixels. Cast shadows were a quarter of the sheet, so they moved to a small one of their own: 4096x3136 now, a quarter smaller, with room for new foes.
 - No rules changed, so no playtest. 5563 checks, no crash in the crash test, dot patterns at 0.3 to 0.4%. Judged from still frames: only the user can say how the timing feels.
+
+**Pass 22: the last toll**
+- Measured first: the last part of the fight lasted 8 s in expert hands, only 5% of experts died in it, and it was the same random attacks as before with more of each. His death was a flash, then a slow fold in grey light.
+- Now more than half of his health is in the last part, and it is a fixed turn you can learn (see "The game now"). Experts spend 13 s in it instead of 8, and most who lose to him lose there (15 of 25 experts, 27 of 45 average players).
+- The fire burns for a little and pushes you back in. Dashing along it is not a perfect dash, or it would give free Vigil.
+- New art: a great bronze bell that falls, squats, hums, splits and bursts into staves; the wall of fire from the flames of pass 13; his mitre, cracked hand bell and scraps of robe as loose pieces.
+- His death: the world goes dark, light breaks out of him shaft by shaft, he bursts, and the candle flame that lived in his cowl is left alone. It climbs, goes out in a curl of smoke, and only then does morning come. The music returns with it, so the quiet is no longer than before.
+- First versions that were changed: the shafts looked like leaves (widest at the far end), a white flash over dark ground turned to mud, and burning scraps hid the lone flame.
+- The Abbot is tall enough to hide the hero. Then the hero now shows through him with a clean outline.
+- Old Sexton fell to 51% because nothing died in the last part, so the third bell wakes skeletons. That brought him back to 65%.
+- Final (100 to 120 runs each): novice 0%, average 18%, expert 77%, random picks 47%, no dash 0%. Gods 70 / 74 / 73 / 80 / 65%. Tolls 1/2/3/5/9 at 78/69/60/34/10%. Whole tree: average 48%, expert 76% at toll 5 and 45% at toll 9. Expert boss fight 49 s.
+- 313 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns at 0.3%. No new recordings.

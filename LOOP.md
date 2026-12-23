@@ -6,7 +6,7 @@
 - 55 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30 (`ABBOT` and `TURN` in `src/sim/sim.ts`, see below). First power at level 2, about 12 s in. A win takes about six minutes.
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
 - **The Abbot's entrance** (`COME` in `src/sim/sim.ts`): every foe drops at 5:24 and the light sinks. From 5:26.4 the ring of candles lights itself, both ways round, and closes (`S.arena` is set from then on, before `S.boss` exists), while graves and trees inside it sink. A great bell falls in front of the hero (`S.land`), splits after .67 s, and he gets up off his knees while his health bar fills. He cannot be hurt inside the bell.
-- **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he picks among sweeps, slams, rings, lines and circles, then hides behind a ward until his bell-bearers are dead. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
+- **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he fights in phrases (`PHRASES` in `src/sim/sim.ts`): sweep, back-sweep, pause, slam up close; a rush and a spin if you hang back; two rows of graves that raise skeletons; rings; and from the second part a fan of lines whose second volley fills the gaps. Never the same twice running, and each leaves him out of breath, leaning on his bell. Then he hides behind a ward until his bell-bearers are dead. **His balance** has its own gauge under his health: blows count double while he is out of breath and not at all while he is dazed, each daze in a part is 35% harder to earn, and he answers it with a slam around himself. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
@@ -35,7 +35,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 11. ~~**The Abbot's fight.**~~ Done in pass 22 (the last toll and his death).
 12. ~~**His entrance.**~~ Done in pass 23 (the ring lights itself round you, and a bell brings him).
 13. ~~**Sound of the end.**~~ Done in pass 24 (recorded instruments, the organ and choir are his, the last toll has its own piece).
-14. **The Abbot's first two parts.** Measured in pass 24: once he is on his feet he is dazed 50% of the first part and 58% of the second (90 expert and 90 average runs, 3 s at a time, 2 to 3 times a part), against 32% in the last toll. He hardly gets to fight. Make him dangerous there without making fights longer: fewer, more earned openings, and attacks worth learning. Rules change, so playtest all gods.
+14. ~~**The Abbot's first two parts.**~~ Done in pass 25 (phrases to learn, a balance gauge, dazes that are earned and answered).
+15. **A second look at the first two minutes.** The list is empty but for the foes the user has to pick. Measure and play the opening as a new player: how soon each foe, formation, shrine and relic comes, where novices die (median 131 s, and mostly to wraiths), and whether what kills them was fair and visible. Fix the worst thing found.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -89,6 +90,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
 - A number that lives in two places will drift: the title music was written at 63 beats a minute and looped at 58, so it stumbled once a minute from pass 10 to 23. `tools/play/music.ts` now compares every file with its loop.
 - Look at the overtones of a recording before building chords on it. Four of ours had a fifth partial as loud as the note, which is a major third over every minor chord.
+- A state that should protect a foe must stop the meter that causes it. The Abbot's balance kept dropping while he was dazed, so half of the next daze was already earned (passes 4 to 24).
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
@@ -102,22 +104,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
 - Saint Cinder's boss fight is short (37 s, the others 47 to 66).
-- Random picks win 47% against the expert's 77% after pass 22. Keep an eye on it when blessings get stronger.
+- Random picks win 36% against the expert's 76% after pass 25 (47 against 77 before).
+- The average player with the whole Ash Tree wins 38% after pass 25 (50 runs, so give or take 7), under the target of 45 to 60. Measure again with 150 runs before changing anything.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 22: the last toll**
-- Measured first: the last part of the fight lasted 8 s in expert hands, only 5% of experts died in it, and it was the same random attacks as before with more of each. His death was a flash, then a slow fold in grey light.
-- Now more than half of his health is in the last part, and it is a fixed turn you can learn (see "The game now"). Experts spend 13 s in it instead of 8, and most who lose to him lose there (15 of 25 experts, 27 of 45 average players).
-- The fire burns for a little and pushes you back in. Dashing along it is not a perfect dash, or it would give free Vigil.
-- New art: a great bronze bell that falls, squats, hums, splits and bursts into staves; the wall of fire from the flames of pass 13; his mitre, cracked hand bell and scraps of robe as loose pieces.
-- His death: the world goes dark, light breaks out of him shaft by shaft, he bursts, and the candle flame that lived in his cowl is left alone. It climbs, goes out in a curl of smoke, and only then does morning come. The music returns with it, so the quiet is no longer than before.
-- First versions that were changed: the shafts looked like leaves (widest at the far end), a white flash over dark ground turned to mud, and burning scraps hid the lone flame.
-- The Abbot is tall enough to hide the hero. Then the hero now shows through him with a clean outline.
-- Old Sexton fell to 51% because nothing died in the last part, so the third bell wakes skeletons. That brought him back to 65%.
-- Final (100 to 120 runs each): novice 0%, average 18%, expert 77%, random picks 47%, no dash 0%. Gods 70 / 74 / 73 / 80 / 65%. Tolls 1/2/3/5/9 at 78/69/60/34/10%. Whole tree: average 48%, expert 76% at toll 5 and 45% at toll 9. Expert boss fight 49 s.
-- 313 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns at 0.3%. No new recordings.
 
 **Pass 23: his entrance**
 - A bug first: since pass 22 shrine candles had burned with the Abbot's big flame, because two effects shared a name. Fixed and pushed on its own. The baker now refuses a name used twice, and `tools/play/same.ts` lists every sprite a bake changed.
@@ -139,3 +130,11 @@ Each one is its own pass, finished and polished before the next starts.
 - First versions that were changed: violins too shrill (most of their sound sits two octaves above the note), and the candles of pass 23 could not be heard under the wind (22%, now 89%).
 - Candles and shrine candles ignored the chosen light and burned orange in Witchlight. Fixed.
 - Measured on a whole won run: warnings and key moments heard 95%, his own warnings 92%, small speakers lose 3 dB, never clips. No rules changed. No new recordings, no credits.
+
+**Pass 25: the Abbot learns to fight**
+- Measured first: in his first part he attacked 22% of the time, was dazed 50%, and touched an expert 0.2 times a fight. His balance kept dropping while he was already dazed.
+- Now he fights in phrases with a rhythm (see "The game now"), rests visibly after each, and answers a daze. New to see: the rush leaves his gold shadow behind, graves burst in his gold and no longer in the Red Martyr's red, the ground chips under his lines, and his balance has a gauge that shines when he is open and runs out in gold while he is down. New to hear: the rush, from sounds we had.
+- First versions that were changed: he never moved in the rush (another rule reset the number), glowing cracks hid the second row of graves, he never took a step between phrases, and Old Sexton fell to 47% until the graves raised skeletons in the first part too.
+- Expert, first part: attacking 39%, dazed 22%, out of breath 20%. Average player: hit once in it instead of 0.4 times.
+- Balance: his health 53,000 to 55,000, the free daze after the first ward 2.6 to 1.8 s. 140 runs each: novice 1%, average 22%, expert 76%, random 36%, no dash 0%. Gods (100 runs) 64/61/74/82/60. Tolls 1/2/3/5/9 = 69/64/59/41/10 (70 runs). Whole tree: average 38%, expert 90%, 74% at toll 5, 50% at toll 9 (50 runs). Boss fight 38 to 65 s by god.
+- His warnings are heard 97%, all warnings 93%. 30 new checks on an uneven clock, and each complains when its rule is broken on purpose.
