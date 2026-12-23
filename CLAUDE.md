@@ -20,6 +20,7 @@ Read `LOOP.md` before changing the game (what the game is now, what the user wan
 | `npm run check` | types, rules and music. Run before every commit |
 | `npm run playtest` | win rates of bots at five skill levels, about 30 s on 8 cores. Targets are in `LOOP.md` |
 | `node tools/play/worth.ts` | what each blessing is worth, or each virtue: `worth.ts 130 5000 virtues` |
+| `node tools/play/soak.ts` | bots play far from the start while everything is drawn, to catch crashes. Run after changing `view.ts`, about 45 s |
 | `npm run bake` | redraws the sprites (needs ffmpeg). `node tools/bake/main.ts S` does only this game's |
 | `npm run sound` | rebuilds effects and music from `tools/audio/raw` (needs ffmpeg) |
 | `node tools/play/shot.ts out.png "js" 1280x720` | picture of the running game, in `.preview/` |
@@ -28,7 +29,7 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 
 ## Where things are
 - `src/sim/`: the rules. Pure and seeded, shared by the game and the bots. No drawing or sound in here.
-- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `sound.ts` what plays when, `audio.ts` the mixer.
+- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `recap.ts` the end of a run, `sound.ts` what plays when, `audio.ts` the mixer.
 - `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/icons.ts` icons, `cel.ts` the flat painter.
 - `tools/audio/`: `foley.ts` effects, `score.ts` music, `raw.ts` fetches recordings from ElevenLabs. That costs the user credits, so ask first.
 - `styles.html` holds the three early art directions. Keep them playable.

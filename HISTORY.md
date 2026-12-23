@@ -1,4 +1,4 @@
-# History: passes 1 to 11
+# History: passes 1 to 12
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -97,3 +97,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Result (120 runs each): novice 0%, average 23%, expert 78%, random picks 25%, no dash 0%. Gods 56 / 75 / 64 / 78 / 57% (Cinder, Judge, Rime, Martyr, Sexton), 22 points apart. Boss fight 38 / 40 / 63 / 57 / 55 s. Tolls 1/2/3/5/9 at 75/67/53/28/4%.
 - On small windows the card icon covered the first letters of the text. It now sits in the empty top corner.
 - Housekeeping: one branch (`main`), history split out, the two retired heroes removed from the sprite code (all 2,018 frames redrawn identical).
+
+**Pass 12: foes break, and fire is fire**
+- Before: every foe sagged into the same heap on the spot, and the dash fire was three dim red discs that looked like an enemy warning.
+- A killing blow now breaks the body into its real pieces (24 painted ones: skulls, ribs, bones, swords, bows, hoods, halos, ice), thrown the way the blow went. They bounce, lie dimmed, then sink. A slam throws them up and outward.
+- Death shows its cause: burned foes char and scatter burning bones, lightning flashes them black and white, frozen ones shatter, spirits go up in wisps, giants fall and shake the ground.
+- Hits leave a sharp gash across the line of the swing, at most two per swing. The camera is pushed along the blow. Pauses grow with the number killed but come out of a budget: 7-12% of the time in bot fights.
+- Dash fire and Pyre are tongues of flame standing on exactly the ground that burns, over scorched stone that cools and outlasts them. No outline.
+- Sounds come from existing recordings only: ice shatter, fire, a low knock for three or more kills.
+- Drawing costs 0.1 ms of script a frame in a fight, dots 0.3-0.4%. No rule changed: 40 runs each gave average 18%, expert 80%, no dash 0%, in line with pass 11.
+- New tools: `dbg.strip()` lays frames side by side over the page (options in `src/slice/strip.ts`), `node tools/bake/tumblesheet.ts out.png 4` prints the pieces.
+- Still weak: the giant falls stiffly, and a big slam hides the hero for about a tenth of a second.

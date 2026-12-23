@@ -1,6 +1,6 @@
 // Rule checks that must always hold. usage: node tools/play/check.ts   (exits 1 on failure)
 import { Sim, BOSS_AT, HUSH, SHRINE, type Input } from '../../src/sim/sim.ts'; import { VIRTUES } from '../../src/sim/data.ts';
-const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, cast: false, dash: false, wrath: false }; const bad: string[] = []; let n = 0; const ok = (c: boolean, s: string) => { n++; if (!c) bad.push(s); };
+import { readFileSync } from 'node:fs'; import { Bot, SKILLS } from '../../src/sim/bot.ts'; const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, cast: false, dash: false, wrath: false }; const bad: string[] = []; let n = 0; const ok = (c: boolean, s: string) => { n++; if (!c) bad.push(s); };
 const settle = (S: Sim, t: number) => { for (let i = 0; i < t * 60; i++) { while (S.state === 'level' || S.state === 'relic') S.choose(0); S.p.hp = S.p.max; S.p.inv = 1; S.step(1 / 60, none); } };
 for (let tier = 0; tier <= 9; tier++) { // the Abbot must reach every phase, and his ward must break, at every toll
   const S = new Sim(11 + tier, tier); S.quiet = true; settle(S, .1); S.t = BOSS_AT; settle(S, 3); const b = S.boss; ok(!!b, `toll ${tier}: no boss`); if (!b) continue;
@@ -18,4 +18,10 @@ for (let i = 0; i < 60; i++) {
   S.t = BOSS_AT - HUSH; settle(S, HUSH + 1); ok(!S.shrines.length && !!S.boss, `shrines ${i}: one is still standing when the Abbot comes`);
 }
 for (const v of VIRTUES) { const S = new Sim(5); S.quiet = true; for (const q of VIRTUES) if (q !== v) for (let k = 0; k < SHRINE.max; k++) S.gain(q.id); const pool = VIRTUES.filter(q => (S.virtues.get(q.id) ?? 0) < SHRINE.max); ok(pool.length === 1, 'virtues: ranks are not counted'); }
+// the end screen tells the truth: every kill is on the line of the night, everything held has a moment, every kind of damage has a name, and nothing fights on
+{ const page = readFileSync(new URL('../../src/slice/recap.ts', import.meta.url), 'utf8');
+  for (let i = 0; i < 14; i++) { const S = new Sim(4100 + i, i % 6), b = new Bot(SKILLS[i % 2 ? 'expert' : 'average'], i); for (let k = 0; k < 60000 && S.state !== 'dead' && S.state !== 'won'; k++) { if (S.state === 'level' || S.state === 'relic') S.choose(Math.max(0, b.choose(S))); else S.step(1 / 60, b.input(S)); S.ev.length = 0; }
+    const sum = S.m.pace.reduce((a, c) => a + c, 0), held = [...S.build.keys(), ...S.relics, ...S.virtues.keys()]; ok(sum === S.p.kills, `recap ${i}: ${sum} kills on the line, ${S.p.kills} counted`); ok(S.m.most > 0 && S.m.most <= S.p.kills, `recap ${i}: best blow ${S.m.most}`); ok(held.every(id => S.log.some(q => q[1] === id)), `recap ${i}: something held has no moment`); ok(S.state === 'won' || !!S.killer && page.includes(`${S.killer}: `), `recap ${i}: no name for the killer "${S.killer}"`);
+    for (const k of Object.keys(S.m.by)) ok(page.includes(`'${k}'`), `recap ${i}: damage "${k}" has no name`); for (const k of Object.keys(S.m.taken)) ok(page.includes(`${k}: '`), `recap ${i}: foe "${k}" has no name`);
+    const hp = S.p.hp, t = S.t; for (let k = 0; k < 240; k++) S.step(1 / 60, none); ok(S.p.hp === hp && S.t === t && !S.zones.length && S.en.every(e => e.dead >= 0 || e.st !== 'wind'), `recap ${i}: the fight goes on after the end`); } }
 console.log(bad.length ? bad.join('\n') : `${n} checks passed`); process.exit(bad.length ? 1 : 0);
