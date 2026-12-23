@@ -1,12 +1,13 @@
 // Takes a picture of the running game with headless Chrome, for places without a browser pane. Needs no packages beyond Vite.
 // usage: node tools/play/shot.ts out.png ["js to run first"] [1280x720]     e.g. node tools/play/shot.ts cards.png "dbg.start(); dbg.sim(1); dbg.S.pend = 1; dbg.sim(2)"
+// The blink settings give Chrome a mouse: cloud machines have none, and the game will not start without one.
 // The picture lands in .preview/. The script's last value and any page errors are printed; exits 1 if the page threw.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { createServer } from 'vite';
 const [out = 'shot.png', js = '', size = '1280x720'] = process.argv.slice(2), [w, h] = size.split('x').map(Number);
 const bin = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && fs.existsSync(p)); if (!bin) { console.error('Chrome not found. Set CHROME_PATH.'); process.exit(1); }
 const vite = await createServer({ server: { host: '127.0.0.1', port: 0, hmr: false }, logLevel: 'error' }); await vite.listen(); const addr = vite.httpServer!.address() as { port: number };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shot-')), root = process.getuid?.() === 0; let code = 0;
-const chrome = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', ...(root ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
+const chrome = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--blink-settings=availablePointerTypes=4,primaryPointerType=4,availableHoverTypes=2,primaryHoverType=2', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', ...(root ? ['--no-sandbox'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
 try {
   const ws = await new Promise<string>((ok, no) => { let s = ''; const t = setTimeout(() => no(new Error('Chrome did not start: ' + s.slice(-400))), 30000); chrome.stderr!.on('data', d => { s += d; const m = s.match(/DevTools listening on (ws:\S+)/); if (m) { clearTimeout(t); ok(m[1]); } }); chrome.on('exit', c => no(new Error(`Chrome stopped (${c}): ${s.slice(-400)}`))); });
   const list = await (await fetch(`http://${new URL(ws).host}/json/list`)).json() as { type: string; webSocketDebuggerUrl: string }[], sock = new WebSocket(list.find(t => t.type === 'page')!.webSocketDebuggerUrl); await new Promise((ok, no) => { sock.onopen = ok; sock.onerror = no; });
