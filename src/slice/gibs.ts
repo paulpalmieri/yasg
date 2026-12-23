@@ -7,7 +7,7 @@ export type Fate = 'break' | 'ash' | 'shock' | 'fall';
 const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['cuff', 'slab', 'chip', 'chip', 'grit', 'grit', 'sack'] };
 const ICE = ['ice1', 'ice1', 'ice2', 'ice2', 'ice2', 'ice3', 'ice3', 'ice3'], CLOTH = new Set(['shred', 'wisp', 'robe', 'cowlrag', 'sack', 'hood']);
 const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], CHAR: RGB = [.42, .3, .28];
-const FIRE = new Set(['burn', 'field', 'stoke', 'burst']), BOLT = new Set(['zap', 'cast']);
+const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst']), BOLT = new Set(['zap', 'cast']);
 export const fate = (e: Ev): Fate => (e.id === 'brute' || e.id === 'boss' ? 'fall' : e.ice ? 'break' : FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) ? 'shock' : 'break');
 const R = Math.random;
 /** The pieces one death throws. `late` holds them back for bodies that burn or flash first. */
@@ -19,6 +19,11 @@ export function shatter(e: Ev, out: Gib[], room: number) {
     if (out.length >= room) return; const cloth = CLOTH.has(c), heavy = c === 'slab' || c === 'cuff', a = a0 + (R() + R() - 1) * (soft ? 3.1 : slam ? 1.15 : .62), v = sp * (.45 + R() * .85) * (cloth ? .62 : heavy ? .6 : 1);
     out.push({ c: 'b_' + c, x: e.x + (R() - .5) * 8, z: e.z + (R() - .5) * 6, h: c === 'skull' || c === 'hood' ? 34 : 10 + R() * 20, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up * (.55 + R() * .8) * (heavy ? .7 : 1), t: how === 'ash' ? -.2 - R() * .1 : how === 'shock' ? -.13 : 0, L: 1.7 + R() * 1.6 + i * .05, f: R() * 8, w: (R() < .5 ? -1 : 1) * (soft ? 9 : 17) * (.6 + R() * .8) * (cloth ? .6 : 1), down: false, tint, trail: trail && (trail === EMBER ? i % 2 === 0 : i < 5) ? trail : null, flame: trail === EMBER, k: cloth ? 1 : 0 });
   });
+}
+/** What flies when the map itself is struck: sherds from an urn, stone from a grave. `a` is where the blow went. */
+const WRECK: Record<string, [string[], number, number]> = { urn: [['lip', 'sherd1', 'sherd1', 'sherd2', 'sherd2', 'sherd2', 'sherd3', 'sherd3', 'sherd3'], 120, 125], grave: [['slab', 'chip', 'chip', 'chip', 'grit', 'grit', 'grit', 'grit'], 190, 150] };
+export function scatter(k: 'urn' | 'grave', x: number, z: number, a0: number, out: Gib[], room: number) {
+  const [kit, sp, up] = WRECK[k]; kit.forEach((c, i) => { if (out.length >= room) return; const a = a0 + (R() + R() - 1) * (k === 'urn' ? 1.5 : .6), v = sp * (.35 + R() * .85) * (c === 'slab' ? .7 : 1); out.push({ c: 'b_' + c, x: x + (R() - .5) * 12, z: z + (R() - .5) * 8, h: 7 + R() * 12, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up * (.5 + R() * .8), t: 0, L: 1.6 + R() * 1.4 + i * .04, f: R() * 8, w: (R() < .5 ? -1 : 1) * 16 * (.6 + R() * .8), down: false, tint: [1.12, 1.08, 1.02], trail: null, k: 0 }); });
 }
 export const SINK = .45;
 /** Flight, bounce, rest. Returns true on the frame a piece first touches the ground. */

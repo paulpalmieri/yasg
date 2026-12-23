@@ -14,6 +14,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 9. **Shrines are stone and flame.** They rise and crumble with the low quake, each candle is one short catch of fire, and winning is a breath and a seal. Nothing rings.
 10. **The end is one seal.** It falls when the verdict starts to be carved. Numbers count and icons arrive in silence.
 11. **Formations are feet.** One low quake when they rise, then steps that fall together, louder with their number and nearer with their distance. A seal when the last one falls. The music does the rest, because it follows the crowd.
+12. **What you break sounds like what it is.** Urns are a dry clay crack, braziers dented iron and then a catch of fire, graves split stone. No ring in any of them, and all of them sit 4 dB or more under the slam that breaks them.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

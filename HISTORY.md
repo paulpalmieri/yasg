@@ -139,3 +139,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - The rules only gained a memory (`log`, `m.pace`, `m.most`, `killer`): 48 seeded runs are identical to pass 14. 204 new checks compare the page with the run.
 - One sound: the existing seal, lower, when the verdict starts.
 - A crash found on the way, live since pass 12: a burning piece thrown to the west of the start asked for a negative animation frame, and nothing was drawn until it landed. Fixed. The live game now skips a missing picture instead of losing the frame, and the dev build still throws. `node tools/play/soak.ts` plays bots in four corners of the map while drawing.
+
+**Pass 16: the Ash Tree**
+- Before: nothing carried over but records and tolls. A lost run left you where you started.
+- Now every run leaves ash: a pinch for every four slain, 10 for each virtue, up to 60 for the Abbot's health, 100 for killing him, 15% more per toll. Average runs leave about 180, so the first candle comes after one run and the whole tree (2,820 ash) after about fifteen.
+- A bare old tree on a heap of ash. Buying the first candle of a limb sends fire up the wood, then the candle catches. Limbs you do not own stay cold. Twelve new hand-placed icons; six were redrawn after a first look.
+- Reached from the page at the end of a run (the button glows when something can be lit) and from a small line on the title, which only appears once you have ash. Mouse, keys and gamepad. All ash can be taken back for free, after asking once.
+- Balance: the first version took the average player from 22% to 70% wins, so every boost was cut by about a third. Final (100 runs each): novice 1%, average 34% with half a tree and 58% with all of it; expert 86%, and 91 / 78 / 38% at tolls 3 / 5 / 9 (65% at toll 3 and 8% at toll 9 without a tree). The tree is what opens the high tolls.
+- Without a tree nothing changed: 48 seeded runs identical to pass 15. 95 new checks (costs, order, broken saves, every candle does what it says).
+- `worth.ts 120 7700 tree` measures each candle; `playtest.ts` has a `tree` section.
+- The baker packs better (`tools/bake/fit.ts`): the tree went in and the sheet is still a little shorter than before.
+- Two sounds, both existing recordings: fire and the seal when a candle is lit.

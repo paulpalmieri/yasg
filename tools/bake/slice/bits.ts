@@ -4,7 +4,7 @@ import { Model } from '../mesh.ts'; import type { Style } from '../raster.ts'; i
 import { S } from './foes.ts'; import { sword } from '../styleA.ts';
 const src = ['tools/bake/slice/bits.ts', 'tools/bake/slice/foes.ts', 'tools/bake/styleA.ts'], O = frame([0, 0, 0]), N = 8;
 /** Pieces are modelled around their own centre, so nothing may be cut off at ground level. They are lit softer than whole bodies: at ten pixels a hard shadow eats the shape. */
-const B: Style = { ...S, floor: false, shadow: .12, ao: .2, base: .27, contrast: 1.05, mats: { ...S.mats, icy: { ramp: ['#1c4a5e', '#2f8a9e', '#6fd0d8', '#bdf2ee', '#ffffff'], gain: 1.2, glow: .35, edge: 1 } } };
+const B: Style = { ...S, floor: false, shadow: .12, ao: .2, base: .27, contrast: 1.05, mats: { ...S.mats, icy: { ramp: ['#1c4a5e', '#2f8a9e', '#6fd0d8', '#bdf2ee', '#ffffff'], gain: 1.2, glow: .35, edge: 1 }, clay: { ramp: ['#1c1012', '#3b211c', '#66392a', '#93583a', '#bb8056', '#dcae80'], gain: 1.12, edge: 1 } } };
 export const bits: Record<string, Char & { src: string[] }> = {};
 /** `tip` leans the axis the piece turns around: 0 wheels flat to the camera, 1 topples head over heels. */
 const piece = (n: string, tip: number, build: (m: Model, t: number) => void, size = 64) => { bits['S_b_' + n] = { style: B, size, dirs: 1, src, build: (p: { t: number }) => { const m = new Model(); build(m, p.t); const c = rot(O, -.62 + tip * 1.1, tip * .7, 0); m.transform(rot(c, 0, 0, p.t * TAU)); return m; }, anims: { idle: { n: N, fps: 18, pose: t => ({ t }) } } }; };
@@ -36,6 +36,10 @@ piece('mask', .4, m => { const H = frame([0, -2.4, 0]); m.loft('iron', H, [{ y: 
 piece('cuff', .8, m => m.loft('iron', O, [{ y: -2.8, rx: 5.6, rz: 5.6 }, { y: 2.8, rx: 5.1, rz: 5.1 }], { group: 34, cap: false }));
 const slab = (m: Model, pts: [number, number][], th: number, s: number) => m.plate('stone', O, pts, th, { group: 52, frag: (u, v) => { const n = noise(u * 5 + s, v * 7, 4); return n > .72 ? { mat: 'moss' } : { tone: (n - .5) * .35 }; } });
 piece('slab', .5, m => slab(m, [[-7, -6], [4, -7.4], [8, -1], [5.4, 5], [-1, 8], [-6.4, 4]], 4, 1)); piece('chip', .35, m => slab(m, [[-4, -3], [2.4, -4], [4.6, .6], [1, 4], [-3.6, 2.4]], 3, 5)); piece('grit', .6, m => slab(m, [[-2.4, -1.6], [1.6, -2.4], [2.6, 1], [-.6, 2.4]], 2, 9), 40);
+// ---------------------------------------------------------------- burial urns: curved sherds, a lip and a foot
+const sherd = (m: Model, k: number, pts: [number, number][], band: number) => m.plate('clay', O, pts.map(([x, y]): [number, number] => [x * k, y * k]), 1.3, { group: 1, frag: (_, v) => (Math.abs(v - band) < .07 ? { tone: -.36 } : { tone: (v - .5) * .3 }) });
+piece('sherd1', .55, m => sherd(m, 1, [[-4.6, -2.2], [.4, -4.4], [5, -1], [2.6, 3.2], [-1.4, 4.4]], .5), 40); piece('sherd2', .4, m => sherd(m, 1, [[-3.4, -2], [3.6, -2.6], [.4, 3.6]], .3), 40); piece('sherd3', .7, m => sherd(m, 1, [[-2, -1.6], [2.2, -.8], [-.4, 2.2]], 2), 32);
+piece('lip', .55, m => { m.loft('clay', O, [{ y: -2.6, rx: 4, rz: 4 }, { y: -1, rx: 2.9, rz: 2.9 }, { y: .8, rx: 3.1, rz: 3.1 }, { y: 2.4, rx: 4.2, rz: 4.2 }], { group: 1, cap: false, frag: (u, v) => (v < .3 && noise(u * 8, 1, 2) > .5 ? { cut: true } : undefined) }); }, 40);
 // ---------------------------------------------------------------- ice: what a frozen foe becomes
 const ice = (m: Model, r: number, h: number, k: number) => m.loft('icy', O, [{ y: -h, rx: .3, rz: .3 }, { y: -h * k, rx: r, rz: r * .8 }, { y: h * .3, rx: r * .8, rz: r * .7 }, { y: h, rx: .3, rz: .3 }], { group: 1, seg: 5, flat: true, frag: (_, w) => ({ tone: (w - .5) * .5 }) } as any);
 piece('ice1', .3, m => ice(m, 3.6, 9, .3)); piece('ice2', .6, m => ice(m, 2.6, 5.4, .2)); piece('ice3', .45, m => ice(m, 1.7, 3.4, .3), 40);

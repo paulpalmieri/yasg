@@ -5,6 +5,7 @@
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - 50 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
+- **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
@@ -24,7 +25,7 @@ The bar: "always have a really high bar". Inspired by Vampire Survivors and Deat
 6. ~~**Randomised items.**~~ Done in pass 17 (rolled relics and the Reliquary).
 
 Their list is done, so passes are now independent improvements, one at a time, in this order unless they say otherwise:
-7. **A bigger world to fight in.** Waves with a shape: done in pass 18. Still open: one or two new foes with their own telegraph (new art, so show the user options first), and places on the map worth walking to.
+7. **A bigger world to fight in.** Waves with a shape: done in pass 18. A map you can fight with: done in pass 19. Still open: one or two new foes with their own telegraph (new art, so show the user options first).
 8. **Blessings that change how you play.** The weakest set (Wildfire, Immolation, Conductor, Blood Price, Twin Judgement), and more duos.
 9. **Art and effects, again.** Judgement, the giant's fall, Cleave straight up and down, the slam that hides the hero.
 
@@ -82,24 +83,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
 - Cleave is thin when facing straight up or down.
 - Saint Cinder's boss fight is short (35 s, the others 39 to 67).
-- Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 and 18. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
-- Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 7% before).
+- Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 to 19. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
+- Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
+- Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 11 (`worth.ts`, 48 runs each, so retest before acting): Wildfire and Immolation (-15), Conductor (-9), Blood Price (-8), Twin Judgement (-7). Saint Cinder's extras are the thinnest set. Strongest: Final Verdict (+28), Red Communion (+21), Ossuary (+20).
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 16: the Ash Tree**
-- Before: nothing carried over but records and tolls. A lost run left you where you started.
-- Now every run leaves ash: a pinch for every four slain, 10 for each virtue, up to 60 for the Abbot's health, 100 for killing him, 15% more per toll. Average runs leave about 180, so the first candle comes after one run and the whole tree (2,820 ash) after about fifteen.
-- A bare old tree on a heap of ash. Buying the first candle of a limb sends fire up the wood, then the candle catches. Limbs you do not own stay cold. Twelve new hand-placed icons; six were redrawn after a first look.
-- Reached from the page at the end of a run (the button glows when something can be lit) and from a small line on the title, which only appears once you have ash. Mouse, keys and gamepad. All ash can be taken back for free, after asking once.
-- Balance: the first version took the average player from 22% to 70% wins, so every boost was cut by about a third. Final (100 runs each): novice 1%, average 34% with half a tree and 58% with all of it; expert 86%, and 91 / 78 / 38% at tolls 3 / 5 / 9 (65% at toll 3 and 8% at toll 9 without a tree). The tree is what opens the high tolls.
-- Without a tree nothing changed: 48 seeded runs identical to pass 15. 95 new checks (costs, order, broken saves, every candle does what it says).
-- `worth.ts 120 7700 tree` measures each candle; `playtest.ts` has a `tree` section.
-- The baker packs better (`tools/bake/fit.ts`): the tree went in and the sheet is still a little shorter than before.
-- Two sounds, both existing recordings: fire and the seal when a candle is lit.
 
 **Pass 17: rolled relics and the Reliquary**
 - Before: fourteen fixed relics, the same card every time, gone when the run ended.
@@ -120,3 +111,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Balance: late foes hit harder (18% more per minute after 2:50, was 10%), the Abbot has 43,500 health and hits for 22.5 (were 41,000 and 21). Novice 0%, average 20%, expert 76%, random picks 35%, no dash 0%. Gods 60 / 75 / 65 / 80 / 60%. Tolls 1/2/3/5/9 at 67/62/63/38/0%. Whole tree: average 58%, expert 70% at toll 5 and 35% at toll 9.
 - Sound: a low quake as they rise, feet that fall together, a seal when they break. All existing recordings. Warnings stand out as well as before.
 - Also fixed: steam (the Cinder and Rime pair) had no name on the end page. A check now reads every kind of damage from the rules.
+
+**Pass 19: a map you can fight with**
+- Before: graves, pillars and braziers were scenery you bumped into. Nothing on the map reacted to a sword.
+- Now a heavy blow topples a brazier the way you swung: the bowl goes over, coals fly out in a stream and three patches of fire follow each other along the ground. Up to 16 foes died to one. A light blow only knocks sparks out of it, which is the hint to hit harder.
+- Gravestones split under the same blows and throw slabs at whoever stands behind them. New clay urns stand in twos and threes and break to anything, for a few souls.
+- What is broken stays broken: jagged stumps, a cross lying flat, sherds, and a bowl on its side whose coals glow dull red. That glow was added after a first look, because a long fight had put out every light around it. Fires far out of sight are lit again for the same reason.
+- First versions of the urns were lumps and the sherds were cubes; both were redrawn.
+- Balance barely moved (100 runs each), so nothing else was changed: novice 0%, average 23%, expert 75%, random picks 41%, no dash 0%. Gods 68 / 76 / 71 / 80 / 64%. Tolls 1/2/3/5/9 at 73/66/63/37/12%. Whole tree: average 56%, expert 78% at toll 5 and 27% at toll 9.
+- About 1,970 new checks: what breaks to what, each only once, coals never touch the hero, nothing broken blocks the way, fires come back only out of sight.
+- Three new sounds from existing recordings (clay, iron with fire, stone). They sit at the end of the sound file, so an old cached copy still plays everything else right.
