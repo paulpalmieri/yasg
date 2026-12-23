@@ -1,4 +1,4 @@
-# History: passes 1 to 30
+# History: passes 1 to 31
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -287,3 +287,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - Bug fixed: dashing out of a swing before it landed left its arc playing alone.
 - Sound: four breaks run away from you, each quieter. My first try was 41 dB under the mix, so "no warning lost" was true because nothing had changed. Measure the take itself before the mix. Now audible, and still no warning lost on two nights (the same share stands out as before, foe by foe).
 - Rules untouched, so no playtest. Dot patterns 0.4%. No crash.
+
+**Pass 31: getting hurt**
+- Before: a red sheet at 30% over the whole screen, held about 0.2 s because time freezes too. A giant's red circle lost a third of its contrast (38 against 55 to 60 on the same scene) with half a second left to leave it. The hero only blinked.
+- Now the hero turns white in a crimson outline, a shard points back at the blow, splinters and blood leave on the other side, and thorns close in from that side of the screen. Harder hits grow longer thorns and push the camera further. Contrast of the warning: 55, the same as when nothing happens.
+- Fire you stand in has no side, so it gives short thorns all round and no shard.
+- Bug found by looking: left thorns were short because the baker filed three shapes per side as four. A row of equal thorns looked like a saw, so they now grow in clumps.
+- Lesson: to compare two pictures of the same frame, freeze `Math.random` (the camera shakes per picture) and give each case a fresh page.
+- The rules only pass on where the blow came from. No balance change, so no playtest. Dot patterns 0.4%. No crash.

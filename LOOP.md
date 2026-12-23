@@ -55,7 +55,7 @@ Their list is done, so passes are now independent improvements, one at a time, i
 20. ~~**Getting hurt.**~~ Done in pass 31 (the wound is on the hero and points back at the blow, thorns close in from that side, and nothing covers the floor).
 21. ~~**Numbers in a crowd.**~~ Done in pass 32 (one number per blow, one running count per element, never on the hero, a warning or each other).
 22. ~~**Room for more art.**~~ Done in pass 33 (effects, letters and interface have a sheet of their own: 2432 rows free for bodies, 1792 for effects).
-23. **Warnings you can hear.** On one of the two nights measured, archers and priests stood out of the mix only 75% of the time (target 85%). Find what covers them and make room.
+23. ~~**Warnings you can hear.**~~ Done in pass 34 (distance no longer muffles a foe on the screen, and the Abbot's chain is heard over his music).
 24. **Finding yourself in a crowd.** Your hero is drawn over the crowd only during the slam. Between blows, in a ring of giants, only the hood shows. Make the hero easy to find at any moment without drawing over the foe about to strike.
 
 Each one is its own pass, finished and polished before the next starts.
@@ -118,7 +118,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Button labels in menus always name keyboard keys, also when a gamepad is in use. The lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) could be used there too.
 - The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
-- Warnings are measured strictly by `listen.ts` (last table). For foes that come late, `dbg.ship({ from: 172, max: 60, … })` plays up to that second silently. Sounds the view starts itself (a giant's steps, bodies landing) are not in those recordings.
+- Warnings are measured by `node tools/play/warnings.ts` over six nights and three parts of the night (`abbot why` for one part, with what covered each miss). One night has too few of each foe to judge by. Sounds the view starts itself (a giant's steps, bodies landing) are not in those recordings.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
@@ -129,14 +129,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 31: getting hurt**
-- Before: a red sheet at 30% over the whole screen, held about 0.2 s because time freezes too. A giant's red circle lost a third of its contrast (38 against 55 to 60 on the same scene) with half a second left to leave it. The hero only blinked.
-- Now the hero turns white in a crimson outline, a shard points back at the blow, splinters and blood leave on the other side, and thorns close in from that side of the screen. Harder hits grow longer thorns and push the camera further. Contrast of the warning: 55, the same as when nothing happens.
-- Fire you stand in has no side, so it gives short thorns all round and no shard.
-- Bug found by looking: left thorns were short because the baker filed three shapes per side as four. A row of equal thorns looked like a saw, so they now grow in clumps.
-- Lesson: to compare two pictures of the same frame, freeze `Math.random` (the camera shakes per picture) and give each case a fresh page.
-- The rules only pass on where the blow came from. No balance change, so no playtest. Dot patterns 0.4%. No crash.
 
 **Pass 32: numbers in a crowd**
 - Before, in four staged crowd fights (fire, storm, blood, grave): up to 28 numbers at once, 11 to 24 new ones a second, and 30 to 50% of them lying on another number. Now up to 11, 4 to 6 a second, and none overlap.
@@ -151,3 +143,10 @@ Each one is its own pass, finished and polished before the next starts.
 - Nothing looks different: all 511 sprites identical, and 17 whole pictures (six fights with every elite, five menus, the cards, five moments of the Abbot) match the live game pixel for pixel.
 - Graphics memory for sprites 128 to 92 MB, download 0.36 MB smaller. A picture with 100 foes takes 1.3 ms on an M1 Pro.
 - Lesson: comparing pictures needs a frozen clock, a seeded `Math.random` and every timer in the view set to zero. Always compare the live game with itself first: five of the fights did not match even then, and prove nothing.
+
+**Pass 34: warnings you can hear**
+- Archers were covered because the mixer took the air and 2.7 dB from anything past 120, and an archer draws from 215. Now a warning keeps its air until its foe leaves the screen (320). Six nights: archers 85 to 96%, priests 97 to 100%, worst single night 64 to 100%.
+- Looking further than the task found worse: the Abbot himself stood out only 62% of the time, always under his own music. His body of rope and groan is unchanged (within 1 dB below 420 Hz). On top his chain runs out link by link, slowing as it tightens, and the fibres crack. 86 of 86 now. Four takes instead of three, set to one loudness where it counts.
+- The other 189 takes are identical, the music is untouched, the peak of the full mix is the same.
+- New tool `warnings.ts`, and a rule in `check.ts` that fails if a foe on the screen is muffled (it catches the old fault).
+- Lesson: read `loud` against `want` in `foley.ts --table`. A take that is all peaks ends up far quieter than asked and loses its weight.

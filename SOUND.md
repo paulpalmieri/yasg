@@ -7,7 +7,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 2. **Bone, iron, stone, cloth, breath.** No chimes, shimmer, sparkle or magic risers. Rewards are physical too: a breath, a weight lifted, a seal pressed.
 3. **Menus are silent until you commit.** No hover sound, ever. One dry press when you choose.
 4. **Threat is louder than reward.** Order of the mix: attack warnings, being hurt, your blows, kills, everything else. Pickups are felt, barely heard.
-5. **Every foe warns in its own voice.** Skeleton: bone creak. Wraith: breath drawn in through a hollow throat, climbing. Archer: bow straining faster and faster, then one dry knock when its aim is set. Priest: a low word of two syllables. Brute: iron dragged on stone. Abbot: rope and chain taking weight.
+5. **Every foe warns in its own voice.** Skeleton: bone creak. Wraith: breath drawn in through a hollow throat, climbing. Archer: bow straining faster and faster, then one dry knock when its aim is set. Priest: a low word of two syllables. Brute: iron dragged on stone. Abbot: rope and chain taking weight, the links running out slower as they tighten.
 6. **One room.** Every sound sits in the same crypt. Near is dry and full, far is wet and dull.
 7. **Never the same sound twice in a row.** Common sounds have at least four takes.
 8. **There is always music.** (User request.) The run's tune plays from the first second, with no foes needed. Danger only adds layers on top: pulse, then drums, then strings and brass. The one silence is the six seconds before the Abbot. In it you hear only your heart and his candles catching, and the music returns when his bell bursts.
@@ -29,10 +29,12 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 | Ringing sounds that are not the Abbot | 0 per minute |
 | Menu sounds without a click | 0 |
 | Warning sounds audible over the mix around them | over 90% |
-| Warnings that stand out in at least one band while there is still time to move (the strict table at the end of `listen.ts`) | over 85% for each foe |
+| Warnings that stand out in at least one band while there is still time to move (`node tools/play/warnings.ts`) | over 85% for each foe |
 | Peak level | never clips |
 | Loud to quiet range over a run | at least 10 dB |
 | Same take twice in a row | never |
+
+Distance never muffles the warning of a foe on the screen (`check.ts` holds this): an archer always draws from far away.
 
 Changing a warning: compare old and new on the same seed and the same rules, because another run has other music. Adding a layer steals level from the others (every take is set to one loudness), so raise the total by what you add. What cuts through is the air above 3.6 kHz; the middle belongs to the music, and a voice there gives a warning its character, not its reach.
 
