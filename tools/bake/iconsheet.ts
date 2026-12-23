@@ -1,0 +1,3 @@
+// Contact sheet of the icons, big and at game size. usage: node tools/bake/iconsheet.ts out.png [zoom] [ids]
+import { Img } from './png.ts'; import { ICONS, IW, icon } from './slice/icons.ts';
+const out = process.argv[2] ?? '.preview/icons.png', Z = Number(process.argv[3] ?? 5), ids = process.argv[4] ? process.argv[4].split(',') : ICONS, n = Number(process.argv[5] ?? 12), g = 6, c = IW * Z + g, im = new Img(n * c + g, Math.ceil(ids.length / n) * c + g).fill('#0f1018'); ids.forEach((id, i) => im.blit(icon(id), g + (i % n) * c, g + Math.floor(i / n) * c, Z)); im.save(out); console.log(ids.length, 'icons');

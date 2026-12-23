@@ -18,6 +18,8 @@ const h2 = (x: number, y: number, s: number) => { let h = (x * 374761393 + y * 6
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const SRC: Record<string, Patron> = { burn: 'ember', field: 'ember', burst: 'ember', stoke: 'ember', zap: 'storm', ice: 'pale', steam: 'pale', bleed: 'martyr', spirit: 'grave', curse: 'grave', thorn: 'grave' };
 export const DEVOTION = .16;
+/** Blessings that count foes or spirits, so half a one makes no sense. */
+const WHOLE = new Set(['st_cast', 'st_cond', 'gr_cast', 'gr_wrath']);
 /** Health of the bell-bearers who ward the Abbot between phases. */
 const BEARER = 1500;
 /** Health at which the Abbot's next phase begins. Damage stops here and the phase starts here, so both must use this one number. */
@@ -35,7 +37,7 @@ export class Sim {
   emit(k: string, x: number, z: number, o?: any) { if (!this.quiet) this.ev.push({ k, x, z, ...o }); }
   // ---------------------------------------------------------------- build helpers
   has(id: string) { return this.build.has(id); }
-  val(id: string, o?: { r: number; lv: number }) { const q = o ?? this.build.get(id); if (!q) return 0; return Math.round(BOON.get(id)!.v[q.r] * (1 + .5 * (q.lv - 1)) * 10) / 10; }
+  val(id: string, o?: { r: number; lv: number }) { const q = o ?? this.build.get(id); if (!q) return 0; const v = Math.round(BOON.get(id)!.v[q.r] * (1 + .5 * (q.lv - 1)) * 10) / 10; return WHOLE.has(id) ? Math.ceil(v) : v; }
   rel(id: string) { return this.relics.has(id); }
   slotOf(s: Slot) { for (const id of this.build.keys()) if (BOON.get(id)!.slot === s) return id; return null; }
   count(p: Patron) { let n = 0; for (const id of this.build.keys()) { const b = BOON.get(id)!; if (b.p === p && b.slot !== 'duo') n++; } return n; }

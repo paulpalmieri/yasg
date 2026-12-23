@@ -79,6 +79,13 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Measured on an expert run: warnings heard over the mix 100% of 570, no clipping, fight -19 dB, silence before the Abbot -32 dB, chimes 0. Quiet to loud range 8-9 dB (target 10, still short).
 - Balance after the pacing change: patrons 68-70% (160 runs each), expert 77%, random picks 20%, average 8% (60 runs, target 12-35, short), novice 0%.
 
+**Pass 7: hand-drawn icons** (user feedback: skill icons feel bad, wants carefully handcrafted ones)
+- Cause: 26 tiny 3D renders were recoloured and shared by 67 powers. Every attack blessing had the same sword.
+- 71 new 24x24 tiles in `tools/bake/slice/icons.ts`, one for every blessing, relic, oath and starting move, each showing what it does. Sheet: `node tools/bake/iconsheet.ts`.
+- Ability bar, cards, build strip and pause list resized so tiles are never cropped or scaled.
+- Upgraded blessings that count foes or spirits no longer offer half a foe.
+- 150 runs each: novice 0%, average 13%, expert 73%, random picks 23%, no dash 0%. Dots on screen 0.1% on cards, 0.3% in fights.
+
 ## Art rules (from the user)
 - Clean shapes, deliberate edges, flat areas of colour. Dithering is allowed only where it is placed on purpose, never as a stand-in for transparency.
 - Every new screen or effect: `dbg.grain().dots` stays under 1%.
@@ -89,10 +96,9 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Bots run on an even clock. Anything that depends on exact numbers also needs an uneven-clock check.
 
 ## Next
-- Art first: ability and relic icons are still tiny 3D renders and look weak beside the new gods. Then the oath screen heroes, the title screen, and the HUD frame.
+- Art: the oath screen heroes and the HUD frame. God portraits are parked by the user (three directions were offered).
 - Waiting on the user: mood, Abbot, hero look, and whether the new god style is right.
 - Boss fight length still depends too much on the patron (The Judge 31 s, The Red Martyr 84 s, target 40-75).
 - Which blessings are never worth taking, or always? Build depth has only been measured per patron, not per blessing.
 - Sound: only the user can judge how it feels. Ask about music, bell and hits. Quiet to loud range is still 1-2 dB short.
-- Average player wins are under target since the pacing change.
 - Cleave is thin when facing straight up or down.
