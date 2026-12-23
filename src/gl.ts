@@ -66,12 +66,21 @@ void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 a
  if(uFog.a>0.){ vec2 w=vec2(wp)*vec2(1.,1.7); float g=vn(w*.011+vec2(uTime*.05,0))*.6+vn(w*.027-vec2(uTime*.08,uTime*.02))*.4; g=clamp((g-.46)*2.6,0.,1.)*(1.-nn.b)*(1.-min(1.,hp/40.)); g=floor(g*5.+.5+(d-.5)*.5)/5.; c=mix(c,uFog.rgb*(amb+sum*.6),g*uFog.a); }
  if(uPal>0){ vec3 t=c+(d-.5)*.03; float b=1e9; vec3 r=c; for(int i=0;i<uPal;i++){ vec3 e=(t-uP[i])*vec3(.9,1.2,.75); float q=dot(e,e); if(q<b){ b=q; r=uP[i]; } } c=r; }
  o=vec4(c,1); }`;
+// uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
 const F_OUT = HEAD + `
-uniform sampler2D uT; uniform int uS; uniform ivec2 uOff; out vec4 o; void main(){ o=vec4(texelFetch(uT,(ivec2(gl_FragCoord.xy)+uOff)/uS,0).rgb,1); }`;
+uniform sampler2D uT; uniform int uS; uniform ivec2 uOff; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
+float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+void main(){ ivec2 q=(ivec2(gl_FragCoord.xy)+uOff)/uS; vec3 c=texelFetch(uT,q,0).rgb;
+ if(uBurn.w>.5){ vec2 p=vec2(q.x,uRes.y-1.-float(q.y)), d=p-uBurn.xy; float R=length(max(uBurn.xy,uRes-uBurn.xy)), n=vn(p*.03)*.55+vn(p*vec2(.09,.05)+vec2(0,uTime*2.2))*.3+vn(p*vec2(.24,.13)+vec2(0,uTime*5.))*.15;
+  float f=uBurn.z*(R+150.)-30.-length(d)-(n-.5)*150.; bool eat=uBurn.w<1.5; float g=eat?f:-f; vec3 ink=vec3(.027,.024,.047); // g counts pixels from the fire line into the ink
+  if(g<0.){ if(eat) c*=g>-5.?.3:g>-14.?.6:1.; else if(g>-7.) c=c*.6+vec3(.3,.1,.02); }
+  else { c=g<3.?vec3(1.,.95,.77):g<8.?vec3(1.,.76,.36):g<16.?vec3(.94,.46,.16):g<28.?vec3(.7,.22,.1):g<40.?vec3(.29,.08,.09):ink;
+   if(g>44.&&g<150.){ vec2 e=p+vec2(sin(uTime*3.+p.y*.05)*3.,uTime*70.), k=floor(e/11.); if(h2(k)>.86&&all(equal(floor(e-k*11.),floor(vec2(h2(k+7.),h2(k+3.))*10.)))) c=g<90.?vec3(1.,.76,.36):vec3(.94,.46,.16); } } }
+ o=vec4(c,1); }`;
 
 const STRIDE = 14, MAX = 16000;
 export class Renderer {
-  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
+  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement; burn: [number, number, number, number] = [0, 0, 0, 0];
   /** `dither` is only for the first art-direction demos, which stay as they were. */
   constructor(cv: HTMLCanvasElement, dither = false) {
     this.cv = cv; const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('This game needs WebGL2.'); this.gl = gl;
@@ -79,7 +88,7 @@ export class Renderer {
     this.pg = { ground: mk(V_FULL, F_GROUND), spr: mk(V_SPR, F_SPR), lit: mk(V_FULL, F_LIT), out: mk(V_FULL, F_OUT) };
     this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao); this.vb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.buf.byteLength, gl.DYNAMIC_DRAW); let o = 0; [4, 2, 4, 4].forEach((c, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, STRIDE * 4, o * 4); gl.vertexAttribDivisor(i, 1); o += c; }); gl.bindVertexArray(null);
   }
-  async texture(url: string) { const r = await fetch(url); if (!r.ok) throw new Error(`Could not load ${url} (${r.status})`); const im = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); this.near(); return t; }
+  async texture(src: string | Blob) { let b = src as Blob; if (typeof src === 'string') { const r = await fetch(src); if (!r.ok) throw new Error(`Could not load ${src} (${r.status})`); b = await r.blob(); } const im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); this.near(); return t; }
   private near() { const gl = this.gl; for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   resize(targetH: number, zoom = 0) {
     const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d)); const s = Math.max(1, Math.round(Math.min(h / targetH, w / (targetH * .92))) + zoom), W = Math.ceil(w / s), H = Math.ceil(h / s); if (this.cv.width === w && this.cv.height === h && s === this.scale && this.fb) return; this.cv.width = w; this.cv.height = h; this.scale = s; this.W = W; this.H = H;
@@ -94,6 +103,6 @@ export class Renderer {
     this.n = 0; sprites(); this.flush(tex.col, tex.nrm);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.lit; gl.useProgram(p); this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); const L = lights.slice(0, 32); gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     hud(); this.flush(tex.col, tex.nrm);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); gl.uniform1i(u.uS, this.scale); gl.uniform2i(u.uOff, 0, H * this.scale - this.cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); gl.uniform1i(u.uS, this.scale); gl.uniform2i(u.uOff, 0, H * this.scale - this.cv.height); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }

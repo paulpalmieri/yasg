@@ -2,3 +2,8 @@ node_modules
 dist
 .DS_Store
 .preview
+# baked by `npm run bake`; the game loads the WebP copies
+public/art/S.png
+public/art/S_n.png
+public/art/S_ground.png
+public/art/S_ground_n.png

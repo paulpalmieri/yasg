@@ -1,0 +1,3 @@
+// The game loads lossless WebP: same pixels as the baked PNGs, a third smaller. Skips files that are already up to date.
+import fs from 'node:fs'; import { spawn } from 'node:child_process';
+export const pack = () => Promise.all(['S', 'S_n', 'S_ground', 'S_ground_n'].map(f => new Promise<void>((ok, no) => { const a = `public/art/${f}.png`, b = `public/art/${f}.webp`; if (!fs.existsSync(a) || fs.existsSync(b) && fs.statSync(b).mtimeMs > fs.statSync(a).mtimeMs) return ok(); spawn('ffmpeg', ['-v', 'error', '-y', '-i', a, '-c:v', 'libwebp', '-lossless', '1', '-compression_level', '4', b], { stdio: 'inherit' }).on('exit', c => (c ? no(new Error('webp ' + f)) : ok())); })));

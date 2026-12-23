@@ -25,6 +25,11 @@ const RAW: Record<string, [number, string]> = {
   plate: [4, `${mic} A dented steel breastplate over leather hit with a wooden mallet, dull and damped, six separate hits with pauses.`],
   bone2: [4, `${mic} Thick dry branches and celery broken by hand, six separate crunchy breaks with pauses.`],
   earth: [4, `${mic} A hand digging and pushing up through gravel and dry soil, four separate movements with pauses.`],
+  // Wrath only
+  choir: [6, 'A huge church choir of men and women sings one sustained open "ah" chord at full voice, fortissimo. Sudden start, held steady for the whole recording. No melody, no words, no instruments, no percussion.'],
+  monks: [5, 'Forty monks chant one long low "oh" note in unison at full chest voice, powerful and dark. Sudden start, held steady. No melody, no instruments.'],
+  organ: [5, 'Enormous cathedral pipe organ, full organ with the lowest pedal pipes, one massive sustained power chord held steady. Sudden start. No melody.'],
+  thunder: [5, 'Lightning strikes a few metres away: one violent sharp crack, then an enormous deep rolling boom. No rain, no wind, no music.'],
   rope: [4, `${mic} A thick hemp rope and old wooden beam creaking slowly under a great weight.`],
 };
 const dir = 'tools/audio/raw/'; fs.mkdirSync(dir, { recursive: true }); const H = { 'xi-api-key': KEY, 'content-type': 'application/json' };

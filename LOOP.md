@@ -9,7 +9,7 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Art is made from scratch, at one pixel scale, and stays inside the Ashen Reliquary ramps.
 - Directions 2 and 3 stay playable in `styles.html` and tagged in git. Never delete them.
 - Art direction belongs to the user. Offer options at checkpoints instead of deciding big look changes alone.
-- Measurement scripts finish within about a minute. Commit locally only, never push.
+- Measurement scripts finish within about a minute. Commit locally on the slice branch. Push only when the user asks: `main` on GitHub is what friends play.
 
 ## Targets (bot playtests: `npm run playtest`)
 | Measure | Target |
@@ -85,6 +85,13 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Ability bar, cards, build strip and pause list resized so tiles are never cropped or scaled.
 - Upgraded blessings that count foes or spirits no longer offer half a foe.
 - 150 runs each: novice 0%, average 13%, expert 73%, random picks 23%, no dash 0%. Dots on screen 0.1% on cards, 0.3% in fights.
+
+**Pass 8: a title screen for friends, and a Wrath you can feel** (user requests)
+- Title: the empty map with five burning torches, the name, Play, and a small Options. A painted splash scene was tried and rejected by the user. **Keep menus simple and use the map; no splash art.**
+- Options hold sound, music, screen shake, full screen, light, the Abbot and the early art directions. Also reachable from the pause menu. The M key is gone.
+- Fire wipes the screen when you press Play, start, retry or quit. It is one shader step in `gl.ts` (`uBurn`).
+- First visit: loading bar, 18.5 MB in all, clear message on phones. Slice textures ship as lossless WebP.
+- Wrath rebuilt alone; the other 172 takes are bit for bit the same. The old one was -28 dB on laptop speakers and over in half a second. Now a thunder crack, then a choir, monks and organ tuned to D major that build for a second and lock with a second blow. In a fight it lands 9 dB over what is around it and holds for two seconds.
 
 ## Art rules (from the user)
 - Clean shapes, deliberate edges, flat areas of colour. Dithering is allowed only where it is placed on purpose, never as a stand-in for transparency.
