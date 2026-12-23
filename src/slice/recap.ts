@@ -1,12 +1,12 @@
 // The end of a run. The light goes out (or the morning comes), the verdict is carved, and one page tells the story:
 // what ended it, five numbers against your best, the night as a line, what you held, and what did the work.
-import { BOSS_AT, PACE, type Sim } from '../sim/sim'; import { BOON, PATRONS, RELIC, TOLLS } from '../sim/data'; import type { Hud } from './hud'; import { rgb } from './view';
+import { BOSS_AT, PACE, type Sim } from '../sim/sim'; import { BOON, called, PATRONS, RELIC, TOLLS } from '../sim/data'; import type { Hud } from './hud'; import { rgb } from './view';
 const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', HOT = '#fff0ae', LINE = '#3a2c22';
 /** Your best, kept between visits. `win` is the fastest victory in seconds. */
 export interface Best { time: number; slain: number; most: number; perfect: number; level: number; win: number }
 export const NONE: Best = { time: 0, slain: 0, most: 0, perfect: 0, level: 0, win: 0 };
 /** How a run ended. `old` is the best before it. `opened` is the toll this victory unlocked, 0 if none. */
-export interface End { how: 'fell' | 'won' | 'left'; old: Best; opened: number; /** Ash it left behind. */ ash: number }
+export interface End { how: 'fell' | 'won' | 'left'; old: Best; opened: number; /** Ash it left behind. */ ash: number; /** Relics that came home. */ finds: number }
 export const better = (S: Sim, won: boolean, b: Best): Best => ({ time: Math.max(b.time, S.t), slain: Math.max(b.slain, S.p.kills), most: Math.max(b.most, S.m.most), perfect: Math.max(b.perfect, S.m.perfect), level: Math.max(b.level, S.p.lvl), win: won ? Math.min(b.win || 1e9, S.t) : b.win });
 export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const WHO: Record<string, string> = { skel: 'a skeleton', wraith: 'a wraith', archer: 'an archer', priest: 'a priest', brute: 'a giant', boss: 'the Hollow Abbot', blast: 'a dying curse' };
@@ -21,7 +21,7 @@ export function verdict(S: Sim, E: End): [string, string] {
   const by = `Slain by ${WHO[S.killer] ?? 'the risen'}`; return ['YOU FELL', S.boss ? `${by}. The Abbot had ${Math.ceil(S.boss.hp / S.boss.max * 100)}% of his health left` : `${by}, ${clock(BOSS_AT - S.t)} before the Abbot`];
 }
 export class Recap {
-  H: Hud; /** Icons per row, for the arrow keys. */ per = 1; n = 0; constructor(H: Hud) { this.H = H; }
+  H: Hud; /** Icons per row, for the arrow keys. */ per = 1; /** Room kept for the buttons. */ foot = 40; n = 0; constructor(H: Hud) { this.H = H; }
   /** Seconds until everything has arrived. A key or click before then shows it all at once. */
   static FULL = 2; /** When the verdict starts to be carved, in seconds after the end. */ static CARVE = { fell: .8, won: 1.5, left: 0 }; get done() { return this.H.in >= Recap.FULL; }
   private out(a: number, b: number) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, (this.H.in - a) / (b - a))), 3); }
@@ -37,10 +37,10 @@ export class Recap {
   draw(S: Sim, E: End) {
     const { H } = this, { v, W } = H, low = H.H < 330, stack = W < 440, cw = Math.min(W - 24, 470), X = (W - cw) >> 1, y0 = this.top(), won = E.how === 'won', [head, sub] = verdict(S, E);
     H.dim(.84 * this.out(0, .4)); this.carve(head, 9, E.how); let y = y0 + 35; if (this.H.in > .12) v.text(sub, W >> 1, y, TXT, 1);
-    if (won) { const T = E.opened ? TOLLS[E.opened - 1] : null, s = T ? `Toll ${E.opened} unlocked: ${T.name}` : S.tier >= 9 ? 'Every toll is paid' : ''; if (s) { y += 12; if (this.H.in > .3) v.text(s, W >> 1, y, LT, 1); } }
+    if (won) { const T = E.opened ? TOLLS[E.opened - 1] : null, s = T ? `Toll ${E.opened} unlocked: ${T.name}` : S.tier >= 9 ? 'Every toll is paid' : ''; if (s) { y += 12; if (this.H.in > .3) v.text(s, W >> 1, y, LT, 1); } if (S.prize) { y += 12; if (this.H.in > .45) v.text(`He leaves behind: ${called(S.prize)}`, W >> 1, y, '#ffd566', 1); } }
     y += low ? 15 : 20; this.numbers(S, E, X, y, cw, stack); y += low ? 45 : 51; const h = low ? 16 : 26; this.night(S, E, X, y, cw, h); y += h + (low ? 30 : 36);
     // what you held on the left, what did the work on the right. Point at something you held and the right side explains it.
-    const ids = H.held(S).flatMap(q => q.ids), rw = stack ? cw : 176, lw = stack ? cw : cw - rw - 16, end = H.H - 40, rows = (p: number) => Math.ceil(ids.length / p); this.n = ids.length; const wide = Math.max(1, Math.floor((lw + 3) / 33)), step = rows(wide) * 27 > end - y - 12 ? 29 : 33; this.per = Math.max(1, Math.floor((lw + step - 30) / step)); const pitch = Math.max(27, Math.min(34, Math.floor((end - y - 12) / Math.max(1, rows(this.per)))));
+    const ids = H.held(S).flatMap(q => q.ids), rw = stack ? cw : 176, lw = stack ? cw : cw - rw - 16, end = H.H - this.foot, rows = (p: number) => Math.ceil(ids.length / p); this.n = ids.length; const wide = Math.max(1, Math.floor((lw + 3) / 33)), step = rows(wide) * 27 > end - y - 12 ? 29 : 33; this.per = Math.max(1, Math.floor((lw + step - 30) / step)); const pitch = Math.max(27, Math.min(34, Math.floor((end - y - 12) / Math.max(1, rows(this.per)))));
     if (H.sel >= ids.length) H.sel = ids.length - 1; const look = H.hot.startsWith('see') ? +H.hot.slice(3) : H.sel; if (H.in > .6) v.text('What you held', X, y, LT); if (!ids.length && H.in > .6) v.text('Nothing yet. Blessings start at level 2.', X, y + 14, DIM);
     const each = Math.min(.07, .8 / Math.max(1, ids.length)); ids.forEach((id, i) => { const at = .7 + i * each; if (H.in < at) return; const x = X + (i % this.per) * step, Y = y + 12 + Math.floor(i / this.per) * pitch; H.btn('see' + i, x - 1, Y - 1, step, pitch); H.chip(S, id, x, Y, look === i); if (H.in < at + .07) v.line(H.fx('slot_bare'), x, Y, Y, rgb(HOT)); });
     const px = stack ? X : X + cw - rw, py = stack ? y + 12 + Math.max(1, rows(this.per)) * pitch + 6 : y, id = ids[look]; if (stack && end - py < 44) return;

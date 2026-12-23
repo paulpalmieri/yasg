@@ -71,7 +71,7 @@ export const RELICS: Relic[] = [
   { id: 'glass', name: 'Broken Hourglass', text: 'Vigil lasts 1.5s longer. 10% less damage outside it.' },
   { id: 'feather', name: 'Crow Feather', text: 'One more dash charge.' },
   { id: 'mask', name: "Martyr's Mask", text: 'Deal 35% more damage. Take 25% more damage.' },
-  { id: 'ring', name: 'Ring of Haste', text: '15% attack speed and 8% movement speed.' },
+  { id: 'ring', name: "Courier's Ring", text: '15% attack speed and 8% movement speed.' },
   { id: 'tome', name: 'Choir Book', text: 'Judgement recovers 35% faster.' },
   { id: 'relic', name: "Saint's Finger", text: 'Gain Grace 50% faster.' },
   { id: 'whet', name: 'Grave Whetstone', text: 'Your third strike deals 60% more in a wider area.' },
@@ -81,6 +81,39 @@ export const RELICS: Relic[] = [
   { id: 'coin', name: 'Ferry Coin', text: 'Two more rerolls and luckier offerings.' },
 ];
 export const RELIC = new Map(RELICS.map(q => [q.id, q]));
+/** Every relic found is rolled: the rule above, a quality, and a mark or two that also name it ("Cruel Glass Eye of the Ox"). A mark before the name is about you and your blade, one after it about your body and your gods. */
+export interface Mark { id: string; front: boolean; name: string; text: string; lo: number; hi: number }
+export const MARKS: Mark[] = [
+  { id: 'k_cruel', front: true, name: 'Cruel', text: '{v}% more damage', lo: 3, hi: 6 },
+  { id: 'k_keen', front: true, name: 'Keen', text: '{v}% more critical chance', lo: 2, hi: 5 },
+  { id: 'k_vast', front: true, name: 'Vast', text: 'Everything {v}% larger', lo: 3, hi: 7 },
+  { id: 'k_quick', front: true, name: 'Restless', text: '{v}% faster swings', lo: 3, hi: 6 },
+  { id: 'k_fleet', front: true, name: 'Fleet', text: '{v}% faster on foot', lo: 3, hi: 8 },
+  { id: 'k_long', front: true, name: 'Lasting', text: 'Effects last {v}% longer', lo: 10, hi: 22 },
+  { id: 'k_ox', front: false, name: 'of the Ox', text: '{v} more health', lo: 5, hi: 10 },
+  { id: 'k_breath', front: false, name: 'of Breath', text: '{v}% faster recovery', lo: 6, hi: 12 },
+  { id: 'k_mercy', front: false, name: 'of Mercy', text: '{v}% stronger healing', lo: 12, hi: 24 },
+  { id: 'k_grace', front: false, name: 'of Grace', text: '{v}% more Grace', lo: 8, hi: 16 },
+  { id: 'k_ember', front: false, name: 'of Embers', text: '{v}% more fire damage', lo: 20, hi: 40 },
+  { id: 'k_storm', front: false, name: 'of Storms', text: '{v}% more lightning damage', lo: 20, hi: 40 },
+  { id: 'k_pale', front: false, name: 'of Frost', text: '{v}% more frost damage', lo: 20, hi: 40 },
+  { id: 'k_martyr', front: false, name: 'of Blood', text: '{v}% more bleeding damage', lo: 20, hi: 40 },
+  { id: 'k_grave', front: false, name: 'of the Grave', text: '{v}% more spirit damage', lo: 20, hi: 40 },
+];
+export const MARK = new Map(MARKS.map(q => [q.id, q])); export const QUALITY = ['Worn', 'Blessed', 'Holy'] as const;
+/** One relic as it was found. `q` is its quality and also how many marks it has. */
+export interface Item { id: string; q: 0 | 1 | 2; m: [string, number][] }
+export const called = (it: Item) => { const f = it.m.find(q => MARK.get(q[0])!.front), b = it.m.find(q => !MARK.get(q[0])!.front), n = RELIC.get(it.id)!.name; return `${f ? MARK.get(f[0])!.name + ' ' + n.replace(/^The /, '') : n}${b ? ' ' + MARK.get(b[0])!.name : ''}`; };
+export const marked = ([id, v]: [string, number]) => MARK.get(id)!.text.replace('{v}', String(v));
+/** `luck` moves the odds: 0 is one Holy relic in eight, 1 is always Holy. */
+export function rollItem(rnd: () => number, luck = 0, not: (id: string) => boolean = () => false): Item {
+  const pool = RELICS.filter(q => !not(q.id)), id = pool[Math.floor(rnd() * pool.length)].id, r = rnd() * (1 - luck), q = r < .13 ? 2 : r < .5 ? 1 : 0, front = rnd() < .5, m: [string, number][] = [];
+  for (const f of q === 2 ? [true, false] : q === 1 ? [front] : []) { const L = MARKS.filter(k => k.front === f), k = L[Math.floor(rnd() * L.length)]; m.push([k.id, k.lo + Math.floor(rnd() * (k.hi - k.lo + 1))]); } return { id, q, m };
+}
+/** An item from a save, or null when it could never have been rolled. */
+export const real = (o: unknown): Item | null => { const t = o as Item; if (!t || !RELIC.has(t.id) || ![0, 1, 2].includes(t.q) || !Array.isArray(t.m) || t.m.length !== t.q) return null; const m: [string, number][] = []; for (const [id, v] of t.m) { const k = MARK.get(id); if (!k || !Number.isInteger(v) || v < k.lo || v > k.hi || m.some(q => MARK.get(q[0])!.front === k.front)) return null; m.push([id, v]); } return { id: t.id, q: t.q, m }; };
+/** Ash for burning one. */
+export const worthAsh = (it: Item) => [5, 12, 30][it.q];
 /** Virtues belong to no god. They are plain numbers that touch everything you do, won by holding the ground at a shrine. `v` is what one rank gives. */
 export interface Virtue { id: string; name: string; text: string; short: string; v: number }
 export const VIRTUES: Virtue[] = [
@@ -102,7 +135,7 @@ export const FOES: Record<string, Foe> = {
   archer: { id: 'archer', hp: 24, speed: 42, r: 7, dmg: 11, range: 210, wind: .75, rec: .5, cd: 2.1, poise: 1, xp: 1.6, cost: 1.6, from: 65, keep: 140 },
   priest: { id: 'priest', hp: 58, speed: 32, r: 8, dmg: 15, range: 240, wind: .7, rec: .8, cd: 2.9, poise: 2, xp: 4, cost: 4, from: 125, keep: 165 },
   brute: { id: 'brute', hp: 210, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 6, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
-  boss: { id: 'boss', hp: 38000, speed: 36, r: 20, dmg: 21, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
+  boss: { id: 'boss', hp: 41000, speed: 36, r: 20, dmg: 21, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
 /** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
 export const TOLLS: { name: string; text: string }[] = [

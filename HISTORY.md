@@ -118,3 +118,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - `sim.sheet()` is the list of numbers. Pass 14 (modifiers) should add to it.
 - The display letters gained numerals (`type.ts`), which the end screen can use.
 - No rules changed: the same 612 seeded bot runs gave identical results.
+
+**Pass 14: virtues and shrines**
+- Before: only sword swings had a size, and it was drawn the same whatever the number said. Blasts from 34 to 100 across all used one picture. Nothing in a run gave you a reason to go somewhere.
+- Size now reaches every swing, blast, flame, lightning jump, spirit, Judgement and Wrath. Duration reaches burning, frost, ground fire, spirits, wards, Vigil and Wrath. Sweeps are painted at four sizes and blasts at two to four, so nothing is stretched.
+- Won in the world, not on another card screen: two shrines with the virtue in the niche, six candles that light as you hold the ground, a marker at the edge of the screen when a shrine or a dropped relic is out of view.
+- Bleed bursts had no picture at all. They do now.
+- Pause and end screens: a row of virtues with pips for rank, and three new numbers (damage, duration, recovery).
+- Virtues made everyone stronger, random pickers most of all (20% to 57% wins), so: foes gain health faster, late blows hurt more, the Abbot has 38,000 health (was 26,000), Devotion gives 18% per blessing (was 16%), spirits hit for 13 (was 12).
+- Result (100 runs each): novice 0%, average 23%, expert 75%, random picks 50%, no dash 0%. Gods (90 runs) 68 / 89 / 71 / 87 / 79%, 21 points apart. Boss fight 38 to 66 s. Tolls 1/2/3/5/9 at 78/77/65/38/8%.
+- Two ranks of any virtue help an expert at toll 5 (`worth.ts 200 3300 virtues`): Reach most (+18 points of wins), Swiftness and Endurance least (+6, +7). Bots do not use speed well, so do not raise Swiftness on that alone.
