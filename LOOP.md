@@ -5,6 +5,7 @@
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - 55 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30 (`ABBOT` and `TURN` in `src/sim/sim.ts`, see below). First power at level 2, about 12 s in. A win takes about six minutes.
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
+- **The Abbot's entrance** (`COME` in `src/sim/sim.ts`): every foe drops at 5:24 and the light sinks. From 5:26.4 the ring of candles lights itself, both ways round, and closes (`S.arena` is set from then on, before `S.boss` exists), while graves and trees inside it sink. A great bell falls in front of the hero (`S.land`), splits after .67 s, and he gets up off his knees while his health bar fills. He cannot be hurt inside the bell.
 - **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he picks among sweeps, slams, rings, lines and circles, then hides behind a ward until his bell-bearers are dead. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -32,7 +33,7 @@ Their list is done, so passes are now independent improvements, one at a time, i
 9. ~~**Art and effects, again.**~~ Done in pass 21 (Judgement, the giant's fall, Cleave straight up and down, the slam that hid the hero).
 10. **New foes: options shown, waiting for the user's pick** (pass 22). The Gravehound (leaps onto a warned circle, open if you dodge), the Pallbearer (blows from the front ring off his coffin lid, drops it along a lane, then open), the Thurifer (whirls a censer: a ring that is safe up close or far away). They are drafts in `tools/bake/slice/drafts.ts` and not in the game. `DRAFTS=1 node tools/bake/main.ts S` bakes them for filming; bake again without it before committing. Build only what the user picks.
 11. ~~**The Abbot's fight.**~~ Done in pass 22 (the last toll and his death).
-12. **His entrance.** The six seconds of silence end with him forming out of loose specks and a plain title. It should match the way he now dies.
+12. ~~**His entrance.**~~ Done in pass 23 (the ring lights itself round you, and a bell brings him).
 13. **Sound of the end.** The boss music still uses synthesised strings, and the last toll has no music of its own.
 
 Each one is its own pass, finished and polished before the next starts.
@@ -103,16 +104,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 20: blessings that ask something of you**
-- Before: five blessings only made numbers bigger, and measured at or below nothing (Blood Price -7, Immolation -1, Wildfire 0). Five of the ten pairs of gods had nothing together.
-- Reworked: Wildfire leaves fire you want to fight in, Immolation turns Wrath into a wheel of flame around you, Conductor stores lightning in the sword until the slam, Twin Judgement became Rolling Thunder (each extra blow falls where you aim then), Blood Price casts early for 6 health.
-- New duos: Funeral Pyre, Blood Storm, Storm Crows, Red Ice, Cold Harvest. Each has its own icon; Immolation and Conductor have new ones.
-- First versions that were changed: flames hid the hero, so any flame in front of him is now a small one. Red Ice counted once for every frozen foe (500 to 700 damage each on a crowd), now once per slam. Storm Crows cost wins until its lightning doubled. The crow looked like a moth and the ice like a flower.
-- A check found that Wildfire's limit of twelve fires did not hold when many foes died at once. Fixed.
-- In small windows, cards with three lines of text ran onto their frame. Fixed.
-- Final (120 runs each): novice 0%, average 21%, expert 73%, random picks 48%, no dash 0%. Gods 69 / 75 / 73 / 84 / 63%. Measured before the last small lift (100 runs): tolls 1/2/3/5/9 at 81/67/60/39/9%, whole tree average 53%, expert 79% at toll 5 and 38% at toll 9.
-- No new recordings. Warnings stand out as often as before (51, 52, 46%). The crash test now plays with the duos too.
-
 **Pass 21: Judgement, the giant, and a slam you can see**
 - Before: Judgement was a hairline bolt with nothing marking where it would land, and left a brown heap. The giant froze for half a second and folded up. Cleave facing up or down was a line six pixels wide. In a crowd the slam turned everything white and the hero was lost in it.
 - Judgement: bright arcs close on its true edge while the hand comes down, then a sword of light drives into the ground, stands, cracks and shatters. Bones burst outward, and the cracks glow blue. The version paid for with Blood Price is red.
@@ -133,3 +124,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Old Sexton fell to 51% because nothing died in the last part, so the third bell wakes skeletons. That brought him back to 65%.
 - Final (100 to 120 runs each): novice 0%, average 18%, expert 77%, random picks 47%, no dash 0%. Gods 70 / 74 / 73 / 80 / 65%. Tolls 1/2/3/5/9 at 78/69/60/34/10%. Whole tree: average 48%, expert 76% at toll 5 and 45% at toll 9. Expert boss fight 49 s.
 - 313 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns at 0.3%. No new recordings.
+
+**Pass 23: his entrance**
+- A bug first: since pass 22 shrine candles had burned with the Abbot's big flame, because two effects shared a name. Fixed and pushed on its own. The baker now refuses a name used twice, and `tools/play/same.ts` lists every sprite a bake changed.
+- Before: six calm seconds in which nothing built up, then ring, candles and boss all popped in within one frame, he formed out of orange specks to one side, and his title covered his head.
+- Now the light sinks, the candles light themselves one after another round the hero and meet behind his back, graves sink into the ground, a warned bell falls in front of him, stands, cracks and bursts, and the Abbot is kneeling where it stood. He rises while his health bar comes down and fills. The title sits under the hero, or above him when the bell had to land below.
+- He arrives the way he leaves: the same bell and gold light. The ring's candles go out when he dies, so the flame from his cowl really is the last one.
+- First versions that were changed: candles came up as grey lumps with flames two pixels tall, so each cluster now has three real flames that catch with a flare. The subtitle touched the key labels in small windows.
+- The music comes in when the bell bursts, two seconds sooner than before. The silence still lasts six seconds, with only his candles catching in it. All sounds come from existing recordings.
+- Final (120 runs each, gods 180, tolls 80, tree 110): novice 0%, average 17%, expert 75%, random picks 45%, no dash 0%. Gods 72 / 70 / 67 / 81 / 60% (the same runs with the old rules: 73 / 74 / 74 / 83 / 62). Tolls 1/2/3/5/9 at 68/64/60/34/10%. Whole tree: average 45%, expert 75% at toll 5 and 45% at toll 9.
+- 240 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns at 0.3 to 0.4%.

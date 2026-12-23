@@ -10,7 +10,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 5. **Every foe warns in its own voice.** Skeleton: bone creak. Wraith: breath drawn in. Archer: bow straining. Priest: low throat hum. Brute: iron dragged on stone. Abbot: rope and chain taking weight.
 6. **One room.** Every sound sits in the same crypt. Near is dry and full, far is wet and dull.
 7. **Never the same sound twice in a row.** Common sounds have at least four takes.
-8. **There is always music.** (User request.) The run's tune plays from the first second, with no foes needed. Danger only adds layers on top: pulse, then drums, then strings and brass. The one silence is the six seconds before the Abbot.
+8. **There is always music.** (User request.) The run's tune plays from the first second, with no foes needed. Danger only adds layers on top: pulse, then drums, then strings and brass. The one silence is the six seconds before the Abbot. In it you hear only your heart and his candles catching, and the music returns when his bell bursts.
 9. **Shrines are stone and flame.** They rise and crumble with the low quake, each candle is one short catch of fire, and winning is a breath and a seal. Nothing rings.
 10. **The end is one seal.** It falls when the verdict starts to be carved. Numbers count and icons arrive in silence.
 11. **Formations are feet.** One low quake when they rise, then steps that fall together, louder with their number and nearer with their distance. A seal when the last one falls. The music does the rest, because it follows the crowd.

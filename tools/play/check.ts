@@ -1,5 +1,5 @@
 // Rule checks that must always hold. usage: node tools/play/check.ts   (exits 1 on failure)
-import { ABBOT, ARENA, Sim, BOSS_AT, HUSH, MARCH, SHRINE, type Input } from '../../src/sim/sim.ts'; import { BOONS, called, MARCHES, type March, CANDLE, MARK, MARKS, marked, real, RELICS, rollItem, worthAsh, type Item, price, prune, reached, spent, TREE, VIRTUES, type Lit } from '../../src/sim/data.ts'; import { AT, LIMBS } from '../../src/slice/treemap.ts';
+import { ABBOT, ARENA, COME, Sim, BOSS_AT, HUSH, MARCH, SHRINE, type Input } from '../../src/sim/sim.ts'; import { BOONS, called, MARCHES, type March, CANDLE, MARK, MARKS, marked, real, RELICS, rollItem, worthAsh, type Item, price, prune, reached, spent, TREE, VIRTUES, type Lit } from '../../src/sim/data.ts'; import { AT, LIMBS } from '../../src/slice/treemap.ts';
 import { readFileSync } from 'node:fs'; import { Bot, SKILLS } from '../../src/sim/bot.ts'; const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, cast: false, dash: false, wrath: false }; const bad: string[] = []; let n = 0; const ok = (c: boolean, s: string) => { n++; if (!c) bad.push(s); };
 const settle = (S: Sim, t: number) => { for (let i = 0; i < t * 60; i++) { while (S.state === 'level' || S.state === 'relic') S.choose(0); S.p.hp = S.p.max; S.p.inv = 1; S.step(1 / 60, none); } };
 for (let tier = 0; tier <= 9; tier++) { // the Abbot must reach every phase, and his ward must break, at every toll
@@ -9,6 +9,13 @@ for (let tier = 0; tier <= 9; tier++) { // the Abbot must reach every phase, and
 }
 // browsers never tick evenly, so the Abbot's health is never quite the same number twice
 for (let i = 0; i < 400; i++) { const S = new Sim(i + 1, i % 10); S.quiet = true; settle(S, .05); S.t = BOSS_AT + i * .000137; settle(S, 2.4); const b = S.boss!; S.hurtFoe(b, 1e7, 'strike'); settle(S, .1); ok(b.gate, `uneven clock ${i}: the Abbot stuck at ${(b.hp / b.max * 100).toFixed(2)}%`); }
+// his entrance: the ring closes round you and holds, his bell lands in front of you and inside the ring with time to step away, he stands where it fell, and he cannot be hurt inside it
+for (let i = 0; i < 24; i++) {
+  const S = new Sim(200 + i, i % 10), w = `entrance ${i}: `, dt = (k: number) => (1 + ((k * 7 + i) % 5) * .3) / 100, g = i / 24 * Math.PI * 2, go = { ...none, mx: Math.sin(g), mz: Math.cos(g) }; S.quiet = true; settle(S, .1); S.t = BOSS_AT - HUSH - .05; let ring = 0, bell = 0, out = 0, k = 0;
+  while (!S.boss && k++ < 1200) { S.step(dt(k), i % 3 ? go : none); while (S.state === 'level' || S.state === 'relic') S.choose(0); if (S.arena && !ring) ring = S.t; if (S.land && !bell) { bell = S.t; ok(Math.hypot(S.land.x - S.arena!.x, S.land.z - S.arena!.z) < ARENA - 40, w + 'the bell falls on the candles'); ok(Math.abs(Math.hypot(S.land.x - S.p.x, S.land.z - S.p.z) - COME.far) < 2, w + 'the bell does not fall in front of you'); ok(S.zones.some(z => z.bell && z.dur > .8), w + 'the bell gives no warning'); } if (S.arena) out = Math.max(out, Math.hypot(S.p.x - S.arena.x, S.p.z - S.arena.z)); }
+  const b = S.boss; ok(!!b, w + 'he never came'); if (!b) continue; ok(ring > 0 && Math.abs(ring - (BOSS_AT - COME.ring)) < .1 && bell > ring, w + 'the ring or the bell came at the wrong time'); ok(out < ARENA + 1, w + 'you walked out of the ring'); ok(b.x === S.land!.x && b.z === S.land!.z, w + 'he does not stand where the bell fell');
+  const hp = b.hp; S.hurtFoe(b, 500, 'strike'); ok(b.hp === hp, w + 'he was hurt inside his bell'); settle(S, COME.open + .1); S.hurtFoe(b, 500, 'strike'); ok(b.hp < hp, w + 'he cannot be hurt once the bell is open'); settle(S, COME.rise - COME.open); ok(b.st !== 'rise', w + 'he never got up');
+}
 // the last toll: the fire closes to its mark and no further, his turn always comes in the same order, each bell stops following you in time, the third one rings, and then he is open
 for (let i = 0; i < 24; i++) {
   const S = new Sim(70 + i, i % 10), w = `last toll ${i}: `, B = ABBOT.bell, dt = (k: number) => (1 + ((k * 7 + i) % 5) * .3) / 100; S.quiet = true; settle(S, .1); S.t = BOSS_AT + i * .0011; settle(S, 2.6); const b = S.boss!; ok(S.rim === ARENA, w + 'the ring starts closed');

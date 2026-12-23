@@ -1,4 +1,4 @@
-# History: passes 1 to 19
+# History: passes 1 to 20
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -180,3 +180,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Balance barely moved (100 runs each), so nothing else was changed: novice 0%, average 23%, expert 75%, random picks 41%, no dash 0%. Gods 68 / 76 / 71 / 80 / 64%. Tolls 1/2/3/5/9 at 73/66/63/37/12%. Whole tree: average 56%, expert 78% at toll 5 and 27% at toll 9.
 - About 1,970 new checks: what breaks to what, each only once, coals never touch the hero, nothing broken blocks the way, fires come back only out of sight.
 - Three new sounds from existing recordings (clay, iron with fire, stone). They sit at the end of the sound file, so an old cached copy still plays everything else right.
+
+**Pass 20: blessings that ask something of you**
+- Before: five blessings only made numbers bigger, and measured at or below nothing (Blood Price -7, Immolation -1, Wildfire 0). Five of the ten pairs of gods had nothing together.
+- Reworked: Wildfire leaves fire you want to fight in, Immolation turns Wrath into a wheel of flame around you, Conductor stores lightning in the sword until the slam, Twin Judgement became Rolling Thunder (each extra blow falls where you aim then), Blood Price casts early for 6 health.
+- New duos: Funeral Pyre, Blood Storm, Storm Crows, Red Ice, Cold Harvest. Each has its own icon; Immolation and Conductor have new ones.
+- First versions that were changed: flames hid the hero, so any flame in front of him is now a small one. Red Ice counted once for every frozen foe (500 to 700 damage each on a crowd), now once per slam. Storm Crows cost wins until its lightning doubled. The crow looked like a moth and the ice like a flower.
+- A check found that Wildfire's limit of twelve fires did not hold when many foes died at once. Fixed.
+- In small windows, cards with three lines of text ran onto their frame. Fixed.
+- Final (120 runs each): novice 0%, average 21%, expert 73%, random picks 48%, no dash 0%. Gods 69 / 75 / 73 / 84 / 63%. Measured before the last small lift (100 runs): tolls 1/2/3/5/9 at 81/67/60/39/9%, whole tree average 53%, expert 79% at toll 5 and 38% at toll 9.
+- No new recordings. Warnings stand out as often as before (51, 52, 46%). The crash test now plays with the duos too.
