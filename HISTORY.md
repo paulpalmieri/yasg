@@ -1,4 +1,4 @@
-# History: passes 1 to 12
+# History: passes 1 to 17
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -150,3 +150,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - `worth.ts 120 7700 tree` measures each candle; `playtest.ts` has a `tree` section.
 - The baker packs better (`tools/bake/fit.ts`): the tree went in and the sheet is still a little shorter than before.
 - Two sounds, both existing recordings: fire and the seal when a candle is lit.
+
+**Pass 17: rolled relics and the Reliquary**
+- Before: fourteen fixed relics, the same card every time, gone when the run ended.
+- Now each one is rolled. The card's metal is its quality, its name is its marks, and the empty half of the card holds them. In the world the casket sends up light: none, a thin blue shaft, or a tall golden one.
+- They come home to a gilded cabinet with velvet niches, reached from the end of a run (with a count of new ones), the title and the Ash Tree (E switches between the two). Choosing one makes it fly up into the sunburst, which lights. When the shelf is full, the plainest and oldest makes room and turns to ash.
+- The Abbot always leaves a Holy relic, named on the victory page.
+- Balance: with the first numbers random picks won 68% against the expert's 76%, so builds stopped mattering. General marks were cut by a third, god marks raised, foes grow a little faster, late blows hurt slightly more, the Abbot has 41,000 health (was 38,000).
+- Final (100 runs each): novice 0%, average 23%, expert 77%, random picks 41%, no dash 0%. Gods 69 / 88 / 77 / 85 / 69%. Tolls 1/2/3/5/9 at 82/70/69/43/7%. With a Holy relic from home: average 26%, expert 87%. With the whole tree as well: average 63%, expert 78% at toll 5 and 40% at toll 9.
+- 1,366 new checks: rolls, names, every mark does something, broken saves, no relic offered twice, the Abbot always pays.
+- Also fixed: in small windows the chains of the choice screen ran through its heading.
+- No new sounds: the seal when a relic is hung, fire when one is burned.

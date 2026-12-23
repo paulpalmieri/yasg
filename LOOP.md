@@ -3,7 +3,7 @@
 ## The game now
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
-- 50 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
+- 55 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -11,6 +11,7 @@
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
 - **The end** (`src/slice/recap.ts`): the HUD leaves, the light goes out around the fallen (or morning comes), the verdict is carved, then one page: what ended it, five numbers against your best, the night as a line, what you held, what did the work. Giving up shows it too. Bests live in `localStorage` as `ashen.best`, the toll as `ashen.toll`. A new kind of damage or foe needs a name there (`npm run check` fails without one).
 - **The Ash Tree** (`src/slice/ashtree.ts`, `TREE` in `src/sim/data.ts`, shape in `src/slice/treemap.ts`): every run leaves ash, also a lost one, and ash lights candles on a tree. Three limbs of four: a basic boost near the ground, two or three ranks each, and at the tip a talent that changes how you fight (Surge, Holy Fury, Mercy). `new Sim(seed, toll, tree)`; `S.lit(id)` is what a candle adds. Saved as `ashen.tree`. An empty tree must change nothing. Candles mean progress everywhere in this game: lit is yours, flickering is next.
+- **Every pair of gods has a blessing together** (ten duos, offered once you hold two from each), and the best blessings ask you to do something: stand in your own fire (Wildfire), stay close during Wrath (Immolation), save lightning for the third strike (Conductor), steer the blows that follow Judgement (Rolling Thunder), pay health to cast early (Blood Price). A state the player must act on shows twice: an outline on the hero and a colour on the skill it changes.
 - **Relics are rolled** (`rollItem` in `src/sim/data.ts`): one of 14 rules, a quality (Worn, Blessed, Holy = iron, steel, gold), and no, one or two marks that also name it ("Cruel Glass Eye of the Ox"). Marks before the name are general and small, most marks after it belong to a god and are large, so they reward a build. A casket's light shows its best relic. `S.relics` is a Map of items, `S.mark(id)` is what all marks add.
 - **The Reliquary** (`src/slice/shelf.ts`, measures in `shelfmap.ts`): relics you find come home, also when you fall. Twelve niches, one relic hangs in the sunburst and starts the next run with you as one of the four. The Abbot always leaves a Holy one. Any can be burned for ash. Saved as `ashen.relics`.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
@@ -26,7 +27,7 @@ The bar: "always have a really high bar". Inspired by Vampire Survivors and Deat
 
 Their list is done, so passes are now independent improvements, one at a time, in this order unless they say otherwise:
 7. **A bigger world to fight in.** Waves with a shape: done in pass 18. A map you can fight with: done in pass 19. Still open: one or two new foes with their own telegraph (new art, so show the user options first).
-8. **Blessings that change how you play.** The weakest set (Wildfire, Immolation, Conductor, Blood Price, Twin Judgement), and more duos.
+8. ~~**Blessings that change how you play.**~~ Done in pass 20 (five reworked, five new duos, so every pair of gods has one).
 9. **Art and effects, again.** Judgement, the giant's fall, Cleave straight up and down, the slam that hides the hero.
 
 Each one is its own pass, finished and polished before the next starts.
@@ -87,21 +88,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
-- Weakest blessings after pass 11 (`worth.ts`, 48 runs each, so retest before acting): Wildfire and Immolation (-15), Conductor (-9), Blood Price (-8), Twin Judgement (-7). Saint Cinder's extras are the thinnest set. Strongest: Final Verdict (+28), Red Communion (+21), Ossuary (+20).
+- Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
+- Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
+- Random picks win 44 to 48% against the expert's 73 to 75%: right at the 25 point limit. Do not strengthen blessings across the board again without a harder end.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 17: rolled relics and the Reliquary**
-- Before: fourteen fixed relics, the same card every time, gone when the run ended.
-- Now each one is rolled. The card's metal is its quality, its name is its marks, and the empty half of the card holds them. In the world the casket sends up light: none, a thin blue shaft, or a tall golden one.
-- They come home to a gilded cabinet with velvet niches, reached from the end of a run (with a count of new ones), the title and the Ash Tree (E switches between the two). Choosing one makes it fly up into the sunburst, which lights. When the shelf is full, the plainest and oldest makes room and turns to ash.
-- The Abbot always leaves a Holy relic, named on the victory page.
-- Balance: with the first numbers random picks won 68% against the expert's 76%, so builds stopped mattering. General marks were cut by a third, god marks raised, foes grow a little faster, late blows hurt slightly more, the Abbot has 41,000 health (was 38,000).
-- Final (100 runs each): novice 0%, average 23%, expert 77%, random picks 41%, no dash 0%. Gods 69 / 88 / 77 / 85 / 69%. Tolls 1/2/3/5/9 at 82/70/69/43/7%. With a Holy relic from home: average 26%, expert 87%. With the whole tree as well: average 63%, expert 78% at toll 5 and 40% at toll 9.
-- 1,366 new checks: rolls, names, every mark does something, broken saves, no relic offered twice, the Abbot always pays.
-- Also fixed: in small windows the chains of the choice screen ran through its heading.
-- No new sounds: the seal when a relic is hung, fire when one is burned.
 
 **Pass 18: formations, and a night with a shape**
 - Before: one loner every 0.4 s at a random spot, all night. Between one and three foes were close to you from the first minute to the last, and a slam that can kill ten rarely had ten to hit.
@@ -121,3 +113,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Balance barely moved (100 runs each), so nothing else was changed: novice 0%, average 23%, expert 75%, random picks 41%, no dash 0%. Gods 68 / 76 / 71 / 80 / 64%. Tolls 1/2/3/5/9 at 73/66/63/37/12%. Whole tree: average 56%, expert 78% at toll 5 and 27% at toll 9.
 - About 1,970 new checks: what breaks to what, each only once, coals never touch the hero, nothing broken blocks the way, fires come back only out of sight.
 - Three new sounds from existing recordings (clay, iron with fire, stone). They sit at the end of the sound file, so an old cached copy still plays everything else right.
+
+**Pass 20: blessings that ask something of you**
+- Before: five blessings only made numbers bigger, and measured at or below nothing (Blood Price -7, Immolation -1, Wildfire 0). Five of the ten pairs of gods had nothing together.
+- Reworked: Wildfire leaves fire you want to fight in, Immolation turns Wrath into a wheel of flame around you, Conductor stores lightning in the sword until the slam, Twin Judgement became Rolling Thunder (each extra blow falls where you aim then), Blood Price casts early for 6 health.
+- New duos: Funeral Pyre, Blood Storm, Storm Crows, Red Ice, Cold Harvest. Each has its own icon; Immolation and Conductor have new ones.
+- First versions that were changed: flames hid the hero, so any flame in front of him is now a small one. Red Ice counted once for every frozen foe (500 to 700 damage each on a crowd), now once per slam. Storm Crows cost wins until its lightning doubled. The crow looked like a moth and the ice like a flower.
+- A check found that Wildfire's limit of twelve fires did not hold when many foes died at once. Fixed.
+- In small windows, cards with three lines of text ran onto their frame. Fixed.
+- Final (120 runs each): novice 0%, average 21%, expert 73%, random picks 48%, no dash 0%. Gods 69 / 75 / 73 / 84 / 63%. Measured before the last small lift (100 runs): tolls 1/2/3/5/9 at 81/67/60/39/9%, whole tree average 53%, expert 79% at toll 5 and 38% at toll 9.
+- No new recordings. Warnings stand out as often as before (51, 52, 46%). The crash test now plays with the duos too.
