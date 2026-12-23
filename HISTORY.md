@@ -1,4 +1,4 @@
-# History: passes 1 to 28
+# History: passes 1 to 29
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -270,3 +270,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - Final (140 each): novice 0%, average 16%, expert 74%, random picks 33%, no dash 0%. Gods 69 / 72 / 69 / 78 / 57% (90 each). Tolls 1/2/3/5/9 at 70/73/48/50/5% (40 each). The average player is near the low end of the target (18% over 520 runs): make nothing harder for them next.
 - Warnings that stand out (seed 47): skeleton 93%, wraith 91%, archer 83% (goal 85), priest 100%. New sounds are cut from old recordings.
 - 88 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns 0.5%.
+
+**Pass 29: the giant, and blows that land on time**
+- Found while filming the giant: the hit counted while his hammer was still over his head. Then the same for everyone: skeletons, archers, wraiths and the Abbot's slam all showed the blow about 0.1 s after it had hurt you. The rules were right, the picture was late.
+- Now one small file picks the frame, heavy blows get a falling frame just before, and the frozen instant of a hit shows the weapon down. 144 new checks, tried against two ways of breaking it.
+- The slam: a white clap, the floor split for five seconds, paving levered up in a ring on the far side, dust rolling out, and a wave that makes bones and light foes hop. First versions of the stones looked like little gravestones and the dust like a pearl necklace. Both were painted again.
+- The fall: one knee, a hand on the other, one look up, then flat with a jump. He lies there for 0.8 s before the earth takes him (dead giants stay 2.15 s, the others 1.6).
+- Sound: his warning stood out in 3 of 9 cases, now in 20 of 20 on four nights: chain snatched up, stone grinding faster and faster, a grunt. New: his own slam and his steps. All cut from recordings we had.
+- Rules unchanged: 18 whole runs end the same to the last digit, so no playtest. Dot patterns 0.4%. No crash.

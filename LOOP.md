@@ -15,6 +15,7 @@
 - **Heavy things shake the floor** (`quake`, `hop`, `tremble`, `pound` in `view.ts`): a wave runs out from the blow, and bones, souls and light foes jump as it passes. Only looks, never rules. What stone does is grey: gold is the hero's, red is a warning.
 - **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
 - **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
+- **One number for one thing you did** (`notes.ts`). A blow into three or more foes is one total. Burning, lightning, frost, bleeding and spirits each keep one running count over the crowd, with their sign beside it, and it lifts off when they stop. Giants, elites and the Abbot keep their own number for your blows. Figures are pale and the sign carries the colour, or they vanish on fire. A new source of damage needs a line in `KINDS`, or it counts as a blow.
 - **The sprite sheet is 3904 rows of at most 4096.** The next large set of sprites has to replace something or go on a second sheet.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
@@ -52,8 +53,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 18. ~~**The giant.**~~ Done in pass 29 (every foe's weapon lands when the blow counts, the floor breaks under his hammer, he falls like something heavy, and his warning is heard).
 19. ~~**Your slam.**~~ Done in pass 30 (the floor splits away from you, fire comes up through it, the killed are black shapes in its light, and you are never hidden).
 20. ~~**Getting hurt.**~~ Done in pass 31 (the wound is on the hero and points back at the blow, thorns close in from that side, and nothing covers the floor).
-21. **Numbers in a crowd.** Your slam shows one total now, but burning, bleeding and lightning still pile small numbers over the fight. Say more with fewer, and never over a warning or the hero.
+21. ~~**Numbers in a crowd.**~~ Done in pass 32 (one number per blow, one running count per element, never on the hero, a warning or each other).
 22. **Room for more art.** The sprite sheet has 192 rows left. Move the interface or the portraits to a second sheet before anything large is painted, such as a new foe.
+23. **Warnings you can hear.** On one of the two nights measured, archers and priests stood out of the mix only 75% of the time (target 85%). Find what covers them and make room.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -127,14 +129,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 29: the giant, and blows that land on time**
-- Found while filming the giant: the hit counted while his hammer was still over his head. Then the same for everyone: skeletons, archers, wraiths and the Abbot's slam all showed the blow about 0.1 s after it had hurt you. The rules were right, the picture was late.
-- Now one small file picks the frame, heavy blows get a falling frame just before, and the frozen instant of a hit shows the weapon down. 144 new checks, tried against two ways of breaking it.
-- The slam: a white clap, the floor split for five seconds, paving levered up in a ring on the far side, dust rolling out, and a wave that makes bones and light foes hop. First versions of the stones looked like little gravestones and the dust like a pearl necklace. Both were painted again.
-- The fall: one knee, a hand on the other, one look up, then flat with a jump. He lies there for 0.8 s before the earth takes him (dead giants stay 2.15 s, the others 1.6).
-- Sound: his warning stood out in 3 of 9 cases, now in 20 of 20 on four nights: chain snatched up, stone grinding faster and faster, a grunt. New: his own slam and his steps. All cut from recordings we had.
-- Rules unchanged: 18 whole runs end the same to the last digit, so no playtest. Dot patterns 0.4%. No crash.
-
 **Pass 30: your slam**
 - Before: a small gold star under a heap of gashes, sixteen numbers and flying bones. In a ring of 18 foes the hero was down to 11% visible at worst and under half visible for nearly half of the strike.
 - Now the blade throws a white spearhead forward, the floor splits along it and cools from white to black in two seconds, shards of fire come up one after the other, and paving is thrown to the sides. It turns in 16 directions and grows with area. The hero stays at least 94% visible.
@@ -151,3 +145,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Bug found by looking: left thorns were short because the baker filed three shapes per side as four. A row of equal thorns looked like a saw, so they now grow in clumps.
 - Lesson: to compare two pictures of the same frame, freeze `Math.random` (the camera shakes per picture) and give each case a fresh page.
 - The rules only pass on where the blow came from. No balance change, so no playtest. Dot patterns 0.4%. No crash.
+
+**Pass 32: numbers in a crowd**
+- Before, in four staged crowd fights (fire, storm, blood, grave): up to 28 numbers at once, 11 to 24 new ones a second, and 30 to 50% of them lying on another number. Now up to 11, 4 to 6 a second, and none overlap.
+- Over an enemy warning: 0.1 a frame before in three of the four fights, now none. Over the hero: down from as much as 0.8 a frame to under 0.1 (he runs under one, and it hurries off).
+- Words had the same fault: three giants wrote STAGGERED three times on top of each other. A word is now said once and steps over any other. Small healings add up into one number.
+- Two bugs found on the way: ghosts struck by the sword never bled their own colour, and a burning giant could stop the drawing in the first seconds after loading (no player could have met one that early).
+- `check.ts` holds it: totals add up to the damage dealt, nothing on a warning, the hero or another number. Four rules broken on purpose, four caught.
+- The rules only say more about each hit. No balance change, so no playtest. Dot patterns 0.2%. No crash.
