@@ -7,7 +7,7 @@ export interface Style {
   key: string; pitch: number; mats: Record<string, Mat>;
   light: V3; ground: V3; shadow: number; ao: number; contrast: number; base: number; amp: number;
   outline: 'sel' | 'ink' | 'none'; ink: string; inner: number; lineDepth: number;
-  grad?: number; rim?: { dir: V3; steps: number; mix: string; amt: number; cut: number; gap?: number }; hatch?: number;
+  grad?: number; rim?: { dir: V3; steps: number; mix: string; amt: number; cut: number; gap?: number }; hatch?: number; floor?: boolean;
 }
 export interface Baked { col: Img; nrm: Img; ox: number; oy: number; sh: Img; sx: number; sy: number }
 
@@ -50,7 +50,7 @@ export function render(m: Model, yaw: number, st: Style, size = 128, anchorY = 0
       const A = T[t], Bq = T[t + 1], C = T[t + 2]; const P = [A, Bq, C].map(i => [w[i * 3], w[i * 3 + 1], w[i * 3 + 2]]);
       const s = P.map(q => [(q[0] + ax) * SS, (ay - (q[1] * cp - q[2] * sp)) * SS, q[1] * sp + q[2] * cp]);
       tri(W, H, s[0][0], s[0][1], s[1][0], s[1][1], s[2][0], s[2][1], (i, a, b, c) => {
-        const z = s[0][2] * a + s[1][2] * b + s[2][2] * c; if (z <= B.z[i]) return; let mi = mi0, tone = 0;
+        const z = s[0][2] * a + s[1][2] * b + s[2][2] * c; if (z <= B.z[i] || (st.floor && P[0][1] * a + P[1][1] * b + P[2][1] * c < -.4)) return; let mi = mi0, tone = 0;
         if (pt.frag) { const f = pt.frag(uv[A * 2] * a + uv[Bq * 2] * b + uv[C * 2] * c, uv[A * 2 + 1] * a + uv[Bq * 2 + 1] * b + uv[C * 2 + 1] * c); if (f) { if (f.cut) return; if (f.mat) mi = idxOf.get(f.mat)!; tone = f.tone ?? 0; } }
         B.z[i] = z; B.mat[i] = mi; B.grp[i] = pt.group; B.tone[i] = tone;
         for (let k = 0; k < 3; k++) B.n[i * 3 + k] = nn[A * 3 + k] * a + nn[Bq * 3 + k] * b + nn[C * 3 + k] * c;

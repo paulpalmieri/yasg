@@ -1,20 +1,10 @@
 <!doctype html>
-<html lang="en" data-world="A">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Checkpoint 1: Art direction</title></head>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ashen Reliquary</title></head>
 <body>
-<canvas id="game" aria-label="Live game scene. Move with W A S D or the arrow keys."></canvas>
-<p id="status" role="status">Loading</p>
-<ul id="notes"></ul>
-<div id="dock">
-  <div class="dirs" role="group" aria-label="Art direction">
-    <button class="dir" data-k="A"><b>1 Ashen Reliquary</b><span>Grimdark painterly</span></button>
-    <button class="dir" data-k="B"><b>2 Blood Moon Woodcut</b><span>Stark 16-colour ink</span></button>
-    <button class="dir" data-k="C"><b>3 Witchlight Garden</b><span>Vivid storybook chibi</span></button>
-  </div>
-  <div class="tools" role="group" aria-label="View controls">
-    <button id="sprites" aria-pressed="false">V Sprites</button><button id="slow" aria-pressed="false">F Slow</button><button id="pause" aria-pressed="false">P Pause</button><button id="zout" aria-label="Zoom out">-</button><button id="zin" aria-label="Zoom in">+</button>
-  </div>
-</div>
-<script type="module" src="/src/main.ts"></script>
+<canvas id="game" tabindex="0" aria-label="Ashen Reliquary. Move with W A S D, attack with J, dash with Space, Judgement with K, Wrath with L."></canvas>
+<p id="status" role="status">Lighting the candles</p>
+<p id="live" aria-live="polite"></p>
+<script type="module" src="/src/slice/main.ts"></script>
 </body>
 </html>

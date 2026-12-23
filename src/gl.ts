@@ -9,8 +9,13 @@ const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 float bayer(ivec2 p){ int x=p.x&3,y=p.y&3; int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[y*4+x])+.5)/16.; }`;
 const F_GROUND = HEAD + `
-uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
-void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(uC,0); ivec2 w=((p+uCam)%s+s)%s; a=vec4(texelFetch(uC,w,0).rgb,1); b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1); }`;
+uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; uniform float uSp; uniform vec4 uZ[96]; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(uC,0); ivec2 w=((p+uCam)%s+s)%s; a=vec4(texelFetch(uC,w,0).rgb,1); b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1);
+ // zones: (x,z,angle,kind) (r,half|len,w,progress) (rgb,strength). Drawn on the ground, under every sprite.
+ ivec2 wp=p+uCam; vec2 P=vec2(float(wp.x),float(wp.y)/uSp); float d=bayer(wp);
+ for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q);
+  if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else { s=l-B.x; g=2.; }
+  if(s>0.) continue; bool edge=s>-1.5; float w2=edge?1.:g<B.w?.5:.17; if(k==3) w2=edge?1.:.6; if(k==4) w2=edge?.8:.12; if(w2*C.w<d) continue; a=vec4(mix(a.rgb,C.rgb,edge?1.:.82),1); b=vec4(.5,.5,1.,1); } }`;
 const V_SPR = `#version 300 es
 layout(location=0) in vec4 dst; layout(location=1) in vec2 src; layout(location=2) in vec4 tint; layout(location=3) in vec4 misc; uniform vec2 uRes; out vec2 vP; flat out vec2 vS; flat out vec4 vT; flat out vec4 vM; out float vY;
 void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); vec2 p=dst.xy+q*dst.zw; vP=q*dst.zw; vS=src; vT=tint; vM=misc; vY=p.y; gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
@@ -18,7 +23,7 @@ void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); vec2 p=dst.xy+q*dst.zw;
 const F_SPR = HEAD + `
 uniform sampler2D uC,uN; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
 void main(){ int m=int(vM.x+.5); ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(vP)); vec4 t=texelFetch(uC,s,0); if(t.a<.5) discard; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
- if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } vec4 n=texelFetch(uN,s,0); vec3 k=t.rgb*vT.rgb; k=mix(k,vec3(1),vM.y); a=vec4(k,1); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,1); }`;
+ if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(vT.rgb,1); b=vec4(.5,.5,1,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,1); return; } vec4 n=texelFetch(uN,s,0); vec3 k=t.rgb*vT.rgb; k=mix(k,vec3(1),vM.y); a=vec4(k,1); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,1); }`;
 const F_LIT = HEAD + `
 uniform sampler2D uA,uB,uC; uniform ivec2 uCam; uniform int uH; uniform vec2 uRes; uniform float uSp,uTime,uVig,uBands; uniform vec3 uAmb,uEdge; uniform vec4 uFog; uniform int uCount; uniform vec4 uL[32]; uniform vec3 uK[32]; uniform int uPal; uniform vec3 uP[24]; uniform vec2 uHero; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
@@ -33,7 +38,7 @@ void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 a
 const F_OUT = HEAD + `
 uniform sampler2D uT; uniform int uS; uniform ivec2 uOff; out vec4 o; void main(){ o=vec4(texelFetch(uT,(ivec2(gl_FragCoord.xy)+uOff)/uS,0).rgb,1); }`;
 
-const STRIDE = 14, MAX = 9000;
+const STRIDE = 14, MAX = 16000;
 export class Renderer {
   gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
   constructor(cv: HTMLCanvasElement) {
@@ -52,8 +57,8 @@ export class Renderer {
   push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0) { if (this.n >= MAX || x + w < 0 || y + h < 0 || x > this.W || y > this.H) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, 0], this.n++ * STRIDE); }
   private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
   private flush(col: WebGLTexture, nrm: WebGLTexture) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
-  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void) {
-    const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array) {
+    const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     this.n = 0; sprites(); this.flush(tex.col, tex.nrm);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.lit; gl.useProgram(p); this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); const L = lights.slice(0, 32); gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     hud(); this.flush(tex.col, tex.nrm);

@@ -5,7 +5,7 @@ import { styleB, heroB, heroBAnims, houndB, houndBAnims, lampB, lampBAnims } fro
 import { styleC, heroC, heroCAnims, jackC, jackCAnims, shroomC, shroomCAnims } from './styleC.ts';
 import * as PR from './props.ts';
 export interface Anim { n: number; fps: number; pose: (t: number) => any }
-export interface Char { style: Style; build: (p: any) => Model; anims: Record<string, Anim>; size?: number; dirs?: number }
+export interface Char { style: Style; build: (p: any) => Model; src?: string[]; anims: Record<string, Anim>; size?: number; dirs?: number }
 export const chars: Record<string, Char> = {
   A_hero: { style: styleA, build: heroA, anims: heroAAnims },
   A_skel: { style: styleA, build: skeletonA, anims: skeletonAAnims },
@@ -42,3 +42,6 @@ Object.assign(chars, {
 } satisfies Record<string, Char>);
 for (const [k, st] of [['A', styleA], ['B', styleB], ['C', styleC]] as const) for (const i of ['weapon', 'strike', 'heart', 'boot']) chars[`${k}_i_${i}`] = still({ ...st, pitch: 12 }, PR.icon(i, k), 64);
 for (const [k, st] of [['A', styleA], ['B', styleB], ['C', styleC]] as const) chars[`${k}_gem`] = { style: st, build: PR.gem, size: 48, dirs: 1, anims: { idle: { n: 8, fps: 10, pose: t => ({ t }) } } };
+
+import { slice } from './slice/index.ts';
+Object.assign(chars, slice);
