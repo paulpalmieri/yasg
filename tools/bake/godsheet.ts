@@ -1,0 +1,3 @@
+// Contact sheet of the patron portraits. usage: node tools/bake/godsheet.ts out.png zoom ids(comma) frames(comma)
+import { Img } from './png.ts'; import { god, GW, GH, GODS } from './slice/gods.ts';
+const [out, z = '4', ids = Object.keys(GODS).join(), fr = '0'] = process.argv.slice(2), Z = +z, I = ids.split(','), F = fr.split(',').map(Number), n = I.length * F.length, cols = Math.min(n, Math.max(1, Math.floor(1700 / (GW * Z + 8)))); const im = new Img(cols * (GW * Z + 8), Math.ceil(n / cols) * (GH * Z + 8)).fill('#0f1018'); let k = 0; for (const id of I) for (const f of F) { im.blit(god(id, f), (k % cols) * (GW * Z + 8) + 4, Math.floor(k / cols) * (GH * Z + 8) + 4, Z); k++; } im.save(`.preview/${out}`);

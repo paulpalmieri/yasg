@@ -7,6 +7,7 @@ const V_FULL = `#version 300 es
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }`;
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
+//DITHER
 float bayer(ivec2 p){ int x=p.x&3,y=p.y&3; int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[y*4+x])+.5)/16.; }`;
 const F_GROUND = HEAD + `
 uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; uniform float uSp; uniform vec4 uZ[96]; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
@@ -15,19 +16,49 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
  ivec2 wp=p+uCam; vec2 P=vec2(float(wp.x),float(wp.y)/uSp); float d=bayer(wp);
  for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q);
   if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else { s=l-B.x; g=2.; }
-  if(s>0.) continue; bool edge=s>-1.5; float w2=edge?1.:g<B.w?.5:.17; if(k==3) w2=edge?1.:.6; if(k==4) w2=edge?.8:.12; if(w2*C.w<d) continue; a=vec4(mix(a.rgb,C.rgb,edge?1.:.82),1); b=vec4(.5,.5,1.,1); } }`;
+  if(s>0.) continue; bool edge=s>-1.5;
+#if DITHER
+  float w2=edge?1.:g<B.w?.5:.17; if(k==3) w2=edge?1.:.6; if(k==4) w2=edge?.8:.12; if(w2*C.w<d) continue; a=vec4(mix(a.rgb,C.rgb,edge?1.:.82),1); b=vec4(.5,.5,1.,1);
+#else
+  // Drawn, not dotted: a solid rim, an ink line inside it, a flat fill, and a bright line showing how far the blow has charged.
+  vec3 col=C.rgb, ink=vec3(.1,.02,.05); float w2=.2; bool threat=k<3;
+  if(threat){ float sc=k==2?B.y:B.x; bool done=g<B.w, front=B.w<1.&&abs(g-B.w)*sc<1.; w2=done?.5:.24;
+   if(k==2){ if(!done && fract((al+of*.9)/15.)<.3 && s<-4.) w2=.55; } // arrowheads point where a charge will go
+   else { float an=atan(q.x*f.y-q.y*f.x,al), n=k==0?16.:28., lat=abs(fract(an/6.28319*n+.5)-.5)/n*6.28319*l; if(s<-2.5 && l>B.x*.84 && lat<1.) w2=.85; } // notches count round the rim
+   if(front && s<-2.){ w2=1.; col=min(col*1.25+.12,vec3(1)); }
+   if(s>-2.6 && !edge){ col=ink; w2=.8; } if(edge) w2=1.; }
+  else if(k==3) w2=edge?1.:.7;
+  else if(k==5){ // Wrath's sigil: blades and rings that thin out from the middle as it ages (B.w)
+   float n=20., u=(atan(q.x,q.y)+A.z)/6.28319*n, odd=mod(floor(u),2.), lat=(fract(u)-.5)/n*6.28319*l, r1=B.x*(odd>.5?.86:.985), r0=mix(B.x*(odd>.5?.56:.3),r1,B.w), y=(l-r0)/max(1.,r1-r0), hw=B.z*(odd>.5?.6:1.)*(1.-B.w*.6)*min(1.,y*6.)*(1.-y); bool on=y>0.&&y<1.&&abs(lat)<hw, ring=abs(l-B.x*.97)<2.2*(1.-B.w)+.5||abs(l-B.x*.9)<.8||B.w<.5&&abs(l-B.x*.28)<1.2;
+   if(on){ w2=1.; col=lat<0.?mix(C.rgb,vec3(1),.6):C.rgb*.72; } else if(ring) w2=1.; else w2=.1*(1.-B.w); }
+  else w2=edge?.8:.2;
+  w2*=C.w; a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1);
+#endif
+ } }`;
 const V_SPR = `#version 300 es
 layout(location=0) in vec4 dst; layout(location=1) in vec2 src; layout(location=2) in vec4 tint; layout(location=3) in vec4 misc; uniform vec2 uRes; out vec2 vP; flat out vec2 vS; flat out vec4 vT; flat out vec4 vM; out float vY;
 void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); vec2 p=dst.xy+q*dst.zw; vP=q*dst.zw; vS=src; vT=tint; vM=misc; vY=p.y; gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
 // misc: mode, flash, footY, clip   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite
 const F_SPR = HEAD + `
 uniform sampler2D uC,uN; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
-void main(){ int m=int(vM.x+.5); ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(vP)); vec4 t=texelFetch(uC,s,0); if(t.a<.5) discard; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
- if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(vT.rgb,1); b=vec4(.5,.5,1,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,1); return; } vec4 n=texelFetch(uN,s,0); vec3 k=t.rgb*vT.rgb; k=mix(k,vec3(1),vM.y); a=vec4(k,1); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,1); }`;
+void main(){ int m=int(vM.x+.5); ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(vP)); vec4 t=texelFetch(uC,s,0); if(t.a<.5) discard; 
+#if DITHER
+ float A=1.; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
+#else
+ float A=vT.a;
+#endif
+
+ if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(vT.rgb,A); b=vec4(.5,.5,1,A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,A); return; } vec4 n=texelFetch(uN,s,0); vec3 k=t.rgb*vT.rgb; k=mix(k,vec3(1),vM.y); a=vec4(k,A); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,0,A); }`;
 const F_LIT = HEAD + `
 uniform sampler2D uA,uB,uC; uniform ivec2 uCam; uniform int uH; uniform vec2 uRes; uniform float uSp,uTime,uVig,uBands; uniform vec3 uAmb,uEdge; uniform vec4 uFog; uniform int uCount; uniform vec4 uL[32]; uniform vec3 uK[32]; uniform int uPal; uniform vec3 uP[24]; uniform vec2 uHero; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
-void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 al=texelFetch(uA,f,0), nn=texelFetch(uB,f,0); float hp=texelFetch(uC,f,0).r*255.; vec3 n; n.x=nn.r*2.-1.; n.z=nn.g*2.-1.; n.y=sqrt(max(0.,1.-n.x*n.x-n.z*n.z)); ivec2 wp=p+uCam; float d=bayer(wp);
+void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 al=texelFetch(uA,f,0), nn=texelFetch(uB,f,0); float hp=texelFetch(uC,f,0).r*255.; vec3 n; n.x=nn.r*2.-1.; n.z=nn.g*2.-1.; n.y=sqrt(max(0.,1.-n.x*n.x-n.z*n.z)); ivec2 wp=p+uCam;
+#if DITHER
+ float d=bayer(wp);
+#else
+ // A light band ends where the painting changes, so its edge follows stones, cracks and folds instead of dots.
+ float d=clamp(.5+(dot(al.rgb,vec3(.3,.59,.11))-.2)*2.6-(nn.r-.5)*.5,-.4,1.4);
+#endif
  float cp=sqrt(1.-uSp*uSp); vec3 P=vec3(float(wp.x),hp/cp,(float(wp.y)+hp)/uSp); vec3 sum=vec3(0);
  for(int i=0;i<uCount;i++){ vec3 q=vec3(uL[i].x,uL[i].z,uL[i].y)-P; float l=length(q); float a=max(0.,1.-l/uL[i].w); if(a<=0.) continue; float nl=clamp((dot(n,q/max(l,1.))+.35)/1.35,0.,1.); sum+=uK[i]*a*a*(.25+.75*nl); }
  float m=max(sum.r,max(sum.g,sum.b)); if(m>.001){ float k=min(m,2.2); float qz=floor(k*uBands+.5+(d-.5)*.42)/uBands; sum*=qz/m; }
@@ -41,9 +72,10 @@ uniform sampler2D uT; uniform int uS; uniform ivec2 uOff; out vec4 o; void main(
 const STRIDE = 14, MAX = 16000;
 export class Renderer {
   gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
-  constructor(cv: HTMLCanvasElement) {
+  /** `dither` is only for the first art-direction demos, which stay as they were. */
+  constructor(cv: HTMLCanvasElement, dither = false) {
     this.cv = cv; const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('This game needs WebGL2.'); this.gl = gl;
-    const mk = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + s); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)!); const u: any = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i)!; u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+    const mk = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s.replace('//DITHER', `#define DITHER ${dither ? 1 : 0}`)); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + s); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)!); const u: any = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i)!; u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
     this.pg = { ground: mk(V_FULL, F_GROUND), spr: mk(V_SPR, F_SPR), lit: mk(V_FULL, F_LIT), out: mk(V_FULL, F_OUT) };
     this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao); this.vb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.buf.byteLength, gl.DYNAMIC_DRAW); let o = 0; [4, 2, 4, 4].forEach((c, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, STRIDE * 4, o * 4); gl.vertexAttribDivisor(i, 1); o += c; }); gl.bindVertexArray(null);
   }

@@ -59,12 +59,28 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Skill (120 runs each): expert 66%, random picks 33%, average 13%, novice 2%.
 - Saint Cinder, The Judge and Sister Rime have shaded crowns instead of flat ones.
 
+**Pass 5: art that looks drawn** (user feedback: too much dithering, art does not look intentional. Their examples: god portraits, the start of Wrath, enemy attack warnings)
+- Cause: every see-through thing was faked by deleting pixels in a dot grid, and portraits were tiny 3D renders. Dots covered 64% of the screen on the frame Wrath begins and about 7% of a normal fight.
+- Renderer now blends for real. Light bands end where the painting changes (stones, cracks, folds) instead of in dots. The three original art directions keep the old look on purpose.
+- Gods redrawn by hand as flat shapes at 142x100 with their own halo and a looping animation (`tools/bake/cel.ts` is the painter, `tools/bake/slice/gods.ts` the paintings). Relics get an altar in the same set.
+- Attack warnings: solid rim, ink line, flat fill, a line that shows how far the blow has charged, arrowheads on charges.
+- Wrath: ink impact frame, wings of light, then a ring of blades that spreads to its true reach. A halo stays while it lasts. All of it takes the colours of the patron who blessed Wrath.
+- Blasts are a hard star that snaps into shards, with no noise.
+- Measured: dots 0.1% on the Wrath frame, 0.1% on cards, 0.3-0.4% in fights. 4.4 ms per frame at 1280x720 on a 2x screen.
+
+## Art rules (from the user)
+- Clean shapes, deliberate edges, flat areas of colour. Dithering is allowed only where it is placed on purpose, never as a stand-in for transparency.
+- Every new screen or effect: `dbg.grain().dots` stays under 1%.
+- Offer the user options at checkpoints before changing the look of heroes, foes or the world.
+
 ## Rules for the loop itself
 - Run `npm run check` before every commit.
 - Bots run on an even clock. Anything that depends on exact numbers also needs an uneven-clock check.
 
 ## Next
-- Waiting on the user: mood, Abbot, hero look.
+- Art first: ability and relic icons are still tiny 3D renders and look weak beside the new gods. Then the oath screen heroes, the title screen, and the HUD frame.
+- Waiting on the user: mood, Abbot, hero look, and whether the new god style is right.
+- Boss fight length still depends too much on the patron (The Judge 31 s, The Red Martyr 84 s, target 40-75).
 - Which blessings are never worth taking, or always? Build depth has only been measured per patron, not per blessing.
 - Sound mix has only been checked by level, never by ear.
 - Cleave is thin when facing straight up or down.
