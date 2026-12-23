@@ -77,3 +77,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Menus take input as soon as the fire uncovers them; before, quick key presses were lost.
 - Cost: quiet to loud range over a run is 8 dB (target 10). Warnings still heard 97% of the time.
 - Never judge frame rate from the hidden browser pane. Any page that draws is held to about 33 fps there, then drops to 2-3: a page with one colour-changing box does the same. An empty page shows 120, which proves nothing. Time the GPU instead (oath screen: 3.4 ms a frame at 2048x1536, no long tasks).
+
+**Pass 10: one hero, carved cards, recorded instruments** (user feedback)
+- One hero (the Blade) and one Abbot (the Mitre). The other oaths and looks are gone from rules, menus and art; they are in git at `482e5a0`. Play goes straight into the run.
+- First power at level 2: a choice between three patrons' strike blessings after four kills, about 12 s in. The first foe rises after 1.6 s of calm. `npm run check` now covers this.
+- Cards are small gothic shrines with shutters in the patron's enamel: they rise shut, then open. Nothing can be picked until they are open (.62 s, .32 s after a reroll), for keys and mouse alike. The metal is the rarity: iron common, steel rare, gold epic, ember legendary and duo. Devotion is a row of candles.
+- One carved style for everything else: `tools/bake/slice/frames.ts` draws health and boss bars, ability slots, panel corners, heading rule, Play plate and the crest. `node tools/bake/framesheet.ts out.png 3` prints them all. Dots on screen: 0.1-0.4%.
+- Dead foes shook because the killing blow also staggers them and a dead foe's clock stops, so the one-pixel stagger shake never ended. Bodies now fall, lie still, and sink into the ground.
+- Music: title, base tune and pulse are played from recorded cello, basses, violins and drums (nine short recordings) instead of synthesised strings. The old opening drums sounded E and F sharp under music in D; every new one is tuned to D or A. The layers above (`r2`, `r3`), which the user likes, are untouched. The boss still uses the synthesised strings.
+- Balance after all of it (100 runs each, same seeds as the tuning; a 160-run set agreed): average 15%, expert 77%, random picks 35%, patrons 61-81%, tolls 1/2/3/5/9 at 70/60/53/32/4%. Without a starting power average fell to 7%. Kinder needs per level and a gentler crowd ramp brought experts back but not average, who lose the boss fight itself, so the Abbot hits for 17 instead of 22. Healing before the boss was tried and changed nothing.
+- Boss fight by patron is still uneven (35-91 s).

@@ -4,12 +4,13 @@
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - 50 blessings, up to four relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
+- **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
 The bar: "always have a really high bar". Inspired by Vampire Survivors and Death Must Die, with a super high amount of polish. Art and effects are refined on every pass, not once.
 1. ~~**Sword and kill feel.**~~ First version done in pass 12 ("it's really all about the feeling of destroying monster"). Keep refining it.
-2. **Calmer HUD.** "The main icons feel too much. We want ornaments but that have a purpose. The UI should feel intentional." Powers taken move behind the pause screen, main skills sit on top of the health bar. Also: the empty experience bar looks like a black strip along the top of the screen.
+2. ~~**Calmer HUD.**~~ Done in pass 13. Waiting on how it feels to the user.
 3. **Modifiers.** Area of effect that applies to most things, move speed, and other standard ones.
 4. **End screen.** Clean, recaps the whole run.
 5. **Meta progression, early form.** Basic boosts and a talent tree.
@@ -69,16 +70,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 10: one hero, carved cards, recorded instruments** (user feedback)
-- One hero (the Blade) and one Abbot (the Mitre). The other oaths and looks are gone from rules, menus and art; they are in git at `482e5a0`. Play goes straight into the run.
-- First power at level 2: a choice between three patrons' strike blessings after four kills, about 12 s in. The first foe rises after 1.6 s of calm. `npm run check` now covers this.
-- Cards are small gothic shrines with shutters in the patron's enamel: they rise shut, then open. Nothing can be picked until they are open (.62 s, .32 s after a reroll), for keys and mouse alike. The metal is the rarity: iron common, steel rare, gold epic, ember legendary and duo. Devotion is a row of candles.
-- One carved style for everything else: `tools/bake/slice/frames.ts` draws health and boss bars, ability slots, panel corners, heading rule, Play plate and the crest. `node tools/bake/framesheet.ts out.png 3` prints them all. Dots on screen: 0.1-0.4%.
-- Dead foes shook because the killing blow also staggers them and a dead foe's clock stops, so the one-pixel stagger shake never ended. Bodies now fall, lie still, and sink into the ground.
-- Music: title, base tune and pulse are played from recorded cello, basses, violins and drums (nine short recordings) instead of synthesised strings. The old opening drums sounded E and F sharp under music in D; every new one is tuned to D or A. The layers above (`r2`, `r3`), which the user likes, are untouched. The boss still uses the synthesised strings.
-- Balance after all of it (100 runs each, same seeds as the tuning; a 160-run set agreed): average 15%, expert 77%, random picks 35%, patrons 61-81%, tolls 1/2/3/5/9 at 70/60/53/32/4%. Without a starting power average fell to 7%. Kinder needs per level and a gentler crowd ramp brought experts back but not average, who lose the boss fight itself, so the Abbot hits for 17 instead of 22. Healing before the boss was tried and changed nothing.
-- Boss fight by patron is still uneven (35-91 s).
-
 **Pass 11: blessings worth taking, and a fair boss fight for every god**
 - Measured first (3,120 runs): most Judge extras and Stillness made the player *worse*, Absolute Zero was a legendary worth nothing, and the boss took 35 to 91 s depending on the god.
 - Causes were rules, not numbers. Static Charge boosted the first strike after a dash, but a dash resets the combo, so it always boosted the weakest one. Execution raised critical damage for players who crit 5% of the time. Bleed did a flat 50 to a 24,000-health boss.
@@ -99,3 +90,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Drawing costs 0.1 ms of script a frame in a fight, dots 0.3-0.4%. No rule changed: 40 runs each gave average 18%, expert 80%, no dash 0%, in line with pass 11.
 - New tools: `dbg.strip()` lays frames side by side over the page (options in `src/slice/strip.ts`), `node tools/bake/tumblesheet.ts out.png 4` prints the pieces.
 - Still weak: the giant falls stiffly, and a big slam hides the hero for about a tenth of a second.
+
+**Pass 13: a calmer HUD**
+- Before: four gilded niches in the middle, health in one corner, up to 15 icons in another, and an experience strip across the top that looked like a glitch when empty.
+- Now one object at the bottom centre. The skills stand on a ledge, and the ledge is the health bar, with a notch every 25 health. Level sits in a ring of souls on the left, Wrath in a ring of grace on the right. Rays appear behind Wrath only when it is ready.
+- A skill's frame is bare until blessed, then iron, steel or gold for its rarity. Dash charges are small lozenges on its frame. Vigil shows on the Attack frame, which is what it strengthens.
+- Key hints leave once a skill has been used a few times. After the first blessing a line says where to find what you hold.
+- Pause screen: a row per god with candles for devotion, a row of relics, and a panel that describes the one you point at (mouse, or arrows) with your numbers under it. The old one silently left out powers that did not fit: at 960x600 it showed 5 of 15. Tested with 21 powers at 960x600 and in a tall window.
+- `sim.sheet()` is the list of numbers. Pass 14 (modifiers) should add to it.
+- The display letters gained numerals (`type.ts`), which the end screen can use.
+- No rules changed: the same 612 seeded bot runs gave identical results.
