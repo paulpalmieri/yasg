@@ -22,6 +22,7 @@ Read `LOOP.md` before changing the game (what the game is now, what the user wan
 | `node tools/play/worth.ts` | what each blessing is worth, or each virtue or candle: `worth.ts 130 5000 virtues` (or `tree`) |
 | `node tools/play/soak.ts` | bots play far from the start while everything is drawn, to catch crashes. Run after changing `view.ts`, about 45 s |
 | `npm run bake` | redraws the sprites (needs ffmpeg). `node tools/bake/main.ts S` does only this game's |
+| `node tools/play/same.ts` | which sprites changed since the last commit, pixel by pixel. Run after every bake (needs ffmpeg) |
 | `npm run sound` | rebuilds effects and music from `tools/audio/raw` (needs ffmpeg) |
 | `node tools/play/shot.ts out.png "js" 1280x720` | picture of the running game, in `.preview/` |
 

@@ -84,6 +84,7 @@ Each one is its own pass, finished and polished before the next starts.
 - One sheet of sprites must stay under 4096 pixels tall, or some computers cannot load it. The baker stops if it does not. Cast shadows have their own sheet (`S_sh`).
 - A new rule for the Abbot can starve a god: Old Sexton lives on kills, and fell to 51% when the last part had no skeletons. Test all five gods after touching the boss.
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
+- Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
