@@ -1,4 +1,4 @@
-# History: passes 1 to 29
+# History: passes 1 to 30
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -278,3 +278,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - The fall: one knee, a hand on the other, one look up, then flat with a jump. He lies there for 0.8 s before the earth takes him (dead giants stay 2.15 s, the others 1.6).
 - Sound: his warning stood out in 3 of 9 cases, now in 20 of 20 on four nights: chain snatched up, stone grinding faster and faster, a grunt. New: his own slam and his steps. All cut from recordings we had.
 - Rules unchanged: 18 whole runs end the same to the last digit, so no playtest. Dot patterns 0.4%. No crash.
+
+**Pass 30: your slam**
+- Before: a small gold star under a heap of gashes, sixteen numbers and flying bones. In a ring of 18 foes the hero was down to 11% visible at worst and under half visible for nearly half of the strike.
+- Now the blade throws a white spearhead forward, the floor splits along it and cools from white to black in two seconds, shards of fire come up one after the other, and paving is thrown to the sides. It turns in 16 directions and grows with area. The hero stays at least 94% visible.
+- First versions: the flash was a blob, the split looked like lightning and the spikes like carrots. White flashes on every body made one white cloud, so the killed are now black shapes edged with fire.
+- One large total instead of a pile of numbers, and it steps aside for banners.
+- Bug fixed: dashing out of a swing before it landed left its arc playing alone.
+- Sound: four breaks run away from you, each quieter. My first try was 41 dB under the mix, so "no warning lost" was true because nothing had changed. Measure the take itself before the mix. Now audible, and still no warning lost on two nights (the same share stands out as before, foe by foe).
+- Rules untouched, so no playtest. Dot patterns 0.4%. No crash.

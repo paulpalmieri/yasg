@@ -16,7 +16,7 @@
 - **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
 - **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
 - **One number for one thing you did** (`notes.ts`). A blow into three or more foes is one total. Burning, lightning, frost, bleeding and spirits each keep one running count over the crowd, with their sign beside it, and it lifts off when they stop. Giants, elites and the Abbot keep their own number for your blows. Figures are pale and the sign carries the colour, or they vanish on fire. A new source of damage needs a line in `KINDS`, or it counts as a blow.
-- **The sprite sheet is 3904 rows of at most 4096.** The next large set of sprites has to replace something or go on a second sheet.
+- **Three sheets** (`tools/bake/main.ts`). `S` holds bodies, which take light, with their normals in `S_n`: 1664 of 4096 rows. `S_fx` holds effects, letters and interface, which take none: 2304 rows. `S_sh` holds cast shadows. A frame on `S_fx` has `FLAT` (8192) added to its row, and only the shader and the tools need to know. Anything made with `addFx` goes there by itself.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -54,8 +54,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 19. ~~**Your slam.**~~ Done in pass 30 (the floor splits away from you, fire comes up through it, the killed are black shapes in its light, and you are never hidden).
 20. ~~**Getting hurt.**~~ Done in pass 31 (the wound is on the hero and points back at the blow, thorns close in from that side, and nothing covers the floor).
 21. ~~**Numbers in a crowd.**~~ Done in pass 32 (one number per blow, one running count per element, never on the hero, a warning or each other).
-22. **Room for more art.** The sprite sheet has 192 rows left. Move the interface or the portraits to a second sheet before anything large is painted, such as a new foe.
+22. ~~**Room for more art.**~~ Done in pass 33 (effects, letters and interface have a sheet of their own: 2432 rows free for bodies, 1792 for effects).
 23. **Warnings you can hear.** On one of the two nights measured, archers and priests stood out of the mix only 75% of the time (target 85%). Find what covers them and make room.
+24. **Finding yourself in a crowd.** Your hero is drawn over the crowd only during the slam. Between blows, in a ring of giants, only the hood shows. Make the hero easy to find at any moment without drawing over the foe about to strike.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -103,7 +104,7 @@ Each one is its own pass, finished and polished before the next starts.
 - `x % n` is negative west and north of the start. Use `Math.abs` when a position picks a frame. Bots play near the start, so run `tools/play/soak.ts` after touching `view.ts`.
 - Changing the rules shifts every seed, and the new runs find old bugs. Read a failing check before blaming the new code.
 - Experts only die to blows, not to long fights: to make the end harder raise late damage, not health.
-- One sheet of sprites must stay under 4096 pixels tall, or some computers cannot load it. The baker stops if it does not. Cast shadows have their own sheet (`S_sh`).
+- No sheet may be more than 4096 pixels tall, or some computers cannot load it. The baker stops if one is, and `check.ts` fails if a sheet and the atlas were not baked together.
 - A new rule for the Abbot can starve a god: Old Sexton lives on kills, and fell to 51% when the last part had no skeletons. Test all five gods after touching the boss.
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
 - Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
@@ -129,15 +130,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 30: your slam**
-- Before: a small gold star under a heap of gashes, sixteen numbers and flying bones. In a ring of 18 foes the hero was down to 11% visible at worst and under half visible for nearly half of the strike.
-- Now the blade throws a white spearhead forward, the floor splits along it and cools from white to black in two seconds, shards of fire come up one after the other, and paving is thrown to the sides. It turns in 16 directions and grows with area. The hero stays at least 94% visible.
-- First versions: the flash was a blob, the split looked like lightning and the spikes like carrots. White flashes on every body made one white cloud, so the killed are now black shapes edged with fire.
-- One large total instead of a pile of numbers, and it steps aside for banners.
-- Bug fixed: dashing out of a swing before it landed left its arc playing alone.
-- Sound: four breaks run away from you, each quieter. My first try was 41 dB under the mix, so "no warning lost" was true because nothing had changed. Measure the take itself before the mix. Now audible, and still no warning lost on two nights (the same share stands out as before, foe by foe).
-- Rules untouched, so no playtest. Dot patterns 0.4%. No crash.
-
 **Pass 31: getting hurt**
 - Before: a red sheet at 30% over the whole screen, held about 0.2 s because time freezes too. A giant's red circle lost a third of its contrast (38 against 55 to 60 on the same scene) with half a second left to leave it. The hero only blinked.
 - Now the hero turns white in a crimson outline, a shard points back at the blow, splinters and blood leave on the other side, and thorns close in from that side of the screen. Harder hits grow longer thorns and push the camera further. Contrast of the warning: 55, the same as when nothing happens.
@@ -153,3 +145,9 @@ Each one is its own pass, finished and polished before the next starts.
 - Two bugs found on the way: ghosts struck by the sword never bled their own colour, and a burning giant could stop the drawing in the first seconds after loading (no player could have met one that early).
 - `check.ts` holds it: totals add up to the damage dealt, nothing on a warning, the hero or another number. Four rules broken on purpose, four caught.
 - The rules only say more about each hit. No balance change, so no playtest. Dot patterns 0.2%. No crash.
+
+**Pass 33: room for more art**
+- The one sheet was 3904 of 4096 rows, and every effect and letter carried a blank set of normals. Now bodies and effects have a sheet each, and effects need no normals.
+- Nothing looks different: all 511 sprites identical, and 17 whole pictures (six fights with every elite, five menus, the cards, five moments of the Abbot) match the live game pixel for pixel.
+- Graphics memory for sprites 128 to 92 MB, download 0.36 MB smaller. A picture with 100 foes takes 1.3 ms on an M1 Pro.
+- Lesson: comparing pictures needs a frozen clock, a seeded `Math.random` and every timer in the view set to zero. Always compare the live game with itself first: five of the fights did not match even then, and prove nothing.
