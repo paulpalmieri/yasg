@@ -32,4 +32,32 @@ export function wisp(f: number): Fx { const R = PATRONS.grave.ramp, W = 19, H = 
 /** Dazed halo of turning motes. */
 export function daze(f: number): Fx { const im = new Img(33, 15); for (let i = 0; i < 4; i++) { const a = (i / 4 + f / 32) * TAU, x = Math.round(16 + Math.cos(a) * 13), y = Math.round(7 + Math.sin(a) * 4), c = Math.sin(a) > 0 ? '#fff6d8' : '#ffc35c'; im.hex(x, y, c); for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) im.hex(x + p, y + q, Math.sin(a) > 0 ? '#ffc35c' : '#a8702a'); } return done(im, 16, 7); }
 export function cut(f: number): Fx { const S = 45, im = new Img(S, S), c = ['#ffc35c', '#fff6d8', '#ffffff'], L = [10, 21, 20, 16][f], I = [0, 0, 6, 12][f]; for (let s = -L; s <= L; s++) { if (Math.abs(s) < I) continue; const w = (1 - Math.abs(s) / 22) * [2.4, 2, 1.2, .5][f]; for (let q = -Math.floor(w); q <= Math.floor(w); q++) im.hex(Math.round(22 + s * .84), Math.round(22 - s * .55 + q), c[Math.abs(q) < 1 ? 2 : f < 2 ? 1 : 0]); } return done(im, 22, 22); }
+/** Where the blade bites: a hard sliver along the swing that opens from the middle and is gone in a fifth of a second. `o` turns it in steps of 22.5 degrees. */
+export function gash(o: number, f: number, big: boolean): Fx {
+  const S = big ? 109 : 75, c = new Cel(S, S), m = S / 2, a = o / 8 * Math.PI, dx = Math.cos(a), dy = Math.sin(a), L = (big ? 50 : 34) * [.58, 1, 1.03, 1.05, 1.06][f], W = (big ? 5.4 : 3.7) * [1.35, 1, .74, .5, .3][f], gap = [0, 0, .16, .46, .74][f];
+  // a spindle with hollow flanks, so it stays needle sharp at both ends; `u` runs -1..1 along it
+  const P = (t: number, w: number): P => [m + dx * t - dy * w, m + dy * t + dx * w, 1], prof = (u: number) => Math.pow(1 - Math.abs(u), 1.7) + .16 * (1 - Math.abs(u)), sliver = (col: string, l: number, w: number, u0: number, u1: number) => { const A: P[] = [], B: P[] = []; for (let k = 0; k <= 12; k++) { const u = lerp(u0, u1, k / 12), q = w * prof(u) * (gap ? Math.min(1, (Math.abs(u) - gap) * 9 + .12) : 1); A.push(P(u * l, q)); B.unshift(P(u * l, -q * .8)); } c.part(1, col, [...A, ...B], 1); };
+  const lens = (col: string, l: number, w: number) => { if (!gap) sliver(col, l, w, -1, 1); else { sliver(col, l, w, -1, -gap); sliver(col, l, w, gap, 1); } };
+  if (big && f < 3) { const l = [24, 20, 11][f], star = (col: string, r: number, w: number) => { for (const g of [-1, 1]) c.part(1, col, [P(w, 0), P(w * .3, g * r * .3), P(0, g * r), P(-w * .3, g * r * .3), P(-w, 0)], 1); }; star(EMB[2], l, 6); star(EMB[3], l * .86, 4.4); if (f < 2) star('#ffffff', l * .66, 3); }
+  lens(EMB[f > 2 ? 1 : 2], L, W * 1.55 + .5); if (f < 4) lens(EMB[f > 2 ? 2 : 3], L * .92, W * 1.05); if (f < 3) lens('#ffffff', L * .82, W * .62);
+  if (f && f < 4) for (let i = 0; i < 4; i++) { const g = i % 2 ? 1 : -1, t = g * L * (.4 + i * .15), w = g * (W + 2 + f * (1.6 + i * .5)), x = Math.round(m + dx * t - dy * w), y = Math.round(m + dy * t + dx * w); c.dot(EMB[4 - (f >> 1)], [x, y], [x + Math.round(dx * g), y + Math.round(dy * g)]); }
+  return done(c.img(), m | 0, m | 0);
+}
+/** One tongue of ground fire, looping over eight frames. A wave climbs each tongue and every inner layer follows a beat behind; a lick tears off the tip. */
+export function fire(R: string[], h0: number, v: number, f: number): Fx {
+  const W = Math.round(h0 + 16) | 1, H = Math.round(h0 * 1.55 + 8), c = new Cel(W, H), ox = W / 2, oy = H - 4, t = f / 8, s = v % 2 ? 1 : -1, w0 = h0 * .17 + 2.6, A = h0 * .17;
+  const mid = (u: number, ph: number, k: number) => Math.sin(TAU * (t - u * .62 + ph)) * A * k * Math.pow(u, 1.15);
+  const lick = (col: string, x: number, h: number, w: number, ph: number, k = 1, bend = 0) => { const L: P[] = [], Q: P[] = [], n = 9; for (let i = 0; i <= n; i++) { const u = i / n, y = oy + (u < .12 ? 1.2 * (1 - u / .12) * -1 + 1.2 : 0) - u * h, X = ox + x + mid(u, ph, k) + bend * u * u, q = w * (u < .22 ? .74 + .26 * Math.sin(u / .22 * Math.PI / 2) : Math.pow(1 - (u - .22) / .78, .82)); L.push([X - q, y]); Q.unshift([X + q, y]); } const tip = L[n]; L[n] = [tip[0], tip[1], 1]; Q.shift(); c.part(1, col, [...L, ...Q, [ox + x + w * .45, oy + w * .3], [ox + x - w * .45, oy + w * .3]], 2); };
+  const p0 = v * .29, br = (k: number) => .9 + .1 * Math.sin(TAU * (t * 2 + k)), side = (g: number, x: number, h: number, w: number, ph: number) => { lick(R[1], g * x, h * br(ph), w, ph, .8, g * 2.4); lick(R[2], g * x * .92, h * .62 * br(ph + .1), w * .6, ph - .06, .7, g * 1.4); };
+  side(s, w0 * 1.15, h0 * .64, w0 * .74, p0 + .45); side(-s, w0 * .95, h0 * .42, w0 * .66, p0 + .8);
+  lick(R[1], 0, h0 * br(p0), w0, p0); lick(R[2], 0, h0 * .8 * br(p0), w0 * .72, p0 - .04); lick(R[3], 0, h0 * .55 * br(p0 + .2), w0 * .48, p0 - .1, .8); if (h0 > 14) lick(R[4], 0, h0 * .3, w0 * .26, p0 - .14, .6);
+  const q = (t + v * .37) % 1; if (q < .8) { const y = oy - h0 * (.95 + q * .42), r = (1 + h0 * .05) * (1 - q * .9), x = ox + mid(1, p0 - q * .3, 1); c.part(1, R[q < .4 ? 2 : 1], [[x + r * .4 * s, y - r * 2.2, 1], [x + r, y], [x - r * .3 * s, y + r * 1.3, 1], [x - r, y]], 2); }
+  return done(c.img(), ox | 0, oy);
+}
+/** Burned stone under a fire: a ragged black stain whose cracks go from white-hot to dead. */
+export function scorch(v: number, f: number): Fx {
+  const W = 58, H = 38, c = new Cel(W, H), r = rng(31 + v * 17), n = 15, O: P[] = [], I: P[] = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = (i % 2 ? .78 : 1) * (.84 + r() * .2); O.push([29 + Math.cos(a) * 26 * k, 19 + Math.sin(a) * 26 * SP * k, i % 2 ? undefined : 1].filter(q => q !== undefined) as P); I.push([29 + Math.cos(a) * 19 * k, 19 + Math.sin(a) * 19 * SP * k]); }
+  c.part(1, '#1a1016', O).part(1, '#0c070c', I); const hot = [[4, 3], [3, 2], [2, 1], [1, 0], [0, 0]][f], reach = [1, 1, .85, .6, 0][f]; for (let i = 0; i < 7; i++) { let a = i / 7 * TAU + r() * .6, x = 29, y = 19; const L = 11 + r() * 11; for (let s = 0; s < L; s++) { a += (r() - .5) * .9; x += Math.cos(a); y += Math.sin(a) * SP; if (s / L > reach) continue; const i0 = [Math.round(x), Math.round(y)] as [number, number]; if (c.at(...i0) >= 0 && c.c[c.at(...i0)]) c.dot(EMB[s < L * .5 ? hot[0] : hot[1]], i0); } }
+  return done(c.img(), 29, 19);
+}
 export const RAMPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(PATRONS).map(([k, v]) => [k, v.ramp])), gold: ['#4d2a14', '#80501b', '#bd842a', '#eabd4f', '#fff0ae'] };

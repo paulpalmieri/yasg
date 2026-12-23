@@ -34,7 +34,7 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 - `styles.html` holds the three early art directions. Keep them playable.
 
 ## Looking at the game
-`window.dbg` in the dev build: `start()`, `sim(seconds)`, `S` (the run), `H` (interface), `draw()`, `bot('expert')`, `grain().dots` (share of the screen in dot patterns, keep under 1%). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
+`window.dbg` in the dev build: `start()`, `sim(seconds)`, `S` (the run), `H` (interface), `draw()`, `bot('expert')`, `grain().dots` (share of the screen in dot patterns, keep under 1%), `await strip({ n, every, cols, w, h, zoom })` (frames side by side, for judging motion in one picture). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
 
 ## In a cloud session
 - `tools/cloud/setup.sh` has already installed packages and ffmpeg. Its line at the start says if something is missing.

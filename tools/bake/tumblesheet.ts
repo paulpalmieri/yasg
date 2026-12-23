@@ -1,0 +1,4 @@
+// Every tumbling piece through its whole turn. usage: node tools/bake/tumblesheet.ts out.png [zoom]
+import { Img } from './png.ts'; import { bits } from './slice/bits.ts'; import { bakeAll } from './pool.ts';
+const names = Object.keys(bits), Z = +(process.argv[3] ?? 4), C = 30, N = 8, half = Math.ceil(names.length / 2); const b = await bakeAll(names.flatMap(char => [...Array(N).keys()].map(frame => ({ char, anim: 'idle', frame, dir: 0 }))));
+const im = new Img((N * 2 + 1) * C * Z, half * C * Z).fill('#2f323a'); names.forEach((_, i) => { for (let f = 0; f < N; f++) { const q = b[i * N + f], X = (f + Math.floor(i / half) * (N + 1) + .5) * C, Y = (i % half + .5) * C; im.blit(q.col, Math.round(X - q.ox) * Z, Math.round(Y - q.oy) * Z, Z); } }); im.save('.preview/' + process.argv[2]); console.log(names.join(' '));

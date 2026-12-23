@@ -19,7 +19,7 @@ export class Sound {
       case 'hit': { if (e.src === 'strike') { if (this.clock - this.hitAt > .07) this.hitN = 0; this.hitAt = this.clock; if (this.hitN++ < 2) this.put(FLESH[e.id] ?? 'hit', e, { gap: .012, db: -2.5 * (this.hitN - 1), at: (this.hitN - 1) * .016 }); } else if (e.src === 'spirit') this.put('hitw', e, { db: -6, gap: .09, max: 2 }); else if (e.src === 'bleed') this.put('blood', e, { gap: .08, max: 2 }); if (e.crit && (e.src === 'strike' || e.src === 'bleed')) { if (this.put('crit', e, { gap: .14, max: 2, key: true })) a.duck(.6, .07, .25); } break; }
       case 'zap': this.put('zap', e, { gap: .07, max: 3 }); break; case 'bolt': if (this.put('bolt', e, { gap: .07, max: 3, db: e.r > 30 ? 0 : -7, key: e.r > 30 }) && e.r > 30) a.duck(.55, .1, .35); break;
       case 'boom': { const [n, db]: [Snd, number] = e.c === 'pale' ? ['shatter', -3] : e.c === 'ember' ? ['fire', 1] : e.c === 'storm' ? ['zap', 3] : e.c === 'gold' ? ['stag', 0] : e.c === 'grave' ? ['grave', -1] : ['blast', 0]; this.put(n, e, { db, gap: .2, max: 2 }); break; }
-      case 'die': { const n: Snd = e.id === 'wraith' || e.id === 'priest' ? 'd_ghost' : e.id === 'brute' ? 'd_brute' : 'd_bone'; this.put(n, e, { gap: .055, max: 4, db: e.elite ? 3 : 0 }); if (e.elite || e.id === 'brute') { this.put('d_brute', e, { max: 1, key: true }); a.duck(.35, .5, .9); } break; }
+      case 'die': { const n: Snd = e.id === 'wraith' || e.id === 'priest' ? 'd_ghost' : e.id === 'brute' ? 'd_brute' : 'd_bone'; this.put(n, e, { gap: .055, max: 4, db: e.elite ? 3 : 0 }); if (e.ice) this.put('shatter', e, { db: -7, gap: .12, max: 2 }); else if (e.src === 'burn' || e.src === 'field') this.put('fire', e, { db: -10, gap: .3, max: 1 }); if (e.elite || e.id === 'brute') { this.put('d_brute', e, { max: 1, key: true }); a.duck(.35, .5, .9); } break; }
       case 'dash': this.put('dash', e); break; case 'vigil': this.put('vigil', e, { vary: 0, key: true }); a.duck(.2, .7, .9); break;
       case 'hurt': this.put('hurt', e, { bus: 'tell', vary: .03, db: 1 }); a.duck(.25, .3, .7); break;
       case 'wardhit': case 'ward': this.put('ward', e, { gap: .06, max: 2 }); break; case 'wardbreak': this.put('shatter', e, { db: 2 }); break; case 'cut': this.put('cut', e, { gap: .05, max: 3 }); break;
@@ -35,6 +35,11 @@ export class Sound {
       case 'soul': this.put('soul', e, { gap: .32, max: 1 }); break; case 'level': a.play('level', { vary: 0, bus: 'ui' }); break; case 'relic': a.play('relic', { vary: 0, bus: 'ui' }); break; case 'chosen': a.play('seal', { bus: 'ui' }); break; case 'heal': if (e.n > 6) this.put('heal', e, { gap: 1.5 }); break;
     }
   }
+  /** Several foes felled by one blow: a low knock under the bones. */
+  fell(n: number, x: number, z: number) { if (n > 2) this.put('quake', { x, z }, { db: -16 + Math.min(6, n), rate: 1.35, max: 1, gap: .3 }); }
+  ignite(x: number, z: number) { this.put('fire', { x, z }, { db: -5, gap: .4, max: 1 }); }
+  /** A giant's body reaching the ground. */
+  fall(x: number, z: number) { this.put('quake', { x, z }, { db: -7, max: 1, gap: .2 }); }
   step(x: number, z: number) { if (this.clock - this.stepAt > .2) { this.stepAt = this.clock; this.a.play('step', { vary: .08 }); this.px = x; this.pz = z; } }
   /** How much danger there is right now, 0 to 1, against what this minute usually brings. */
   threat(S: Sim) { const p = S.p; let q = 0; for (const e of S.en) { if (e.dead >= 0) continue; const d = Math.hypot(e.x - p.x, e.z - p.z), near = cl(1 - (d - 45) / 210); q += (.55 + e.f.cost * .45) * near * (e.elite ? 1.8 : 1) + (e.st === 'wind' ? 1.1 * near : 0); } for (const z of S.zones) if (!z.done && z.src && Math.hypot(z.x - p.x, z.z - p.z) < 60) q += .8; return q; }

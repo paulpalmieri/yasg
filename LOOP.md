@@ -8,8 +8,8 @@
 
 ## What the user wants next (their notes, in order)
 The bar: "always have a really high bar". Inspired by Vampire Survivors and Death Must Die, with a super high amount of polish. Art and effects are refined on every pass, not once.
-1. **Sword and kill feel.** "Most important feeling is about swinging the sword, it's already great but really it's all about the feeling of destroying monster." Includes the fire left behind by a dash, which is "a little weak", and effects in general.
-2. **Calmer HUD.** "The main icons feel too much. We want ornaments but that have a purpose. The UI should feel intentional." Powers taken move behind the pause screen, main skills sit on top of the health bar.
+1. ~~**Sword and kill feel.**~~ First version done in pass 12 ("it's really all about the feeling of destroying monster"). Keep refining it.
+2. **Calmer HUD.** "The main icons feel too much. We want ornaments but that have a purpose. The UI should feel intentional." Powers taken move behind the pause screen, main skills sit on top of the health bar. Also: the empty experience bar looks like a black strip along the top of the screen.
 3. **Modifiers.** Area of effect that applies to most things, move speed, and other standard ones.
 4. **End screen.** Clean, recaps the whole run.
 5. **Meta progression, early form.** Basic boosts and a talent tree.
@@ -34,6 +34,7 @@ Each one is its own pass, finished and polished before the next starts.
 - The three early art directions stay playable in `styles.html`.
 - Offer the user options before a big change to the look of the hero, foes or world. God portraits are parked until they bring them up.
 - Menus stay simple and use the map. No splash art.
+- The user also wants independent improvements, not only their list: "You can also make independant changes based on what you think is best. Always making sure you apply a high bar and critical eye before making changes."
 
 ## Targets (bot playtests: `npm run playtest`)
 | Measure | Target |
@@ -87,3 +88,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Result (120 runs each): novice 0%, average 23%, expert 78%, random picks 25%, no dash 0%. Gods 56 / 75 / 64 / 78 / 57% (Cinder, Judge, Rime, Martyr, Sexton), 22 points apart. Boss fight 38 / 40 / 63 / 57 / 55 s. Tolls 1/2/3/5/9 at 75/67/53/28/4%.
 - On small windows the card icon covered the first letters of the text. It now sits in the empty top corner.
 - Housekeeping: one branch (`main`), history split out, the two retired heroes removed from the sprite code (all 2,018 frames redrawn identical).
+
+**Pass 12: foes break, and fire is fire**
+- Before: every foe sagged into the same heap on the spot, and the dash fire was three dim red discs that looked like an enemy warning.
+- A killing blow now breaks the body into its real pieces (24 painted ones: skulls, ribs, bones, swords, bows, hoods, halos, ice), thrown the way the blow went. They bounce, lie dimmed, then sink. A slam throws them up and outward.
+- Death shows its cause: burned foes char and scatter burning bones, lightning flashes them black and white, frozen ones shatter, spirits go up in wisps, giants fall and shake the ground.
+- Hits leave a sharp gash across the line of the swing, at most two per swing. The camera is pushed along the blow. Pauses grow with the number killed but come out of a budget: 7-12% of the time in bot fights.
+- Dash fire and Pyre are tongues of flame standing on exactly the ground that burns, over scorched stone that cools and outlasts them. No outline.
+- Sounds come from existing recordings only: ice shatter, fire, a low knock for three or more kills.
+- Drawing costs 0.1 ms of script a frame in a fight, dots 0.3-0.4%. No rule changed: 40 runs each gave average 18%, expert 80%, no dash 0%, in line with pass 11.
+- New tools: `dbg.strip()` lays frames side by side over the page (options in `src/slice/strip.ts`), `node tools/bake/tumblesheet.ts out.png 4` prints the pieces.
+- Still weak: the giant falls stiffly, and a big slam hides the hero for about a tenth of a second.
