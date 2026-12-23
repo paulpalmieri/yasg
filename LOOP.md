@@ -34,7 +34,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 10. **New foes: options shown, waiting for the user's pick** (pass 22). The Gravehound (leaps onto a warned circle, open if you dodge), the Pallbearer (blows from the front ring off his coffin lid, drops it along a lane, then open), the Thurifer (whirls a censer: a ring that is safe up close or far away). They are drafts in `tools/bake/slice/drafts.ts` and not in the game. `DRAFTS=1 node tools/bake/main.ts S` bakes them for filming; bake again without it before committing. Build only what the user picks.
 11. ~~**The Abbot's fight.**~~ Done in pass 22 (the last toll and his death).
 12. ~~**His entrance.**~~ Done in pass 23 (the ring lights itself round you, and a bell brings him).
-13. **Sound of the end.** The boss music still uses synthesised strings, and the last toll has no music of its own.
+13. ~~**Sound of the end.**~~ Done in pass 24 (recorded instruments, the organ and choir are his, the last toll has its own piece).
+14. **The Abbot's first two parts.** Measured in pass 24: once he is on his feet he is dazed 50% of the first part and 58% of the second (90 expert and 90 average runs, 3 s at a time, 2 to 3 times a part), against 32% in the last toll. He hardly gets to fight. Make him dangerous there without making fights longer: fewer, more earned openings, and attacks worth learning. Rules change, so playtest all gods.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -86,11 +87,13 @@ Each one is its own pass, finished and polished before the next starts.
 - A new rule for the Abbot can starve a god: Old Sexton lives on kills, and fell to 51% when the last part had no skeletons. Test all five gods after touching the boss.
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
 - Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
+- A number that lives in two places will drift: the title music was written at 63 beats a minute and looped at 58, so it stumbled once a minute from pass 10 to 23. `tools/play/music.ts` now compares every file with its loop.
+- Look at the overtones of a recording before building chords on it. Four of ours had a fifth partial as loud as the note, which is a major third over every minor chord.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
 - Button labels always name keyboard keys, also when a gamepad is in use.
-- Boss music still uses synthesised strings. If the user likes the recorded instruments, rebuild it too.
+- The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
 - Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 to 19. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
@@ -103,15 +106,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 21: Judgement, the giant, and a slam you can see**
-- Before: Judgement was a hairline bolt with nothing marking where it would land, and left a brown heap. The giant froze for half a second and folded up. Cleave facing up or down was a line six pixels wide. In a crowd the slam turned everything white and the hero was lost in it.
-- Judgement: bright arcs close on its true edge while the hand comes down, then a sword of light drives into the ground, stands, cracks and shatters. Bones burst outward, and the cracks glow blue. The version paid for with Blood Price is red.
-- The giant is thrown back, loses his hammer (it flies off as its own piece), drops to his knees, topples, bounces once and shakes the ground when he lands. Bodies now sink behind a broken line, not a ruled one.
-- Cleave facing up or down is a full crescent over one shoulder.
-- Slam: for a fifth of a second the hero is drawn in front of the crowd with a dark outline, foes near him flash less, and damage numbers keep off his head.
-- The first bake was taller than 4096 pixels. Cast shadows were a quarter of the sheet, so they moved to a small one of their own: 4096x3136 now, a quarter smaller, with room for new foes.
-- No rules changed, so no playtest. 5563 checks, no crash in the crash test, dot patterns at 0.3 to 0.4%. Judged from still frames: only the user can say how the timing feels.
 
 **Pass 22: the last toll**
 - Measured first: the last part of the fight lasted 8 s in expert hands, only 5% of experts died in it, and it was the same random attacks as before with more of each. His death was a flash, then a slow fold in grey light.
@@ -134,3 +128,14 @@ Each one is its own pass, finished and polished before the next starts.
 - The music comes in when the bell bursts, two seconds sooner than before. The silence still lasts six seconds, with only his candles catching in it. All sounds come from existing recordings.
 - Final (120 runs each, gods 180, tolls 80, tree 110): novice 0%, average 17%, expert 75%, random picks 45%, no dash 0%. Gods 72 / 70 / 67 / 81 / 60% (the same runs with the old rules: 73 / 74 / 74 / 83 / 62). Tolls 1/2/3/5/9 at 68/64/60/34/10%. Whole tree: average 45%, expert 75% at toll 5 and 45% at toll 9.
 - 240 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns at 0.3 to 0.4%.
+
+**Pass 24: the Abbot's music**
+- Two bugs first. The title music skipped back half a second once a minute (tempo written in two places). And the recorded basses, strings, monks and short strokes carried a loud major third over a score in D minor; it is turned down in the recordings (`TAME` in `score.ts`), so the title and the run are cleaner too.
+- Before: the whole fight was modelled saws and brass, lost 6 to 9 dB on small speakers, and the last toll only added a layer.
+- Now everything in his fight is recorded. The organ and the choir belong to him, nothing else uses them. The tune of the run comes back harder. His ward is tense violins, a heartbeat and two sighing notes.
+- The last toll has its own piece (`toll` in `audio.ts`, faster): four bass notes that never change, D C B flat A, as his turn never changes, with a cry over them that climbs for sixteen bars.
+- Both begin with the drum roll that ends their own loop, timed so the downbeat falls when his bell bursts and just after the fire closes in.
+- While he is dazed the drive no longer drops, only his choir steps back. That is how you hear that he is open. It used to sink to half, and he is dazed for half of the fight (see item 14).
+- First versions that were changed: violins too shrill (most of their sound sits two octaves above the note), and the candles of pass 23 could not be heard under the wind (22%, now 89%).
+- Candles and shrine candles ignored the chosen light and burned orange in Witchlight. Fixed.
+- Measured on a whole won run: warnings and key moments heard 95%, his own warnings 92%, small speakers lose 3 dB, never clips. No rules changed. No new recordings, no credits.

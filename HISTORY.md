@@ -1,4 +1,4 @@
-# History: passes 1 to 20
+# History: passes 1 to 21
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -190,3 +190,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - In small windows, cards with three lines of text ran onto their frame. Fixed.
 - Final (120 runs each): novice 0%, average 21%, expert 73%, random picks 48%, no dash 0%. Gods 69 / 75 / 73 / 84 / 63%. Measured before the last small lift (100 runs): tolls 1/2/3/5/9 at 81/67/60/39/9%, whole tree average 53%, expert 79% at toll 5 and 38% at toll 9.
 - No new recordings. Warnings stand out as often as before (51, 52, 46%). The crash test now plays with the duos too.
+
+**Pass 21: Judgement, the giant, and a slam you can see**
+- Before: Judgement was a hairline bolt with nothing marking where it would land, and left a brown heap. The giant froze for half a second and folded up. Cleave facing up or down was a line six pixels wide. In a crowd the slam turned everything white and the hero was lost in it.
+- Judgement: bright arcs close on its true edge while the hand comes down, then a sword of light drives into the ground, stands, cracks and shatters. Bones burst outward, and the cracks glow blue. The version paid for with Blood Price is red.
+- The giant is thrown back, loses his hammer (it flies off as its own piece), drops to his knees, topples, bounces once and shakes the ground when he lands. Bodies now sink behind a broken line, not a ruled one.
+- Cleave facing up or down is a full crescent over one shoulder.
+- Slam: for a fifth of a second the hero is drawn in front of the crowd with a dark outline, foes near him flash less, and damage numbers keep off his head.
+- The first bake was taller than 4096 pixels. Cast shadows were a quarter of the sheet, so they moved to a small one of their own: 4096x3136 now, a quarter smaller, with room for new foes.
+- No rules changed, so no playtest. 5563 checks, no crash in the crash test, dot patterns at 0.3 to 0.4%. Judged from still frames: only the user can say how the timing feels.

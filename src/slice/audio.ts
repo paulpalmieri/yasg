@@ -1,8 +1,10 @@
 // The mixer. Every sound sits in one crypt: near is dry and full, far is dull and wet. Works live, or offline so a whole run can be rendered and measured.
 import TAKES from './takes.json' with { type: 'json' };
-export type Snd = keyof typeof TAKES; export type Cue = '' | 'title' | 'run' | 'boss';
+export type Snd = keyof typeof TAKES; export type Cue = '' | 'title' | 'run' | 'boss' | 'toll';
 /** Bars and tempo of each music layer. Files run a second past the loop point, so the seam never lands on encoder padding. */
-const STEMS: Record<Exclude<Cue, ''>, [string, number, number][]> = { title: [['title', 16, 58]], run: [['r0', 24, 104], ['r1', 16, 104], ['r2', 16, 104], ['r3', 16, 104], ['r4', 8, 104], ['r5', 8, 104]], boss: [['b0', 16, 132], ['b1', 16, 132], ['b2', 16, 132], ['b3', 8, 132]] };
+const STEMS: Record<Exclude<Cue, ''>, [string, number, number][]> = { title: [['title', 16, 63]], run: [['r0', 24, 104], ['r1', 16, 104], ['r2', 16, 104], ['r3', 16, 104], ['r4', 8, 104], ['r5', 8, 104]], boss: [['b0', 16, 132], ['b1', 16, 132], ['b3', 8, 132]], toll: [['t0', 16, 144], ['t1', 16, 144], ['t2', 8, 144]] };
+/** Beats of the drum roll that ends a turn, played first so that the music arrives on a downbeat. */
+const LEAD: Partial<Record<Cue, number>> = { boss: 1.5, toll: 2 };
 export interface Play { db?: number; pan?: number; /** 0 beside you, 1 at the edge of hearing */ far?: number; rate?: number; vary?: number; gap?: number; max?: number; at?: number; bus?: 'fx' | 'tell' | 'ui'; cut?: number; /** Big moments keep their level however busy it gets. */ key?: boolean } interface Layer { g: GainNode; f: BiquadFilterNode; s: AudioBufferSourceNode; v: number }
 const dB = (d: number) => 10 ** (d / 20);
 export class Audio2 {
@@ -36,13 +38,15 @@ export class Audio2 {
   /** Menus and slowed time: the world goes under water. */
   muffle(on: number) { if (!this.c || on === this.hushed) return; this.hushed = on; const t = this.now; this.n.hush.frequency.setTargetAtTime([19000, 2600, 1300][on], t, on ? .09 : .3); this.n.dull.frequency.setTargetAtTime([19000, 1300, 700][on], t, on ? .06 : .22); }
   fetchStem(n: string) { let p = this.stem.get(n); if (!p) { p = this.bytes(`m_${n}.mp3`).then(b => this.c!.decodeAudioData(b)).catch(() => null); this.stem.set(n, p); } return p; }
-  /** Fetch a cue ahead of time, so it starts the moment it is asked for. */
+  /** Fetch a cue ahead of time, so it starts the moment it is asked for. `music(q, delay)`: the downbeat falls after `delay`. */
   warm(q: Exclude<Cue, ''>) { if (this.c) for (const [n] of STEMS[q]) this.fetchStem(n); }
   async music(q: Cue, delay = 0, out = .7) { if (this.cur === q) return; this.cur = q; if (!this.c) return; const old = this.L; this.L = []; for (const l of old) { l.g.gain.cancelScheduledValues(this.now); l.g.gain.setTargetAtTime(0, this.now, out); l.s.stop(this.now + out * 7); } if (!q) return; const due = this.now + delay, bufs = await Promise.all(STEMS[q].map(([n]) => this.fetchStem(n))); if (this.cur !== q) return; this.begin(q, bufs, due); }
   /** Offline there is no waiting: buffers are already there. */
   cueNow(q: Exclude<Cue, ''>, bufs: (AudioBuffer | null)[], delay = 0, out = .7) { for (const l of this.L) { l.g.gain.setTargetAtTime(0, this.now, out); l.s.stop(this.now + out * 7); } this.L = []; this.cur = q; this.begin(q, bufs, this.now + delay); } get cue() { return this.cur; }
-  private begin(q: Exclude<Cue, ''>, bufs: (AudioBuffer | null)[], due: number) { const c = this.c!, at = Math.max(this.now + .04, due); this.L = STEMS[q].map(([, bars, bpm], i) => { const g = c.createGain(), f = c.createBiquadFilter(), s = c.createBufferSource(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 19000; f.Q.value = .4; s.buffer = bufs[i]; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + bars * 240 / bpm; s.connect(f).connect(g).connect(this.n.mus); if (bufs[i]) s.start(at, .05); return { g, f, s, v: 0 }; }); if (q === 'title') this.layer(0, 1, .9); } // run and boss layers follow the danger in sound.ts, the title has nobody else to turn it up
+  private begin(q: Exclude<Cue, ''>, bufs: (AudioBuffer | null)[], due: number) { const c = this.c!, lead = (LEAD[q] ?? 0) * 60 / STEMS[q][0][2], at = Math.max(this.now + .04, due - lead), early = due - at; this.L = STEMS[q].map(([, bars, bpm], i) => { const g = c.createGain(), f = c.createBiquadFilter(), s = c.createBufferSource(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 19000; f.Q.value = .4; s.buffer = bufs[i]; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + bars * 240 / bpm; s.connect(f).connect(g).connect(this.n.mus); if (bufs[i]) s.start(at, early > .02 ? bars * 240 / bpm - early : .05); return { g, f, s, v: 0 }; }); if (q === 'title') this.layer(0, 1, .9); } // run and boss layers follow the danger in sound.ts, the title has nobody else to turn it up
   /** Bring one layer to a level. Slow falls, quick rises. */
   layer(i: number, v: number, tau: number, open = 1) { const l = this.L[i]; if (!l || Math.abs(v - l.v) < .02 && !(v === 0 && l.v > 0)) return; l.v = v; l.g.gain.setTargetAtTime(v, this.now, tau); l.f.frequency.setTargetAtTime(300 * 63 ** open, this.now, tau); }
 }
 export const cueStems = (q: Exclude<Cue, ''>) => STEMS[q].map(s => s[0]);
+/** Seconds one turn of a layer lasts. The score must have written it at the same tempo. */
+export const turn = (n: string) => { const s = Object.values(STEMS).flat().find(q => q[0] === n)!; return s[1] * 240 / s[2]; };
