@@ -9,6 +9,7 @@
 - **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he fights in phrases (`PHRASES` in `src/sim/sim.ts`): sweep, back-sweep, pause, slam up close; a rush and a spin if you hang back; two rows of graves that raise skeletons; rings; and from the second part a fan of lines whose second volley fills the gaps. Never the same twice running, and each leaves him out of breath, leaning on his bell. Then he hides behind a ward until his bell-bearers are dead. **His balance** has its own gauge under his health: blows count double while he is out of breath and not at all while he is dazed, each daze in a part is 35% harder to earn, and he answers it with a slam around himself. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
+- **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
@@ -39,7 +40,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 13. ~~**Sound of the end.**~~ Done in pass 24 (recorded instruments, the organ and choir are his, the last toll has its own piece).
 14. ~~**The Abbot's first two parts.**~~ Done in pass 25 (phrases to learn, a balance gauge, dazes that are earned and answered).
 15. ~~**A second look at the first two minutes.**~~ Done in pass 26 (the night waits for your first step, each control is taught once by doing it, new foes are met alone).
-16. **Warnings of the wraith and the archer.** They deal two thirds of what a beginner loses, and the wraith's breath is the warning that is hardest to hear (about a third of them stand out). Make both read at a glance and by ear in a crowd, from existing recordings, without more noise.
+16. ~~**Warnings of the wraith and the archer.**~~ Done in pass 27 (the blow travels with the wraith, an archer's aim lies on the ground, each warning has its own voice).
+17. **Elites worth noticing.** They are ordinary foes with a coloured outline and more health. Each of the four kinds (swift, ember, warded, vampiric) should be recognised at a glance, ask for its own answer, and die like something that mattered. Effects are fine; a new look for the foe itself needs options first.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -101,7 +103,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Button labels in menus always name keyboard keys, also when a gamepad is in use. The lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) could be used there too.
 - The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
-- Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 to 19. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
+- Warnings are now measured strictly by `listen.ts` (last table). The giant's drag did not stand out in the two times it was heard. Measure it on runs past 3:00 and fix it.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
@@ -112,17 +114,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 24: the Abbot's music**
-- Two bugs first. The title music skipped back half a second once a minute (tempo written in two places). And the recorded basses, strings, monks and short strokes carried a loud major third over a score in D minor; it is turned down in the recordings (`TAME` in `score.ts`), so the title and the run are cleaner too.
-- Before: the whole fight was modelled saws and brass, lost 6 to 9 dB on small speakers, and the last toll only added a layer.
-- Now everything in his fight is recorded. The organ and the choir belong to him, nothing else uses them. The tune of the run comes back harder. His ward is tense violins, a heartbeat and two sighing notes.
-- The last toll has its own piece (`toll` in `audio.ts`, faster): four bass notes that never change, D C B flat A, as his turn never changes, with a cry over them that climbs for sixteen bars.
-- Both begin with the drum roll that ends their own loop, timed so the downbeat falls when his bell bursts and just after the fire closes in.
-- While he is dazed the drive no longer drops, only his choir steps back. That is how you hear that he is open. It used to sink to half, and he is dazed for half of the fight (see item 14).
-- First versions that were changed: violins too shrill (most of their sound sits two octaves above the note), and the candles of pass 23 could not be heard under the wind (22%, now 89%).
-- Candles and shrine candles ignored the chosen light and burned orange in Witchlight. Fixed.
-- Measured on a whole won run: warnings and key moments heard 95%, his own warnings 92%, small speakers lose 3 dB, never clips. No rules changed. No new recordings, no credits.
 
 **Pass 25: the Abbot learns to fight**
 - Measured first: in his first part he attacked 22% of the time, was dazed 50%, and touched an expert 0.2 times a fight. His balance kept dropping while he was already dazed.
@@ -140,3 +131,13 @@ Each one is its own pass, finished and polished before the next starts.
 - The Red Martyr had drifted to 85% (200 runs). Switching blessings off one at a time showed Leech (18 points) and Penance (15) carried him, not the bleeding. Both trimmed: 77%.
 - Final (140 runs each): novice 0%, average 21%, expert 69%, random picks 34%, no dash 0%. Gods 63 / 59 / 68 / 77 / 60% (200 each). Before the trim: tolls 1/2/3/5/9 at 66/60/52/34/8% (50 each), whole tree (70 each) average 46%, expert 91%, 74% at toll 5 and 43% at toll 9.
 - `npm run check` runs its parts side by side, whole nights in their own file: 12 s instead of 31. `playtest.ts` takes `+500` for other seeds and the name of one god. 13 new checks, tried against four rules broken on purpose.
+
+**Pass 27: the wraith and the archer**
+- Found by filming one of each: the wraith's blow landed on its whole line while its body still stood at the far end, so you were hit by nothing. The archer had no mark on the ground at all, and its arrow was a teal sliver, the colour of souls.
+- Now the blow is where the body is, the wraith draws cold mist in, leaves itself behind as it rushes and eats up its line. An archer's aim runs toward you, locks white, and the arrow is hot with a streak below it. A rank of archers reads as a volley.
+- First versions that were changed: the aim line faded near the hero, where it matters; the blow had its own clock and ran two ticks ahead of the body.
+- Sound: a hollow climbing throat for the wraith, straining wood and a dry knock for the archer. The first try made things worse (45% stood out against 90% on the same run), because the new layers stole level from the air that carries. Final, same runs: wraith 94% (90 before), archer 92% (85). The priest was the one that sounded like the wraith, so it now says a word of two syllables. No new recordings.
+- Wraiths deal 24% of what a beginner loses (37 before). Novice median life 166 to 176 s (149 before).
+- Red Martyr at 86% and The Judge at 60% were too far apart (250 runs): bleeding trimmed to 45 and 0.65%, Verdict and Final Verdict raised. Now 80 and 67.
+- Final (140 runs each): novice 0%, average 21%, expert 76%, random picks 36%, no dash 0%. Gods 72 / 67 / 66 / 80 / 64%. Tolls 1/2/3/5/9 at 60/60/68/43/8% (40 each), whole tree average 40%, expert 91% (45 each).
+- 22 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns 0.4%.

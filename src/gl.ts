@@ -10,12 +10,12 @@ precision highp float; precision highp int; precision highp sampler2D;
 //DITHER
 float bayer(ivec2 p){ int x=p.x&3,y=p.y&3; int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[y*4+x])+.5)/16.; }`;
 const F_GROUND = HEAD + `
-uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; uniform float uSp; uniform vec4 uZ[96]; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; uniform float uSp; uniform vec4 uZ[192]; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
 void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(uC,0); ivec2 w=((p+uCam)%s+s)%s; a=vec4(texelFetch(uC,w,0).rgb,1); b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1);
  // zones: (x,z,angle,kind) (r,half|len,w,progress) (rgb,strength). Drawn on the ground, under every sprite.
  ivec2 wp=p+uCam; vec2 P=vec2(float(wp.x),float(wp.y)/uSp); float d=bayer(wp);
  for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q);
-  if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else { s=l-B.x; g=2.; }
+  if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else if(k==6){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else { s=l-B.x; g=2.; }
   if(s>0.) continue; bool edge=s>-1.5;
 #if DITHER
   float w2=edge?1.:g<B.w?.5:.17; if(k==3) w2=edge?1.:.6; if(k==4) w2=edge?.8:.12; if(w2*C.w<d) continue; a=vec4(mix(a.rgb,C.rgb,edge?1.:.82),1); b=vec4(.5,.5,1.,1);
@@ -28,6 +28,8 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
    if(front && s<-2.){ w2=1.; col=min(col*1.25+.12,vec3(1)); }
    if(s>-2.6 && !edge){ col=ink; w2=.8; } if(edge) w2=1.; }
   else if(k==3) w2=edge?1.:.7;
+  else if(k==6){ // where an arrow will fly: strokes that run toward you, one unbroken line once the aim is locked
+   bool lock=B.w>=1.; w2=lock?1.:fract((al-B.x)/13.)<.62?.9:.14; w2*=g<.8?1.:g<.9?.6:.28; if(of>B.z-1.&&!lock) w2*=.5; }
   else if(k==5){ // Wrath's sigil: blades and rings that thin out from the middle as it ages (B.w)
    float n=20., u=(atan(q.x,q.y)+A.z)/6.28319*n, odd=mod(floor(u),2.), lat=(fract(u)-.5)/n*6.28319*l, r1=B.x*(odd>.5?.86:.985), r0=mix(B.x*(odd>.5?.56:.3),r1,B.w), y=(l-r0)/max(1.,r1-r0), hw=B.z*(odd>.5?.6:1.)*(1.-B.w*.6)*min(1.,y*6.)*(1.-y); bool on=y>0.&&y<1.&&abs(lat)<hw, ring=abs(l-B.x*.97)<2.2*(1.-B.w)+.5||abs(l-B.x*.9)<.8||B.w<.5&&abs(l-B.x*.28)<1.2;
    if(on){ w2=1.; col=lat<0.?mix(C.rgb,vec3(1),.6):C.rgb*.72; } else if(ring) w2=1.; else w2=.1*(1.-B.w); }

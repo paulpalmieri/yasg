@@ -1,6 +1,6 @@
 // Bot players for playtesting. They only use what a person could see, after a reaction delay, and they make mistakes.
 import { type Boon, type Patron } from './data.ts';
-import { type En, type Input, type Offer, type Shrine, type Sim, type Zone, ATK, SHRINE, TAU } from './sim.ts';
+import { type En, type Input, type Offer, type Shrine, type Sim, type Zone, ATK, RUSH, SHRINE, TAU } from './sim.ts';
 export interface Skill { name: string; react: number; read: number; aim: number; greed: number; dash: boolean; perfect: number; apm: number; pick: 'random' | 'smart'; idle?: boolean; patron?: Patron }
 export const SKILLS: Record<string, Skill> = {
   idle: { name: 'idle', react: 9, read: 0, aim: 0, greed: 0, dash: false, perfect: 0, apm: 0, pick: 'random', idle: true },
@@ -18,7 +18,7 @@ export class Bot {
   /** Seconds until this zone hurts someone standing at x,z, or 99. */
   private threat(S: Sim, z: Zone, x: number, y: number, after: number) {
     const left = z.dur - z.t; if (z.k === 'ring') { const d = Math.hypot(x - z.x, y - z.z), w = left + (d - z.r) / z.v; return w > -.05 && w < left + z.act ? w : 99; }
-    if (left < -z.act) return 99; return S.inside(z, x, y, 6) ? Math.max(left, 0) : 99 + after;
+    if (left < -z.act) return 99; if (z.k === 'line' && z.src?.f.lunge) { const w = left + ((x - z.x) * Math.sin(z.a) + (y - z.z) * Math.cos(z.a)) / z.src.f.lunge * RUSH; return w > -.04 && S.inside(z, x, y, 6) ? Math.max(w, 0) : 99 + after; } return S.inside(z, x, y, 6) ? Math.max(left, 0) : 99 + after;
   }
   input(S: Sim): Input {
     const p = S.p, k = this.k, o: Input = { mx: 0, mz: 0, ax: p.x, az: p.z + 10, atk: false, cast: false, dash: false, wrath: false }; if (k.idle) return o; const dt = 1 / 60, t = S.t;

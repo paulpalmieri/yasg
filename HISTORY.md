@@ -1,4 +1,4 @@
-# History: passes 1 to 23
+# History: passes 1 to 24
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -221,3 +221,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - The music comes in when the bell bursts, two seconds sooner than before. The silence still lasts six seconds, with only his candles catching in it. All sounds come from existing recordings.
 - Final (120 runs each, gods 180, tolls 80, tree 110): novice 0%, average 17%, expert 75%, random picks 45%, no dash 0%. Gods 72 / 70 / 67 / 81 / 60% (the same runs with the old rules: 73 / 74 / 74 / 83 / 62). Tolls 1/2/3/5/9 at 68/64/60/34/10%. Whole tree: average 45%, expert 75% at toll 5 and 45% at toll 9.
 - 240 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns at 0.3 to 0.4%.
+
+**Pass 24: the Abbot's music**
+- Two bugs first. The title music skipped back half a second once a minute (tempo written in two places). And the recorded basses, strings, monks and short strokes carried a loud major third over a score in D minor; it is turned down in the recordings (`TAME` in `score.ts`), so the title and the run are cleaner too.
+- Before: the whole fight was modelled saws and brass, lost 6 to 9 dB on small speakers, and the last toll only added a layer.
+- Now everything in his fight is recorded. The organ and the choir belong to him, nothing else uses them. The tune of the run comes back harder. His ward is tense violins, a heartbeat and two sighing notes.
+- The last toll has its own piece (`toll` in `audio.ts`, faster): four bass notes that never change, D C B flat A, as his turn never changes, with a cry over them that climbs for sixteen bars.
+- Both begin with the drum roll that ends their own loop, timed so the downbeat falls when his bell bursts and just after the fire closes in.
+- While he is dazed the drive no longer drops, only his choir steps back. That is how you hear that he is open. It used to sink to half, and he is dazed for half of the fight (see item 14).
+- First versions that were changed: violins too shrill (most of their sound sits two octaves above the note), and the candles of pass 23 could not be heard under the wind (22%, now 89%).
+- Candles and shrine candles ignored the chosen light and burned orange in Witchlight. Fixed.
+- Measured on a whole won run: warnings and key moments heard 95%, his own warnings 92%, small speakers lose 3 dB, never clips. No rules changed. No new recordings, no credits.
