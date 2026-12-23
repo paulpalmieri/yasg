@@ -1,4 +1,4 @@
-# History: passes 1 to 27
+# History: passes 1 to 28
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -259,3 +259,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Red Martyr at 86% and The Judge at 60% were too far apart (250 runs): bleeding trimmed to 45 and 0.65%, Verdict and Final Verdict raised. Now 80 and 67.
 - Final (140 runs each): novice 0%, average 21%, expert 76%, random picks 36%, no dash 0%. Gods 72 / 67 / 66 / 80 / 64%. Tolls 1/2/3/5/9 at 60/60/68/43/8% (40 each), whole tree average 40%, expert 91% (45 each).
 - 22 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns 0.4%.
+
+**Pass 28: four kinds of elite**
+- Before: a coloured outline, 2.4 times the health and nothing else that showed. They died 1.4 to 2.9 s after you met them, all four the same way.
+- Now each has a rule, a sign you see before you read, its own colour, a health bar of its own and its own death. They last 3 to 6 s and get to do their thing. The numbers live in `RITE`.
+- Changed after looking: flames on the body were flat red, now they are hot; the relic hid the dying body, now it waits 0.4 s; a trail standing on one spot buried the elite and its warning, now a foe's fire is thin and the rim carries the message; burning priests and archers hardly moved, so they now walk their fire round you.
+- Found by the new checks: a thirsting elite healed when you dodged its blow. Fixed.
+- Found on the way: every foe must get all its fields when it is made. Adding them later made a step of the game 46% slower. `shot.ts` left Chrome running at full speed when a run was killed; a small watcher now closes it (tried by killing one).
+- The whole Ash Tree had become too weak for an average player (37% of 240 runs, target 45 to 60): Hardwood 5 to 8 health a rank, Whetted Edge 3 to 4%, Strong Wine 20 to 35%. Now 48% (240) and 53% (90). Expert with the whole tree 91%, at toll 5 83%, at toll 9 46%.
+- Final (140 each): novice 0%, average 16%, expert 74%, random picks 33%, no dash 0%. Gods 69 / 72 / 69 / 78 / 57% (90 each). Tolls 1/2/3/5/9 at 70/73/48/50/5% (40 each). The average player is near the low end of the target (18% over 520 runs): make nothing harder for them next.
+- Warnings that stand out (seed 47): skeleton 93%, wraith 91%, archer 83% (goal 85), priest 100%. New sounds are cut from old recordings.
+- 88 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns 0.5%.

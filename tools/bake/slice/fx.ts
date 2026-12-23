@@ -1,4 +1,4 @@
-import { Img } from '../png.ts'; import { Cel, type P } from '../cel.ts'; import { clamp, lerp, noise, rng, TAU } from '../math.ts'; import { type Fx, slash } from '../fx.ts'; import { PATRONS } from '../../../src/sim/data.ts';
+import { Img } from '../png.ts'; import { Cel, type P } from '../cel.ts'; import { clamp, lerp, noise, rng, TAU } from '../math.ts'; import { type Fx, slash } from '../fx.ts'; import { PATRONS } from '../../../src/sim/data.ts'; import { THORN } from '../../../src/slice/sizes.ts';
 const done = (col: Img, ox: number, oy: number): Fx => ({ col, ox, oy }); const SP = .616, CP = .788, EMB = ['#4a1420', '#a83427', '#f0762a', '#ffc35c', '#fff6d8'];
 /** Return stroke: the opposite sweep is the mirror image of the mirrored direction. */
 export function back(d: number, f: number, m = 1): Fx { const s = slash('A', (8 - d) % 8, f, m), w = s.col.w, o = new Img(w, s.col.h); for (let y = 0; y < o.h; y++) for (let x = 0; x < w; x++) { const i = (y * w + w - 1 - x) * 4; if (s.col.d[i + 3]) o.set(x, y, s.col.d[i], s.col.d[i + 1], s.col.d[i + 2]); } return done(o, w - 1 - s.ox, s.oy); }
@@ -197,6 +197,22 @@ export function spike(v: number, f: number): Fx {
   const R = [[EMB[2], EMB[3], '#ffffff'], [EMB[2], EMB[3], '#ffffff'], [EMB[1], EMB[2], EMB[3]], [EMB[1], EMB[2], EMB[3]], [EMB[1], EMB[2], ''], [EMB[0], EMB[1], '']][f];
   for (const s of S) { shard(R[0], s, 1, 1.35); shard(R[1], s, .86, .86); if (R[2]) shard(R[2], s, .64, .46); }
   return done(c.img(), x, y);
+}
+const GORE = ['#2a0710', '#5a0f1e', '#a81f33', '#ef6a62', '#ffd0c0', '#ffffff'];
+/** A blow that got through to you. The long shard points back at whoever struck it, the splinters leave on the other side. `o` is one of 16 headings on the screen, clockwise from the right. */
+export function wound(o: number, f: number): Fx {
+  const S = 121, m = 60, c = new Cel(S, S), a = o / 16 * TAU, r = rng(5 + o), at = (g: number, k: number): P => [m + Math.cos(a + g) * k, m + Math.sin(a + g) * k * .86, 1];
+  const shard = (col: string, g: number, k0: number, k1: number, w: number) => { const n: P = [-Math.sin(a + g), Math.cos(a + g) * .86, 1], q = (k: number, h: number): P => { const [x, y] = at(g, k); return [x + n[0] * h, y + n[1] * h, 1]; }, mid = lerp(k0, k1, .22); c.part(1, col, [q(k0, -w * .3), q(mid, -w), q(k1, 0), q(mid, w), q(k0, w * .3)], 1); };
+  const tail = [[-9, 56, 7], [-7, 44, 5], [-4, 26, 3], [0, 0, 0]][f], out = [[6, 34, 2.7], [14, 46, 2.4], [28, 52, 1.8], [42, 57, 1.2]][f], bar = [17, 12, 0, 0][f], fan = [-.62, -.2, .24, .7].map(g => [Math.PI + g + (r() - .5) * .14, .72 + r() * .34] as const);
+  const C = f < 1 ? [GORE[2], GORE[3], GORE[5]] : f < 2 ? [GORE[2], GORE[3], GORE[4]] : [GORE[1], GORE[2], GORE[3]];
+  for (const [i, k, w] of [[0, 1, 1.5], [1, .86, .95], [2, .68, .48]] as const) { for (const [g, l] of fan) shard(C[i], g, out[0], out[0] + (out[1] - out[0]) * l * k, out[2] * w); if (bar) for (const g of [-1, 1]) shard(C[i], g * Math.PI / 2, 0, bar * k, 4.2 * w); if (tail[1]) shard(C[i], 0, tail[0] * k, tail[1] * k, tail[2] * w); }
+  return done(c.img(), m, m);
+}
+/** Thorns that close in from the edge of the screen on the side you were hit from. `side` 0 top, 1 right, 2 bottom, 3 left. `v` is the shape, `l` how far it has grown. */
+export function thorn(side: number, v: number, l: number): Fx {
+  const h = THORN[l], w = 9 + l * 1.1, lean = [-.3, .12, .42][v] * h * .5, S = 48, c = new Cel(S, S), m = S / 2;
+  const P0 = (x: number, y: number): P => side === 0 ? [m + x, y, 1] : side === 2 ? [m + x, S - y, 1] : side === 3 ? [y, m + x, 1] : [S - y, m + x, 1], body = (col: string, k: number, q: number, dx = 0) => c.part(1, col, [P0(-w * q + dx, -1), P0(-w * q * .46 + lean * .1 + dx, h * k * .24), P0(lean * .36 - 1.6 * q + dx, h * k * .6), P0(lean + dx, h * k), P0(lean * .36 + 2 * q + dx, h * k * .56), P0(w * q * .5 + lean * .1 + dx, h * k * .2), P0(w * q + dx, -1)], 1);
+  body(GORE[2], 1, 1); body(GORE[1], .9, .8, 1); body(GORE[0], .72, .62, 1); return done(c.img(), side === 1 ? S : side === 3 ? 0 : m, side === 0 ? 0 : side === 2 ? S : m);
 }
 /** The first instant of a stone hammer on a stone floor: a hard white clap, close to the ground, gone in three frames. */
 export function clap(f: number): Fx {

@@ -14,7 +14,8 @@
 - **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
 - **Heavy things shake the floor** (`quake`, `hop`, `tremble`, `pound` in `view.ts`): a wave runs out from the blow, and bones, souls and light foes jump as it passes. Only looks, never rules. What stone does is grey: gold is the hero's, red is a warning.
 - **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
-- **The sprite sheet is 3840 rows of at most 4096.** The next large set of sprites has to replace something or go on a second sheet.
+- **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
+- **The sprite sheet is 3904 rows of at most 4096.** The next large set of sprites has to replace something or go on a second sheet.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -50,7 +51,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 17. ~~**Elites worth noticing.**~~ Done in pass 28 (four kinds, each with its own rule, sign, colour and death).
 18. ~~**The giant.**~~ Done in pass 29 (every foe's weapon lands when the blow counts, the floor breaks under his hammer, he falls like something heavy, and his warning is heard).
 19. ~~**Your slam.**~~ Done in pass 30 (the floor splits away from you, fire comes up through it, the killed are black shapes in its light, and you are never hidden).
-20. **Getting hurt.** The whole screen turns red for a moment, which hides the next blow just when you need to see it. Show it on the hero and at the edges instead, and show where it came from. Nothing about the damage changes.
+20. ~~**Getting hurt.**~~ Done in pass 31 (the wound is on the hero and points back at the blow, thorns close in from that side, and nothing covers the floor).
+21. **Numbers in a crowd.** Your slam shows one total now, but burning, bleeding and lightning still pile small numbers over the fight. Say more with fewer, and never over a warning or the hero.
+22. **Room for more art.** The sprite sheet has 192 rows left. Move the interface or the portraits to a second sheet before anything large is painted, such as a new foe.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -124,17 +127,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 28: four kinds of elite**
-- Before: a coloured outline, 2.4 times the health and nothing else that showed. They died 1.4 to 2.9 s after you met them, all four the same way.
-- Now each has a rule, a sign you see before you read, its own colour, a health bar of its own and its own death. They last 3 to 6 s and get to do their thing. The numbers live in `RITE`.
-- Changed after looking: flames on the body were flat red, now they are hot; the relic hid the dying body, now it waits 0.4 s; a trail standing on one spot buried the elite and its warning, now a foe's fire is thin and the rim carries the message; burning priests and archers hardly moved, so they now walk their fire round you.
-- Found by the new checks: a thirsting elite healed when you dodged its blow. Fixed.
-- Found on the way: every foe must get all its fields when it is made. Adding them later made a step of the game 46% slower. `shot.ts` left Chrome running at full speed when a run was killed; a small watcher now closes it (tried by killing one).
-- The whole Ash Tree had become too weak for an average player (37% of 240 runs, target 45 to 60): Hardwood 5 to 8 health a rank, Whetted Edge 3 to 4%, Strong Wine 20 to 35%. Now 48% (240) and 53% (90). Expert with the whole tree 91%, at toll 5 83%, at toll 9 46%.
-- Final (140 each): novice 0%, average 16%, expert 74%, random picks 33%, no dash 0%. Gods 69 / 72 / 69 / 78 / 57% (90 each). Tolls 1/2/3/5/9 at 70/73/48/50/5% (40 each). The average player is near the low end of the target (18% over 520 runs): make nothing harder for them next.
-- Warnings that stand out (seed 47): skeleton 93%, wraith 91%, archer 83% (goal 85), priest 100%. New sounds are cut from old recordings.
-- 88 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns 0.5%.
-
 **Pass 29: the giant, and blows that land on time**
 - Found while filming the giant: the hit counted while his hammer was still over his head. Then the same for everyone: skeletons, archers, wraiths and the Abbot's slam all showed the blow about 0.1 s after it had hurt you. The rules were right, the picture was late.
 - Now one small file picks the frame, heavy blows get a falling frame just before, and the frozen instant of a hit shows the weapon down. 144 new checks, tried against two ways of breaking it.
@@ -151,3 +143,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Bug fixed: dashing out of a swing before it landed left its arc playing alone.
 - Sound: four breaks run away from you, each quieter. My first try was 41 dB under the mix, so "no warning lost" was true because nothing had changed. Measure the take itself before the mix. Now audible, and still no warning lost on two nights (the same share stands out as before, foe by foe).
 - Rules untouched, so no playtest. Dot patterns 0.4%. No crash.
+
+**Pass 31: getting hurt**
+- Before: a red sheet at 30% over the whole screen, held about 0.2 s because time freezes too. A giant's red circle lost a third of its contrast (38 against 55 to 60 on the same scene) with half a second left to leave it. The hero only blinked.
+- Now the hero turns white in a crimson outline, a shard points back at the blow, splinters and blood leave on the other side, and thorns close in from that side of the screen. Harder hits grow longer thorns and push the camera further. Contrast of the warning: 55, the same as when nothing happens.
+- Fire you stand in has no side, so it gives short thorns all round and no shard.
+- Bug found by looking: left thorns were short because the baker filed three shapes per side as four. A row of equal thorns looked like a saw, so they now grow in clumps.
+- Lesson: to compare two pictures of the same frame, freeze `Math.random` (the camera shakes per picture) and give each case a fresh page.
+- The rules only pass on where the blow came from. No balance change, so no playtest. Dot patterns 0.4%. No crash.
