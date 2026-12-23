@@ -8,6 +8,8 @@
 - **The Abbot's entrance** (`COME` in `src/sim/sim.ts`): every foe drops at 5:24 and the light sinks. From 5:26.4 the ring of candles lights itself, both ways round, and closes (`S.arena` is set from then on, before `S.boss` exists), while graves and trees inside it sink. A great bell falls in front of the hero (`S.land`), splits after .67 s, and he gets up off his knees while his health bar fills. He cannot be hurt inside the bell.
 - **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he fights in phrases (`PHRASES` in `src/sim/sim.ts`): sweep, back-sweep, pause, slam up close; a rush and a spin if you hang back; two rows of graves that raise skeletons; rings; and from the second part a fan of lines whose second volley fills the gaps. Never the same twice running, and each leaves him out of breath, leaning on his bell. Then he hides behind a ward until his bell-bearers are dead. **His balance** has its own gauge under his health: blows count double while he is out of breath and not at all while he is dazed, each daze in a part is 35% harder to earn, and he answers it with a slam around himself. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
+- **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
+- **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
@@ -36,7 +38,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 12. ~~**His entrance.**~~ Done in pass 23 (the ring lights itself round you, and a bell brings him).
 13. ~~**Sound of the end.**~~ Done in pass 24 (recorded instruments, the organ and choir are his, the last toll has its own piece).
 14. ~~**The Abbot's first two parts.**~~ Done in pass 25 (phrases to learn, a balance gauge, dazes that are earned and answered).
-15. **A second look at the first two minutes.** The list is empty but for the foes the user has to pick. Measure and play the opening as a new player: how soon each foe, formation, shrine and relic comes, where novices die (median 131 s, and mostly to wraiths), and whether what kills them was fair and visible. Fix the worst thing found.
+15. ~~**A second look at the first two minutes.**~~ Done in pass 26 (the night waits for your first step, each control is taught once by doing it, new foes are met alone).
+16. **Warnings of the wraith and the archer.** They deal two thirds of what a beginner loses, and the wraith's breath is the warning that is hardest to hear (about a third of them stand out). Make both read at a glance and by ear in a crowd, from existing recordings, without more noise.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -91,10 +94,11 @@ Each one is its own pass, finished and polished before the next starts.
 - A number that lives in two places will drift: the title music was written at 63 beats a minute and looped at 58, so it stumbled once a minute from pass 10 to 23. `tools/play/music.ts` now compares every file with its loop.
 - Look at the overtones of a recording before building chords on it. Four of ours had a fifth partial as loud as the note, which is a major third over every minor chord.
 - A state that should protect a foe must stop the meter that causes it. The Abbot's balance kept dropping while he was dazed, so half of the next daze was already earned (passes 4 to 24).
+- Bots never hesitate, so they cannot show what a new player goes through. A person who had not found the keys was dead at 0:23 with hints scrolling by on a timer.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
-- Button labels always name keyboard keys, also when a gamepad is in use.
+- Button labels in menus always name keyboard keys, also when a gamepad is in use. The lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) could be used there too.
 - The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
 - Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 to 19. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
@@ -105,20 +109,9 @@ Each one is its own pass, finished and polished before the next starts.
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
 - Saint Cinder's boss fight is short (37 s, the others 47 to 66).
 - Random picks win 36% against the expert's 76% after pass 25 (47 against 77 before).
-- The average player with the whole Ash Tree wins 38% after pass 25 (50 runs, so give or take 7), under the target of 45 to 60. Measure again with 150 runs before changing anything.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 23: his entrance**
-- A bug first: since pass 22 shrine candles had burned with the Abbot's big flame, because two effects shared a name. Fixed and pushed on its own. The baker now refuses a name used twice, and `tools/play/same.ts` lists every sprite a bake changed.
-- Before: six calm seconds in which nothing built up, then ring, candles and boss all popped in within one frame, he formed out of orange specks to one side, and his title covered his head.
-- Now the light sinks, the candles light themselves one after another round the hero and meet behind his back, graves sink into the ground, a warned bell falls in front of him, stands, cracks and bursts, and the Abbot is kneeling where it stood. He rises while his health bar comes down and fills. The title sits under the hero, or above him when the bell had to land below.
-- He arrives the way he leaves: the same bell and gold light. The ring's candles go out when he dies, so the flame from his cowl really is the last one.
-- First versions that were changed: candles came up as grey lumps with flames two pixels tall, so each cluster now has three real flames that catch with a flare. The subtitle touched the key labels in small windows.
-- The music comes in when the bell bursts, two seconds sooner than before. The silence still lasts six seconds, with only his candles catching in it. All sounds come from existing recordings.
-- Final (120 runs each, gods 180, tolls 80, tree 110): novice 0%, average 17%, expert 75%, random picks 45%, no dash 0%. Gods 72 / 70 / 67 / 81 / 60% (the same runs with the old rules: 73 / 74 / 74 / 83 / 62). Tolls 1/2/3/5/9 at 68/64/60/34/10%. Whole tree: average 45%, expert 75% at toll 5 and 45% at toll 9.
-- 240 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns at 0.3 to 0.4%.
 
 **Pass 24: the Abbot's music**
 - Two bugs first. The title music skipped back half a second once a minute (tempo written in two places). And the recorded basses, strings, monks and short strokes carried a loud major third over a score in D minor; it is turned down in the recordings (`TAME` in `score.ts`), so the title and the run are cleaner too.
@@ -138,3 +131,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Expert, first part: attacking 39%, dazed 22%, out of breath 20%. Average player: hit once in it instead of 0.4 times.
 - Balance: his health 53,000 to 55,000, the free daze after the first ward 2.6 to 1.8 s. 140 runs each: novice 1%, average 22%, expert 76%, random 36%, no dash 0%. Gods (100 runs) 64/61/74/82/60. Tolls 1/2/3/5/9 = 69/64/59/41/10 (70 runs). Whole tree: average 38%, expert 90%, 74% at toll 5, 50% at toll 9 (50 runs). Boss fight 38 to 65 s by god.
 - His warnings are heard 97%, all warnings 93%. 30 new checks on an uneven clock, and each complains when its rule is broken on purpose.
+
+**Pass 26: the first two minutes**
+- Before: whoever had not found the controls was dead at 0:23 without one swing, while four hints passed on a timer. Wraiths went from none to four within 20 seconds, on top of the first shrine and a new blessing.
+- Now the night waits for the first step, each control is taught once by doing it (see "The first lesson"), and wraiths and archers are met alone first. Wraiths also carry a faint cold light, because dark cloth on dark stone was hard to see.
+- First versions that were changed: a sound for each lesson learned (noise), prompts that only stood there (the caps now press themselves until you do), and a beginner who could still die to the one skeleton that waits.
+- Novice bot: median life 129 to 148 s, first under half health at 110 s instead of 92, wraiths at 0:40 to 1:00 down from 3.9 to 1.6.
+- The Red Martyr had drifted to 85% (200 runs). Switching blessings off one at a time showed Leech (18 points) and Penance (15) carried him, not the bleeding. Both trimmed: 77%.
+- Final (140 runs each): novice 0%, average 21%, expert 69%, random picks 34%, no dash 0%. Gods 63 / 59 / 68 / 77 / 60% (200 each). Before the trim: tolls 1/2/3/5/9 at 66/60/52/34/8% (50 each), whole tree (70 each) average 46%, expert 91%, 74% at toll 5 and 43% at toll 9.
+- `npm run check` runs its parts side by side, whole nights in their own file: 12 s instead of 31. `playtest.ts` takes `+500` for other seeds and the name of one god. 13 new checks, tried against four rules broken on purpose.

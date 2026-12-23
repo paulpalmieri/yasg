@@ -1,4 +1,4 @@
-# History: passes 1 to 22
+# History: passes 1 to 23
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -211,3 +211,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Old Sexton fell to 51% because nothing died in the last part, so the third bell wakes skeletons. That brought him back to 65%.
 - Final (100 to 120 runs each): novice 0%, average 18%, expert 77%, random picks 47%, no dash 0%. Gods 70 / 74 / 73 / 80 / 65%. Tolls 1/2/3/5/9 at 78/69/60/34/10%. Whole tree: average 48%, expert 76% at toll 5 and 45% at toll 9. Expert boss fight 49 s.
 - 313 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns at 0.3%. No new recordings.
+
+**Pass 23: his entrance**
+- A bug first: since pass 22 shrine candles had burned with the Abbot's big flame, because two effects shared a name. Fixed and pushed on its own. The baker now refuses a name used twice, and `tools/play/same.ts` lists every sprite a bake changed.
+- Before: six calm seconds in which nothing built up, then ring, candles and boss all popped in within one frame, he formed out of orange specks to one side, and his title covered his head.
+- Now the light sinks, the candles light themselves one after another round the hero and meet behind his back, graves sink into the ground, a warned bell falls in front of him, stands, cracks and bursts, and the Abbot is kneeling where it stood. He rises while his health bar comes down and fills. The title sits under the hero, or above him when the bell had to land below.
+- He arrives the way he leaves: the same bell and gold light. The ring's candles go out when he dies, so the flame from his cowl really is the last one.
+- First versions that were changed: candles came up as grey lumps with flames two pixels tall, so each cluster now has three real flames that catch with a flare. The subtitle touched the key labels in small windows.
+- The music comes in when the bell bursts, two seconds sooner than before. The silence still lasts six seconds, with only his candles catching in it. All sounds come from existing recordings.
+- Final (120 runs each, gods 180, tolls 80, tree 110): novice 0%, average 17%, expert 75%, random picks 45%, no dash 0%. Gods 72 / 70 / 67 / 81 / 60% (the same runs with the old rules: 73 / 74 / 74 / 83 / 62). Tolls 1/2/3/5/9 at 68/64/60/34/10%. Whole tree: average 45%, expert 75% at toll 5 and 45% at toll 9.
+- 240 new checks, tried against three rules broken on purpose. No crash in the crash test, dot patterns at 0.3 to 0.4%.

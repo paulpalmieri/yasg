@@ -2,7 +2,7 @@
 import { ABBOT, COME, CHARGE, PRICE, type Sim, type Offer } from '../sim/sim'; import { called, marked, MARCHES, type March, QUALITY, BOON, TOLLS, PATRONS, RELIC, VIRTUE, type Patron } from '../sim/data'; import { type View, rgb } from './view'; import { markC, QC } from './shelf';
 export interface Btn { id: string; x: number; y: number; w: number; h: number } const INK = '#07060c', PANEL = '#0f1018', LINE = '#3a2c22', GOLD = '#bd842a', LT = '#eabd4f', TXT = '#ece9d8', DIM = '#8c97a3', RAR = ['#8c97a3', '#7f9cf0', '#eabd4f'], RN = ['Common', 'Rare', 'Epic'], METAL = ['iron', 'steel', 'gold'], ORDER = ['strike', 'dash', 'cast', 'wrath', 'passive', 'legend', 'duo'], SLOT: Record<string, string> = { strike: 'Attack', dash: 'Dash', cast: 'Judgement', wrath: 'Wrath', passive: 'Passive', legend: 'Legendary', duo: 'Duo' };
 export class Hud {
-  v: View; btns: Btn[] = []; hot = ''; mouse: [number, number] = [-9, -9]; in = 0; showBuild = false; private xpS = 0; private hpS = 100; private bossS = 1; sel = -1; /** The blessing the pause screen is describing. */ look = 0; private lvT = 0; /** Shown once a visit, after the first blessing: the HUD does not list what you hold. */ private tip = -1; private lvl = 1; private had = [true, true, true]; private back = [0, 0, 0];
+  v: View; btns: Btn[] = []; hot = ''; mouse: [number, number] = [-9, -9]; in = 0; showBuild = false; /** The first lesson, which has the same place on the screen as the tip. */ taught: { cur: unknown } | null = null; private xpS = 0; private hpS = 100; private bossS = 1; sel = -1; /** The blessing the pause screen is describing. */ look = 0; private lvT = 0; /** Shown once a visit, after the first blessing: the HUD does not list what you hold. */ private tip = -1; private lvl = 1; private had = [true, true, true]; private back = [0, 0, 0];
   constructor(v: View) { this.v = v; } get W() { return this.v.R.W; } get H() { return this.v.R.H; }
   btn(id: string, x: number, y: number, w: number, h: number) { x = Math.round(x); y = Math.round(y); this.btns.push({ id, x, y, w, h }); return this.hot === id; }
   hit(x: number, y: number) { for (let i = this.btns.length - 1; i >= 0; i--) { const b = this.btns[i]; if (x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h) return b.id; } return ''; }
@@ -40,7 +40,7 @@ if (S.boss && S.boss.dead < 0) {
         if (up > 0) { if (b.gate || !v.banner) v.text(b.gate ? 'Warded by his bell-bearers' : 'The Hollow Abbot', W >> 1, b.gate || up < 1 ? 42 : 46, b.gate ? '#b8d6ff' : TXT, 1); if (wide) this.put('bar_boss', x - 5, 9 + dy); else this.frame(x, 21 + dy, w, 15, LINE, LT); this.bar(x + 3, 24 + dy, w - 6, 9, k, b.gate ? ['#26356e', '#4a5fc0', '#b8d6ff'] : ['#4d2a14', '#bd842a', '#fff0ae'], up < 1 ? 0 : this.bossS); for (const g of ABBOT.gates) v.rect(x + 3 + Math.round((w - 6) * g), 24 + dy, 1, 9, INK); if (up === 1 && !b.gate) this.balance(b.st === 'stag' ? 1 - b.t / b.T : 1 - b.poise / S.steady(b), b.st); }
       }
     if (v.banner) { const b = v.banner, a = Math.min(1, b.t * 3, (b.T - b.t) * 3), yy = Math.min(Math.round(H * b.y), H - 111); if (a > .3) { this.head(b.s, yy); if (b.sub) v.text(b.sub, W >> 1, yy + 34, TXT, 1); } }
-    if (S.t < 14 && !S.boss) this.teach(S, keys); else if (this.tip > 0 && !v.banner) v.text('Esc shows the blessings you hold', W >> 1, Math.round(H * .7), '#fff0ae', 1);
+    if (this.tip > 0 && !v.banner && !this.taught?.cur) v.text('Esc shows the blessings you hold', W >> 1, Math.round(H * .7), '#fff0ae', 1);
   }
   /** How close the Abbot is to losing his balance. It fills from the middle, shines while he is out of breath, because blows count double then, and runs out while he is down. */
   private balance(k: number, st: string) {
@@ -56,7 +56,6 @@ if (S.boss && S.boss.dead < 0) {
     if (!w.broke && w.t < 4.2 && w.left > w.n * .7 && this.seen.get(w.k)! < 3) v.text(M.tip, cx, 48, TXT, 1);
   }
   private rollW: object | null = null; private rollN = 0; private rollT = 9; private seen = new Map<March, number>();
-  private teach(S: Sim, k: string) { const { v, W, H } = this, L = k === 'keys' ? ['Move with W A S D', 'Attack with J. Aim follows the nearest foe', 'Dash through the red with Space', 'Judgement with K, Wrath with L'] : k === 'pad' ? ['Move with the left stick, aim with the right', 'Attack with X', 'Dash through the red with A', 'Judgement with Y, Wrath with B'] : ['Move with W A S D, aim with the mouse', 'Hold left click to attack', 'Dash through the red with Space', 'Judgement on right click, Wrath on Q']; const i = Math.min(3, Math.floor(S.t / 3.5)); v.text(L[i], W >> 1, Math.round(H * .7), '#fff0ae', 1); }
   dim(a = .7) { this.v.rect(0, 0, this.W, this.H, INK, a); }
   // ---------------------------------------------------------------- blessing and relic cards
   /** Seconds the choice takes to arrive. Until then nothing can be picked, so a click meant for a foe is never a click on a card. */

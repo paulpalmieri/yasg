@@ -10,7 +10,7 @@
     "playtest": "node tools/play/playtest.ts",
     "tension": "node tools/play/tension.ts",
     "sound": "node tools/audio/foley.ts && node tools/audio/score.ts",
-    "check": "tsc -p . && node tools/play/check.ts && node tools/play/music.ts"
+    "check": "node tools/play/checks.ts"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

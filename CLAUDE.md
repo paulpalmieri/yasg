@@ -17,8 +17,8 @@ Read `LOOP.md` before changing the game (what the game is now, what the user wan
 | | |
 |---|---|
 | `npm run dev` | the game, with the `dbg` tools in the page |
-| `npm run check` | types, rules and music. Run before every commit |
-| `npm run playtest` | win rates of bots at five skill levels, about 30 s on 8 cores. Targets are in `LOOP.md` |
+| `npm run check` | types, rules, whole nights and music, side by side in 12 s. Run before every commit |
+| `npm run playtest` | win rates of bots. One section at a time takes about a minute: `node tools/play/playtest.ts 140 skill` (or `patron`, `toll`, `tree`, `relic`, `martyr`…). Targets are in `LOOP.md` |
 | `node tools/play/worth.ts` | what each blessing is worth, or each virtue or candle: `worth.ts 130 5000 virtues` (or `tree`) |
 | `node tools/play/soak.ts` | bots play far from the start while everything is drawn, to catch crashes. Run after changing `view.ts`, about 45 s |
 | `npm run bake` | redraws the sprites (needs ffmpeg). `node tools/bake/main.ts S` does only this game's |
@@ -30,13 +30,13 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 
 ## Where things are
 - `src/sim/`: the rules. Pure and seeded, shared by the game and the bots. No drawing or sound in here.
-- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `recap.ts` the end of a run, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
+- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
 - `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/icons.ts` icons, `cel.ts` the flat painter.
 - `tools/audio/`: `foley.ts` effects, `score.ts` music, `raw.ts` fetches recordings from ElevenLabs. That costs the user credits, so ask first.
 - `styles.html` holds the three early art directions. Keep them playable.
 
 ## Looking at the game
-`window.dbg` in the dev build: `start()`, `sim(seconds)`, `S` (the run), `H` (interface), `T` (the Ash Tree), `L` (the reliquary), `draw()`, `bot('expert')`, `grain().dots` (share of the screen in dot patterns, keep under 1%), `await strip({ n, every, cols, w, h, zoom })` (frames side by side, for judging motion in one picture). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
+`window.dbg` in the dev build: `start()`, `teach()` (a run as a new player gets it), `sim(seconds)`, `S` (the run), `H` (interface), `T` (the Ash Tree), `L` (the reliquary), `draw()`, `bot('expert')`, `grain().dots` (share of the screen in dot patterns, keep under 1%), `await strip({ n, every, cols, w, h, zoom })` (frames side by side, for judging motion in one picture). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
 
 ## In a cloud session
 - `tools/cloud/setup.sh` has already installed packages and ffmpeg. Its line at the start says if something is missing.
