@@ -41,3 +41,19 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - Result: expert 70%, random picks 27%, average 10%, novice 0%, no dash 0%. Patrons 68-73%. Oaths: Vigil 75%, Ash 60%. Boss fight 45 s.
 - Still short: average wins 10% (target 12), Saint Cinder active damage 51% (target 55).
 - Fixed: drawing crashed whenever a soul or spirit was west of the start point.
+- Opening 18 seconds eased: a new player died in 7 s while still reading the controls hint. Average wins now 12-18%.
+
+**Pass 3: art direction and readability** (Checkpoint 2)
+- Three moods for the same slice, switched with M: Candlelit, Blood Moon (light of direction 2), Witchlight (light of direction 3).
+- Three fully animated Abbots: Mitre, Antlers, Candle Crown. Chosen from the title screen, used in the fight.
+- Slice has its own ground with quiet litter, so souls and flasks stand out. Characters are brighter than the stone.
+- The boss was a white silhouette for most of the fight because every hit flashed him. Flash is now rate-limited (17% of frames).
+- HUD hides behind menus. Afterimages draw behind the hero. Bots no longer save progress.
+- Measured: 120 fps with 13 foes, 0.4 ms of script per frame. Production build works.
+
+## Next
+- Waiting on the user: mood, Abbot, hero look.
+- Saint Cinder active damage is about 51% (target 55).
+- Sound mix has only been checked by level, never by ear. Music is synthesised in `tools/audio/music.ts`.
+- Saint Cinder's portrait crown is one flat tone. Cleave is thin when facing straight up or down.
+- Harder tolls (tier 1 and up) have never been measured.
