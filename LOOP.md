@@ -51,9 +51,20 @@ Every pass: read the scorecard, take the weakest item, change it, playtest it, c
 - HUD hides behind menus. Afterimages draw behind the hero. Bots no longer save progress.
 - Measured: 120 fps with 13 foes, 0.4 ms of script per frame. Production build works.
 
+**Pass 4: the unkillable Abbot, Saint Cinder, and real tolls**
+- **Serious bug, introduced in pass 2 and present in checkpoint 2:** the Abbot's health stopped exactly at 66% but the next phase needed it to be *below* 66%. With uneven browser timing about 75% of toll 0 fights would have jammed there for good. Bots never saw it because their clock is perfectly even. Both rules now use one number (`gateHp`).
+- Added `npm run check`: every phase, ward and win at every toll, plus 400 fights with uneven clocks. The old rules fail it 263 times. The playtest table also flags jammed fights.
+- Kindling reworked: striking a Burning foe flares it. Saint Cinder's active damage 48% to 58% (first time over target).
+- Tolls were only bigger numbers. Each of the nine now adds a named rule, and the first relic comes early from toll 1 on. Expert wins (90 runs each): toll 1 69%, 2 67%, 3 58%, 5 26%, 9 3%.
+- Skill (120 runs each): expert 66%, random picks 33%, average 13%, novice 2%.
+- Saint Cinder, The Judge and Sister Rime have shaded crowns instead of flat ones.
+
+## Rules for the loop itself
+- Run `npm run check` before every commit.
+- Bots run on an even clock. Anything that depends on exact numbers also needs an uneven-clock check.
+
 ## Next
 - Waiting on the user: mood, Abbot, hero look.
-- Saint Cinder active damage is about 51% (target 55).
-- Sound mix has only been checked by level, never by ear. Music is synthesised in `tools/audio/music.ts`.
-- Saint Cinder's portrait crown is one flat tone. Cleave is thin when facing straight up or down.
-- Harder tolls (tier 1 and up) have never been measured.
+- Which blessings are never worth taking, or always? Build depth has only been measured per patron, not per blessing.
+- Sound mix has only been checked by level, never by ear.
+- Cleave is thin when facing straight up or down.

@@ -7,7 +7,8 @@
     "dev": "vite",
     "bake": "node tools/bake/all.ts",
     "build": "vite build",
-    "playtest": "node tools/play/playtest.ts"
+    "playtest": "node tools/play/playtest.ts",
+    "check": "tsc -p . && node tools/play/check.ts"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

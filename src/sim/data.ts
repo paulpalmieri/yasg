@@ -15,7 +15,7 @@ export const BOONS: Boon[] = [
   b('em_dash', 'ember', 'dash', 'Trail of Coals', 'boot', [22, 33, 44], 'Dashing leaves fire that deals {v} per second and Burns.'),
   b('em_cast', 'ember', 'cast', 'Pyre', 'bolt', [26, 39, 52], 'Judgement leaves a pyre for 4s that deals {v} per second and Burns.'),
   b('em_wrath', 'ember', 'wrath', 'Immolation', 'halo', [7, 10, 13], 'Wrath inflicts {v} Burn on every foe in sight.'),
-  b('em_kindle', 'ember', 'passive', 'Kindling', 'flame', [30, 45, 60], 'Burn deals {v}% more damage.'),
+  b('em_kindle', 'ember', 'passive', 'Kindling', 'flame', [1.4, 2.1, 2.8], 'Striking a Burning foe flares it for {v} per Burn, up to 10.'),
   b('em_wild', 'ember', 'passive', 'Wildfire', 'star', [2, 3, 4], 'Burning foes spread {v} Burn when they die.'),
   b('em_back', 'ember', 'passive', 'Backdraft', 'orb', [60, 90, 120], 'Your third strike detonates Burn for {v}% of what remains.'),
   b('em_fever', 'ember', 'passive', 'Fever', 'heart', [5, 8, 11], '{v}% attack speed for each Burning foe nearby, up to 5.'),
@@ -96,4 +96,16 @@ export const FOES: Record<string, Foe> = {
   brute: { id: 'brute', hp: 210, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 6, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
   boss: { id: 'boss', hp: 24000, speed: 36, r: 20, dmg: 22, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
+/** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
+export const TOLLS: { name: string; text: string }[] = [
+  { name: 'The Dead Hurry', text: 'Foes move 18% faster. Your first relic is waiting for you.' },
+  { name: 'Twin Elites', text: 'Elites rise in pairs, tougher than before.' },
+  { name: 'The Long Procession', text: 'One more bell-bearer wards the Abbot.' },
+  { name: 'Dry Flasks', text: 'Flasks heal half as much.' },
+  { name: 'Volley', text: 'Archers loose three arrows.' },
+  { name: 'Double Toll', text: 'The Abbot rings his bell twice.' },
+  { name: 'Silent Saints', text: 'No rerolls.' },
+  { name: 'Heavy Boots', text: 'Dashes recover 25% slower.' },
+  { name: 'The Last Bell', text: 'The Abbot fights as if one toll further.' },
+];
 export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const;
