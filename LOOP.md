@@ -3,8 +3,9 @@
 ## The game now
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
-- 55 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30. First power at level 2, about 12 s in. A win takes about six minutes.
+- 55 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30 (`ABBOT` and `TURN` in `src/sim/sim.ts`, see below). First power at level 2, about 12 s in. A win takes about six minutes.
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
+- **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he picks among sweeps, slams, rings, lines and circles, then hides behind a ward until his bell-bearers are dead. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
@@ -29,8 +30,10 @@ Their list is done, so passes are now independent improvements, one at a time, i
 7. **A bigger world to fight in.** Waves with a shape: done in pass 18. A map you can fight with: done in pass 19. Still open: one or two new foes with their own telegraph (new art, so show the user options first).
 8. ~~**Blessings that change how you play.**~~ Done in pass 20 (five reworked, five new duos, so every pair of gods has one).
 9. ~~**Art and effects, again.**~~ Done in pass 21 (Judgement, the giant's fall, Cleave straight up and down, the slam that hid the hero).
-10. **New foes: options first.** Draw two or three designs each with its own telegraph, show them to the user as a picture, and build only what they pick. While waiting, go on with 11.
-11. **The Abbot's fight.** The end of the run should be its peak: look at it blow by blow, and give it a harder, clearer last third (random picks win too often, see below).
+10. **New foes: options shown, waiting for the user's pick** (pass 22). The Gravehound (leaps onto a warned circle, open if you dodge), the Pallbearer (blows from the front ring off his coffin lid, drops it along a lane, then open), the Thurifer (whirls a censer: a ring that is safe up close or far away). They are drafts in `tools/bake/slice/drafts.ts` and not in the game. `DRAFTS=1 node tools/bake/main.ts S` bakes them for filming; bake again without it before committing. Build only what the user picks.
+11. ~~**The Abbot's fight.**~~ Done in pass 22 (the last toll and his death).
+12. **His entrance.** The six seconds of silence end with him forming out of loose specks and a plain title. It should match the way he now dies.
+13. **Sound of the end.** The boss music still uses synthesised strings, and the last toll has no music of its own.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -79,33 +82,25 @@ Each one is its own pass, finished and polished before the next starts.
 - Changing the rules shifts every seed, and the new runs find old bugs. Read a failing check before blaming the new code.
 - Experts only die to blows, not to long fights: to make the end harder raise late damage, not health.
 - One sheet of sprites must stay under 4096 pixels tall, or some computers cannot load it. The baker stops if it does not. Cast shadows have their own sheet (`S_sh`).
+- A new rule for the Abbot can starve a god: Old Sexton lives on kills, and fell to 51% when the last part had no skeletons. Test all five gods after touching the boss.
+- New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
 - Button labels always name keyboard keys, also when a gamepad is in use.
 - Boss music still uses synthesised strings. If the user likes the recorded instruments, rebuild it too.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
-- Saint Cinder's boss fight is short (35 s, the others 39 to 67).
 - Warnings: measured strictly (louder than everything else in at least one band), about half stand out, the same in passes 17 to 19. The wraith's breath is the weakest, about a third. The 97% in older notes came from a gentler measure.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Random picks win 44 to 48% against the expert's 73 to 75%: right at the 25 point limit. Do not strengthen blessings across the board again without a harder end.
+- Saint Cinder's boss fight is short (37 s, the others 47 to 66).
+- Random picks win 47% against the expert's 77% after pass 22. Keep an eye on it when blessings get stronger.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 19: a map you can fight with**
-- Before: graves, pillars and braziers were scenery you bumped into. Nothing on the map reacted to a sword.
-- Now a heavy blow topples a brazier the way you swung: the bowl goes over, coals fly out in a stream and three patches of fire follow each other along the ground. Up to 16 foes died to one. A light blow only knocks sparks out of it, which is the hint to hit harder.
-- Gravestones split under the same blows and throw slabs at whoever stands behind them. New clay urns stand in twos and threes and break to anything, for a few souls.
-- What is broken stays broken: jagged stumps, a cross lying flat, sherds, and a bowl on its side whose coals glow dull red. That glow was added after a first look, because a long fight had put out every light around it. Fires far out of sight are lit again for the same reason.
-- First versions of the urns were lumps and the sherds were cubes; both were redrawn.
-- Balance barely moved (100 runs each), so nothing else was changed: novice 0%, average 23%, expert 75%, random picks 41%, no dash 0%. Gods 68 / 76 / 71 / 80 / 64%. Tolls 1/2/3/5/9 at 73/66/63/37/12%. Whole tree: average 56%, expert 78% at toll 5 and 27% at toll 9.
-- About 1,970 new checks: what breaks to what, each only once, coals never touch the hero, nothing broken blocks the way, fires come back only out of sight.
-- Three new sounds from existing recordings (clay, iron with fire, stone). They sit at the end of the sound file, so an old cached copy still plays everything else right.
 
 **Pass 20: blessings that ask something of you**
 - Before: five blessings only made numbers bigger, and measured at or below nothing (Blood Price -7, Immolation -1, Wildfire 0). Five of the ten pairs of gods had nothing together.
@@ -125,3 +120,15 @@ Each one is its own pass, finished and polished before the next starts.
 - Slam: for a fifth of a second the hero is drawn in front of the crowd with a dark outline, foes near him flash less, and damage numbers keep off his head.
 - The first bake was taller than 4096 pixels. Cast shadows were a quarter of the sheet, so they moved to a small one of their own: 4096x3136 now, a quarter smaller, with room for new foes.
 - No rules changed, so no playtest. 5563 checks, no crash in the crash test, dot patterns at 0.3 to 0.4%. Judged from still frames: only the user can say how the timing feels.
+
+**Pass 22: the last toll**
+- Measured first: the last part of the fight lasted 8 s in expert hands, only 5% of experts died in it, and it was the same random attacks as before with more of each. His death was a flash, then a slow fold in grey light.
+- Now more than half of his health is in the last part, and it is a fixed turn you can learn (see "The game now"). Experts spend 13 s in it instead of 8, and most who lose to him lose there (15 of 25 experts, 27 of 45 average players).
+- The fire burns for a little and pushes you back in. Dashing along it is not a perfect dash, or it would give free Vigil.
+- New art: a great bronze bell that falls, squats, hums, splits and bursts into staves; the wall of fire from the flames of pass 13; his mitre, cracked hand bell and scraps of robe as loose pieces.
+- His death: the world goes dark, light breaks out of him shaft by shaft, he bursts, and the candle flame that lived in his cowl is left alone. It climbs, goes out in a curl of smoke, and only then does morning come. The music returns with it, so the quiet is no longer than before.
+- First versions that were changed: the shafts looked like leaves (widest at the far end), a white flash over dark ground turned to mud, and burning scraps hid the lone flame.
+- The Abbot is tall enough to hide the hero. Then the hero now shows through him with a clean outline.
+- Old Sexton fell to 51% because nothing died in the last part, so the third bell wakes skeletons. That brought him back to 65%.
+- Final (100 to 120 runs each): novice 0%, average 18%, expert 77%, random picks 47%, no dash 0%. Gods 70 / 74 / 73 / 80 / 65%. Tolls 1/2/3/5/9 at 78/69/60/34/10%. Whole tree: average 48%, expert 76% at toll 5 and 45% at toll 9. Expert boss fight 49 s.
+- 313 new checks, tried against four rules broken on purpose. No crash in the crash test, dot patterns at 0.3%. No new recordings.

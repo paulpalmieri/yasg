@@ -3,7 +3,7 @@
 One sentence: **you are alone in a dead stone place, and something with a bell is coming.**
 
 ## Rules
-1. **The bell belongs to the Abbot.** Nothing else in the game rings. He tolls far away during the run, closer each time, until he arrives. When he dies the bell cracks and stays silent.
+1. **The bell belongs to the Abbot.** Nothing else in the game rings. He tolls far away during the run, closer each time, until he arrives. In the last toll great bells fall: each lands as stone, and only the third one rings. When he bursts the bell cracks and stays silent.
 2. **Bone, iron, stone, cloth, breath.** No chimes, shimmer, sparkle or magic risers. Rewards are physical too: a breath, a weight lifted, a seal pressed.
 3. **Menus are silent until you commit.** No hover sound, ever. One dry press when you choose.
 4. **Threat is louder than reward.** Order of the mix: attack warnings, being hurt, your blows, kills, everything else. Pickups are felt, barely heard.

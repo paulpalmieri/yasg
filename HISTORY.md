@@ -1,4 +1,4 @@
-# History: passes 1 to 18
+# History: passes 1 to 19
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -170,3 +170,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Balance: late foes hit harder (18% more per minute after 2:50, was 10%), the Abbot has 43,500 health and hits for 22.5 (were 41,000 and 21). Novice 0%, average 20%, expert 76%, random picks 35%, no dash 0%. Gods 60 / 75 / 65 / 80 / 60%. Tolls 1/2/3/5/9 at 67/62/63/38/0%. Whole tree: average 58%, expert 70% at toll 5 and 35% at toll 9.
 - Sound: a low quake as they rise, feet that fall together, a seal when they break. All existing recordings. Warnings stand out as well as before.
 - Also fixed: steam (the Cinder and Rime pair) had no name on the end page. A check now reads every kind of damage from the rules.
+
+**Pass 19: a map you can fight with**
+- Before: graves, pillars and braziers were scenery you bumped into. Nothing on the map reacted to a sword.
+- Now a heavy blow topples a brazier the way you swung: the bowl goes over, coals fly out in a stream and three patches of fire follow each other along the ground. Up to 16 foes died to one. A light blow only knocks sparks out of it, which is the hint to hit harder.
+- Gravestones split under the same blows and throw slabs at whoever stands behind them. New clay urns stand in twos and threes and break to anything, for a few souls.
+- What is broken stays broken: jagged stumps, a cross lying flat, sherds, and a bowl on its side whose coals glow dull red. That glow was added after a first look, because a long fight had put out every light around it. Fires far out of sight are lit again for the same reason.
+- First versions of the urns were lumps and the sherds were cubes; both were redrawn.
+- Balance barely moved (100 runs each), so nothing else was changed: novice 0%, average 23%, expert 75%, random picks 41%, no dash 0%. Gods 68 / 76 / 71 / 80 / 64%. Tolls 1/2/3/5/9 at 73/66/63/37/12%. Whole tree: average 56%, expert 78% at toll 5 and 27% at toll 9.
+- About 1,970 new checks: what breaks to what, each only once, coals never touch the hero, nothing broken blocks the way, fires come back only out of sight.
+- Three new sounds from existing recordings (clay, iron with fire, stone). They sit at the end of the sound file, so an old cached copy still plays everything else right.

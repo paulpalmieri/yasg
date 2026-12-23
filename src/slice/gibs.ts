@@ -2,14 +2,14 @@
 import type { Ev } from '../sim/sim.ts';
 type RGB = [number, number, number];
 export interface Gib { c: string; x: number; z: number; h: number; vx: number; vz: number; vh: number; t: number; L: number; f: number; w: number; down: boolean; tint: RGB; trail: string[] | null; flame?: boolean; k: number }
-/** How a foe went: `break` in pieces, `ash` burned from inside, `shock` lit up by lightning, `fall` too big to throw. */
-export type Fate = 'break' | 'ash' | 'shock' | 'fall';
+/** How a foe went: `break` in pieces, `ash` burned from inside, `shock` lit up by lightning, `fall` too big to throw, `rend` the Abbot, split open by his own light. */
+export type Fate = 'break' | 'ash' | 'shock' | 'fall' | 'rend';
 const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['maul', 'cuff', 'chip', 'chip', 'grit', 'grit', 'sack'] };
 const ICE = ['ice1', 'ice1', 'ice2', 'ice2', 'ice2', 'ice3', 'ice3', 'ice3'], CLOTH = new Set(['shred', 'wisp', 'robe', 'cowlrag', 'sack', 'hood']);
 const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], CHAR: RGB = [.42, .3, .28];
 const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst']), BOLT = new Set(['zap', 'cast']);
-export const fate = (e: Ev): Fate => (e.id === 'brute' || e.id === 'boss' ? 'fall' : e.ice ? 'break' : FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) ? 'shock' : 'break');
-const R = Math.random;
+export const fate = (e: Ev): Fate => (e.id === 'boss' ? 'rend' : e.id === 'brute' ? 'fall' : e.ice ? 'break' : FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) ? 'shock' : 'break');
+const R = Math.random, TAU2 = Math.PI * 2;
 /** The pieces one death throws. `late` holds them back for bodies that burn or flash first. */
 export function shatter(e: Ev, out: Gib[], room: number) {
   const how = fate(e), kit = e.ice ? (e.id === 'brute' ? [...ICE, ...ICE] : [...ICE, ...(KIT[e.id] ?? []).filter(k => k === 'skull')]) : KIT[e.id]; if (!kit) return;
@@ -20,6 +20,11 @@ export function shatter(e: Ev, out: Gib[], room: number) {
     out.push({ c: 'b_' + c, x: e.x + (R() - .5) * 8, z: e.z + (R() - .5) * 6, h: c === 'maul' ? 46 : c === 'skull' || c === 'hood' ? 34 : 10 + R() * 20, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up * (.55 + R() * .8) * (heavy ? .7 : 1), t: how === 'ash' ? -.2 - R() * .1 : how === 'shock' ? -.13 : 0, L: 1.7 + R() * 1.6 + i * .05, f: R() * 8, w: (R() < .5 ? -1 : 1) * (soft ? 9 : 17) * (.6 + R() * .8) * (cloth ? .6 : c === 'maul' ? .5 : 1), down: false, tint, trail: trail && (trail === EMBER ? i % 2 === 0 : i < 5) ? trail : null, flame: trail === EMBER, k: cloth ? 1 : 0 });
   });
 }
+/** The Abbot was only a robe. His mitre and bell land near him and stay; the cloth goes everywhere. */
+export function unmake(x: number, z: number, out: Gib[]) {
+  const throwOut = (c: string, a: number, v: number, up: number, h: number, L: number, cloth: boolean) => out.push({ c: 'b_' + c, x: x + Math.sin(a) * 6, z: z + Math.cos(a) * 5, h, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up, t: 0, L, f: R() * 8, w: (R() < .5 ? -1 : 1) * (cloth ? 9 : 12) * (.6 + R() * .8), down: false, tint: [1.15, 1.1, 1], trail: null, k: cloth ? 1 : 0 });
+  for (let i = 0; i < 15; i++) throwOut(i % 3 ? 'pall' : 'cope', (i + R() * .7) / 15 * TAU2, 110 + R() * 190, 90 + R() * 150, 24 + R() * 50, 2 + R() * 2, true); throwOut('mitre', .9, 62, 250, 80, 30, false); throwOut('abell', -1.1, 74, 215, 50, 30, false); throwOut('staff', 2.6, 120, 190, 40, 4, false);
+}
 /** What flies when the map itself is struck: sherds from an urn, stone from a grave. `a` is where the blow went. */
 const WRECK: Record<string, [string[], number, number]> = { urn: [['lip', 'sherd1', 'sherd1', 'sherd2', 'sherd2', 'sherd2', 'sherd3', 'sherd3', 'sherd3'], 120, 125], grave: [['slab', 'chip', 'chip', 'chip', 'grit', 'grit', 'grit', 'grit'], 190, 150] };
 export function scatter(k: 'urn' | 'grave', x: number, z: number, a0: number, out: Gib[], room: number) {
@@ -29,5 +34,5 @@ export const SINK = .45;
 /** Flight, bounce, rest. Returns true on the frame a piece first touches the ground. */
 export function fly(g: Gib, dt: number): boolean {
   g.t += dt; if (g.t < 0 || g.down) return false; const drag = Math.exp(-dt * (g.k ? 2.6 : .5)); g.vx *= drag; g.vz *= drag; g.x += g.vx * dt; g.z += g.vz * dt; g.vh -= (g.k ? 260 : 460) * dt; if (g.k) g.vh = Math.max(g.vh, -70); g.h += g.vh * dt; g.f += g.w * dt;
-  if (g.h > 3) return false; g.h = 3; const hard = g.vh < -60; g.vh *= -.36; g.vx *= .52; g.vz *= .52; g.w *= .5; if (!hard || g.k) { g.down = true; g.vx = g.vz = g.vh = 0; g.L = g.t + (g.k ? .8 : 1) * (1.5 + (g.L % 1) * 1.4); } return hard && !g.k;
+  if (g.h > 3) return false; g.h = 3; const hard = g.vh < -60; g.vh *= -.36; g.vx *= .52; g.vz *= .52; g.w *= .5; if (!hard || g.k) { g.down = true; g.vx = g.vz = g.vh = 0; if (g.L < 20) g.L = g.t + (g.k ? .8 : 1) * (1.5 + (g.L % 1) * 1.4); } return hard && !g.k;
 }
