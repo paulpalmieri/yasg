@@ -1,7 +1,7 @@
 // Fetches raw foley from ElevenLabs: one object, one action, several takes per recording. Never finished effects.
-// Skips files that exist. The key is read from the environment only. usage: node tools/audio/raw.ts [name...]
+// Skips files that exist. The key is read from the environment only; in a cloud session it is a network secret that is added to the request outside the machine. usage: node tools/audio/raw.ts [name...]
 import fs from 'node:fs';
-const KEY = process.env.ELEVENLABS_API_KEY; if (!KEY) { console.error('ELEVENLABS_API_KEY is not set'); process.exit(1); }
+const KEY = process.env.ELEVENLABS_API_KEY; if (!KEY && process.env.CLAUDE_CODE_REMOTE !== 'true') { console.error('ELEVENLABS_API_KEY is not set'); process.exit(1); }
 const mic = 'Raw foley recording, close microphone, dead quiet room, no reverb, no music, no processing.';
 const note = 'Professional orchestral sample library recording, one single sustained note, constant pitch, no melody, no chord changes, no percussion, dry studio, high quality.', hit = 'Professional percussion sample library recording, single isolated hits, no rhythm, no other instruments, high quality studio.';
 const RAW: Record<string, [number, string]> = {
@@ -43,7 +43,7 @@ const RAW: Record<string, [number, string]> = {
   n_tom: [6, `${hit} Low floor toms and frame drums played by an ensemble in unison, six separate single hits with pauses.`],
   rope: [4, `${mic} A thick hemp rope and old wooden beam creaking slowly under a great weight.`],
 };
-const dir = 'tools/audio/raw/'; fs.mkdirSync(dir, { recursive: true }); const H = { 'xi-api-key': KEY, 'content-type': 'application/json' };
+const dir = 'tools/audio/raw/'; fs.mkdirSync(dir, { recursive: true }); const H: Record<string, string> = { 'content-type': 'application/json', ...(KEY ? { 'xi-api-key': KEY } : {}) };
 const used = async () => { const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', { headers: H }); const d: any = await r.json(); return [d.character_count, d.character_limit]; };
 const want = process.argv.slice(2), todo = Object.entries(RAW).filter(([n]) => (!want.length || want.includes(n)) && !fs.existsSync(dir + n + '.mp3')); const [a] = await used(); let bad = 0;
 await Promise.all([0, 1, 2].map(async () => { for (let j; (j = todo.shift()); ) { const [n, [d, text]] = j; for (let i = 0; ; i++) { const r = await fetch('https://api.elevenlabs.io/v1/sound-generation', { method: 'POST', headers: H, body: JSON.stringify({ text, duration_seconds: d, prompt_influence: .6 }) }); if (r.ok) { fs.writeFileSync(dir + n + '.mp3', Buffer.from(await r.arrayBuffer())); console.log('ok', n, d + 's'); break; } if (r.status === 429 && i < 5) { await new Promise(q => setTimeout(q, 3000 * (i + 1))); continue; } bad++; console.log('FAILED', n, r.status, (await r.text()).slice(0, 200).replaceAll(KEY, '***')); break; } } }));

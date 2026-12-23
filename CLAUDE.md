@@ -1,0 +1,43 @@
+# Ashen Reliquary
+
+A hard survivors-style action game for the browser. TypeScript, Vite, a custom WebGL2 renderer, no game engine. Everything is made from scratch by code in this repository.
+
+Read `LOOP.md` (targets, log of every pass, what is next) before changing the game, and `SOUND.md` before touching sound.
+
+## Never
+- **Never push to `main` unless the user asks for it in this conversation.** `main` deploys straight to the site their friends play. Work on a branch.
+- Never commit keys, tokens or personal details. This repository is public.
+- No splash art or painted scenes. The menu is the empty map with burning torches, the name, Play and Options.
+- No hover sounds and no extra chimes. Only the Abbot has a bell. Base music is always audible; the one silence is the six seconds before the Abbot.
+- No dot patterns or dithering standing in for transparency. Clean shapes, deliberate edges, flat colour.
+- Leave the god portraits alone until the user brings them up.
+- Do not change the look of heroes, foes or the world without showing the user options first.
+
+## Commands
+| | |
+|---|---|
+| `npm run dev` | the game, with the `dbg` tools in the page |
+| `npm run check` | types, rules and music. Run before every commit |
+| `npm run playtest` | win rates of bots at five skill levels, about 30 s on 8 cores. Targets are in `LOOP.md` |
+| `node tools/play/worth.ts` | what each blessing is worth |
+| `npm run bake` | redraws the sprites (needs ffmpeg). `node tools/bake/main.ts S` does only this game's |
+| `npm run sound` | rebuilds effects and music from `tools/audio/raw` (needs ffmpeg) |
+| `node tools/play/shot.ts out.png "js" 1280x720` | picture of the running game, in `.preview/` |
+
+Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` ending and there are no enums or parameter properties.
+
+## Where things are
+- `src/sim/`: the rules. Pure and seeded, shared by the game and the bots. No drawing or sound in here.
+- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `sound.ts` what plays when, `audio.ts` the mixer.
+- `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/icons.ts` icons, `cel.ts` the flat painter.
+- `tools/audio/`: `foley.ts` effects, `score.ts` music, `raw.ts` fetches recordings from ElevenLabs. That costs the user credits, so ask first.
+- `styles.html` holds the three early art directions. Keep them playable.
+
+## Looking at the game
+`window.dbg` in the dev build: `start()`, `sim(seconds)`, `S` (the run), `H` (interface), `draw()`, `bot('expert')`, `grain().dots` (share of the screen in dot patterns, keep under 1%). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
+
+## In a cloud session
+- `tools/cloud/setup.sh` has already installed packages and ffmpeg. Its line at the start says if something is missing.
+- There is no Browser pane. Use `tools/play/shot.ts` and open the picture. Chrome draws in software there, so never judge frame rate from it.
+- The machine is temporary: commit and push your own branch, never `main`, or the work is lost.
+- One session at a time on the same files. If `slice-1-ashen-reliquary` has moved on, start from it.
