@@ -1,4 +1,4 @@
-# History: passes 1 to 45
+# History: passes 1 to 46
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -414,3 +414,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Swords are single sprites sorted by depth, so foes stand among them. A red ring under them was tried and taken out: it looked like a warning.
 - Blood in a crowd was hidden behind the foes, so it is drawn in front of whoever stands right before it.
 - Seven new checks, each broken on purpose in a copy and each complained.
+
+**Pass 46: Final Verdict**
+- Before: a crit called one more bolt (44 damage, three times in four). It was lost among all his other lightning (71% of his damage).
+- Now swords hang until you pass Judgement. Measured right (see pass 47) it is worth +26 wins at toll 5. An expert drops five or six at a time, four in five of them kill at night, and 1.5 of the Abbot's 12 blows a fight are broken.
+- **Lesson: ask what a god's runs die of before giving him anything.** Swords of 70, 80 and 100, and stronger lightning, moved his win rate by nothing in 600 runs. Breaking blows was the first thing that did something: with the legendary he wins 78% (74% before, about two sigma). Over all his runs 71.2% against 69.7%, within chance.
+- Lightning that finds nobody to arc to strikes the same foe again at 75% (was 60).
+- Average over 900 equal seeds: 17.8% before, 18.9% now. Expert over 500: 80.2% and 79.6%. Both within chance, so the Abbot stays as he is.
+- Bots had to learn it twice: first to wait for enough swords, then to keep them over the Abbot until he raises his arm.
+- The swords form a fan with every point at one skull, a second row from the eighth on. Three flaws found on film: the point ran through an elite's health bar, all of them went white at once and became one lump, and those still waiting shuffled up as others fell.
+- Ten new checks. Broken nine ways in copies, one was not caught (half damage, hidden by a lucky crit) until the check took luck out.

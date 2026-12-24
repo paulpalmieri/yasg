@@ -136,6 +136,23 @@ export function fire(R: string[], h0: number, v: number, f: number): Fx {
   const q = (t + v * .37) % 1; if (q < .8 && !candle) { const y = oy - h0 * (.95 + q * .42), r = (1 + h0 * .05) * (1 - q * .9), x = ox + mid(1, p0 - q * .3, 1); c.part(1, R[q < .4 ? 2 : 1], [[x + r * .4 * s, y - r * 2.2, 1], [x + r, y], [x - r * .3 * s, y + r * 1.3, 1], [x - r, y]], 2); }
   return done(c.img(), ox | 0, oy);
 }
+/** One flame of the Crown of Cinders, running along the floor: a tall tongue in front and lower ones that lag behind it, melted into one body. Sixteen directions, a loop of six. */
+export function runner(d: number, f: number): Fx {
+  const W = 81, H = 72, ox = 40, oy = 50, c = new Cel(W, H), a = d / 16 * TAU, sx = Math.sin(a), cz = Math.cos(a), t = f / 6, L = [0, 5, 12, 18, 26, 34], T = [21, 26, 14, 17, 8, 5], Wd = [7.4, 6.6, 6.2, 4.6, 3.8, 2.2], back = [.3, .62, .5, .85, .7, .9];
+  /* seen from the front or from behind it is as broad as it is long from the side: the tongues that lag stand left and right of the first and are torn outward */ const wide = Math.pow(Math.abs(cz), 4), off = [0, 6, -6, 8, -8.5, 1].map(v => v * wide), lag = 1 - .35 * wide;
+  const lick = (col: string, k: number, h: number, w: number, q: number) => { const s = L[k] * lag, X0 = ox - sx * s + off[k], Y0 = oy - cz * s * SP, ph = t - k * .19 + q, n = 8, A: P[] = [], B: P[] = [], lean = -sx * h * back[k] + Math.sign(off[k]) * wide * h * (.24 + .05 * k), up = h * (1 - .2 * Math.abs(sx) * back[k]); for (let i = 0; i <= n; i++) { const u = i / n, x = X0 + lean * Math.pow(u, 1.7) + Math.sin(TAU * (ph - u * .7)) * h * .13 * u, y = Y0 - u * up, r = w * (u < .25 ? .72 + .28 * Math.sin(u / .25 * Math.PI / 2) : Math.pow(1 - (u - .25) / .75, .8)); A.push([x - r, y]); B.unshift([x + r, y]); } const tip = A[n]; A[n] = [tip[0], tip[1], 1]; B.shift(); c.part(1, col, [...A, ...B, [X0 + w * .5, Y0 + w * .34], [X0 - w * .5, Y0 + w * .34]], 2); };
+  /* the one nearest to you is painted last, whichever way it runs */ const O = [0, 1, 2, 3, 4, 5].sort((p, q) => cz * (L[q] - L[p])), beat = (k: number) => .88 + .12 * Math.sin(TAU * (t * 2 - k * .23));
+  for (const k of O) lick(EMB[1], k, T[k] * beat(k), Wd[k], 0); for (const k of O) if (k < 5) lick(EMB[2], k, T[k] * .78 * beat(k), Wd[k] * .72, -.05); for (const k of O) if (k < 4) lick(EMB[3], k, T[k] * .5 * beat(k), Wd[k] * .6, -.1); for (const k of O) if (k < 2) lick(EMB[4], k, T[k] * .27, Wd[k] * .42, -.14);
+  /* sparks it sheds */ for (let i = 0; i < 3; i++) { const q = (t + i / 3) % 1, s = 16 + q * 24, x = Math.round(ox - sx * s + cz * (i - 1) * 4), y = Math.round(oy - cz * s * SP - 8 - q * 13); if (q < .85) c.dot(EMB[q < .4 ? 3 : 2], [x, y]); }
+  return done(c.img(), ox, oy);
+}
+/** The circlet of the Crown of Cinders: a ring of black iron with a glowing seam. 0 the half behind the head, 1 the half in front. */
+export function circlet(front: number): Fx {
+  const im = new Img(27, 13); for (let i = 0; i < 27; i++) { const u = (i - 13) / 10.5; if (Math.abs(u) > 1) continue; const y = 5 + (front ? 1 : -1) * Math.sqrt(1 - u * u) * 3.6, Y = Math.round(y); im.hex(i, Y, front ? '#7a3416' : '#4a1c14'); im.hex(i, Y + 1, front ? (i % 4 === 1 ? '#ffc35c' : '#e06a28') : '#6a2416'); im.hex(i, Y + 2, '#22100f'); if (front) im.hex(i, Y + 3, '#120809'); }
+  return done(im, 13, 5);
+}
+/** A small flame of the crown. */
+export function crownfire(v: number, f: number): Fx { const c = new Cel(17, 22), ox = 8, oy = 18, t = f / 6, h = 11 * (.92 + .08 * Math.sin(TAU * t * 2 + v)), s = Math.sin(TAU * (t + v * .37)) * 1.5, L = (col: string, k: number, w: number) => c.part(1, col, [[ox - w, oy - 1], [ox - w * .9, oy - h * k * .4], [ox - w * .2 + s * .4 * k, oy - h * k * .74], [ox + s * k, oy - h * k, 1], [ox + w * .7 + s * .3 * k, oy - h * k * .5], [ox + w, oy - 1.5], [ox, oy + .6]], 1); L(EMB[1], 1, 3.1); L(EMB[2], .8, 2.3); L(EMB[3], .52, 1.5); return done(c.img(), ox, oy); }
 /** Burned stone under a fire: a ragged black stain whose cracks go from white-hot to dead. */
 export function scorch(v: number, f: number): Fx {
   const W = 58, H = 38, c = new Cel(W, H), r = rng(31 + v * 17), n = 15, O: P[] = [], I: P[] = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = (i % 2 ? .78 : 1) * (.84 + r() * .2); O.push([29 + Math.cos(a) * 26 * k, 19 + Math.sin(a) * 26 * SP * k, i % 2 ? undefined : 1].filter(q => q !== undefined) as P); I.push([29 + Math.cos(a) * 19 * k, 19 + Math.sin(a) * 19 * SP * k]); }

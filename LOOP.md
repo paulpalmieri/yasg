@@ -13,6 +13,7 @@
 - **Your third strike answers one big foe** (`sim.ts`, search `crack` and `exhume`). With Frostbite it breaks the ice of a Frozen foe for 40 and 0.5% of its health. With Gravebite it tears one spirit out of a Cursed foe that survives it. The Judge's lightning strikes a lone foe a second time at 60%.
 - **A sword over a head is a sentence you pass** (`Blade`, `pass` and `hanging` in `sim.ts`, `doomed` in `view.ts`). With Final Verdict every critical hit hangs a sword over that foe, up to twelve in all. They wait for ever. Judgement, or Rolling Thunder after it, drops all of them wherever you aimed it, nearest first, 80 each, and a sword breaks the blow its foe is preparing. The Abbot then needs 1.2 s to begin another. If the foe dies or stands behind a ward, its sword glides to the nearest one. A gleam runs down the blades while Judgement is ready, and its slot turns blue.
 - **Stand where Judgement falls** (`Stay`, `STAY`, `stayed` in `sim.ts`, `marked` in `view.ts`, `stay` and `aegis` in the baker). With Rolling Thunder the first fall leaves the Judge's scales on the floor for 2.5 s, 30 wide (`last()` and `area()` apply). The next blow that would reach you inside is turned aside, thunder strikes back for 45, and the mark is spent. One mark at a time. The Abbot's wall of fire and ground fire are no blows and go through. The rim burns down like a fuse, and your edge is pale blue while you are covered. It is drawn over the red, because there the red does not count.
+- **A crown you wear** (`FLAMES`, `Tongue`, `fling`, `run`, `shatter` in `sim.ts`, `wear` and `strew` in `view.ts`, `runner`, `circlet` and `crownfire` in the baker). With the Crown of Cinders every Burning foe your third strike hits lights a flame on your head, up to seven. Every third strike throws all of them in a fan the way it goes, 30 degrees apart, 40 each and 2 Burn, and they come back. The next blow that takes health bursts it: the flames fly off on all sides, the first at whoever struck, foes within 60 stagger (not the Abbot), and the bare circlet is knocked off your head. Ground fire and the closing wall do not break it. Seven small lights in the strike slot count the flames. The baker stores where the top of the hero's head is in every picture (`frames[i][12]` and `[13]`), so anything can be worn.
 - **No press is lost** (`cbuf`, `wbuf` in `sim.ts`). Judgement and Wrath are remembered for .3 s, as strikes and dashes already were. A Judgement that is ready cuts a swing short like a dash does. One paid for with Blood Price waits for the swing instead, and a second press while it falls is a double click, not another order.
 - **Six spirits pay for a crossing** (`Ferry`, `launch` and `sail` in `sim.ts`, `boat` and `water` in `view.ts`, the model in `tools/bake/slice/ferry.ts`). With The Ferryman every spirit that rises counts, also when the air is full of them. At six you and the strike's slot are edged in green and water stands round your feet. The third strike then launches a boat the way it goes: 90 to everyone in its lane, once. Small foes are carried off in it, giants and the Abbot stand, arrows break on it. For 5 s after, spirits burn gold and strike twice as fast. The lights along the bottom of the strike's slot count the fare.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
@@ -81,7 +82,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 35. ~~**The Judge's legendary, and the Judge.**~~ Done in pass 46 for the legendary (critical hits hang swords, Judgement drops them). The Judge himself did not move: 70%, still the lowest.
 36. ~~**The Ferryman asks nothing either.**~~ Done in pass 47 (six spirits hail his boat, and your third strike launches it). He was never weak: the measuring tool was wrong.
 37. ~~**The Judge dies in the Abbot's last part.**~~ Done in pass 48 (Rolling Thunder marks the ground, and one blow is turned aside there): 71% to 83% on the same 480 seeds.
-38. **The Crown of Cinders is the plainest legendary left**, and the least worth taking (+18 wins at toll 5, the others +19 to +36). Its fire jumps by itself. Look for a rule the player acts on.
+38. ~~**The Crown of Cinders is the plainest legendary left.**~~ Done in pass 49 (you wear it, light it with third strikes and throw it).
+39. **The Abbot is a little too easy for a strong hero.** The expert wins 80 to 82%, at the top of the target, and the fight lasts 36 to 48 s, at the bottom of it. Not more health: something in his last part that asks for a new answer. Film his whole fight first, and look at what the best runs never have to do.
+40. **Old Sexton wins least** (75%, the others 81 to 88%). Ask first what his runs die of, as for the Judge in pass 48.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -150,23 +153,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Boss fights in expert hands after pass 47: Cinder 39 s, Martyr 41, Sexton 44, Judge 45 to 48, Rime 47. Cinder is just under the 40 s target.
-- Old Sexton now wins least (75 to 76%), the others 81 to 88%.
-- The expert wins 80.7% of 1000 (82.8% and 78.6% of 500), at the very top of the target. The next change that helps the player needs a harder Abbot with it.
+- Boss fights in expert hands after pass 47: Cinder 39 s (36 in pass 49, lost ones included), Martyr 41, Sexton 44, Judge 45 to 48, Rime 47. Cinder is under the 40 s target.
 - Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 46: Final Verdict**
-- Before: a crit called one more bolt (44 damage, three times in four). It was lost among all his other lightning (71% of his damage).
-- Now swords hang until you pass Judgement. Measured right (see pass 47) it is worth +26 wins at toll 5. An expert drops five or six at a time, four in five of them kill at night, and 1.5 of the Abbot's 12 blows a fight are broken.
-- **Lesson: ask what a god's runs die of before giving him anything.** Swords of 70, 80 and 100, and stronger lightning, moved his win rate by nothing in 600 runs. Breaking blows was the first thing that did something: with the legendary he wins 78% (74% before, about two sigma). Over all his runs 71.2% against 69.7%, within chance.
-- Lightning that finds nobody to arc to strikes the same foe again at 75% (was 60).
-- Average over 900 equal seeds: 17.8% before, 18.9% now. Expert over 500: 80.2% and 79.6%. Both within chance, so the Abbot stays as he is.
-- Bots had to learn it twice: first to wait for enough swords, then to keep them over the Abbot until he raises his arm.
-- The swords form a fan with every point at one skull, a second row from the eighth on. Three flaws found on film: the point ran through an elite's health bar, all of them went white at once and became one lump, and those still waiting shuffled up as others fell.
-- Ten new checks. Broken nine ways in copies, one was not caught (half damage, hidden by a lucky crit) until the check took luck out.
 
 **Pass 47: The Ferryman**
 - **The number that started this was wrong.** `worth.ts` gave the runs without a legendary everything it needs, so they were offered the legendary too. Now the tested blessing is never offered to them (`barred`), and each legendary has its own control group. At toll 5, extra wins: old Ferryman +40, Absolute Zero +27, Final Verdict +26, Red Communion +19, Crown of Cinders +18.
@@ -188,3 +179,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Average over 900 equal seeds: 17.9% before, 19.3% now, within chance. Expert over 500: 78.8% and 82.8%, and 78.6% on 500 other seeds.
 - Two flaws found on film: the mark lay under the cracks of the blow it had just stopped, and the shield was a lumpy outline. The mark is now drawn after the floor effects, and the shield is one crescent that splits along clean lines.
 - Ten groups of checks, broken fourteen ways in copies. One was missed (two marks at once) until the check waited long enough to call twice.
+
+**Pass 49: The Crown of Cinders**
+- Before: Burn up to 15, faster, and fire that jumped by itself from the dead to the living. Strong (+23 to +29 wins at toll 5), but nothing to do and nothing to see on you.
+- First idea thrown out by numbers: "your third strike crowns a foe, and what burns it burns its neighbours". A foe wore it 11% of the time with 0.4 others near, +8 wins.
+- Now you wear it. The expert keeps 5 flames on average, full 56% of the time, throws every 2.4 s, loses it five or six times a run and has it back after 22 s.
+- Thrown only, it was weaker than the old one: 63% and 64% of two sets of 240 runs with it, where the old Crown won 72% and 71% and runs without a crown 49% and 50%. More damage a flame changed nothing. Bursting when you are hit, flames that run further (135, was 100) and a bot that aims the fan where most foes stand brought it to 70% and 74%.
+- Expert over 500 equal seeds: 82.8% before, 82.0% now. Average over 900: 19.3% and 18.9%. Saint Cinder over 240: 79.2% and 82.1%. All within chance.
+- Flaws found on film: the crown sat over his eyes and was wider than his shoulders; flames running straight up or down the screen looked like candles, so their tongues now spread left and right.
+- Seven groups of checks, broken twenty ways in copies, all caught, and both unbroken copies passed.

@@ -20,6 +20,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 14. **A sentence is a blade going in**: the cut a little lower than your own, at most three at once however many swords fall, and the dull blow of a stagger when one breaks an attack. A sword that is hung makes no sound: the critical hit that hung it already did.
 15. **The Ferryman is earth and wood**: the grave opening at a low pitch, and the dull knock of a heavy stagger for his hull. When the fare is full the same grave sounds once, lower and quieter. No bell and no water, from recordings we had.
 16. **A blow turned aside is something hard giving way**: the breaking shield at a lower pitch over a heavy stagger, from recordings we had. It is a key sound, so the mix makes room: you must know that you were hit and it did not count.
+17. **The crown is your own fire**: thrown, it is the sound of fire at a low pitch, louder with every flame and a key sound from five on. Broken, the iron falls like a brazier, higher and quieter, and the same fire bursts deeper. Lighting a flame makes no sound: the third strike that lit it already did.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

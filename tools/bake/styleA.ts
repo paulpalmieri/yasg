@@ -33,7 +33,7 @@ export const styleA: Style = {
 };
 
 // ---------------------------------------------------------------- hero: the Penitent
-const HD: Dims = { thigh: 12.5, shin: 12, ankle: 2.6, hip: 3.6, spine: 18, shoulder: 7.4, upper: 8.6, fore: 8.6, neck: 3.4 };
+export const HD: Dims = { thigh: 12.5, shin: 12, ankle: 2.6, hip: 3.6, spine: 18, shoulder: 7.4, upper: 8.6, fore: 8.6, neck: 3.4 };
 export function sword(m: Model, grip: V3, dir: V3, up: V3, L: number, W: number, mats = { b: 'blade', g: 'gold', h: 'leather' }) {
   const f = aim(grip, dir, up); m.limb(mats.h, at(f, [0, -7, 0]), at(f, [0, 3, 0]), 1.0, 1.0, { group: 90 }); m.ball(mats.g, moved2(f, [0, -8, 0]), 1.7, { group: 91 });
   const g = moved2(f, [0, 3.4, 0]); m.limb(mats.g, at(g, [-5.4, .9, 0]), at(g, [5.4, .9, 0]), .95, .95, { group: 91 }); m.ball(mats.g, g, [2, 1.6, 1.5], { group: 91 });
