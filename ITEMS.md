@@ -29,28 +29,30 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 | **Relic** | a rule | its rule, as today | the 14 relics we have |
 
 ## Quality
-| Quality | Metal | Affixes | From |
+| Quality | Metal | Has | From |
 |---|---|---|---|
-| Worn | iron | 1 | any chest |
-| Blessed | steel | 2 | any chest |
-| Holy | gold | 3 | any chest, rarely. More often on higher tolls |
-| **Hallowed** | ember | 2, and an effect of its own that no other item has | the Abbot, always |
+| Worn | iron | 1 mark | the first two chests |
+| Blessed | steel | 2 marks, or 1 mark and a charm (35%) | the first two chests |
+| Holy | gold | 2 marks and a charm | rarely the first two, more often on higher tolls. The Abbot's always |
+| **Hallowed** (I-4) | ember | 2 marks, and an effect of its own that no other item has | the Abbot, always |
 
 **One Hallowed item at a time.** Choosing which one is the build.
 
-Affixes use the marks relics already have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. The third, on Holy items, is always about the slot itself. Relics keep their rules, qualities and marks as they are.
+- **Marks** are the ones relics have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. On a piece they roll 40, 50 or 55% of what they do on a relic, by quality, because you wear five pieces (`span`).
+- **Charms** (`CHARMS`, 15) are always about the slot: what a third strike, a Judgement, a Wrath, a blow or a dash does besides.
+- Relics keep their rules, qualities and marks as they are.
 
 ## What a run brings home
 - **One** chest when your first elite falls. **A second** when you reach the Abbot. **A third**, always Hallowed, when you defeat him. So you always know what the next minute is worth.
 - A run that ends before its first elite brings nothing, or starting and dying would be the fastest way to items.
-- A chest does not stop the fight. It flies to you, and a small mark under the clock counts it. They open one after another on the end page: that is the moment of the reward. You may put the item on there, because the run is over.
+- A chest does not stop the fight. It flies to you, and a small mark under the kill count shows it. They open one after another before the end page: that is the moment of the reward. You may put the item on there, because the run is over.
 - Drops lean towards slots you have nothing good in.
 - Caskets with relics during a run stay as they are, for that run only. Relics no longer come home by themselves: a relic can be what is in a chest.
 
 ## The inventory
 - A button under Play on the title, where the Reliquary is now. The Reliquary becomes the relic slot and part of the bag. **Every relic somebody has saved moves in, none is lost.** The old save is read and left alone.
 - Left: the six slots. Right: a bag of 24. One card in the middle: name, quality, what it does, and the difference to what you wear.
-- Click to wear, click to take off. Burn what you do not want for ash, as today. The bag never fills silently: when it is full the end page asks what to burn.
+- Click to wear, click to take off. Burn what you do not want for ash, as today. A full bag burns nothing by itself: finds wait outside until there is room, and both pages say so.
 - Mouse, keys and pad. No sound on hover.
 - The same stone, metal and light as the rest of the interface. Every kind of item has its own 32 px icon, drawn like the blessings.
 
@@ -78,14 +80,14 @@ Nothing is drawn on the hero, and the hero always carries a greatsword. So the w
 
 ## Balance
 - An empty inventory changes nothing: the numbers in `LOOP.md` are for a hero without items.
-- A full Blessed kit is worth about as much as the whole Ash Tree. Both together are what tolls 3 to 9 are for.
+- Measured in pass 61 for an average player who wins 25% bare: full Worn 29%, Blessed 48%, Holy 55%, whole Ash Tree about 60%. Each quality must stay a clear step. Kit and tree together are what tolls 3 to 9 are for.
 - Each effect gets a bot that knows how to use it before it is judged, and no weapon may win 15 points more than another in the expert's hands.
 
 ## Order of work
 | Pass | What | State |
 |---|---|---|
-| I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | next |
-| I-2 | Evensong and The Long Silence | |
+| I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | done in pass 61 |
+| I-2 | Evensong and The Long Silence | next |
 | I-3 | The three Librams | |
 | I-4 | The Hallowed items. Until then the Abbot's chest is always Holy | |
 

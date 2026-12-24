@@ -51,7 +51,8 @@
 - **The Ash Tree** (`src/slice/ashtree.ts`, `TREE` in `src/sim/data.ts`, shape in `src/slice/treemap.ts`): every run leaves ash, also a lost one, and ash lights candles on a tree. Three limbs of four: a basic boost near the ground, two or three ranks each, and at the tip a talent that changes how you fight (Surge, Holy Fury, Mercy). `new Sim(seed, toll, tree)`; `S.lit(id)` is what a candle adds. Saved as `ashen.tree`. An empty tree must change nothing. Candles mean progress everywhere in this game: lit is yours, flickering is next.
 - **Every pair of gods has a blessing together** (ten duos, offered once you hold two from each), and the best blessings ask you to do something: stand in your own fire (Wildfire), stay close during Wrath (Immolation), save lightning for the third strike (Conductor), stand where Judgement fell and steer the blows after it (Rolling Thunder), pay health to cast early (Blood Price). A state the player must act on shows twice: an outline on the hero and a colour on the skill it changes.
 - **Relics are rolled** (`rollItem` in `src/sim/data.ts`): one of 14 rules, a quality (Worn, Blessed, Holy = iron, steel, gold), and no, one or two marks that also name it ("Cruel Glass Eye of the Ox"). Marks before the name are general and small, most marks after it belong to a god and are large, so they reward a build. A casket's light shows its best relic. `S.relics` is a Map of items, `S.mark(id)` is what all marks add.
-- **The Reliquary** (`src/slice/shelf.ts`, measures in `shelfmap.ts`): relics you find come home, also when you fall. Twelve niches, one relic hangs in the sunburst and starts the next run with you as one of the four. The Abbot always leaves a Holy one. Any can be burned for ash. Saved as `ashen.relics`.
+- **Items come home** (`ITEMS.md`, rules in `src/sim/data.ts` from `SLOTS` on): six slots, one for each thing you do. A chest for the first elite, one for reaching the Abbot, one from him, always Holy. A chest does not stop the fight (`haul` in `sim.ts`): a mark under the kill count shows it. What is in it is rolled at home, so a night with the same seed plays the same.
+- **What you bring home** (`src/slice/spoils.ts`) comes before the end page: you open each chest, see what it is worth against what you wear, and may put it on. **The inventory** (`src/slice/bag.ts`, measures in `bagmap.ts`): six niches, a bag of 24, one card. Only between runs. A full bag burns nothing: finds wait until there is room. Saved as `ashen.bag`. The old `ashen.relics` is read once and left alone.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
@@ -64,8 +65,8 @@ Then, an hour later, narrower. **This is what holds:**
 > "Actually, for items, let's for now concentrate on invenotry system (can only change / equip while not in game), forget about showing the actual items on the character. I feel like this would be too hard. We want players to come back from a game with 1-3 items, last boss would give very powerful items). If you're not sure you can ask me questions."
 
 - ~~I1. **The plan**~~: [ITEMS.md](ITEMS.md). Read it before touching items.
-- **I2. Next pass: the inventory**, chests, armor, and the saved relics moved in (`ITEMS.md`, "Order of work", I-1).
-- I3. Two weapons (I-2).
+- ~~I2. **The inventory**~~, chests, armor, and the saved relics moved in. Done in pass 61.
+- **I3. Next pass: two weapons**, Evensong and The Long Silence (`ITEMS.md`, "Order of work", I-2).
 - I4. Librams (I-3), then the Hallowed items from the Abbot (I-4).
 
 **And specializations**, the same day:
@@ -214,6 +215,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 61: The inventory**
+- Six slots, eight pieces (one set, the First Watch), three qualities, 15 charms and the marks relics already had. Up to three chests a night, opened one by one before the end page, and an inventory in place of the Reliquary. Saved relics moved in.
+- Rounds of art: the first greatsword read as a dagger and the boot was a brown lump, so both were redrawn. The first bag looked like a spreadsheet: now it is an oak wardrobe with niches above and sunken places below, and an empty niche shows in outline what belongs there. The chest has nine frames, its light is the colour of the quality, and a Worn thing brings none.
+- Numbers were too strong at first (average player in full Holy 70%). Ranges came down twice. Average player: Worn 29% of 170, Blessed 48% of 170, Holy 55% of 96. Whole tree and full Holy: average at toll 3 64% of 96, expert at toll 5 93% and at toll 9 71% of 96. Tolls above 5 are now for people with a full kit.
+- Bugs found on the way: Phoenix and The Wild Hunt did not count for their god's bonuses. On the pause page long relic texts ran into your numbers, and in low windows its icons ran behind the card. With one chest in a low window the text would have run over the buttons, which the first measurement missed because it only looked at three. Now measured over 24,300 window shapes.
+- First version burned the weakest thing when the bag was full. Changed: nothing burns by itself.
+- New check `tools/play/items.ts`: rolls, saves, chests, every charm, the set, and 3,000 random moves in the bag without losing a thing. Eleven breaks on purpose, ten caught, the eleventh changed nothing.
 
 **Pass 60: The five final forms**
 - Phoenix, Trinity, The Long Dark, Headsman's Round and The Wild Hunt are in, and Multitude with them. An ascension is announced under the clock, with wings and a seal of light in the god's colour, and the new form shows itself at once.

@@ -13,7 +13,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 8. **There is always music.** (User request.) The run's tune plays from the first second, with no foes needed. Danger only adds layers on top: pulse, then drums, then strings and brass. The one silence is the six seconds before the Abbot. In it you hear only your heart and his candles catching, and the music returns when his bell bursts.
    The organ and the choir belong to the Abbot, like the bell. While he is dazed his choir steps back and the rest drives on.
 9. **Shrines are stone and flame.** They rise and crumble with the low quake, each candle is one short catch of fire, and winning is a breath and a seal. Nothing rings.
-10. **The end is one seal.** It falls when the verdict starts to be carved. Numbers count and icons arrive in silence.
+10. **The end is one seal.** It falls when the verdict starts to be carved. Numbers count and icons arrive in silence. Before it, each chest is wood and iron: a latch, a hinge, a lid (`lid`, made from recordings we had). A Holy find adds the breath of Grace. Winning a chest in the fight is one quiet seal.
 11. **Formations are feet.** One low quake when they rise, then steps that fall together, louder with their number and nearer with their distance. A seal when the last one falls. The music does the rest, because it follows the crowd.
 12. **What you break sounds like what it is.** Urns are a dry clay crack, braziers dented iron and then a catch of fire, graves split stone. No ring in any of them, and all of them sit 4 dB or more under the slam that breaks them.
 13. **The seven swords are a blade and a wound**: the cut at a lower pitch over the wet burst, from recordings we had. Swords do not ring here either.
