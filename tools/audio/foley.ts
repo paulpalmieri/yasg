@@ -63,6 +63,10 @@ def('t_pall', 4, -14, i => mix(.95, [hp(rate(at(thud, i), 1.25), 160), 0, 1], [h
 def('t_thur', 4, -14, i => mix(1, [haul(.98, 2.6 + i * .2, 8.5, 420, 2600), 0, 1], [haul(.98, 2.6 + i * .2, 8.5, 2400, 6200), 0, .5], [hp(drag(.6 + i * .5, .5, 1.5), 1500), 0, .45], [hp(drag(1.4 + i * .4, .4, 1.8), 1900), .52, .4]));
 /* a blow on the coffin lid: a hollow box and nothing behind it */
 def('knock', 5, -17, i => mix(.3, [rate(at(thud, i), 1.05 + i * .06), 0, 1], [hp(rate(at(clat, i), 1.3), 900), 0, .4], [bp(noise(.09), 420 + i * 30, 3).map((v, k, a) => v * (1 - k / a.length) ** 2), 0, .5]));
+/* the chains of a vault take a blow: iron jumps and falls back, over the weight of the stone it lies on */
+def('chains', 3, -13, i => mix(.75, [drag(.5 + i * .55, .34, 1.25), 0, .9], [lp(rate(at(clat, i), 1.05), 3600), 0, .7], [thump(120, 48, .14), 0, .9], [drag(1.4 + i * .3, .3, 1.05), .16, .4]));
+/* its lid grinds back, tips over the edge and lands */
+def('tomb', 2, -11, i => mix(1.7, [lp(rate(at(dirt, i), .5), 2600), 0, .9], [lp(drag(.7 + i, .62, .5), 1500), .02, .6], [lp(rate(at(dirt, i + 1), .42), 2200), .22, .7], [rate(at(thud, i), .62), .62, 1.1], [rate(at(clat, i), .62), .63, .6], [thump(92, 32, .5), .62, 1.2], [lp(rate(at(fall, i), .6), 2400), .7, .35]));
 /* the lid comes down flat on the stones */
 def('flat', 3, -11, i => mix(.8, [rate(at(thud, i), .7), 0, 1.1], [rate(at(clat, i), .95), 0, .8], [thump(130, 40, .22), 0, 1], [lp(rate(at(dirt, i), .9), 2600), .03, .4], [creak(.3 + i * .5, .3, 1.2), .14, .35]));
 /* the censer at full length: one rush of air and fire for every turn, twice a second */

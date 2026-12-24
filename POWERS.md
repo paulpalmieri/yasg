@@ -1,5 +1,7 @@
 # Miracles: the powers that fight beside you
 
+**On hold since 24 December.** The user wants no more powers at this stage. Groups D to G wait until they ask.
+
 The plan for the automatic powers the user asked for on 24 December: "projectiles, auto shoot stuff, summons, axe whirling, auras… We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills… it's a non-exhaustive list, we want a lot of power… so you invent them yourself."
 
 Nothing here is in the game until the table at the end says so.

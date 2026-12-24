@@ -19,6 +19,8 @@ export const GLASS = 24;
 export const SOUL = { w: 4, n: 48, gap: .28 } as const;
 /** The iron round the glass: its size, where the middle of the glass is, and where the stud with your level sits. */
 export const HOLD = { w: 72, h: 81, x: 36, y: 36, stud: 69.5 };
+/** The round map: its picture, the slate in it, and how far you have to walk for one pixel. */
+export const CHART = { n: 62, r: 22, step: 30 };
 /** The surface of what the globe holds: far edge, middle, near edge. */
 export const TOP: Record<string, string[]> = { blood: ['#8a1c24', '#b23029', '#ef8a5e'], beat: ['#c22f30', '#ea5a45', '#ffc39a'], pale: ['#e39a80', '#ffd8c0', '#ffffff'], ward: ['#4f7f3f', '#7fae52', '#dcf0a0'] };
 /** A niche for one skill, and the ring round Wrath: their sizes, and how many steps the ring fills in. */

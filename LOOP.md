@@ -57,20 +57,31 @@
 - **What you bring home** (`src/slice/spoils.ts`) comes before the end page: you open each chest, see what it is worth against what you wear, and may put it on. **The inventory** (`src/slice/bag.ts`, measures in `bagmap.ts`): six niches, a bag of 24, one card. Only between runs. A full bag burns nothing: finds wait until there is room. Saved as `ashen.bag`. The old `ashen.relics` is read once and left alone.
 - **Three weapons, three ways to fight** (`ATK`, `EVEN`, `LONG`, `LUNGE`, `RAISE`, `heave`, `thrust`, `heft` in `sim.ts`; `quell` and `heroPose` in `view.ts`; `tools/bake/slice/arms.ts`). *Evensong*: two quick narrow cuts, and the third strike carries you through the crowd and cuts everyone on the way once. A dash breaks it off. *The Long Silence*: hold to raise it, let go and it falls. A tap is a plain cut. The ring on the floor is exactly where it will land and turns white for .2 s when it is all the way up: let go then for 35% more. It stays up through a dash, a Judgement and a card. Both are third strikes for every blessing. Dusk blue is Evensong's light, bone white The Long Silence's, and the hero always carries the same sword. Anything that reads the combo must use `S.atk(n)`, never `ATK` itself.
 - **Paths** (`SPECS.md`, rules in `src/sim/ways.ts`, `headsman.ts` and `inquisitor.ts`, page in `src/slice/path.ts`): what your character is about, chosen between runs. The Headsman cuts along chalk lines, the Inquisitor closes windows of glass between three nails. `new Sim(seed, toll, tree, kit, walk)`, `S.axe` and `S.law` hold their rules and do nothing without a path. Saved as `ashen.path`.
+- **Two places come up in every night** (`src/sim/haunts.ts` rules, `src/slice/haunts.ts` looks, `tools/bake/slice/haunts.ts` art; numbers in `HAUNT`, `VAULT`, `FONT`), at 0:46 and 2:40, 500 to 610 steps away, and sink before the bell if you leave them. *The Sealed Vault*: two heavy blows (third strike, Judgement, Wrath) wake it, three ranks of bound dead climb out one after the other, the last with a big one, and a casket opens if all fall within 24 s. Formations wait while it is awake. *The Blood Font*: stand at it for 2.4 s and it takes a quarter of the health you have for one blessing, Rare or better, or break it with two heavy blows and drink a third of your health and all it took. A blow lands one step late (`strike` queues it), so the blow that wakes the vault never hits those who climb out.
+- **The map in the corner** (`src/slice/chart.ts`, `CHART` in `sizes.ts`, art in `tools/bake/slice/chart.ts`): you, large places, shrines, the vault, the font, caskets and elites. Never the crowd. What is further than 540 steps sits on the rim. It slides away when the Abbot comes. The kill count and the chest marks hang below it.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
 
-**Newest, 24 December, during pass 65: readable, and a fuller map.** Comes right after group C of the powers. In their words:
+**Newest of all, 24 December, during pass 67: mini bosses, and fewer new things.** In their words:
+> "Let's make sure that any content we add is meaningful. I think we need mini bosses to make the run more interesting. We also need to make sure we don't add too many other powers at this stage. And that things in the game stay visually coherent in the right hierarchy. You can also add some post processing effects if they look good."
+
+- **B1. Mini bosses** (pass 68, next). Research first what makes them good in this genre, then a plan in `WORLD.md`, then the first one finished rather than three half done. Each needs its own fight, its own answer and its own reward, and has to change how that night goes on. An elite with more health is not one.
+- **B2. The order of what you see** is a rule of every pass: you and what is about to hit you first, then foes, then your own effects, then the ground. Judge it from one still of a full late fight. **Known to fail:** Saint Cinder's build around 3:56 with Burning Wheel, Phoenix and burning ground. The flames are the brightest and largest thing on the screen, and the wheel and the third strike cover the hero. Measure it before and after (share of the screen in flames, how much of the hero can be seen), and mend it before a mini boss has to be read through it.
+- **B3. Post processing**, only where it looks good and helps B2. Show before and after, and measure that warnings and the hero are no harder to see. No dots, no blur over the pixels.
+- **On hold until the user asks:** groups D to G of `POWERS.md`. No new miracles for now.
+- **The test for anything new:** does it change how a run plays? If it only adds a number or a line to a list, it stays out.
+
+**24 December, during pass 65: readable, and a fuller map.** In their words:
 > "While you develop systems, make sure game stays readable. Feel free to adjust things on your own if you think they make the game better. Always keep a high bar. You can also add enemy types, minimap, things to do around the map to keep it interesting. If you must find inspiration, look at other popular games in the genre and take the best of what they have to offer."
 
 - **Readable is a rule of every pass.** Film a full late fight with everything owned and answer three questions from one still: where am I, what is about to hit me, what is mine? Measure it (`node tools/play/warnings.ts` for the ear, the share of a warning and of the hero that is covered for the eye).
 - ~~W1. **Research, then a plan**~~: [WORLD.md](WORLD.md). Read it before adding a foe, a place or the map.
-- ~~W2. **New foes**~~: the Pallbearer and the Thurifer, pass 66. The tolls that use them come in pass 68.
-- W3. **A minimap**, small and quiet, built together with the first two places (pass 67): the Sealed Vault and the Blood Font.
-- W4. **Things to do around the map**, each a choice with a risk.
+- ~~W2. **New foes**~~: the Pallbearer and the Thurifer, pass 66. The tolls that use them come after the first mini boss.
+- ~~W3. **A minimap**~~, small and quiet, built with the first two places. Done in pass 67.
+- W4. **Things to do around the map**, each a choice with a risk. ~~The Sealed Vault and the Blood Font~~ are done in pass 67. The Abbot's Tithe and the Lost Soul are planned, after the mini bosses.
 
-**Newest of all, 24 December, later the same day: items.** Comes right after the pass that was under way (group B of the powers). In their words:
+**24 December, later the same day: items.** Comes right after the pass that was under way (group B of the powers). In their words:
 > "I also want to explore something, an item system. Ideally, we have randomized items dropping like armor and weapons changing the gameplay. We can start with a simple set of armor and 2 different weapons to try."
 > "I want the character look and gameplay to change based on equiped item pieces, while preserving a good art coherence. I also want gameplay to change. We could even have items like a Libram that changes judgment behavior. I want a chest system, and an inventory system. Items must bring meaningful stats and have cool additionnal effects sometimes, like unique affixes. Before you do this, research what makes itemization great."
 
@@ -164,6 +175,8 @@ Each one is its own pass, finished and polished before the next starts.
 7. Commit, `npm run build`, push to `main`, check that Vercel succeeded. Never push half a pass.
 
 ## Rules
+- Everything that is added has to change how a run plays. Fewer things, finished.
+- Seen in this order: you and what is about to hit you, foes, your effects, the ground.
 - Active first. The player aims, attacks, dodges. Nothing important happens on autopilot.
 - Hard but fair. Every hit on the player was telegraphed and avoidable.
 - Builds must change how you play, not only the numbers.
@@ -235,6 +248,15 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 67: Two places worth walking to, and a map to find them**
+- **The Sealed Vault, the Blood Font and the corner map**, as planned in [WORLD.md](WORLD.md). Until now nothing made you cross the map.
+- Rounds: the font first looked like a horned helmet. The vault's candles smothered it and its light burned out the lid. The bound wore boxes that read as check marks: now a small cold flame stands over each. The casket was taken before the lid had moved. The first vault was cleared in 3 s: with three ranks and a big one at the end it takes 12 to 13 and can be lost (1 of 30 by an expert, 4 of 27 by an average player).
+- Of 30 nights each, an expert opens the vault in 29 and an average player in 23. The font is paid 17 to 19 times and broken 5 to 10, so both answers are used.
+- New check, `haunts.ts` (3,099): it found that the font marked one quarter twice. Seven rules broken on purpose, all seven noticed. Two older checks hung on luck: the lesson's stands still among foes and dies on most seeds (in the last release too), and the mirror's floor lay exactly on what it deals.
+- Measured: expert 78%, average 18 and 28% (370 nights), novice 0%; gods 73 to 95%; tolls 1/2/3/5/9: 80/68/59/52/14%. Warnings heard 82% or more (the lowest is the Pallbearer's, 17 heard). All 902 older sprites unchanged. Dots .1 to .6%.
+- Two sounds from recordings we had (`chains`, `tomb`), no credits used.
+- **Still weak:** a late fight as Saint Cinder is mostly flames (B2 above). Sister Rime wins 95%, 18% of it by hand, and the expert is near the top of the range, so the mini bosses should add danger before they add rewards. The vault's fight is still a crowd, not an opponent.
+
 **Pass 66: Two new foes, and big foes that get to fight**
 - Research and a plan for foes, places and a corner map are in [WORLD.md](WORLD.md). Every foe asks one question and no two ask the same.
 - **The Pallbearer** (from 1:40) and **the Thurifer** (from 3:25): art, eight or more directions, deaths in pieces, own warnings in sight and sound, a first meeting alone with one line that says the answer.
@@ -253,61 +275,3 @@ Each one is its own pass, finished and polished before the next starts.
 - Checks found what films did not: the wheel passed lone foes by (3 blows in 30 s, so it leans to them now), the dead grabbed crowds your third strike could not reach, three cards ran over. An event named one of its own fields `k` and lost its name, so the hand's shock wave was never drawn.
 - 16 breaks on purpose in copies: 14 caught, two checks tightened, all caught. All 833 older sprites unchanged. Warnings heard 87% or more. Dots .4 to .7%. The bake takes 20 s, with the interface on a sheet of its own.
 - Open: Hands of the Dead is worth nothing extra to an expert at toll 3 (within the noise). Sister Rime is still only 18% by hand.
-
-**Pass 64: The Inquisitor, the second path**
-- Judgement becomes the centre. You hold three, each drives a nail of light into the ground, and the third closes a window of stained glass on everyone between them. Small windows strike hard, wide ones catch more. Ten gifts, three pairs. The path page has two tabs now (Q), and light runs in the Inquisitor's channels where the Headsman's have blood.
-- The plan had this triangle as the last gift. It was the one idea that asks something new of your hands, so it became the heart and the rest was built round it.
-- Rounds of art: the first nail looked like a golf tee. The hammer hid behind the crowd, and then hid the knight: now it stands in front of foes and behind you. When a window struck, twelve foes turned white at once and nobody saw the glass, so everyone under it now takes the colour of a pane (`STAIN`), which fades in a third of a second.
-- With keys or a gamepad all three nails went into one foe. They go round the nearest one now, and the first walk teaches it in one line.
-- **Filming real play found what staged films did not**: a crash west of the start (a glint counted backwards into a picture that is not there). And the pause page showed that a run took the gifts of the page opened last, so everyone who came back as an Inquisitor would have played with the Headsman's. Both fixed, the second has a check of its own.
-- Wins, average over 90 nights: heart only 39%, four full builds 44, 47, 50 and 54%. Expert over 40: 90%, and 85 to 100%. Without a path 21 and 85%. Cut on the way: the glass from 10 to 7.5% of a foe's health, Judgement back in 3.9 s instead of 3.6, Asylum from three seconds to two, casts during Last Judgement to one in .34 s. Asylum decided more than damage did.
-- Without a path every night is the same as before, step by step, and all 807 older sprites are unchanged. `paths.ts` now holds both paths (32,400 checks, 19 breaks on purpose, all caught). `playtest.ts law`, `soak.ts … other` and `warnings.ts law` are new.
-
-**Pass 63: The Headsman, the first path**
-- A page where you choose what your character is about, and one whole path. Its heart: strikes draw chalk lines on foes far beyond the blade, and the third strike cuts along every line at once. Whoever is nearly dead loses the head. Ten gifts in four columns, six points, three pairs of which you can only have one side. Playing the path earns the points.
-- The page is a block of stone with channels cut in it, and blood runs from the heart to what you have lit. It sits beside the inventory and the Ash Tree (F on the title), and the end page says when a new point is there.
-- **The first version was dull.** It marked whoever the blade touched and took one neck a slam. A careful player meets few foes at once, so lines now reach 190 ahead. That made 6 to 11 lines per third strike and about 170 heads a night.
-- Rounds of art: rolling heads had white rings and looked like bubbles. The hanging blade was washed out and had numbers written over it. The Block's stillness was milky, then dark. The dead now fall in real time while only the living stand still.
-- Wins of 56 nights each. Average: heart only 38%, four full builds 43 to 52%. Expert: 80%, and 88 to 96%. Without a path: 23 to 27 and 83%. Lines were brought down three times (a third strike hits for 5 + 4% now), the hanging blade to half the blow, the second Headsman to 40%.
-- Found on the way: a click on a gift you only wanted to read chose the path for you. The dead lay frozen in the air during The Block. Heads taken by the path's own rolling heads and shadow did not count.
-- Without a path the game plays exactly as before, step by step, over 14 whole nights, and all 778 older sprites are the same. New check `tools/play/paths.ts` (16,200 checks, 17 breaks on purpose, all caught). `soak.ts` and `warnings.ts` walk the path too.
-
-**Pass 62: Evensong and The Long Silence**
-- Two weapons that change how you fight, with their own poses, arcs, scars on the floor, icons and sounds (from recordings we had). Your first chest holds one, the Abbot's gate the other. The cards say how each one works, and The Long Silence is taught once, in the first run with it.
-- Rounds of art: Evensong's crescents were lost against the night in plain blue, so they went from violet to a white edge. The crater of The Long Silence was spider legs, then a web, then a turtle's shell. Now it is slabs that broke and tilted, and it cools into the paving. Its slam first came out in Saint Cinder's orange when you faced straight up or down.
-- Wins of 48 fresh nights each, greatsword / Evensong / The Long Silence: expert 83, 81, 90%. Average 23, 38, 21%. Novice 0, 2, 0%. Evensong forgives more, because the third strike takes you out of the crowd. The Long Silence asks for the most: a novice is hit nearly twice as often with it.
-- At first the expert won 20 points less with Evensong. 60% of the wounds it took from the Abbot came during the lunge: the bot looked at where it ends and not at what it passes through. Looking along the whole way made it level, and no number of the weapon had to change.
-- Found on the way: picking a card let go of the button, so the raised blade fell by itself at every level. The ring on the floor lay 6 short of where the blow landed.
-- The greatsword plays exactly as before, step by step, over 14 whole nights. New checks in `items.ts` for both weapons, nine breaks on purpose, all caught. `soak.ts` plays all three, `warnings.ts` takes a weapon.
-
-**Pass 61: The inventory**
-- Six slots, eight pieces (one set, the First Watch), three qualities, 15 charms and the marks relics already had. Up to three chests a night, opened one by one before the end page, and an inventory in place of the Reliquary. Saved relics moved in.
-- Rounds of art: the first greatsword read as a dagger and the boot was a brown lump, so both were redrawn. The first bag looked like a spreadsheet: now it is an oak wardrobe with niches above and sunken places below, and an empty niche shows in outline what belongs there. The chest has nine frames, its light is the colour of the quality, and a Worn thing brings none.
-- Numbers were too strong at first (average player in full Holy 70%). Ranges came down twice. Average player: Worn 29% of 170, Blessed 48% of 170, Holy 55% of 96. Whole tree and full Holy: average at toll 3 64% of 96, expert at toll 5 93% and at toll 9 71% of 96. Tolls above 5 are now for people with a full kit.
-- Bugs found on the way: Phoenix and The Wild Hunt did not count for their god's bonuses. On the pause page long relic texts ran into your numbers, and in low windows its icons ran behind the card. With one chest in a low window the text would have run over the buttons, which the first measurement missed because it only looked at three. Now measured over 24,300 window shapes.
-- First version burned the weakest thing when the bag was full. Changed: nothing burns by itself.
-- New check `tools/play/items.ts`: rolls, saves, chests, every charm, the set, and 3,000 random moves in the bag without losing a thing. Eleven breaks on purpose, ten caught, the eleventh changed nothing.
-
-**Pass 60: The five final forms**
-- Phoenix, Trinity, The Long Dark, Headsman's Round and The Wild Hunt are in, and Multitude with them. An ascension is announced under the clock, with wings and a seal of light in the god's colour, and the new form shows itself at once.
-- Rounds of art: the first phoenix was a white blob and the second got lost over its own fires, so it became gold with a white edge, a dark outline and dark red feathers behind it. The first pack was a heap of white teeth: now it is bone and grave green, only its antlered leader shows teeth, and the hounds run further apart. Frozen arrows kept their danger lines: gone.
-- Cards: long foot lines ran over the frame, so they were cut to "Ascends with Open Wounds", "Ascends Grave Hounds" and "Whirling Axes ascend".
-- First numbers were too strong (average 45%, expert 84%). Trinity did half again as much as any other form and was brought down, The Long Dark did less than before it ascended and now bites the Frozen harder. Foes gain health and strength faster (`swell`, `KEEN`), the Abbot has 142,000 health. Average 25% of 150, expert 78% of 110, random picks 50% of 100, fight 56 s. By god 77 to 92% for an expert who follows one.
-- Once three miracles are held, a rank for one of them is offered less often, so a night brings about seven ranks.
-- New checks for each form, each broken on purpose once. Multitude's extra hounds in the pack slipped through the first time and have their own check now.
-
-**Pass 59: Our own lettering**
-- Every word in the game is redrawn. Names, buttons, headings and the clock are written with a broad nib, thick down and thin up, and lit like cut metal. Sentences have a thin, open face of their own, with real commas, points and percent signs.
-- Four openly licensed fonts were tried first, three of them in the real cards. Jersey 10 and Pixelify Sans looked modern and took five or six lines where a card has four. Jacquard 12 was too wide for names, and Jacquarda Bastarda 9 was too hard to read to get that far. None is in the game.
-- Your own blows are now written in the bold face and the totals of fire, blood and spirits in the thin one.
-- Rounds: the round d of old hands is handsome in a name and slowed reading in a sentence, so only names keep it. The comma looked like a dash. One button of the end page fell back to the thin face beside three bold ones. The rows under Play stood too close.
-- A new check found that relics with two marks took three lines of bold letters: their names are now set like a title page. It also measures the whole card of every relic with every pair of marks.
-- Gods, hero, foes, icons and world are the same pixel for pixel, and no rule changed.
-
-**Pass 58: Icons, cards and Ash Tree lit like the world**
-- All 98 icons are drawn again as solid things: a small painter gives each part a material and a height, lights it from the upper left, and throws its shadow into the niche behind it. Fire, lightning and holy light shine on what stands near them.
-- Cards: the picture is a third larger (32 px) in a deep setting, the words stand on a slab of cut stone with worn edges and cracks, and the stone of a legendary glows from its frame. The metals are darker and worn, like the iron of the globe.
-- The Ash Tree has niches with real depth: gold when lit, iron when you can reach it, dead iron when you cannot. Candles have wax with a lit and a dark side. The pause page, the end page, the Reliquary, panels and buttons use the same stone and metal.
-- Rounds: the first blades were blunt, lightning washed whole tiles grey, the coin's skull and the helmet did not read, the first slab was too smooth to be stone, and the shadow of the setting had odd corners.
-- Fixed on the way: in a window both narrow and low (800x600) the pause page, the Ash Tree and the Reliquary did not fit, so you could not read what you were buying. They are now shown smaller there. A check tries 4,048 window sizes, and it found square windows on sharp screens, which had the same fault. Wide cards were all gold whatever their rarity.
-- Gods, hero, foes and world are the same pixel for pixel, and no rule changed.

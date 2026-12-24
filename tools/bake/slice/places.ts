@@ -2,7 +2,7 @@
 // Where the parts stand is in src/sim/places.ts, what burns and glows in them in src/slice/places.ts.
 import { type V3, type Frame, add, at, clamp, fbm, frame, lerp, moved, noise, norm, rng, rot, TAU } from '../math.ts';
 import { Model } from '../mesh.ts'; import type { Style } from '../raster.ts'; import type { Char } from '../registry.ts'; import { Img } from '../png.ts'; import { S } from './foes.ts'; import { CANDLES, HOOKS } from '../../../src/slice/places.ts';
-const Z: Style = { ...S, mats: { ...S.mats,
+export const Z: Style = { ...S, mats: { ...S.mats,
   /** Dressed stone: a touch lighter and warmer than the graves, so what was built reads against what was laid. */
   ashlar: { ramp: ['#12121a', '#24252f', '#3a3d49', '#565a65', '#7b7f86', '#a9aaa4'], edge: 1, bias: -.02 },
   pit: { ramp: ['#06070c', '#0b1016', '#101c22'] }, deep: { ramp: ['#12343c', '#1f5f66', '#3c9a94', '#8fe0cc'], glow: .8 },

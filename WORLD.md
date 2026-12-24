@@ -42,23 +42,24 @@ What there is now: pairs of shrines that you hold, large places with a glow, urn
 
 Four new ones, two in a night, never the same twice, at least 420 steps from the start and from each other, never within a minute of the Abbot:
 
-1. **The Sealed Vault.** Strike the seal and a marked band rises round you, with its own name and count. Kill all of them in 25 seconds and it opens: a relic. Too slow and it sinks. *Risk: you choose when, so it is on top of whatever is already here.*
-2. **The Blood Font.** A quarter of your health, as it is now, for a blessing on the spot. Or break it and it spills: you heal for a third. *Two answers that both cost something.*
+1. ~~**The Sealed Vault.**~~ Built in pass 67. Two heavy blows wake it. Three ranks of bound dead climb out, the last with a big one. Kill all of them in 24 seconds and it opens: a casket with nothing Worn in it. Too slow and it sinks. *Risk: you choose when, so it is on top of whatever is already here.*
+2. ~~**The Blood Font.**~~ Built in pass 67. Stand at it for 2.4 seconds: a quarter of your health, as it is now, for a blessing that is Rare or better. Or break it with two heavy blows and it spills: you heal for a third, and get back what it took. *Two answers that both cost something.*
 3. **The Abbot's Tithe.** Take his candle and he fights with one more trick, and brings one more chest. Leave it and nothing happens. *The bargain you pay for later, and what you bring home is worth it.*
 4. **The Lost Soul.** A pale child of light who is afraid of the dark. Walk beside her to the gate she points at. Foes turn on her. Bring her home and every spirit and soul on the map comes to you. *A short arc with a way out.*
 
 Each stands on the ground as a real place, built and lit like the rest of the world. Each has one line of text when you come near and one key. Never a menu.
 
-## The map in the corner (W3)
+## The map in the corner (W3, built in pass 67)
 
 - Built together with the first two places, not before: a map with nothing on it is only noise.
 - A round of dark slate in the top right corner, about 56 art pixels wide, in the same iron as the globe. No ornament that does nothing.
-- It shows five things and no others: you (an arrow), places not yet used, shrines that stand, elites, the Abbot. **Never the crowd**: you see that on the ground already.
+- It shows five things and no others: you (an arrow), places not yet used, shrines that stand and caskets, elites, and the large places, dim. **Never the crowd**: you see that on the ground already.
 - What is out of range sits on the rim, so it is also a compass. What is used up is gone from it.
 - The ground says it too: a place far away sends a thin light up that you can see at the edge of the screen.
 
 ## Order
 1. Pass 66: the Pallbearer and the Thurifer.
 2. Pass 67: the Sealed Vault and the Blood Font, with the map in the corner.
-3. Pass 68: tolls 5 to 9, using the new foes.
-4. Then the Tithe and the Lost Soul, and the third path.
+3. **Mini bosses** (the user's wish of 24 December, LOOP.md, B1): research, a plan here, then the first one.
+4. Tolls 5 to 9, using the new foes and the mini bosses.
+5. Then the Tithe and the Lost Soul, and the third path.
