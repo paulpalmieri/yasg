@@ -1,4 +1,4 @@
-# History: passes 1 to 65
+# History: passes 1 to 66
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -598,3 +598,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - Checks found what films did not: the wheel passed lone foes by (3 blows in 30 s, so it leans to them now), the dead grabbed crowds your third strike could not reach, three cards ran over. An event named one of its own fields `k` and lost its name, so the hand's shock wave was never drawn.
 - 16 breaks on purpose in copies: 14 caught, two checks tightened, all caught. All 833 older sprites unchanged. Warnings heard 87% or more. Dots .4 to .7%. The bake takes 20 s, with the interface on a sheet of its own.
 - Open: Hands of the Dead is worth nothing extra to an expert at toll 3 (within the noise). Sister Rime is still only 18% by hand.
+
+**Pass 66: Two new foes, and big foes that get to fight**
+- Research and a plan for foes, places and a corner map are in [WORLD.md](WORLD.md). Every foe asks one question and no two ask the same.
+- **The Pallbearer** (from 1:40) and **the Thurifer** (from 3:25): art, eight or more directions, deaths in pieces, own warnings in sight and sound, a first meeting alone with one line that says the answer.
+- **Found: big foes almost never attacked.** In an expert night 12 giants made 0.4 attacks between them. They arrived too late, and any axe or splinter broke every wind-up. Now only your own blows break their balance (`GREAT`, `ALONE`), and they walk fast while they are far (`STRIDE`). Attacks a night: giants 4, Pallbearers 3, Thurifers 4. Kindling's flares count as your own blow, because Saint Cinder has no other way in (48% without it, 66% with it).
+- **Your own fire no longer hides what is about to hurt you**: no flame stands on a warning, and with more than five pools at once each burns low.
+- **Bug caught before it went out:** the new warnings had taken the numbers of two shapes in `F_GROUND` that were in use (the pit of Mass Grave, The North Star), so all four were drawn wrong. They are 13 and 14 now, and `check.ts` fails if two shapes ever share a number.
+- Measured: expert 68%, average 17 to 18% (430 nights), novice 0%; gods 66 to 82%. The boss still deals 44% of what hurts an expert, the Thurifer 16%. Tolls bite again: toll 5 36%, toll 9 5%. Expert's own hands do 39% of the damage (target 40). Warnings: Thurifer 100%, Pallbearer 96%, 82% in the loudest minute (17 heard). 0.3 to 0.8% dots in late fights.
+- **Still weak:** the Pallbearer hurts little (3% of an expert's harm), he is a wall more than a threat. The giant still falls stiffly. Average is at the low end of its range, so watch it when the places of pass 67 give more.

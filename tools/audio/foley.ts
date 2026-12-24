@@ -94,6 +94,17 @@ def('wind', 1, -27, () => { const L = 21, n = noise(L), o = buf(L); let a = 0, d
 def('urn', 4, -18, i => mix(.6, [lp(rate(at(clat, i), 1.55), 4200), 0, .9], [lp(crackle(.34, u => 170 * (1 - u) ** 2, 500, 2300, 1.6), 3200), .012, .6], [thump(170, 90, .06), 0, .7], [rate(at(bone, i + 1), 1.2), .05, .25], [lp(rate(at(dirt, i), 1.2), 2200), .06, .25]));
 def('topple', 3, -14, i => mix(1.1, [lp(rate(plate[0], .8 + i * .05), 2600), 0, .7], [drag(1.2 + i * .5, .3, 1.1), .06, .3], [lp(rate(plate[0], .62 + i * .04), 2000), .19, .9], [thump(120, 44, .2), .19, 1], [at(roar, i), .2, .8], [lp(rate(at(clat, i), .8), 2400), .3, .3]));
 def('split', 3, -13, i => mix(1.1, [rate(at(clat, i), .62), 0, 1], [rate(at(crunch, i), .5), .004, .55], [thump(140, 36, .3), 0, 1.1], [lp(rate(at(dirt, i), .75), 2400), .05, .45], [rate(at(clat, i + 1), .95), .16, .3], [rate(at(clat, i + 2), 1.2), .27, .18]));
+// ---- the Hearse: two dead horses, iron tyres, glass
+/* one stride of the pair: four hooves on stone, the last one the heaviest */
+def('hooves', 6, -19, i => mix(.42, ...[[0, 1.05, .7], [.075, 1.18, .55], [.15, .98, .8], [.235, .84, 1]].flatMap(([t, r, g], k): [B, number, number][] => [[hp(rate(at(boot, i + k), r * 1.25), 300), t + rr(0, .012), g], [rate(at(clat, i * 2 + k), r * 1.9), t, g * .34], [thump(150 * r, 62, .07), t, g * .9]])));
+/* it is about to go: they blow twice through dead noses, and iron scrapes back over the stone */
+def('t_hearse', 4, -12.5, i => mix(1.1, [breath(.26, 'out', 1.5, 1), 0, 1], [breath(.34, 'out', 1.35, 1), .34, 1], [hp(drag(.6 + i * .5, .5, 1.3), 1500), .1, .8], [haul(.9, 11 + i, 26, 1900, 5400), .12, .9], [hp(rate(at(boot, i), 1.2), 300), .3, .7], [hp(rate(at(boot, i + 1), 1.3), 300), .62, .8], [creak(.6 + i * .4, .6, .7), .3, .5]));
+/* the whip: now it will not turn any more */
+def('whip', 3, -10, i => mix(.4, [swish(.15, 500, 4200, .95, 1.4), 0, .5], [hp(decay(rate(cut(raw('thunder'), .0, .3), 1.5 + i * .08), .05), 900), .14, 1.2], [decay(hp(noise(.12), 2200), .018), .14, .9], [thump(260, 90, .05), .14, .6]));
+/* it runs: iron tyres over broken stone, coming and going under the hooves */
+def('tyres', 3, -17, i => mix(1.5, [fade(lp(rate(at(clat, i), .4), 1400), .1, .4), 0, .5], [haul(1.4, 34 + i * 3, 40, 180, 900), 0, 1], [haul(1.4, 27 + i * 2, 30, 1600, 4200), 0, .4], [fade(drag(.5 + i * .6, 1.2, .8), .1, .5), .1, .5], [fade(lp(noise(1.4), 160), .15, .6), 0, 1]));
+/* it goes over: wood and iron on stone, then all its glass at once, then a wheel that runs out */
+def('wreck', 2, -7, i => mix(2, [rate(at(clat, i), .6), 0, 1], [thump(120, 28, .6), 0, 1.5], [lp(rate(at(thud, i), .55), 2400), .02, 1], [creak(.6 + i, .5, .5), .02, .6], [hp(rate(at(ice, i), .8), 500), .09, 1.5], [hp(rate(at(ice, i + 1), 1), 700), .14, 1.3], [hp(rate(at(ice, i + 2), 1.2), 900), .22, .9], [rate(at(fall, i), .6), .12, .6], [lp(rate(plate[0], .6), 2000), .2, .5], ...[0, .13, .28, .47, .71].map((t, k): [B, number, number] => [hp(rate(at(clat, i + k), 1.5), 500), .62 + t, .3 - k * .05])));
 // ---- home: a latch, the hinges of a heavy lid, and wood falling back on wood
 def('lid', 3, -16, i => mix(1, [hp(rate(at(clat, i), 1.5), 900), 0, .22], [creak(1.3 + i * .35, .36, .8), .05, .8], [lp(thump(150, 62, .16), 900), .43, 1], [lp(rate(at(clat, i + 1), .55), 1300), .43, .55], [lp(rate(at(clat, i + 2), .6), 900), .56, .16]));
 // ---- pack

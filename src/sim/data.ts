@@ -224,15 +224,16 @@ export const VIRTUE = new Map(VIRTUES.map(q => [q.id, q]));
 export type Shape = { k: 'circle'; r: number; fwd: number } | { k: 'arc'; r: number; a: number } | { k: 'line'; len: number; w: number } | { /** A coffin lid coming down: as long and as wide as this. */ k: 'lid'; len: number; w: number } | { /** A ring that burns, and the safe middle. */ k: 'band'; r: number; hole: number };
 export interface Foe { id: string; hp: number; speed: number; r: number; dmg: number; range: number; wind: number; rec: number; cd: number; poise: number; xp: number; cost: number; shape?: Shape; lunge?: number; keep?: number; from: number }
 /** Foes that are more than one of a crowd. Only your own blows break their balance: what fights by itself wears them down, but never stops them. */
-export const GREAT: ReadonlySet<string> = new Set(['brute', 'pall', 'thur']);
+export const GREAT: ReadonlySet<string> = new Set(['brute', 'pall', 'thur', 'hearse']);
 export const FOES: Record<string, Foe> = {
   skel: { id: 'skel', hp: 30, speed: 52, r: 7, dmg: 13, range: 34, wind: .5, rec: .5, cd: .7, poise: 2, xp: 1, cost: 1, from: 0, shape: { k: 'arc', r: 40, a: 1.0 } },
   wraith: { id: 'wraith', hp: 24, speed: 58, r: 7, dmg: 12, range: 105, wind: .72, rec: .85, cd: 2.6, poise: 1, xp: 1.4, cost: 1.4, from: 35, shape: { k: 'line', len: 130, w: 9 }, lunge: 130 },
   archer: { id: 'archer', hp: 24, speed: 42, r: 7, dmg: 11, range: 210, wind: .75, rec: .5, cd: 2.1, poise: 1, xp: 1.6, cost: 1.6, from: 65, keep: 140 },
   pall: { id: 'pall', hp: 180, speed: 35, r: 9, dmg: 19, range: 60, wind: .95, rec: 1.5, cd: 1.6, poise: 9, xp: 3, cost: 3, from: 100, shape: { k: 'lid', len: 66, w: 17 } },
-  thur: { id: 'thur', hp: 165, speed: 41, r: 8, dmg: 12, range: 125, wind: 1, rec: 1.1, cd: 2, poise: 8, xp: 3, cost: 3, from: 205, shape: { k: 'band', r: 68, hole: 31 } },
+  thur: { id: 'thur', hp: 165, speed: 41, r: 8, dmg: 12, range: 125, wind: 1, rec: 1.1, cd: 2, poise: 8, xp: 3, cost: 3, from: 238, shape: { k: 'band', r: 68, hole: 31 } },
   priest: { id: 'priest', hp: 58, speed: 32, r: 8, dmg: 15, range: 240, wind: .7, rec: .8, cd: 2.9, poise: 2, xp: 4, cost: 4, from: 125, keep: 165 },
   brute: { id: 'brute', hp: 300, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 12, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
+  hearse: { id: 'hearse', hp: 4000, speed: 126, r: 24, dmg: 22, range: 0, wind: 1.3, rec: 1, cd: 2, poise: 1e9, xp: 24, cost: 0, from: 9e9 },
   boss: { id: 'boss', hp: 164000, speed: 36, r: 20, dmg: 22, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
 /** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
@@ -255,7 +256,7 @@ export const ELITE: Record<Affix, { name: string; rule: string }> = {
   warded: { name: 'Warded', rule: 'Your third strike breaks its shields' },
   vampiric: { name: 'Thirsting', rule: 'It drinks from the dead around it' },
 };
-export const KIN: Record<string, string> = { skel: 'Skeleton', wraith: 'Wraith', archer: 'Archer', priest: 'Priest', brute: 'Giant', pall: 'Pallbearer', thur: 'Thurifer' };
+export const KIN: Record<string, string> = { skel: 'Skeleton', wraith: 'Wraith', archer: 'Archer', priest: 'Priest', brute: 'Giant', pall: 'Pallbearer', thur: 'Thurifer', hearse: 'Hearse' };
 /** Foes that need a word the first times you meet them: the answer, in one line. */
 export const MEETING: Record<string, string> = { pall: 'His lid turns your blade. Get behind him', thur: 'His ring burns. Step right up to him' };
 /** What the four rules weigh. `body`: an elite has at least the health of a foe with this much. */

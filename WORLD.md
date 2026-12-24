@@ -36,6 +36,39 @@ Each foe asks one question. If two ask the same, one of them goes.
 - Rules for all: met alone the first time, with one line that says the answer. Never more than two of the new kinds at once. Every warning is heard as well as seen (`warnings.ts`). A new foe may not look like anything of yours.
 - Tolls 5 to 9 are too easy for whoever owns everything (LOOP.md). New rules for them use these foes, not bigger numbers.
 
+## Mini bosses (B1, from pass 69)
+
+The user, 24 December: "Let's make sure that any content we add is meaningful. I think we need mini bosses to make the run more interesting."
+
+### What the good ones do
+
+| Source | What it teaches | What we take |
+|---|---|---|
+| Hades, Asterius | He charges and cannot stop. You put a pillar behind you and he stuns himself on it. Met half way, he is also a rehearsal for the later fight | **The map is the answer.** Ours had trees and pillars on it that nothing ever used |
+| Death's Gambit (a talk on its bosses) | One clear trick for each boss. It keeps adding a threat as it weakens. Nobody dies of one mistake. The first one is simple, with one surprise. Harder modes add a trick, not health | One trick, one surprise at half health, a hit that hurts but does not kill |
+| Hades II (an article on what is hard to read in it) | Warn early, let the picture be the exact shape of the blow, let the way out fit what the player can do, never hurt by mere touch | The same red lane that archers and wraiths have taught already. Touching it does nothing |
+| Death Must Die, Halls of Torment | Theirs are tied to a rule of the arena: a queen fed by her elite, hands that take ground away from you | It changes where you may stand, not only how much you must dodge |
+
+### Rules for all of them
+- One in a night, at an hour of its own, in the place of an elite. While it lives nothing else begins: no formation, no vault, no elite, and the throng is thin. It is an opponent, not one more thing in a crowd.
+- It asks one question that no foe asks, and the first time it comes one line says the answer.
+- 20 to 40 seconds, for an average player and a good one.
+- What fights by itself wears it down, but the big openings are yours to make.
+- What it leaves is a kind of reward nothing else gives. Not one more relic, not one more thing to carry home, and never a new power.
+- It adds danger before it adds rewards: the win rates in `LOOP.md` must hold.
+- Later ones only when they are as finished as this one. With two or more, each night draws one.
+
+### The Hearse (pass 69)
+*What stands behind you?* Two dead horses and a black coach, at 3:25.
+
+- It drives round you, out of reach. Then it stops, the horses paw, and a red lane follows you. The lane stops following a moment before they go. **The lane ends at whatever would stop it**: when a tree, a pillar or a wall stands in the way it is marked there, so the picture teaches the answer.
+- It gallops down the lane and cannot turn. A step to the side is enough, a dash through it is a perfect dash. Graves, urns, braziers and the dead that stand in its way are smashed.
+- **If something solid stops it, it overturns** and lies open for four seconds, taking half as much again. Trees and pillars break, so every one is good for one crash and you have to look for the next.
+- If nothing stops it, it runs past you, wheels and comes back.
+- *At half its health* the lamps burst and the wheels burn: it leaves fire on its track, and when it misses it turns at once and charges a second time.
+- Cold slows it while it drives round you. Nothing stops it once the lane is drawn.
+- *What it leaves:* its coffin, full of grave gold. It **gilds one of three blessings you already have**: that blessing becomes Epic. Your build gets deeper, not wider.
+
 ## Things to do (W4)
 
 What there is now: pairs of shrines that you hold, large places with a glow, urns, braziers to topple, a cortege that guards a flask. All of it comes to you. Nothing makes you cross the map.
@@ -60,6 +93,6 @@ Each stands on the ground as a real place, built and lit like the rest of the wo
 ## Order
 1. Pass 66: the Pallbearer and the Thurifer.
 2. Pass 67: the Sealed Vault and the Blood Font, with the map in the corner.
-3. **Mini bosses** (the user's wish of 24 December, LOOP.md, B1): research, a plan here, then the first one.
+3. **Mini bosses** (the user's wish of 24 December, LOOP.md, B1). ~~Pass 69: the Hearse.~~ Done. A second one later, so that nights differ.
 4. Tolls 5 to 9, using the new foes and the mini bosses.
 5. Then the Tithe and the Lost Soul, and the third path.

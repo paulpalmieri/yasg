@@ -4,7 +4,7 @@ import { BOSS_AT, HUSH, Sim, type Input } from '../../src/sim/sim.ts'; import { 
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 30) bad.push(s); }, none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false };
 /** An empty field with one place a step away from you, at time `t`. */
 const field = (k: Haunt['k'], t = 100, d = 60) => {
-  const S = new Sim(31) as any; S.quiet = true; S.pc.clear(); S.propAt = () => null; S.wild = true; S.t = t; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; const got: any[] = [], emit = S.emit.bind(S); S.emit = (q: string, x: number, z: number, o: any = {}) => { got.push({ ...o, k: q, x, z, t: S.t }); emit(q, x, z, o); };
+  const S = new Sim(31) as any; S.quiet = true; S.hearse.came = true; S.pc.clear(); S.propAt = () => null; S.wild = true; S.t = t; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; const got: any[] = [], emit = S.emit.bind(S); S.emit = (q: string, x: number, z: number, o: any = {}) => { got.push({ ...o, k: q, x, z, t: S.t }); emit(q, x, z, o); };
   const h: Haunt = S.haunts.raise(k); h.x = S.p.x; h.z = S.p.z + d; h.t = 5; S.haunts.next = 9; const step = (I: Partial<Input> = {}) => { S.spawnT = S.throngT = S.waveN = S.shrineN = S.eliteN = 99; S.step(1 / 60, { ...none, ...I }); }, run = (s: number, each: () => void = () => {}, I: Partial<Input> = {}) => { for (let i = 0; i < s * 60; i++) { step(I); each(); } }, blow = () => { S.haunts.strike(h.x, h.z, 20); run(.3); };
   return { S, h, got, step, run, blow };
 };

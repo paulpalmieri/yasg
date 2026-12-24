@@ -20,6 +20,7 @@ const SIGN: Record<string, [string[], string]> = {
   /* a bowl on a foot */ font: [['#6b1420', '#b93a2c', '#7b7f86', '#d8dcd6'], '.#######.|#dbbbbbd#|#cbbabbc#|.#cbabc#.|..#ccc#..|...#c#...|..#ccc#..|.#######.'],
   /* a gabled house for a virtue */ shrine: [['#1b2452', '#4a5fc0', '#9fb4ee', '#edf6ff'], '....#....|...#d#...|..#ddd#..|.#dc#cd#.|.#d#b#d#.|.#c#b#c#.|.#c#a#c#.|.#######.'],
   /* a small casket */ casket: [['#80501b', '#bd842a', '#eabd4f', '#fff0ae'], '.......|.#####.|#ddddd#|#cbdbc#|#######|#ab#ba#|#aaaaa#|.#####.'],
+  /* a black coach on two wheels, a cross on its roof */ hearse: [['#2e3047', '#6d6b88', '#eabd4f', '#ef6a4c'], '....c....|.#######.|#bbbbbbb#|#b#d#d#b#|#aaaaaaa#|###aaa###|#c#c#c#c#|.#c#.#c#.|..#...#..'],
   /* a skull, tinted by the kind of elite */ elite: [['#6f6a60', '#a8a294', '#d6d0c0', '#ffffff'], '.#####.|#ddddd#|#d#d#c#|#d#c#c#|.#ccc#.|.#b#b#.|..###..'],
   /* the four large places: worn into the slate, not lit */ nave: [['#343a48', '#4a5160', '#4a5160', '#5f6675'], '...d...|..dbd..|.db.bd.|.d...d.|.d...d.|.d...d.'], crypt: [['#343a48', '#4a5160', '#4a5160', '#5f6675'], 'ddddddd|d.....d|dbbbb.d|d.....d|d.bbbbd|ddddddd'],
   saint: [['#343a48', '#4a5160', '#4a5160', '#5f6675'], '..dd...|.dbbd..|.dbbd..|..dd...|.dbbbd.|dbbbbbd'], oak: [['#343a48', '#4a5160', '#4a5160', '#5f6675'], '..ddd..|.dbbbd.|dbbbbbd|.dbbbd.|...d...|..ddd..'],

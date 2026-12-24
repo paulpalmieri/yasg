@@ -18,7 +18,7 @@ export const KINDS: Record<string, Kind> = { burn: 'fire', field: 'fire', coals:
 export const NOTE = { stay: .75, great: 1.1, rise: 9, still: .5, most: 2.6, leave: .45, least: 10, crowd: 3, reach: 95 };
 const MARK = 9, MERGE = .22, /* the height of a blow in the name face */ BLOW = 10;
 /** Where a number starts above each foe's foot. The Abbot's counts stand `SIDE` beside him, away from the hero, so they never hide his face. */
-const TALL: Record<string, number> = { boss: 98, brute: 72, pall: 56, thur: 58 }, SIDE = 46;
+const TALL: Record<string, number> = { boss: 98, brute: 72, pall: 56, thur: 58, hearse: 64 }, SIDE = 46;
 
 export class Notes {
   list: Note[] = []; runs: Run[] = [];

@@ -32,6 +32,8 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 26. **The lid is wood, the censer is air.** A blow the lid stops is a hollow knock (`knock`) and nothing else, no flesh and no weight, so you hear that it did no good. When it falls it slaps flat on the stone (`flat`). The burning ring is one long rush that comes round four times (`whirl`, 2.3 s, as long as he whirls: change one with the other). From recordings we had.
 27. **The vault is iron and stone, the font is wet.** A blow on the seal is a weight with chains jumping over it (`chains`), the second one lower. The lid grinds, tips and lands (`tomb`), and that is the reward: no chime. The dead climb out to the sound every foe climbs out with. The font has one low wet beat for each quarter, each lower than the last, so you hear how full it is without looking.
 
+28. **The Hearse is hooves, iron and glass.** Its horses are heard wherever it is, one stride of the drawing to one sound. Before a charge they blow twice and scrape the stone (`t_hearse`), and the whip cracks at the moment the lane stops following you (`whip`): that is your cue, so it sits with the warnings. The gallop is iron tyres (`tyres`). Going over is wood, then all its glass, then one wheel running out (`wreck`). The gold is a lid and a breath. From recordings we had.
+
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.
 - `tools/audio/raw.ts` fetches raw material, `tools/audio/foley.ts` cuts it into takes and layers it with modelled weight and air, `tools/audio/score.ts` composes the music.

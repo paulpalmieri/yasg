@@ -4,7 +4,7 @@ import { ALONE, Sim, STRIDE, type Input } from '../../src/sim/sim.ts'; import { 
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 30) bad.push(s); }, TAU = Math.PI * 2, none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false };
 /** An empty field with one foe `r` away in direction `a`, who looks at you. */
 const field = (id: string, r = 40, a = Math.PI / 2, own: Record<string, number> = {}) => {
-  const S = new Sim(31) as any; S.quiet = true; S.pc.clear(); S.propAt = () => null; S.t = 230; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; S.rnd = () => .5; for (const [k, lv] of Object.entries(own)) S.build.set(k, { r: 1, lv });
+  const S = new Sim(31) as any; S.quiet = true; S.hearse.came = true; S.pc.clear(); S.propAt = () => null; S.t = 230; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; S.rnd = () => .5; for (const [k, lv] of Object.entries(own)) S.build.set(k, { r: 1, lv });
   const got: any[] = [], emit = S.emit.bind(S); S.emit = (k: string, x: number, z: number, o: any = {}) => { got.push({ ...o, k, x, z, t: S.t }); emit(k, x, z, o); }; const e = S.spawn(id, '', true); e.x = S.p.x + Math.sin(a) * r; e.z = S.p.z + Math.cos(a) * r; e.a = a + Math.PI; e.st = 'chase'; e.t = 0; e.cd = 9; e.hp = e.max = 1e6;
   const step = (dt = 1 / 60, I: Partial<Input> = {}) => { S.spawnT = S.throngT = S.waveN = S.shrineN = S.eliteN = 99; S.step(dt, { ...none, ...I }); }; const run = (t: number, each: () => void = () => {}, I: Partial<Input> = {}) => { for (let k = 0; k < t * 60; k++) { step(1 / 60, I); each(); } }; return { S, e, got, step, run };
 };
@@ -32,13 +32,13 @@ const field = (id: string, r = 40, a = Math.PI / 2, own: Record<string, number> 
   { const { S, e, run } = field('thur', 50); e.cd = 0; S.p.inv = 1e9; run(1.4); S.kill(e, 'strike'); run(.05); ok(!S.zones.some((q: any) => q.k === 'band' && !q.done), 'he burns on when he is dead'); }
 }
 { // the great ones: what fights by itself wears them down but never stops them, your own blows do, and they come to you
-  ok(GREAT.size === 3 && ['brute', 'pall', 'thur'].every(id => GREAT.has(id)), 'who is great has changed: look at the balance again');
-  for (const id of GREAT) { const behind = (e: any) => ({ fx: e.x - Math.sin(e.a) * 30, fz: e.z - Math.cos(e.a) * 30, stag: 99, crit: false });
+  ok(GREAT.size === 4 && ['brute', 'pall', 'thur', 'hearse'].every(id => GREAT.has(id)), 'who is great has changed: look at the balance again'); /* the Hearse has rules of its own, and its own checks */ const walkers = [...GREAT].filter(id => id !== 'hearse');
+  for (const id of walkers) { const behind = (e: any) => ({ fx: e.x - Math.sin(e.a) * 30, fz: e.z - Math.cos(e.a) * 30, stag: 99, crit: false });
     for (const src of ALONE) { const { S, e } = field(id), h = e.hp, b = e.poise; S.hurtFoe(e, 100, src, behind(e)); ok(e.st !== 'stag' && e.poise === b, `${src} breaks the balance of ${id}`); ok(e.hp < h, `${src} does nothing to ${id}`); }
     for (const src of ['strike', 'cast', 'wrath', 'dash']) { const { S, e } = field(id); S.hurtFoe(e, 100, src, behind(e)); ok(e.st === 'stag', `${src} never breaks the balance of ${id}`); }
     const pace = (r: number) => { const { S, e, step } = field(id, r); S.p.inv = 1e9; for (let i = 0; i < 20; i++) step(); const x = e.x, z = e.z; for (let i = 0; i < 20; i++) step(); return Math.hypot(e.x - x, e.z - z) * 3; }; const far = pace(300), near = pace(STRIDE.near - 5); ok(far > near * 2, `${id} walks ${far.toFixed(0)} from afar and ${near.toFixed(0)} close by`); }
   { const { S, e } = field('skel'); S.hurtFoe(e, 1, 'axe', { fx: S.p.x, fz: S.p.z, stag: 99, crit: false }); ok(e.st === 'stag', 'axes no longer stagger small foes'); }
-  for (const id of GREAT) { const { S, e } = field(id), b = e.poise; S.build.set('em_kindle', { r: 1, lv: 1 }); e.burn = 4; S.onStrike(e, false, 4); ok(e.poise < b, `a flare does not shake ${id}`); }
+  for (const id of walkers) { const { S, e } = field(id), b = e.poise; S.build.set('em_kindle', { r: 1, lv: 1 }); e.burn = 4; S.onStrike(e, false, 4); ok(e.poise < b, `a flare does not shake ${id}`); }
 }
 { // your own fire never hides what is about to hurt you, and many pools burn low so the fight stays in sight
   const pool = (x: number, z: number): any => ({ x, z, r: 40, t: 1, dur: 4, foe: false, dps: 0, burn: 0, tick: 0, k: 'fire' }), sx = (x: number) => x, sy = (z: number) => z * .6, none2: Body[] = [], f = pool(0, 0), high = (L: { to: number }[]) => L.reduce((a, o) => a + o.to, 0);

@@ -55,7 +55,7 @@ export class Haunts {
   private blows: [number, number, number][] = [];
   /** The first blow cracks it, so a swing meant for somebody else decides nothing. */
   private land([x, z, r]: [number, number, number]) {
-    const S = this.S; for (const h of this.list) { if (h.st !== 'up' || h.t < HAUNT.rise || S.t - h.hit < .25 || Math.hypot(h.x - x, h.z - z) > r + solid(h) * .7) continue; h.hit = S.t; h.dents++; S.emit('dent', h.x, h.z, { of: h.k, n: h.dents, fx: S.p.x, fz: S.p.z }); if (h.dents >= HAUNT.blows) if (h.k === 'vault') this.wake(h); else this.spill(h); }
+    const S = this.S; for (const h of this.list) { if (h.st !== 'up' || h.t < HAUNT.rise || /* one great fight at a time */ h.k === 'vault' && S.hearse.e || S.t - h.hit < .25 || Math.hypot(h.x - x, h.z - z) > r + solid(h) * .7) continue; h.hit = S.t; h.dents++; S.emit('dent', h.x, h.z, { of: h.k, n: h.dents, fx: S.p.x, fz: S.p.z }); if (h.dents >= HAUNT.blows) if (h.k === 'vault') this.wake(h); else this.spill(h); }
   }
   private end(h: Haunt, st: Haunt['st']) { h.st = st; h.out = 0; h.on = false; this.S.emit('haunted', h.x, h.z, { of: h.k, st }); }
   /** The seal is off: what was bound to it climbs out all round. */
