@@ -40,7 +40,12 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
    if(on){ w2=1.; col=lat<0.?mix(C.rgb,vec3(1),.6):C.rgb*.72; } else if(ring) w2=1.; else w2=.1*(1.-B.w); }
   else if(k==8){ // Breath of Winter: a line of frost with crystals growing inward from it, and a thin wave that runs out with every breath (B.w)
    float n=floor(B.x*.46), u=(atan(q.x,q.y)+A.z)/6.28319*n, h=fract(sin(mod(floor(u),n)*12.9898)*43758.5453), lat=abs(fract(u)-.5)/n*6.28319*l, deep=(3.5+8.*h*h)*(1.-lat/(2.2+1.6*h))+1.5; bool tooth=-s<deep, run=B.w<1.&&abs(l-B.x*(.2+.8*B.w))<1.;
-   w2=edge?1.:tooth?.8:run?.5*(1.-B.w):.06; if(edge) col=mix(C.rgb,vec3(1),.35); else if(tooth) col=-s<deep-1.5?C.rgb*.62:C.rgb*.9; }
+   w2=edge?1.:tooth?.8:run?.5*(1.-B.w):.06; if(edge) col=mix(C.rgb,vec3(1),.35); else if(tooth) col=-s<deep-1.5?C.rgb*.62:C.rgb*.9;
+   if(B.z>0.&&!edge&&!tooth){ // The Long Dark: the floor inside is a night sky that turns slowly, darker further in, with a few stars
+    bool in2=l<B.x*.8; if(!run){ col=in2?vec3(.028,.04,.1):vec3(.045,.075,.15); w2=(in2?.8:.62)*B.z; }
+    vec2 cs=vec2(cos(A.z*.35),sin(A.z*.35)), t=vec2(q.x*cs.x-q.y*cs.y,q.x*cs.y+q.y*cs.x)/19., c0=floor(t); float h1=fract(sin(dot(c0,vec2(41.3,289.1)))*43758.5453), h2=fract(h1*91.7); vec2 e=(t-c0-vec2(.3+.4*h1,.3+.4*h2))*19.; e.y*=uSp; e=abs(vec2(e.x*cs.x+e.y*cs.y,-e.x*cs.y+e.y*cs.x)); float tw=.5+.5*sin(A.z*9.+h2*40.), arm=h2>.6?1.+2.*tw:.6;
+    vec2 m=vec2(sin(A.z*.6),cos(A.z*.6))*B.x*.56, mq=vec2(q.x-m.x,(q.y-m.y)); float R0=max(9.,B.x*.17), moon=max(length(mq)-R0,R0*.86-length(mq-vec2(R0*.42,-R0*.3))); // and a thin moon goes round with them
+    if(moon<0.){ col=moon<-1.3?vec3(.93,1.,.98):C.rgb; w2=B.z; } else if(moon<2.2){ col=vec3(.07,.13,.24); w2=.8*B.z; } else if(h1>.62&&l<B.x*.9&&(e.x<.55&&e.y<arm||e.y<.55&&e.x<arm)){ col=max(e.x,e.y)<.6?vec3(.92,1.,1.):C.rgb; w2=B.z*(h2>.6?1.:.55+.45*tw); } } }
   else w2=edge?.8:.2;
   w2*=C.w; a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1);
 #endif

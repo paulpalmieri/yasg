@@ -22,6 +22,8 @@
 - **Rest your blade and the dead stand guard** (`WATCH`, `postAt`, `watch`, `stand` and `spend` in `sim.ts`, `guardian` and `shielded` in `view.ts`, `shade.ts` and `rib` in the baker). With Barrow Guard, .1 s after your last swing the three nearest spirits fly to their places, one behind you and two in front at your sides, and stand up as hooded diggers. Your edge is pale green when all three are there. The next blow is theirs: they cross spades on the side it came from, are carried off, and ribs burst out of the ground all round for the damage on the card. Then the next three step in. Swing, and they are flames again and fight. With fewer than three they never guard. A dodged blow costs none of them, and ground fire and the closing wall go through. Their time does not run while they stand.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
+- **A miracle at its last rank ascends beside its partner** (`rise` in `src/sim/data.ts`, `ascend` and the five forms in `src/sim/miracles.ts`, their art in `tools/bake/slice/miracles.ts`). Cinder Moths + Wildfire: Phoenix, a bird of fire that hunts through the crowd, sooner for every Burning death. Halo + Precision: Trinity, three halos with cutting beams between them. Breath of Winter + Stillness: The Long Dark, night inside the ring, arrows drop out of the air, nothing Frozen thaws. Whirling Axes + Open Wounds: Headsman's Round, a second ring that turns against the first and beheads the weak. Grave Hounds + Restless Dead: The Wild Hunt, a pack of nine runs through the crowd. The card names the partner from the start, and the choice that completes a pair shows the final form in ember metal. An expert ends a night with one or two.
+- **Multitude** is the ninth virtue: one more axe, moth, halo, hound, bird or gust, three more in the pack.
 - **The throng** (`THRONG` and `clutch` in `sim.ts`): from 1:00, clutches of 3 to 8 weak skeletons climb out of the ground together. `want(t)` says how many foes should be near you, so the faster you kill, the sooner the next clutch rises. They have .45 of a skeleton's health and .75 of its blow, give .15 of its experience and wrath, a fifth of its ash and hardly any flasks. From 4:54 everything still in the ground comes up, until the silence. A death always has its pieces: when more than 170 bones lie about, the oldest sink (`tidy` in `gibs.ts`).
 - **You can see who stands in the hero's fire** (`blaze.ts` lays the flames, `blazes` in `view.ts` draws them, `bed` in the baker). The ground is black with glowing cracks, darkest in the middle. Flames stand along the edge, tall behind and low in front, pools that touch are one pool, and a flame burns low while it would cover somebody. A burning foe has its flames behind it and only wicks in front. Fire does not make a foe flash white: that is for blows. Bones stop burning within .7 s of landing.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
@@ -54,7 +56,25 @@
 
 ## What the user wants next (their notes, in order)
 
-**Newest notes, 24 December. These come before everything below.** In their words:
+**Newest of all, 24 December, later the same day: items.** Comes right after the pass that was under way (group B of the powers). In their words:
+> "I also want to explore something, an item system. Ideally, we have randomized items dropping like armor and weapons changing the gameplay. We can start with a simple set of armor and 2 different weapons to try."
+> "I want the character look and gameplay to change based on equiped item pieces, while preserving a good art coherence. I also want gameplay to change. We could even have items like a Libram that changes judgment behavior. I want a chest system, and an inventory system. Items must bring meaningful stats and have cool additionnal effects sometimes, like unique affixes. Before you do this, research what makes itemization great."
+
+Then, an hour later, narrower. **This is what holds:**
+> "Actually, for items, let's for now concentrate on invenotry system (can only change / equip while not in game), forget about showing the actual items on the character. I feel like this would be too hard. We want players to come back from a game with 1-3 items, last boss would give very powerful items). If you're not sure you can ask me questions."
+
+- I1. **The plan** (`ITEMS.md`): what makes itemization great, slots, stats, affixes, uniques, what a run brings home, how relics and the Reliquary fit in, the order of work.
+- I2. **The inventory**: opened from the title and after a run, never during one. Nothing is drawn on the hero.
+- I3. **What a run brings home**: 1 to 3 items, and a very powerful one from the Abbot.
+- I4. **The first items**: a simple set of armor, two weapons that play differently, a Libram that changes Judgement.
+
+**And specializations**, the same day:
+> "Also, I want character specialization. I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
+
+- S1. **Research, then the plan** (`SPECS.md`): what makes World of Warcraft's specializations and talents great, which paths our one hero can take, what each changes in the hands, how it sits beside the Ash Tree (which stays, for passive boosts), the order of work.
+- S2. **Build them**, a finished path at a time.
+
+**Notes of 24 December. These come before everything below them.** In their words:
 > "I want the next iterations to be about adding powers. In these kind of games, the fun things come from combos. Right now we have like basic abilities, but we want like protectiles, auto shoot stuff, summons, axe whirling, auras, etc. Find a way to incorporate this as part of the game. We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills. Before you actually implement these, research what makes them fun. And make the best possible version of them."
 > "I also don't like the UI/HUD at the moment. The icons, art, and placement feel kind of off. I want something a little simpler maybe. Maybe health could be a globe in the bottom left, it's outline would be the xp, a simple digiti to show xp. Icons should either be better, or maybe shaded ?"
 > "all the environement is greatly designed and shaded, maybe we want to apply the same principles for our UI and icons ? (standard spells, power choices, talent tree, etc.). I want everything to be perfectly crafted."
@@ -63,7 +83,7 @@
 > "when I speak about power (auto firing, axes, auras, etc.) it's a non-exhaustive list, we want a lot of power." "so you invent them yourself."
 
 - P1. ~~**Research and design the powers.**~~ Done after pass 55: [POWERS.md](POWERS.md) says what makes them fun, the rules, 25 miracles with their ascended forms, the combos, and the order of work. Read it before touching powers.
-- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56. **Now group B**, then the others.
+- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56, ~~group B~~ in pass 60. **Next: group C**, after items and specializations have a plan.
 - ~~P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.~~ Done in pass 57. Waiting on how it feels to the user.
 - ~~P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.~~ Done in pass 58. Waiting on how it looks to the user.
 - ~~P5. **A better main font**~~ Done in pass 59: two faces of our own. Waiting on how they look to the user.
@@ -194,6 +214,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 60: The five final forms**
+- Phoenix, Trinity, The Long Dark, Headsman's Round and The Wild Hunt are in, and Multitude with them. An ascension is announced under the clock, with wings and a seal of light in the god's colour, and the new form shows itself at once.
+- Rounds of art: the first phoenix was a white blob and the second got lost over its own fires, so it became gold with a white edge, a dark outline and dark red feathers behind it. The first pack was a heap of white teeth: now it is bone and grave green, only its antlered leader shows teeth, and the hounds run further apart. Frozen arrows kept their danger lines: gone.
+- Cards: long foot lines ran over the frame, so they were cut to "Ascends with Open Wounds", "Ascends Grave Hounds" and "Whirling Axes ascend".
+- First numbers were too strong (average 45%, expert 84%). Trinity did half again as much as any other form and was brought down, The Long Dark did less than before it ascended and now bites the Frozen harder. Foes gain health and strength faster (`swell`, `KEEN`), the Abbot has 142,000 health. Average 25% of 150, expert 78% of 110, random picks 50% of 100, fight 56 s. By god 77 to 92% for an expert who follows one.
+- Once three miracles are held, a rank for one of them is offered less often, so a night brings about seven ranks.
+- New checks for each form, each broken on purpose once. Multitude's extra hounds in the pack slipped through the first time and have their own check now.
 
 **Pass 59: Our own lettering**
 - Every word in the game is redrawn. Names, buttons, headings and the clock are written with a broad nib, thick down and thin up, and lit like cut metal. Sentences have a thin, open face of their own, with real commas, points and percent signs.

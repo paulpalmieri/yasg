@@ -1,5 +1,5 @@
 // What the miracles look like: solid things are modelled and take the light of the world, things made of light or fire are painted.
-import { type V3, add, lerp, clamp, frame, rot, at, moved, TAU, noise } from '../math.ts';
+import { type V3, add, lerp, clamp, frame, rot, at, aim, dirOf, moved, TAU, noise } from '../math.ts';
 import { Model } from '../mesh.ts'; import type { Style } from '../raster.ts'; import type { Char } from '../registry.ts'; import { Img } from '../png.ts'; import { Cel, type P } from '../cel.ts'; import type { Fx } from '../fx.ts';
 import { keys } from '../rig.ts'; import { S } from './foes.ts'; import { hound, type HP } from './drafts.ts'; import { HALOS } from '../../../src/slice/sizes.ts';
 const O = frame([0, 0, 0]), SP = .616, src = ['tools/bake/slice/miracles.ts', 'tools/bake/slice/foes.ts', 'tools/bake/styleA.ts'];
@@ -7,14 +7,18 @@ export const miracles: Record<string, Char & { src: string[] }> = {};
 
 // ---------------------------------------------------------------- Whirling Axes: a headsman's axe, thrown flat. It spins about its own middle
 const AIR: Style = { ...S, floor: false, shadow: .16, ao: .25, base: .3, contrast: 1.08 };
-const axe = (t: number) => {
-  const m = new Model(), A = moved(rot(rot(O, -1.24, 0, 0), 0, 0, -t * TAU), [0, -3, 0]); // it lies nearly flat, its face turned a little to you, and turns in its own plane
+const axe = (t: number, other = false) => {
+  const m = new Model(), A = moved(rot(rot(O, -1.24, 0, 0), 0, 0, (other ? 1 : -1) * t * TAU), [0, -3, 0]); // it lies nearly flat, its face turned a little to you, and turns in its own plane
+  if (other) A.x = [-A.x[0], -A.x[1], -A.x[2]]; // the one that turns the other way is its mirror, or its back would lead
   m.limb('leather', at(A, [0, -15, 0]), at(A, [0, 13, 0]), 1.25, 1.1, { group: 1, frag: (_, w) => (w < .34 && Math.floor(w * 26) % 2 ? { tone: -.35 } : undefined) }); m.ball('bronze', moved(A, [0, -15.6, 0]), 1.9, { group: 2 }); m.limb('iron', at(A, [0, 13, 0]), at(A, [0, 17.4, 0]), 1.3, .25, { group: 3 }); m.box('iron', moved(A, [.2, 8.6, 0]), [2.1, 4.2, 1.9], { group: 3 });
   /* the blade: a deep beard below, a horn above, and an edge as long as a forearm */ const edge: [number, number][] = []; for (let i = 0; i <= 10; i++) { const a = lerp(-1.18, 1.02, i / 10); edge.push([3.4 + Math.cos(a) * 10.4, 7.6 + Math.sin(a) * 13.4]); }
-  /* dark steel to where the smith stopped polishing, then a bright edge as wide as two fingers */ m.plate('steel', A, [[1.6, 5.2], [4.6, 1.2], ...edge.map(([x, y]): [number, number] => [x - 2.1, y]), [5, 14.6], [1.6, 12.2]], 1.7, { group: 4, frag: (u, w) => ({ tone: -.2 + (noise(u * 9, w * 9, 3) - .5) * .5 }) }); m.plate('blade', A, [...edge, ...edge.map(([x, y]): [number, number] => [x - 2.6, y]).reverse()], 1.1, { group: 6, frag: () => ({ tone: -.12 }) });
+  /* dark steel to where the smith stopped polishing, then a bright edge as wide as two fingers */ m.plate('steel', A, [[1.6, 5.2], [4.6, 1.2], ...edge.map(([x, y]): [number, number] => [x - 2.1, y]), [5, 14.6], [1.6, 12.2]], 1.7, { group: 4, frag: (u, w) => ({ tone: -.2 + (noise(u * 9, w * 9, 3) - .5) * .5, mat: other ? 'black' : undefined }) }); m.plate(other ? 'gore' : 'blade', A, [...edge, ...edge.map(([x, y]): [number, number] => [x - 2.6, y]).reverse()], 1.1, { group: 6, frag: () => ({ tone: -.12 }) });
   /* and a short spike behind, or it would not be balanced */ m.plate('steel', A, [[-1.6, 11], [-1.6, 6.6], [-7.4, 9.4]], 1.4, { group: 5 }); return m;
 };
+const TWO: Style = { ...AIR, mats: { ...AIR.mats, gore: { ramp: ['#4a0f18', '#7c1424', '#c0283a', '#ef6a62', '#ffd0c0'], gain: 1.2, glow: .35, weight: 1.4 } } };
 miracles.S_axe = { style: AIR, size: 72, dirs: 1, src, build: (p: { t: number }) => axe(p.t), anims: { spin: { n: 12, fps: 24, pose: t => ({ t }) } } };
+/** The ring that turns against the first: black iron, and an edge that is never dry. */
+miracles.S_axe2 = { style: TWO, size: 72, dirs: 1, src, build: (p: { t: number }) => axe(p.t, true), anims: { spin: { n: 12, fps: 24, pose: t => ({ t }) } } };
 
 // ---------------------------------------------------------------- Grave Hounds: bones around a green fire
 const G: Style = { ...S, mats: { ...S.mats, wake: { ramp: ['#2c4a2c', '#5f8f45', '#a9cb6a', '#f0f7c0'], gain: 1.2, glow: 1, edge: 0 } } };
@@ -28,6 +32,27 @@ miracles.S_ghound = { style: G, size: 128, src: [...src, 'tools/bake/slice/draft
   /** At your heel: it breathes, looks about, and its tail never rests. */
   heel: { n: 8, fps: 7, pose: t => { const p = at0(); p.y = 15.3 + Math.sin(TAU * t) * .45; p.hy = Math.sin(TAU * t) * .32; p.hp = .02 + Math.cos(TAU * t) * .05; p.jaw = .2 + .12 * Math.sin(TAU * 2 * t); p.tail = .55; p.ph = t; return p; } },
 } };
+
+/** The first of the Wild Hunt: half as large again, and it wears the antlers of what it brought down. */
+const stag = (p: HP): Model => { const m = hound(p), B = rot(frame([0, p.y, p.z ?? 0]), p.pitch), H = rot(frame(at(B, [0, 8.4, 18.4])), p.pitch + p.hp, p.hy); for (const s of [-1, 1]) { const q = (x: number, y: number, z: number) => at(H, [s * x * 1.12, y * 1.12, z * 1.12]); const beam = [q(1.8, 2.4, -1.4), q(5, 6.2, -3.6), q(8.2, 11.4, -4.6), q(8.6, 17.4, -2.2)]; m.tube('bone', beam, w => lerp(1.35, .5, w), { group: 40 }); for (const [a, b] of [[[4.4, 5.6, -3.4], [5.4, 9.6, 1.6]], [[7.2, 9.6, -4.4], [12.2, 13, -2.8]], [[8.3, 13, -4], [5.2, 18, -4.6]]] as [V3, V3][]) m.limb('bone', q(...a), q(...b), .85, .35, { group: 40 }); } return m.transform({ o: [0, 0, 0], x: [1.3, 0, 0], y: [0, 1.3, 0], z: [0, 0, 1.3] }) ?? m; };
+miracles.S_gstag = { style: G, size: 168, src: [...src, 'tools/bake/slice/drafts.ts'], build: (p: HP) => stag(p), anims: { run: miracles.S_ghound.anims.run } };
+
+// ---------------------------------------------------------------- Phoenix: every feather is a flame, white at the root and dark where it goes out
+const F: Style = { ...AIR, shadow: 0, ao: .12, base: .5, contrast: 1, mats: { ...S.mats, f0: { ramp: ['#ff9f3c', '#ffc35c', '#ffe08a', '#fff6d8'], gain: 1.5, glow: 1, weight: 1.2 }, f1: { ramp: ['#d2512a', '#f0762a', '#ff9f3c', '#ffc35c'], gain: 1.5, glow: 1 }, f2: { ramp: ['#7c2420', '#a83427', '#d2512a', '#f0762a'], gain: 1.5, glow: 1 }, f3: { ramp: ['#4a1420', '#6e1f1c', '#a83427', '#d2512a'], gain: 1.4, glow: 1 } } };
+const HOT = ['f0', 'f1', 'f2', 'f3'];
+const bird = (t: number): Model => {
+  const m = new Model(), beat = Math.sin(TAU * t), lag = Math.sin(TAU * t - .95), B = rot(frame([0, -beat * 2.2, 0]), .06 * Math.cos(TAU * t));
+  /** One flame of a feather, `l` long and `w` wide, from `o` along `d`. `h` is how hot it is at the root. */ const plume = (o: V3, d: V3, l: number, w: number, h: number, g: number, tone = 0, up: V3 = [0, 1, 0]) => m.plate('f1', aim(o, d, up), [[-w * .42, 0], [w * .42, 0], [w * .62, l * .55], [w * .1, l], [-w * .5, l * .72]], .35, { group: g, frag: (u, v) => ({ mat: HOT[Math.min(3, Math.floor(h + Math.pow(v, 1.5) * 3 + Math.abs(u - .5) * .4))], tone: tone + (u > .5 ? .1 : -.1) }) });
+  for (const s of [-1, 1]) {
+    /* the arm: up at the shoulder, and the hand follows late */ const a1 = .62 * beat + .16, a2 = .85 * lag + .1, sh = at(B, [s * 2.6, 1.4, 4]), el = add(sh, [s * Math.cos(a1) * 13, Math.sin(a1) * 13, 3.4]), ha = add(el, [s * Math.cos(a2) * 15.5, Math.sin(a2) * 15.5, -3.6 - 2 * Math.max(0, -Math.cos(TAU * t))]), arm = (u: number): V3 => (u < .46 ? [0, 1, 2].map(k => lerp(sh[k], el[k], u / .46)) : [0, 1, 2].map(k => lerp(el[k], ha[k], (u - .46) / .54))) as V3;
+    const row = (n: number, k: number, h: number, lift: number, g: number) => { for (let i = 0; i < n; i++) { const u = lerp(.04, 1, i / (n - 1)), o = add(arm(u), [0, lift, 0]), out = lerp(.06, 1.34, Math.pow(u, 1.5)), l = (u < .5 ? lerp(16, 16, u * 2) : lerp(16, 24, (u - .5) * 2) - (u > .96 ? 4 : 0)) * k, sag = -.22 * Math.cos(TAU * t) * u, dy = (u < .46 ? Math.sin(a1) : Math.sin(a2)) * Math.sin(out) + sag; plume(o, [s * Math.sin(out), dy, -Math.cos(out)], l, u > .5 ? 3.5 : 4.3, h, g + i, i % 2 ? .12 : -.2); } };
+    row(11, 1, .6, 0, 10); row(9, .52, .1, .8, 30); m.tube('f0', [0, .24, .46, .74, 1].map(u => add(arm(u), [0, .9, .5])), w => lerp(1.5, .6, w), { group: 50 });
+  }
+  /* the tail: five ribbons that run out in the wind, the middle ones longest, each with a last flame at its end */ for (let i = -2; i <= 2; i++) { const L = 34 - Math.abs(i) * 7, q = [0, 1, 2, 3, 4, 5].map((k): V3 => at(B, [i * (1 + k * 1.15) + Math.sin(TAU * (t - k * .15) + i) * k * .55, .6 + Math.sin(TAU * (t - k * .17)) * k * .5, -7 - L * k / 5])); m.tube('f1', q, w => lerp(1.9, .8, w), { group: 60 + i, seg: 6, frag: (_, w) => ({ mat: HOT[Math.min(2, 1 + Math.floor(w * 1.9))] }) }); const e = q[5], d: V3 = [e[0] - q[4][0], e[1] - q[4][1], e[2] - q[4][2]]; plume(e, d, 9 - Math.abs(i), 5.2, 1.1, 66 + i); }
+  const R = aim(at(B, [0, 0, -9]), dirOf(B, [0, .02, 1]), dirOf(B, [0, 1, 0])); m.loft('f1', R, [{ y: 0, rx: .8, rz: .8 }, { y: 5, rx: 3, rz: 2.5 }, { y: 12, rx: 4.2, rz: 3.6 }, { y: 17, rx: 3, rz: 2.9 }, { y: 21, rx: 1.9, rz: 1.9 }], { group: 70, frag: (_, w) => ({ mat: w > .7 ? 'f0' : w > .3 ? 'f1' : 'f2' }) });
+  /* the neck reaches, the head is small, and the crest streams back over it */ const n0 = at(B, [0, .8, 11]), n1 = at(B, [0, 2.6, 18.5]); m.limb('f0', n0, n1, 2, 1.5, { group: 71 }); const H = frame(at(B, [0, 3, 20])); m.ball('f0', H, [2.1, 1.9, 2.7], { group: 72 }); m.limb('f2', at(H, [0, -.1, 2]), at(H, [0, -1.3, 6.2]), 1.1, .3, { group: 73 }); for (const i of [-1, 0, 1]) plume(at(H, [i * .7, 1.3, -.6]), [i * .34, .42, -1], i ? 6.6 : 9, 2.4, .9, 74 + i); for (const s of [-1, 1]) m.mark(at(H, [s * 1.8, .7, 1]), '#4a1420', 1, [[0, 0]], 3); return m;
+};
+miracles.S_phoenix = { style: F, size: 144, dirs: 16, src, build: (p: { t: number }) => bird(p.t), anims: { fly: { n: 8, fps: 15, pose: t => ({ t }) } } };
 
 // ---------------------------------------------------------------- things of light and fire
 const done = (col: Img, ox: number, oy: number): Fx => ({ col, ox, oy }), EMB = ['#4a1420', '#a83427', '#f0762a', '#ffc35c', '#fff6d8'], JUD = ['#3a2a6e', '#5b6fd0', '#a9c8ff', '#eaf3ff', '#ffffff'], GILT = ['#80501b', '#eabd4f', '#fff0ae'];

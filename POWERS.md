@@ -36,7 +36,7 @@ Five for each god. "Hands" is what you do to make it better.
 ### Saint Cinder
 | Miracle | What it does | Hands | Ascends with |
 |---|---|---|---|
-| **Cinder Moths** | Moths of fire flutter out and each looks for a foe that is not burning yet | A foe that dies Burning hatches another | Wildfire → **Phoenix**: a bird of fire crosses the crowd and leaves it burning |
+| **Cinder Moths** | Moths of fire flutter out and each looks for a foe that is not burning yet | A foe that dies Burning hatches another | Wildfire → **Phoenix**: a bird of fire hunts through the crowd, sooner for each foe that dies Burning |
 | **Burning Wheel** | A spiked wheel rolls through everyone and turns back at the edge of the screen | Strike it and it flies where you aim, faster each time | Kindling → **Catherine Wheel**: throws sparks to all sides as it rolls |
 | **Swinging Censer** | A heavy censer on a chain, back and forth in front of you, trailing hot smoke | A third strike lets the chain out to its full length | Fever → **High Mass**: two censers, and the smoke itself catches fire |
 | **Votive Candles** | You leave candles where you walk. A foe that comes close sets one off, and it lights the next | Judgement lights them all at once | Trail of Coals → **Procession**: they walk after you |
@@ -45,7 +45,7 @@ Five for each god. "Hands" is what you do to make it better.
 ### The Judge
 | Miracle | What it does | Hands | Ascends with |
 |---|---|---|---|
-| **Halo** | A disc of light cuts through to the farthest foe and comes back | Strike as it returns and it leaves again at once, harder | Precision → **Trinity**: three that cross in front of you |
+| **Halo** | A disc of light cuts through to the farthest foe and comes back | Strike as it returns and it leaves again at once, harder | Precision → **Trinity**: three at once, and the beams between them cut |
 | **The Gavel** | A hammer of light falls where the crowd is thickest | A perfect dash brings it down now | Rolling Thunder → **Court in Session**: three falls, each wider |
 | **Chains of Law** | Chains tie three foes together. What one suffers, all suffer | A third strike pulls them into one heap | Execution → **Shared Sentence**: when one dies, the others are struck for it |
 | **The Watching Eye** | An eye over your shoulder sweeps a beam slowly after your aim | Hold your aim still and the beam widens | Conductor → **Nothing Hidden**: the beam goes through to the edge and splits |
@@ -54,7 +54,7 @@ Five for each god. "Hands" is what you do to make it better.
 ### Sister Rime
 | Miracle | What it does | Hands | Ascends with |
 |---|---|---|---|
-| **Breath of Winter** | A ring of cold round you that chills whoever is in it | Rest your blade and it widens, dash and it bursts outward | Stillness → **The Long Dark**: arrows fall out of the air inside it |
+| **Breath of Winter** | A ring of cold round you that chills whoever is in it | Rest your blade and it widens, dash and it bursts outward | Stillness → **The Long Dark**: night falls inside it, arrows drop out of the air, and nothing Frozen thaws |
 | **Ice Lances** | Lances form round you like a crown, then fly out to all sides | A perfect dash fires a second crown | Brittle → **Black Frost**: every lance splits where it lands |
 | **Stained Glass** | A shard leaps from foe to foe | Through a Frozen foe it becomes three | Shatter → **Rose Window**: the last leap opens a window of glass that falls on them |
 | **Weeping Statue** | A statue rises and foes turn on it instead of you | Strike it and it bursts into ice | Frozen Sentence → **Garden of Statues**: Frozen foes that die become statues |
@@ -102,8 +102,8 @@ None of these is written on a card. Each should be found by somebody, and each m
 | Group | Miracles | State |
 |---|---|---|
 | A | The system, the second card, and one of each kind: **Whirling Axes, Cinder Moths, Halo, Breath of Winter, Grave Hounds** | done, pass 56 |
-| B | Their five ascended forms, and Multitude | next |
-| C | **Burning Wheel, The Gavel, Stained Glass, Blood Mirror, Hands of the Dead** | |
+| B | Their five ascended forms, and Multitude | done, pass 60 |
+| C | **Burning Wheel, The Gavel, Stained Glass, Blood Mirror, Hands of the Dead** | next of the powers |
 | D | **Swinging Censer, Chains of Law, Ice Lances, Beating Heart, Coffin Nails** | |
 | E | **Votive Candles, Thunderhead, White Stag, Seven Sorrows, The Bone Heap** | |
 | F | **Firebrands, The Watching Eye, Weeping Statue, Crown of Thorns, Murder of Crows** | |

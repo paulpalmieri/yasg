@@ -24,6 +24,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 18. **The great swing is weight and air**: when the bell lands at the wall you hear its weight and not its voice, then a low rush of air from wherever it is, twice a second. It rings only when it strikes the ground: once as it turns back, and once more, lower, when it drags him down. That last one is a key sound, because it is your opening. From recordings we had.
 19. **The guard is earth and bone**: three spades going in is the grave, short, high and barely heard. A blow they take is a key sound like rule 16: the knock of a heavy stagger, bones breaking low, and the grave under it. From recordings we had.
 20. **Miracles sit under your own blows**: what they do alone is quiet and thinned out, what your hands do to them is loud. The axes leave with a heavy swing, a halo struck back rises in pitch each time. The dead hounds bite, they do not bark. From recordings we had.
+21. **An ascension speaks once.** A quake and the voice of its god, then the new form's own sound. No chime. The Phoenix is a rush of fire, the pack is paws and teeth, a beheading is a short heavy cut, and arrows that fall in The Long Dark only tick on the stone. All from recordings we had.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

@@ -30,7 +30,7 @@ export interface Field { x: number; z: number; r: number; dps: number; burn: num
 export interface Blade { e: En; x: number; z: number; t: number; fall: number; lone: number }
 /** Red Communion: blood that a burst wound left, waiting for a dash. `x0, z0` is where it was thrown from. */
 export interface Drop { x: number; z: number; x0: number; z0: number; t: number; dur: number }
-export interface Shot { x: number; z: number; vx: number; vz: number; t: number; dmg: number; near: boolean }
+export interface Shot { x: number; z: number; vx: number; vz: number; t: number; dmg: number; near: boolean; /** Seconds it still hangs in the air of The Long Dark before it falls. */ hang?: number }
 /** The Ferryman's boat on its crossing. `d` is how far it has come, `met` whom it has struck, `on` whom it carries off. */
 export interface Ferry { x: number; z: number; a: number; d: number; t: number; far: number; met: Set<number>; on: En[] }
 /** The Ferryman: spirits that must rise before he comes, how fast and how far he sails, half the width and length of his boat, and how long his lantern lights your spirits. */
@@ -65,8 +65,8 @@ export interface Wave { k: March; t: number; d: number; n: number; left: number;
 export interface Offer { boon?: Boon; relic?: Relic; /** How that relic was rolled. */ item?: Item; r: number; up: boolean; swap?: string; /** Its god asked for your blade. */ call?: boolean }
 export type Ev = { k: string; x: number; z: number; [q: string]: any };
 /** How much more health a foe that rises at second `t` has than one of the first. */
-export const swell = (t: number) => 1 + t / 60 * .48 + (t / 60) ** 2 * .26;
-export const KEEN = .045;
+export const swell = (t: number) => 1 + t / 60 * .48 + (t / 60) ** 2 * .38;
+export const KEEN = .052;
 export const ATK = { atk1: { T: .4, hit: .12, out: .25, dmg: 13, r: 64, half: 1.3, fwd: 0, stag: 1, push: 90, step: 15 }, atk2: { T: .4, hit: .12, out: .25, dmg: 13, r: 64, half: 1.3, fwd: 0, stag: 1, push: 90, step: 15 }, atk3: { T: .62, hit: .25, out: .42, dmg: 42, r: 44, half: 9, fwd: 36, stag: 5, push: 190, step: 24 } } as const;
 const h2 = (x: number, y: number, s: number) => { let h = (x * 374761393 + y * 668265263 + s * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -112,6 +112,8 @@ export class Sim {
   emit(k: string, x: number, z: number, o?: any) { if (!this.quiet) this.ev.push({ k, x, z, ...o }); }
   // ---------------------------------------------------------------- build helpers
   has(id: string) { return this.build.has(id); }
+  /** A miracle that has ascended: rank three, beside its partner. */
+  risen(id: string) { const q = this.build.get(id); return !!q && q.lv >= 3 && !!BOON.get(id)!.rise && this.build.has(BOON.get(id)!.rise!.with); }
   val(id: string, o?: { r: number; lv: number }) { const q = o ?? this.build.get(id); if (!q) return 0; const v = Math.round(BOON.get(id)!.v[q.r] * (1 + .5 * (q.lv - 1)) * 10) / 10; return WHOLE.has(id) ? Math.ceil(v) : v; }
   rel(id: string) { return this.relics.has(id); }
   /** What the marks on your relics add. */
@@ -264,9 +266,10 @@ export class Sim {
     const P = Object.keys(PATRONS) as Patron[], out: Offer[] = []; const lim = this.p.lvl;
     if (first) { const c = [...P]; while (out.length < 3) { const [k] = c.splice(Math.floor(this.rnd() * c.length), 1); out.push(this.offer(BOONS.find(b => b.slot === 'strike' && b.p === k)!)); } this.offers = out.map(o => ({ ...o, r: 0 })); return; }
     /* the second card is always a miracle. Until you hold three, one card in three is a miracle, new or a rank higher */ const all = BOONS.filter(b => b.slot === 'miracle' && !this.barred.has(b.id)), miracles = all.filter(b => this.has(b.id)).length, free = all.filter(b => this.has(b.id) ? this.build.get(b.id)!.lv < 3 : miracles < MOST), any = (L: Boon[]) => { const w = L.map(b => 1 + Math.min(4, this.count(b.p)) * .5); let q = this.rnd() * w.reduce((a, b) => a + b, 0), k = 0; while ((q -= w[k]) > 0 && k < L.length - 1) k++; return L[k]; };
-    if (!miracles && all.length) { const L = [...all]; while (out.length < 3 && L.length) out.push(this.offer(L.splice(L.indexOf(any(L)), 1)[0])); if (out.length === 3) { this.offers = out; return; } } else if (miracles < 3 && free.length) out.push(this.offer(any(free)));
+    if (!miracles && all.length) { const L = [...all]; while (out.length < 3 && L.length) out.push(this.offer(L.splice(L.indexOf(any(L)), 1)[0])); if (out.length === 3) { this.offers = out; return; } } else { /* three held: now and then a card makes one of them stronger */ const L = miracles < 3 ? free : free.filter(b => this.has(b.id)); if (L.length && (miracles < 3 || this.rnd() < .3)) out.push(this.offer(any(L))); }
     const special = BOONS.filter(b => !this.has(b.id) && !this.barred.has(b.id) && (b.slot === 'duo' ? this.count(b.p) >= 2 && this.count(b.p2!) >= 2 : b.slot === 'legend' && b.need!.every(n => this.has(n)) && this.count(b.p) >= 3)); if (special.length && this.rnd() < .55) out.push(this.offer(special[Math.floor(this.rnd() * special.length)]));
     const call = this.calls(); if (call) { this.asked.set(call, lim); out.push({ ...this.offer(BOONS.find(b => b.slot === 'strike' && b.p === call)!), call: true }); }
+    /* a miracle at rank two calls for its partner */ const want = BOONS.filter(b => b.rise && (this.build.get(b.id)?.lv ?? 0) >= 2 && !this.has(b.rise.with) && !this.barred.has(b.rise.with)); if (want.length && out.length < 3 && this.rnd() < .4) out.push(this.offer(BOON.get(want[Math.floor(this.rnd() * want.length)].rise!.with)!));
     for (let tries = 0; out.length < 3 && tries < 60; tries++) { const w = P.map(k => (1 + Math.min(5, this.count(k)) * .9) * (out.some(o => o.boon!.p === k) ? .45 : 1)); let q = this.rnd() * w.reduce((a, b) => a + b), k = 0; while ((q -= w[k]) > 0 && k < 4) k++; const pt = P[k]; const pool = BOONS.filter(b => { if (b.p !== pt || this.barred.has(b.id) || b.slot === 'duo' || b.slot === 'legend' || out.some(o => o.boon === b)) return false; const own = this.build.get(b.id); if (own) return own.lv < 3 && lim > 3; if (b.slot === 'miracle') return miracles < MOST; if (b.slot !== 'passive' && this.slotOf(b.slot)) return this.rnd() < .2; return true; }); if (pool.length) out.push(this.offer(pool[Math.floor(this.rnd() * pool.length)])); }
     this.offers = out;
   }
@@ -348,7 +351,7 @@ export class Sim {
   // ---------------------------------------------------------------- shrines
   /** Two shrines rise on either side of you. You can only light one. */
   private raise() {
-    const p = this.p, pool = VIRTUES.filter(v => (this.virtues.get(v.id) ?? 0) < SHRINE.max), a0 = this.rnd() * TAU; for (const s of this.shrines) if (s.out < 0) this.crumble(s);
+    const p = this.p, pool = VIRTUES.filter(v => (this.virtues.get(v.id) ?? 0) < SHRINE.max && (v.id !== 'v_many' || BOONS.some(b => b.slot === 'miracle' && this.has(b.id)))), a0 = this.rnd() * TAU; for (const s of this.shrines) if (s.out < 0) this.crumble(s);
     for (let k = 0; k < 2; k++) { const [v] = pool.splice(Math.floor(this.rnd() * pool.length), 1); let x = 0, z = 0; for (let i = 0; i < 40; i++) { const a = a0 + k * Math.PI + (this.rnd() - .5) * (.6 + i * .05), d = 130 + this.rnd() * 60; x = p.x + Math.sin(a) * d; z = p.z + Math.cos(a) * d; if (!this.props(x, z, 60).some(o => away(o, x, z) < o.r + 32) && this.shrines.every(s => s.out >= 0 || Math.hypot(s.x - x, s.z - z) > 150)) break; } this.shrines.push({ x, z, v: v.id, t: 0, k: 0, on: false, lit: false, out: -1 }); this.emit('shrine', x, z, { v: v.id, n: k }); }
   }
   private crumble(s: Shrine) { s.out = 0; s.on = false; this.emit('crumble', s.x, s.z); }
