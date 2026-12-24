@@ -62,7 +62,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 24. ~~**Finding yourself in a crowd.**~~ Done in pass 35 (you show through whoever covers you, and a foe about to strike stays on top).
 25. ~~**Banners out of the fight.**~~ Done in pass 36 (words stand under the clock, an elite is named when you see it, and a marker shows where it is until then).
 26. ~~**Big words in the fight.**~~ Done in pass 37 (each is shown on the thing it is about, and only your slam's total is large).
-27. **The dazed should look dazed.** A staggered giant holds the last frame of its blow like a statue for 1.3 s, and so do elites. Give them a sway and a slump, so the opening is seen in the body before the stars.
+27. ~~**The dazed should look dazed.**~~ Done in pass 38 (every foe reels, sags and sways until it comes to).
+28. **Every blow should move the body it lands on.** A strike that does not stagger only flashes the foe white and shoves it: the drawing does not react. Give each foe a flinch along the swing, short enough never to hide a warning, and look at whether a heavy blow bends them further than a light one.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -136,13 +137,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 35: finding yourself in a crowd**
-- Measured over whole runs, pixel by pixel: more than 60% covered for 3.5 to 4.3 s a run, up to 0.43 s at a time, always in the thick of it. Now the longest is 0.05 s.
-- The hero shows through in his own colours, with what is behind him darkened, so he reads on bone, on teal and on the Abbot's red. This replaces the special case for the Abbot.
-- First version flickered: 107 appearances a run, 77 of them shorter than a tenth of a second. With a memory: 54, fading both ways. The card agreed with the model on all 260 frames compared.
-- A picture with 100 foes takes 1.4 ms (1.25 before) on an M1 Pro. No rule changed. `soak.ts` now hides the hero behind four giants and fails if he does not show, or does not stop.
-- Lesson: an effect that depends on a threshold in a moving crowd needs a memory. Count its switches before judging it from stills.
-
 **Pass 36: banners out of the fight**
 - Before: words over the hero's head for about 80 s of a run, with a striking foe behind them 11% of that time. In 11 of 19 cases the elite was not on the screen when it was named, once for 9.8 s.
 - Now: under the clock, 33 pixels high instead of 44, at least 54 clear of the hero's head (27 in a 960x600 window). A striking foe is behind them 2.6% of the time.
@@ -158,3 +152,11 @@ Each one is its own pass, finished and polished before the next starts.
 - The Abbot's broken ward and the Candle that saves you are said under the clock.
 - The large font has no plus sign, so heals had been reading "33" for "+33". It is drawn now.
 - Lesson for filming: skip drawing (`dbg.R.frame = () => {}`) while a script runs ahead, or Chrome draws every frame in software and hangs.
+
+**Pass 38: the dazed look dazed**
+- Before: one picture, the last of its attack, held for the whole daze (0.5 s, 1.3 s for a giant, 1.8 s for a swift elite out of breath). Now no picture is held for a fifth of a second, and `check.ts` fails if one is.
+- Ten new frames in eight directions for each of five foes (`daze` in `foes.ts` and `bones.ts`, all from `reel()`): two of being knocked back, seven of one drunken circle, one of coming to. The giant hangs off his gravestone, the skeleton drags its sword, the archer's bow goes slack, the priest clings to his staff, the wraith sinks and folds over.
+- Each starts elsewhere in its circle, so a crowd does not sway together. A swift elite that ran out of breath only sags, because nobody struck it.
+- The stars circle where the head hangs now, and a burning elite's flames lean with its body (`hang()`).
+- Damage numbers no longer lie over the clock.
+- 360 frames more: the game downloads 0.5 MB more. The other 510 drawings are identical, and no rule changed.

@@ -1,4 +1,4 @@
-# History: passes 1 to 34
+# History: passes 1 to 35
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -316,3 +316,10 @@ How the game got here. Read it only to learn why something is the way it is.
 - The other 189 takes are identical, the music is untouched, the peak of the full mix is the same.
 - New tool `warnings.ts`, and a rule in `check.ts` that fails if a foe on the screen is muffled (it catches the old fault).
 - Lesson: read `loud` against `want` in `foley.ts --table`. A take that is all peaks ends up far quieter than asked and loses its weight.
+
+**Pass 35: finding yourself in a crowd**
+- Measured over whole runs, pixel by pixel: more than 60% covered for 3.5 to 4.3 s a run, up to 0.43 s at a time, always in the thick of it. Now the longest is 0.05 s.
+- The hero shows through in his own colours, with what is behind him darkened, so he reads on bone, on teal and on the Abbot's red. This replaces the special case for the Abbot.
+- First version flickered: 107 appearances a run, 77 of them shorter than a tenth of a second. With a memory: 54, fading both ways. The card agreed with the model on all 260 frames compared.
+- A picture with 100 foes takes 1.4 ms (1.25 before) on an M1 Pro. No rule changed. `soak.ts` now hides the hero behind four giants and fails if he does not show, or does not stop.
+- Lesson: an effect that depends on a threshold in a moving crowd needs a memory. Count its switches before judging it from stills.

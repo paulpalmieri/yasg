@@ -11,6 +11,8 @@ export function blowFrame(id: string, n: number, st: 'wind' | 'act' | 'rec', t: 
   if (st === 'act') return Math.min(n - 1, up + 1 + deep + (k > (lead && !deep ? .2 : .4) ? 1 : 0));
   const from = Math.min(n - 1, up + rest); return Math.min(n - 1, from + Math.floor(k * (n - from)));
 }
+/** A dazed foe: knocked silly for two frames, then round and round until it comes to. `from` starts it elsewhere in its circle, so that a crowd does not sway like a choir. `own` is one that ran out of breath: nobody struck it, so it only sinks. */
+export function dazeFrame(t: number, T: number, fps: number, from = 0, own = false): number { return t < .15 && own ? 9 : t < .07 ? 0 : t < .15 ? 1 : T - t < .1 ? 9 : 2 + (Math.floor((t - .15) * fps) + from) % 7; }
 /** What to show for a foe in the middle of an attack. The blow counts a step before the foe's own clock moves on, and the picture may freeze right there, so its mark on the ground has the last word. */
 export function attackFrame(e: { st: string; t: number; T: number; z0?: { t: number; dur: number } | null }, id: string, n: number): number {
   const hit = e.st === 'wind' && !!e.z0 && e.z0.t >= e.z0.dur; return blowFrame(id, n, hit ? 'act' : e.st as 'wind' | 'act' | 'rec', hit ? 0 : e.t, e.T);

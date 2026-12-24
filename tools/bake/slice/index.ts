@@ -7,8 +7,8 @@ export const slice: Record<string, Char & { src: string[] }> = {
   S_blade: { style: SA, build: heroBuild, anims: heroAnims, size: 144, src: [st, S + 'slice/hero.ts'] },
   S_skel: { style: SA, build: p => skeletonA(p), anims: skelAnims, src: [st, S + 'slice/bones.ts'] },
   S_archer: { style: SA, build: archerBuild, anims: archerAnims, src: [st, S + 'slice/bones.ts'] },
-  S_priest: { style: SA, build: priest, anims: priestAnims, src: [st, S + 'slice/foes.ts'] },
-  S_brute: { style: SA, build: brute, anims: bruteAnims, size: 230, src: [st, S + 'slice/foes.ts'] },
+  S_priest: { style: SA, build: priest, anims: priestAnims, src: [st, S + 'slice/foes.ts', S + 'slice/bones.ts'] },
+  S_brute: { style: SA, build: brute, anims: bruteAnims, size: 230, src: [st, S + 'slice/foes.ts', S + 'slice/bones.ts'] },
   S_boss: { style: SA, build: p => abbot(p, 0), anims: abbotAnims, size: 264, src: [st, S + 'slice/foes.ts'] },
   S_wraith: { style: SA, build: wraithBuild, anims: wraithAnims, src: [st, S + 'slice/bones.ts'] },
 };
