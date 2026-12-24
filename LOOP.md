@@ -58,8 +58,8 @@
 > "I also think we can do something a little better with the main font. Either get a font online or I don't know but it could be improved."
 > "when I speak about power (auto firing, axes, auras, etc.) it's a non-exhaustive list, we want a lot of power." "so you invent them yourself."
 
-- P1. **Research and design the powers** (`POWERS.md`): what makes automatic weapons, summons, orbiting blades, auras and their combos fun, then a big roster of our own, built so that new ones are easy to add. Attack speed and area apply to every one of them.
-- P2. **Build the powers**, a finished group at a time, each with its own effect, icon and sound from what we have, and combos between them. Balance and film each group.
+- P1. ~~**Research and design the powers.**~~ Done after pass 55: [POWERS.md](POWERS.md) says what makes them fun, the rules, 25 miracles with their ascended forms, the combos, and the order of work. Read it before touching powers.
+- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. Do group A first, then P3 to P5, then the other groups.
 - P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.
 - P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.
 - P5. **A better main font**: try a few openly licensed pixel fonts against a redrawn one of ours, in the real HUD, cards and menus.

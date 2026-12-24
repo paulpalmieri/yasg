@@ -2,7 +2,7 @@
 
 A hard survivors-style action game for the browser. TypeScript, Vite, a custom WebGL2 renderer, no game engine. Everything is made from scratch by code in this repository.
 
-Read `LOOP.md` before changing the game (what the game is now, what the user wants next, how a pass runs, targets), and `SOUND.md` before touching sound. `HISTORY.md` is old and describes heroes and screens that are gone.
+Read `LOOP.md` before changing the game (what the game is now, what the user wants next, how a pass runs, targets), `POWERS.md` before touching powers, and `SOUND.md` before touching sound. `HISTORY.md` is old and describes heroes and screens that are gone.
 
 ## Never
 - **Never push anything unfinished.** There is one branch, `main`, and every push goes live for the user and their friends. The user wants each finished pass pushed: `npm run check` and `npm run build` must pass, and you must have looked at the game. No other branches, no force pushes.
