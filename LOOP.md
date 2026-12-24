@@ -207,6 +207,7 @@ Each one is its own pass, finished and polished before the next starts.
 | Average with the whole Ash Tree | 45-60% (up to 65% with a Holy relic too), and tolls 3 to 9 still bite |
 
 ## Lessons
+- **A push is not a release.** Vercel answers within a minute (`gh api repos/paulpalmieri/yasg/commits/SHA/status`). No answer at all after three minutes means it never heard of the push (pass 69): push the next small commit and it deploys both. Always compare the live files with the build.
 - Bots run on an even clock and browsers do not. Anything that depends on exact numbers needs an uneven-clock check (the Abbot once jammed at 66% health for good).
 - A bot only shows what it knows how to use. Before calling a blessing weak, check that the bot plays the way the blessing asks.
 - **Ask what the other side of a comparison really holds.** Until pass 47 the runs "without" a legendary were given what it needs, so they were soon offered the legendary itself, and every legendary measured near nothing. A test that breaks something on purpose needs an unbroken copy beside it for the same reason: once every copy failed on a missing file and looked "caught".
