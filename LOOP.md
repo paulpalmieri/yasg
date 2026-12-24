@@ -64,7 +64,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 26. ~~**Big words in the fight.**~~ Done in pass 37 (each is shown on the thing it is about, and only your slam's total is large).
 27. ~~**The dazed should look dazed.**~~ Done in pass 38 (every foe reels, sags and sways until it comes to).
 28. ~~**Every blow should move the body it lands on.**~~ Done in pass 39 (bodies bend with the swing, and one caught walking is thrown back).
-29. **The hero should feel a blow too.** When you are hit, the screen's edges and the health bar tell you, but your hero does not move. Use the same bend, away from whoever struck, and never let it delay a dash or a swing.
+29. ~~**The hero should feel a blow too.**~~ Done in pass 40 (the hero recoils away from the striker, and any action cuts it short).
+30. **Menus should name the buttons you are holding.** With a gamepad in use the menus still name keyboard keys. Use the lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) and switch the moment the other device is touched.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -138,14 +139,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 37: big words in the fight**
-- Before: a large word or number of this kind was on the screen 26% of an expert's run, over the hero 8%, two or more at once 7%. STAGGERED came 32 times a run, heals 21, PERFECT 19, WRATH READY 16.
-- Now: a small word 5% of the time, over the hero 0.7%, never two at once.
-- STAGGERED was only needed because the old stars were single pixels. The new ones are drawn by hand in three sizes, circle in front of and behind the head, and count down.
-- The Abbot's broken ward and the Candle that saves you are said under the clock.
-- The large font has no plus sign, so heals had been reading "33" for "+33". It is drawn now.
-- Lesson for filming: skip drawing (`dbg.R.frame = () => {}`) while a script runs ahead, or Chrome draws every frame in software and hangs.
-
 **Pass 38: the dazed look dazed**
 - Before: one picture, the last of its attack, held for the whole daze (0.5 s, 1.3 s for a giant, 1.8 s for a swift elite out of breath). Now no picture is held for a fifth of a second, and `check.ts` fails if one is.
 - Ten new frames in eight directions for each of five foes (`daze` in `foes.ts` and `bones.ts`, all from `reel()`): two of being knocked back, seven of one drunken circle, one of coming to. The giant hangs off his gravestone, the skeleton drags its sword, the archer's bow goes slack, the priest clings to his staff, the wraith sinks and folds over.
@@ -162,3 +155,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Spirits, sparks and shards may not bend the same body again until it has rested 0.4 s, or crowds would tremble all the time. A foe near you is bending a fifth of the time.
 - The old one-pixel shake of a staggered foe is gone. No rule changed.
 - Lesson: to film a slam, set `p.comboT` as well as `p.combo`, or the rules forget the combo before the picture is taken.
+
+**Pass 40: the hero feels a blow too**
+- Before: a hit turned you white, made you blink and pushed you, but the body kept its running or standing picture.
+- Two new animations, three frames in eight directions: `hurt` (struck from in front: head back, sword arm flung wide) and `lurch` (struck from behind: back arched, then a stumble). The body also bends away from the striker, further for a bigger loss, for 0.3 to 0.42 s.
+- It is only a picture, in `view.ts`. The recoil is drawn only while you are walking or standing. A swing or a spell keeps its own picture and bends at 60%, a dash not at all. No rule changed.
+- Over six runs of the average bot: 51 hits, 50 moved the body (the other one killed), 17 showed the full recoil, and no frame of it was drawn over an action.
+- The blinking that says nothing can hurt you now waits until the recoil is over; together neither could be read. The red wound sits 8 units towards the striker, so it covers less of the body.
+- The edge that shows you through a crowd bends with you (`lean` in `gl.ts`).

@@ -1,4 +1,4 @@
-# History: passes 1 to 36
+# History: passes 1 to 37
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -331,3 +331,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - Until then a skull in its colour shows the side it comes from (on screen 3% of a run).
 - Found on the way: edge arrows pointing right or down had always been black, for shrines and caskets too.
 - `soak.ts` now fails if an elite is named out of sight. No rule changed.
+
+**Pass 37: big words in the fight**
+- Before: a large word or number of this kind was on the screen 26% of an expert's run, over the hero 8%, two or more at once 7%. STAGGERED came 32 times a run, heals 21, PERFECT 19, WRATH READY 16.
+- Now: a small word 5% of the time, over the hero 0.7%, never two at once.
+- STAGGERED was only needed because the old stars were single pixels. The new ones are drawn by hand in three sizes, circle in front of and behind the head, and count down.
+- The Abbot's broken ward and the Candle that saves you are said under the clock.
+- The large font has no plus sign, so heals had been reading "33" for "+33". It is drawn now.
+- Lesson for filming: skip drawing (`dbg.R.frame = () => {}`) while a script runs ahead, or Chrome draws every frame in software and hangs.

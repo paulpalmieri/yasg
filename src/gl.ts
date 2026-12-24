@@ -10,6 +10,8 @@ void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 //DITHER
+/* A body bent by a blow: its feet stay, and every row above them moves by whole pixels, the head the most. b.x is how far at the height of a man, b.y how much shorter he gets. p is a place on the card, foot the row he stands on. */
+vec2 bent(vec2 p, float foot, vec2 b){ float h=foot-p.y; return h<=0.||b==vec2(0)?p:vec2(p.x-floor(b.x*pow(h/48.,1.5)+.5), foot-h*48./max(24.,48.-b.y)); }
 float bayer(ivec2 p){ int x=p.x&3,y=p.y&3; int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[y*4+x])+.5)/16.; }`;
 const F_GROUND = HEAD + `
 uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; uniform float uSp; uniform vec4 uZ[192]; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
@@ -48,9 +50,7 @@ void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-
 // misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite   who: 1 the hero, 2 a foe about to strike or just struck. The blue of the third target says who is in front: 1 a body, .7 one about to strike, 0 the hero, the ground or an effect
 const F_SPR = HEAD + `
 uniform sampler2D uC,uN,uS,uF; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
-/* A body bent by a blow: its feet stay, and every row above them moves by whole pixels, the head the most. bend.x is how far at the height of a man, bend.y how much shorter he gets. */
-vec2 bent(){ float h=vM.z-vD.y-vP.y; if(h<=0.) return vP; return vec2(vP.x-floor(vB.x*pow(h/48.,1.5)+.5), vM.z-vD.y-h*48./max(24.,48.-vB.y)); }
-void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool flat_=m!=1&&s.y>=${FLAT}; if(flat_) s.y-=${FLAT}; vec4 t=m==1?texelFetch(uS,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard; 
+void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool flat_=m!=1&&s.y>=${FLAT}; if(flat_) s.y-=${FLAT}; vec4 t=m==1?texelFetch(uS,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard; 
 #if DITHER
  float A=1.; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
 #else
@@ -66,7 +66,7 @@ void main(){ int n=0,k=0; ivec2 sz=textureSize(uC,0); vec4 m=texelFetch(uM,ivec2
  for(int y=0;y<uOwn.w;y+=2) for(int x=0;x<uOwn.z;x+=2){ if(texelFetch(uO,uOwn.xy+ivec2(x,y),0).a<.5) continue; n++; ivec2 q=ivec2(uAt.x+x,uH-1-uAt.y-y); if(q.x>=0&&q.y>=0&&q.x<sz.x&&q.y<sz.y&&texelFetch(uC,q,0).b>.5) k++; }
  if(n==0){ o=vec4(0); return; } float hid=float(k)/float(n); bool on=hid>(m.g>.5?.22:.4); o=vec4(clamp(m.r+(on?uDt/.13:-uDt/.18),0.,1.),on?1:0,0,1); }`;
 const F_LIT = HEAD + `
-uniform sampler2D uO; uniform ivec4 uOwn; uniform ivec2 uAt; uniform sampler2D uM; uniform vec3 uRim; bool own(ivec2 q){ return q.x>=0&&q.y>=0&&q.x<uOwn.z&&q.y<uOwn.w&&texelFetch(uO,uOwn.xy+q,0).a>.5; }
+uniform sampler2D uO; uniform ivec4 uOwn; uniform ivec2 uAt; uniform sampler2D uM; uniform vec3 uRim; uniform vec3 uLean; ivec2 self(ivec2 q){ return ivec2(floor(bent(vec2(q)+.5,uLean.z,uLean.xy))); } bool own(ivec2 q){ q=self(q); return q.x>=0&&q.y>=0&&q.x<uOwn.z&&q.y<uOwn.w&&texelFetch(uO,uOwn.xy+q,0).a>.5; }
 uniform sampler2D uA,uB,uC; uniform ivec2 uCam; uniform int uH; uniform vec2 uRes; uniform float uSp,uTime,uVig,uBands; uniform vec3 uAmb,uEdge; uniform vec4 uFog; uniform int uCount; uniform vec4 uL[32]; uniform vec3 uK[32]; uniform int uPal; uniform vec3 uP[24]; uniform vec2 uHero; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 al=texelFetch(uA,f,0), nn=texelFetch(uB,f,0); float hp=texelFetch(uC,f,0).r*255.; vec3 n; n.x=nn.r*2.-1.; n.z=nn.g*2.-1.; n.y=sqrt(max(0.,1.-n.x*n.x-n.z*n.z)); ivec2 wp=p+uCam;
@@ -84,7 +84,7 @@ void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 a
  if(uPal>0){ vec3 t=c+(d-.5)*.03; float b=1e9; vec3 r=c; for(int i=0;i<uPal;i++){ vec3 e=(t-uP[i])*vec3(.9,1.2,.75); float q=dot(e,e); if(q<b){ b=q; r=uP[i]; } } c=r; }
  float k=uOwn.z>0?texelFetch(uM,ivec2(0),0).r:0.; if(k>0.){ // the hero, seen through whoever stands in front: his own colours where he is covered, and a thin edge round that part only
   k=k*k*(3.-2.*k); float w=texelFetch(uC,f,0).b; ivec2 q=p-uAt;
-  if(own(q)){ if(w>.5){ vec3 h=texelFetch(uO,uOwn.xy+q,0).rgb; bool hood=h.r>.25&&h.r>1.9*max(h.g,h.b); if(w>.85) c=mix(c,mix(c*vec3(.3,.3,.4),h*1.25,hood?.95:.82),k); else if(hood) c=mix(c,h*1.2,k*.9); } } // over a foe about to strike only his red is shown, so the blow stays readable
+  if(own(q)){ if(w>.5){ vec3 h=texelFetch(uO,uOwn.xy+self(q),0).rgb; bool hood=h.r>.25&&h.r>1.9*max(h.g,h.b); if(w>.85) c=mix(c,mix(c*vec3(.3,.3,.4),h*1.25,hood?.95:.82),k); else if(hood) c=mix(c,h*1.2,k*.9); } } // over a foe about to strike only his red is shown, so the blow stays readable
   else { bool rim=false; for(int i=0;i<4;i++){ ivec2 e=ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0); if(own(q+e)&&texelFetch(uC,f+ivec2(e.x,-e.y),0).b>.5) rim=true; } if(rim&&w>.5) c=mix(c,uRim,k); } }
  o=vec4(c,1); }`;
 // uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
@@ -101,7 +101,7 @@ void main(){ ivec2 q=(ivec2(gl_FragCoord.xy)+uOff)/uS; vec3 c=texelFetch(uT,q,0)
 
 const STRIDE = 16, MAX = 16000;
 export class Renderer {
-  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement; burn: [number, number, number, number] = [0, 0, 0, 0]; /** The hero, so that he can be shown through a crowd: his frame (x, y, w, h in the sheet of bodies), where it stands on the screen, and the colour of the edge. */ own: { f: number[]; x: number; y: number; c: [number, number, number] } | null = null;
+  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; private pg: any = {}; private fb: any; private lit: any; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement; burn: [number, number, number, number] = [0, 0, 0, 0]; /** The hero, so that he can be shown through a crowd: his frame (x, y, w, h in the sheet of bodies), where it stands on the screen, and the colour of the edge. */ own: { f: number[]; x: number; y: number; c: [number, number, number]; /** How he is bent, and the row his feet are on. */ lean?: [number, number, number] } | null = null;
   /** `dither` is only for the first art-direction demos, which stay as they were. */
   constructor(cv: HTMLCanvasElement, dither = false) {
     this.cv = cv; const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('This game needs WebGL2.'); this.gl = gl;
@@ -120,7 +120,7 @@ export class Renderer {
   push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0) { if (this.n >= MAX || x + w < 0 || y + h < 0 || x > this.W || y > this.H) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, who, bx, by], this.n++ * STRIDE); }
   private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
   private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
-  private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, w?.f[1] ?? 0, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); }
+  private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, w?.f[1] ?? 0, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
   /** `sh` is the sheet of cast shadows, `fx` the one of effects, letters and interface. The early demos keep both in the colour sheet. */
   frame(tex: { col: WebGLTexture; nrm: WebGLTexture; sh?: WebGLTexture; fx?: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array) {
     const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones); gl.drawArrays(gl.TRIANGLES, 0, 3); }
