@@ -42,6 +42,6 @@ export const dull = (t: number) => COLD.find(q => t - .4 < q[0])![1] + .12;
 export function glow(g: Gib): number { if (g.L >= 20) return .8; const c = g.cold ?? 0; if (!g.down && !c) return 1; const k = COLD.find(q => c < q[0])![1]; return Math.max(k, Math.min(.8, .42 / Math.max(...g.tint))); }
 /** Flight, bounce, rest. Returns true on the frame a piece first touches the ground. */
 export function fly(g: Gib, dt: number): boolean {
-  g.t += dt; if (g.t >= 0 && g.down) g.cold = Math.min(9, (g.cold ?? 0) + dt); if (g.t < 0 || g.down) return false; const drag = Math.exp(-dt * (g.k ? 2.6 : .5)); g.vx *= drag; g.vz *= drag; g.x += g.vx * dt; g.z += g.vz * dt; g.vh -= (g.k ? 260 : 460) * dt; if (g.k) g.vh = Math.max(g.vh, -70); g.h += g.vh * dt; g.f += g.w * dt;
+  g.t += dt; if (g.t >= 0 && g.down) { g.cold = Math.min(9, (g.cold ?? 0) + dt); /* a burned piece keeps its flame through the air and loses it, for good, a moment after it lies still */ if (g.flame && g.cold > .3 + (Math.abs(g.f * 7) % 1) * .4) g.flame = false; } if (g.t < 0 || g.down) return false; const drag = Math.exp(-dt * (g.k ? 2.6 : .5)); g.vx *= drag; g.vz *= drag; g.x += g.vx * dt; g.z += g.vz * dt; g.vh -= (g.k ? 260 : 460) * dt; if (g.k) g.vh = Math.max(g.vh, -70); g.h += g.vh * dt; g.f += g.w * dt;
   if (g.h > 3) return false; g.h = 3; const hard = g.vh < -60; g.vh *= -.36; g.vx *= .52; g.vz *= .52; g.w *= .5; if (!hard || g.k) { g.down = true; g.vx = g.vz = g.vh = 0; if (g.L < 20) g.L = g.t + (g.k ? .8 : 1) * (1.5 + (g.L % 1) * 1.4); } return hard && !g.k;
 }

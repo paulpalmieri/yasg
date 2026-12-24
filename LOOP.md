@@ -21,6 +21,7 @@
 - **Rest your blade and the dead stand guard** (`WATCH`, `postAt`, `watch`, `stand` and `spend` in `sim.ts`, `guardian` and `shielded` in `view.ts`, `shade.ts` and `rib` in the baker). With Barrow Guard, .1 s after your last swing the three nearest spirits fly to their places, one behind you and two in front at your sides, and stand up as hooded diggers. Your edge is pale green when all three are there. The next blow is theirs: they cross spades on the side it came from, are carried off, and ribs burst out of the ground all round for the damage on the card. Then the next three step in. Swing, and they are flames again and fight. With fewer than three they never guard. A dodged blow costs none of them, and ground fire and the closing wall go through. Their time does not run while they stand.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
+- **You can see who stands in the hero's fire** (`blaze.ts` lays the flames, `blazes` in `view.ts` draws them, `bed` in the baker). The ground is black with glowing cracks, darkest in the middle. Flames stand along the edge, tall behind and low in front, pools that touch are one pool, and a flame burns low while it would cover somebody. A burning foe has its flames behind it and only wicks in front. Fire does not make a foe flash white: that is for blows. Bones stop burning within .7 s of landing.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
 - **What a foe carries is on its body, and each thing has its own place** (`marked` in `src/gl.ts`, `alight` and `core` in `view.ts`). Frost climbs from the feet, as high as the Chill is close to freezing. The curse seeps down from the head. One cut across the chest for each Bleed. The hero's fire sits on the shoulders and back: one tongue under 4 Burn, then more, a blaze past 10. The fewer things in front of the body the better: a foe about to strike burns low, and in a crowd of burning foes each small one wears less. A new state needs a place nobody has yet. Green at the feet reads as grass.
 - **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
@@ -92,7 +93,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 40. ~~**Old Sexton wins least.**~~ Done in pass 51 (rest your blade and three spirits take the next blow, and less hangs on finding Bone Choir): 72% to 79% on 840 seeds.
 41. ~~**One whole night on film with a critical eye.**~~ Done in pass 52. The five weakest things: bones brighter than living archers, shrine words lying over the fight, a "0" over the Abbot, an end page that hid who hurt you (these four are fixed), and the map (next).
 42. ~~**The map has no places.**~~ Done in pass 53: a nave, a crypt, a fallen saint and a lantern oak.
-43. **Saint Cinder's fire hides who stands in it.** With her blessings half the fight is one orange mass. Foes inside must be as easy to count as outside.
+43. ~~**Saint Cinder's fire hides who stands in it.**~~ Done in pass 54 (black, cracked, glowing ground with the flames along its edge, and flames that bow to whoever they would cover).
+44. **The second half of the night is emptier than the first.** On three filmed nights 2 to 17 foes were left at 3:50 and 4:20, and kills a minute were no higher than at 1:30, though the hero had grown far stronger. Measure foes on screen and kills a minute over the night, then let the crowd grow with the hero. Winning rates must stay on target.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -171,15 +173,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 51: Old Sexton's guard**
-- Measured first, 420 runs: two thirds of his losses come in the Abbot's last part. He wins back the least health of the five and had nothing that stops a blow, while three or more spirits were flying round him during 60 to 75% of the blows he took. Barrow Thorns (hurt those around you when struck) made runs worse: 10 fewer wins in 100.
-- Now it is Barrow Guard (see above). At toll 3 on 240 equal seeds: 60% without it, 75 to 83% with it.
-- Then his luck: runs without Bone Choir won 54%, with it 82%. Spirits now do 15, were 13, and Bone Choir adds 22, 34 or 45%, was 30, 45 or 60. A full Choir is as strong as before, and without one he wins 62%.
-- Old Sexton over 840 seeds: about 72% before, 79% now. Expert over 500: 77.0% and 78.6%. Average over 900: 19.8% and 19.7%.
-- The bots use it once or twice a run, because they see most blows coming and dodge. A person who lets go of the button when the floor turns red should get more from it. Teaching the bot to lean on it at the Abbot changed nothing, or cost him wins when it stopped dodging.
-- Drawn three times: first garden gnomes, then green blobs with one eye. The skull is now placed pixel by pixel for each way it looks, the cloth is dark, and a thin green edge lifts them off the crowd.
-- Twelve groups of checks, broken fourteen ways in copies. One was missed (covered while they are still flying) until a check started them far away.
-
 **Pass 52: One night on film**
 - Four runs, 82 pictures at 960x600 and larger, one pixel to one pixel. Then a measure of how far each thing stands out from the floor round it, every five seconds of four runs.
 - The bones on the floor were brighter than a living archer (light parts 85 against 70 to 82) and ten times as many. 36 to 42% of archers were hard to find. Now 3 to 7%, wraiths 15 to 18% before and 7 to 11% now, skeletons as before (0 to 1%). Bones went from 85 to 58.
@@ -195,3 +188,12 @@ Each one is its own pass, finished and polished before the next starts.
 - The balance did not move. Average over 900 equal seeds: 19.7% before, 20.0% now. Expert over 500: 78.6% and 78.2%. Gods 73 to 89%, toll 3 67%, toll 9 5%.
 - Dot patterns .3 to .4% in all four. Soak without a crash.
 - Checks broken eleven ways in copies. Two got through at first: one check never walked, because it used a wrong name for the input. All are caught now.
+
+**Pass 54: Fire you can see through**
+- Measured on seven nights with her blessings: a foe in ground fire showed 59 to 66% of its body, a burning one 73 to 77%, all others 100%. Flames alone hid 20 to 22% of a foe in ground fire. The bones of the dead carried 15 to 18 small flames a picture.
+- Now 81 to 89% and 84 to 89%. Flames hide 4 to 7%. What is left is mostly the sword's own light, sparks and other foes. Half as many bones burn.
+- Everyone in a fire turned pure white in the same instant, four times a second, because standing in fire counted as a blow. Only blows flash now.
+- First drawings that failed: cracks so fine that they hid feet as well as flames did (larger plates, dark middle), tall flames all round a small pool (they covered it), and a giant whose wicks were as large as bonfires.
+- 40 fires with 137 foes take 1.1 ms a picture. Dots .3 to .5%. Only `bed` and `heat` are new, no other sprite changed. 240 equal nights came out identical, so the balance is untouched.
+- `dbg.bot('expert', 'ember')` now takes a god. Before, it ignored one without a word, and five films of five gods were the same night.
+- New checks, broken thirteen ways in copies, all caught, and the unbroken copy passed.

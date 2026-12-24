@@ -31,13 +31,13 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 
 ## Where things are
 - `src/sim/`: the rules. Pure and seeded, shared by the game and the bots. No drawing or sound in here. `places.ts` says where the large places and their stones stand.
-- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `notes.ts` which damage numbers are written and where, `places.ts` what burns and glows in the large places, `flail.ts` the Abbot's bell on its chain, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `pads.ts` what keys and gamepad buttons are called, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
+- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `notes.ts` which damage numbers are written and where, `blaze.ts` where the flames of burning ground stand, `places.ts` what burns and glows in the large places, `flail.ts` the Abbot's bell on its chain, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `pads.ts` what keys and gamepad buttons are called, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
 - `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/icons.ts` icons, `cel.ts` the flat painter.
 - `tools/audio/`: `foley.ts` effects, `score.ts` music, `raw.ts` fetches recordings from ElevenLabs. That costs the user credits, so ask first.
 - `styles.html` holds the three early art directions. Keep them playable.
 
 ## Looking at the game
-`window.dbg` in the dev build: `start()`, `teach()` (a run as a new player gets it), `sim(seconds)`, `S` (the run), `H` (interface), `T` (the Ash Tree), `L` (the reliquary), `draw()`, `bot('expert')`, `grain().dots` (share of the screen in dot patterns, keep under 1%), `await strip({ n, every, cols, w, h, zoom })` (frames side by side, for judging motion in one picture). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
+`window.dbg` in the dev build: `start()`, `teach()` (a run as a new player gets it), `sim(seconds)`, `S` (the run), `H` (interface), `T` (the Ash Tree), `L` (the reliquary), `draw()`, `bot('expert', 'ember')` (the god is optional), `grain().dots` (share of the screen in dot patterns, keep under 1%), `await strip({ n, every, cols, w, h, zoom })` (frames side by side, for judging motion in one picture). Look at every visible change before calling it done. You cannot hear: measure sound, and say that only the user can judge it.
 
 ## In a cloud session
 - `tools/cloud/setup.sh` has already installed packages and ffmpeg. Its line at the start says if something is missing.

@@ -1,4 +1,5 @@
 import { Img } from '../png.ts'; import { Cel, type P } from '../cel.ts'; import { clamp, lerp, noise, rng, TAU } from '../math.ts'; import { type Fx, slash } from '../fx.ts'; import { PATRONS } from '../../../src/sim/data.ts'; import { THORN } from '../../../src/slice/sizes.ts';
+import { BEDS } from '../../../src/slice/sizes.ts'; export { BEDS };
 const done = (col: Img, ox: number, oy: number): Fx => ({ col, ox, oy }); const SP = .616, CP = .788, EMB = ['#4a1420', '#a83427', '#f0762a', '#ffc35c', '#fff6d8'];
 /** Return stroke: the opposite sweep is the mirror image of the mirrored direction. */
 export function back(d: number, f: number, m = 1): Fx { const s = slash('A', (8 - d) % 8, f, m), w = s.col.w, o = new Img(w, s.col.h); for (let y = 0; y < o.h; y++) for (let x = 0; x < w; x++) { const i = (y * w + w - 1 - x) * 4; if (s.col.d[i + 3]) o.set(x, y, s.col.d[i], s.col.d[i + 1], s.col.d[i + 2]); } return done(o, w - 1 - s.ox, s.oy); }
@@ -170,6 +171,16 @@ export function scorch(v: number, f: number): Fx {
   const W = 58, H = 38, c = new Cel(W, H), r = rng(31 + v * 17), n = 15, O: P[] = [], I: P[] = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = (i % 2 ? .78 : 1) * (.84 + r() * .2); O.push([29 + Math.cos(a) * 26 * k, 19 + Math.sin(a) * 26 * SP * k, i % 2 ? undefined : 1].filter(q => q !== undefined) as P); I.push([29 + Math.cos(a) * 19 * k, 19 + Math.sin(a) * 19 * SP * k]); }
   c.part(1, '#1a1016', O).part(1, '#0c070c', I); const hot = [[4, 3], [3, 2], [2, 1], [1, 0], [0, 0]][f], reach = [1, 1, .85, .6, 0][f]; for (let i = 0; i < 7; i++) { let a = i / 7 * TAU + r() * .6, x = 29, y = 19; const L = 11 + r() * 11; for (let s = 0; s < L; s++) { a += (r() - .5) * .9; x += Math.cos(a); y += Math.sin(a) * SP; if (s / L > reach) continue; const i0 = [Math.round(x), Math.round(y)] as [number, number]; if (c.at(...i0) >= 0 && c.c[c.at(...i0)]) c.dot(EMB[s < L * .5 ? hot[0] : hot[1]], i0); } }
   return done(c.img(), 29, 19);
+}
+/** Ground that burns, in the sizes a fire can have. `f` -1 is the black stain; 0 to 5 is the heat that wanders through its cracks, 6 to 8 the same cracks going cold. Two layers, so that pools that touch become one. */
+export function bed(k: number, f: number): Fx {
+  const R = BEDS[k], r = rng(401 + k * 23), W = R * 2 + 8, H = Math.ceil(R * SP * 2) + 8, im = new Img(W, H), cx = W / 2, cy = H / 2, n = Math.round(R * .62), edge = [...Array(n)].map((_, i) => (i % 2 ? .93 : 1.01) + (r() - .5) * .08);
+  /* how far out a point lies: 1 is the ragged rim */ const out = (x: number, y: number) => { const X = x - cx, Y = (y - cy) / SP, a = (Math.atan2(Y, X) / TAU + 1) % 1 * n, i = Math.floor(a), q = a - i; return Math.hypot(X, Y) / R / (edge[i % n] * (1 - q) + edge[(i + 1) % n] * q); };
+  const cell = R < 30 ? 11 : 14, P: number[][] = []; for (let z = -R - cell; z < R + cell; z += cell) for (let x = -R - cell; x < R + cell; x += cell) P.push([x + (r() - .5) * cell * .9, z + (r() - .5) * cell * .9, r()]);
+  const near = (x: number, y: number) => { const X = x - cx, Y = (y - cy) / SP; let a = 1e9, b = 1e9, i = 0, j = 0; P.forEach((p, k) => { const d = Math.hypot(p[0] - X, p[1] - Y); if (d < a) { b = a; j = i; a = d; i = k; } else if (d < b) { b = d; j = k; } }); return [i, j]; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = out(x, y); if (o > 1) continue; if (f < 0) { im.hex(x, y, o > .9 ? '#1d1218' : '#0d080d'); continue; } if (o > .94) continue; const [i, j] = near(x, y); if (near(x + 1, y)[0] === i && near(x, y + 1)[0] === i) continue;
+    /* every crack has its own hour: heat goes round once in six pictures */ const u = P[Math.min(i, j)][2] * .6 + P[Math.max(i, j)][2] * .4, h = f < 6 ? .55 + o * 1.35 + (.55 + o * .5) * Math.sin((u * 3 + f / 6) * TAU) : [1.3, .3, -.6][f - 6] + o * (f < 7 ? .9 : .7); if (h < 0) continue; im.hex(x, y, EMB[Math.max(0, Math.min(3, Math.floor(h)))]); }
+  return done(im, Math.round(cx), Math.round(cy));
 }
 export const RAMPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(PATRONS).map(([k, v]) => [k, v.ramp])), gold: ['#4d2a14', '#80501b', '#bd842a', '#eabd4f', '#fff0ae'] };
 /** A shield of a warded elite, seen from eight sides as it circles: face, edge, and the dark inside. */

@@ -1,4 +1,4 @@
-# History: passes 1 to 50
+# History: passes 1 to 51
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -464,3 +464,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - Flaws found on film: the bronze bell vanished in front of the wall of fire (it now runs 30 inside it), the chain hung so high over its line that it lied to whoever stood behind it (he swings lower, and it casts a full shadow), and a brown haze behind the bell is now three streaks of torn air.
 - When he dies with the bell out, it stays lying where it fell.
 - Eleven groups of checks on uneven clocks, broken nineteen ways in copies, all caught in the end. Two needed a stricter check first, and one was caught only with both guards on his health taken out.
+
+**Pass 51: Old Sexton's guard**
+- Measured first, 420 runs: two thirds of his losses come in the Abbot's last part. He wins back the least health of the five and had nothing that stops a blow, while three or more spirits were flying round him during 60 to 75% of the blows he took. Barrow Thorns (hurt those around you when struck) made runs worse: 10 fewer wins in 100.
+- Now it is Barrow Guard (see above). At toll 3 on 240 equal seeds: 60% without it, 75 to 83% with it.
+- Then his luck: runs without Bone Choir won 54%, with it 82%. Spirits now do 15, were 13, and Bone Choir adds 22, 34 or 45%, was 30, 45 or 60. A full Choir is as strong as before, and without one he wins 62%.
+- Old Sexton over 840 seeds: about 72% before, 79% now. Expert over 500: 77.0% and 78.6%. Average over 900: 19.8% and 19.7%.
+- The bots use it once or twice a run, because they see most blows coming and dodge. A person who lets go of the button when the floor turns red should get more from it. Teaching the bot to lean on it at the Abbot changed nothing, or cost him wins when it stopped dodging.
+- Drawn three times: first garden gnomes, then green blobs with one eye. The skull is now placed pixel by pixel for each way it looks, the cloth is dark, and a thin green edge lifts them off the crowd.
+- Twelve groups of checks, broken fourteen ways in copies. One was missed (covered while they are still flying) until a check started them far away.
