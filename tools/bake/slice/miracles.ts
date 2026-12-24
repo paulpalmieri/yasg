@@ -1,7 +1,7 @@
 // What the miracles look like: solid things are modelled and take the light of the world, things made of light or fire are painted.
 import { type V3, add, lerp, clamp, frame, rot, at, aim, dirOf, moved, TAU, noise } from '../math.ts';
 import { Model } from '../mesh.ts'; import type { Style } from '../raster.ts'; import type { Char } from '../registry.ts'; import { Img } from '../png.ts'; import { Cel, type P } from '../cel.ts'; import type { Fx } from '../fx.ts';
-import { keys } from '../rig.ts'; import { S } from './foes.ts'; import { hound, type HP } from './drafts.ts'; import { HALOS } from '../../../src/slice/sizes.ts';
+import { keys } from '../rig.ts'; import { S } from './foes.ts'; import { hound, type HP } from './hound.ts'; import { HALOS } from '../../../src/slice/sizes.ts';
 const O = frame([0, 0, 0]), SP = .616, src = ['tools/bake/slice/miracles.ts', 'tools/bake/slice/foes.ts', 'tools/bake/styleA.ts'];
 export const miracles: Record<string, Char & { src: string[] }> = {};
 
@@ -24,7 +24,7 @@ miracles.S_axe2 = { style: TWO, size: 72, dirs: 1, src, build: (p: { t: number }
 const G: Style = { ...S, mats: { ...S.mats, wake: { ramp: ['#2c4a2c', '#5f8f45', '#a9cb6a', '#f0f7c0'], gain: 1.2, glow: 1, edge: 0 } } };
 const at0 = (): HP => ({ y: 15.5, pitch: 0, feet: [[3.6, 0, 10], [-3.6, 0, 8], [3.2, 0, -12], [-3.2, 0, -9]], hp: .1, hy: 0, jaw: .15, tail: .5, ph: 0, ally: true });
 const swing = (t: number, o: number, len: number, up: number): [number, number] => { const a = TAU * (t + o); return [Math.cos(a) * len, Math.max(0, Math.sin(a)) * up]; };
-miracles.S_ghound = { style: G, size: 128, src: [...src, 'tools/bake/slice/drafts.ts'], build: (p: HP) => hound(p), anims: {
+miracles.S_ghound = { style: G, size: 128, src: [...src, 'tools/bake/slice/hound.ts'], build: (p: HP) => hound(p), anims: {
   /** A full gallop: both hind legs drive together, the back bends and opens. */
   run: { n: 8, fps: 16, pose: t => { const p = at0(); p.feet = [0, .13, .46, .58].map((o, i) => { const [z, y] = swing(t, o, 10.5, 7), s = i % 2 ? -1 : 1; return [s * 3.1, y, (i > 1 ? -9.5 : 9.5) + z] as V3; }); p.pitch = Math.sin(TAU * t) * .17; p.y = 15.4 + Math.cos(TAU * 2 * t) * 1.6; p.hp = .1 - Math.sin(TAU * t) * .16; p.jaw = .25 + .14 * Math.sin(TAU * 2 * t); p.tail = .12; p.ph = t; return p; } },
   /** It drops its shoulders, snaps, and tears its head to the side. */
@@ -35,7 +35,7 @@ miracles.S_ghound = { style: G, size: 128, src: [...src, 'tools/bake/slice/draft
 
 /** The first of the Wild Hunt: half as large again, and it wears the antlers of what it brought down. */
 const stag = (p: HP): Model => { const m = hound(p), B = rot(frame([0, p.y, p.z ?? 0]), p.pitch), H = rot(frame(at(B, [0, 8.4, 18.4])), p.pitch + p.hp, p.hy); for (const s of [-1, 1]) { const q = (x: number, y: number, z: number) => at(H, [s * x * 1.12, y * 1.12, z * 1.12]); const beam = [q(1.8, 2.4, -1.4), q(5, 6.2, -3.6), q(8.2, 11.4, -4.6), q(8.6, 17.4, -2.2)]; m.tube('bone', beam, w => lerp(1.35, .5, w), { group: 40 }); for (const [a, b] of [[[4.4, 5.6, -3.4], [5.4, 9.6, 1.6]], [[7.2, 9.6, -4.4], [12.2, 13, -2.8]], [[8.3, 13, -4], [5.2, 18, -4.6]]] as [V3, V3][]) m.limb('bone', q(...a), q(...b), .85, .35, { group: 40 }); } return m.transform({ o: [0, 0, 0], x: [1.3, 0, 0], y: [0, 1.3, 0], z: [0, 0, 1.3] }) ?? m; };
-miracles.S_gstag = { style: G, size: 168, src: [...src, 'tools/bake/slice/drafts.ts'], build: (p: HP) => stag(p), anims: { run: miracles.S_ghound.anims.run } };
+miracles.S_gstag = { style: G, size: 168, src: [...src, 'tools/bake/slice/hound.ts'], build: (p: HP) => stag(p), anims: { run: miracles.S_ghound.anims.run } };
 
 // ---------------------------------------------------------------- Phoenix: every feather is a flame, white at the root and dark where it goes out
 const F: Style = { ...AIR, shadow: 0, ao: .12, base: .5, contrast: 1, mats: { ...S.mats, f0: { ramp: ['#ff9f3c', '#ffc35c', '#ffe08a', '#fff6d8'], gain: 1.5, glow: 1, weight: 1.2 }, f1: { ramp: ['#d2512a', '#f0762a', '#ff9f3c', '#ffc35c'], gain: 1.5, glow: 1 }, f2: { ramp: ['#7c2420', '#a83427', '#d2512a', '#f0762a'], gain: 1.5, glow: 1 }, f3: { ramp: ['#4a1420', '#6e1f1c', '#a83427', '#d2512a'], gain: 1.4, glow: 1 } } };

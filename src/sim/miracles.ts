@@ -1,6 +1,6 @@
 // Miracles: powers that fight by themselves beside the hero, and that his hands make better. See POWERS.md.
 // Every one of them obeys the hero's own numbers: attack speed is how often, size is how large and how far, duration is how long.
-import type { En, Sim } from './sim.ts'; import { BOONS } from './data.ts';
+import type { En, Sim } from './sim.ts'; import { BOONS, GREAT } from './data.ts';
 /** The miracles that have a last form. */
 const RISING = BOONS.filter(b => b.rise).map(b => b.id);
 const TAU = Math.PI * 2, wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -90,7 +90,7 @@ export class Miracles {
   *blades(): Generator<[number, number, number, boolean]> { const n = this.axeN, two = this.is('mi_axes'); for (let i = 0; i < n * (two ? 2 : 1); i++) { const other = i >= n, a = (other ? -this.axes.a * ROUND.v : this.axes.a) + (i % n + (other ? .5 : 0)) / n * TAU, r = two ? this.ringR(+(other ? this.round.out === 1 : this.round.out === 0)) : this.axeR; yield [this.p.x + Math.sin(a) * r, this.p.z + Math.cos(a) * r, a, other]; } }
   private whirl(dt: number) {
     const S = this.S, q = this.axes, as = S.atkSpeed(); q.out = Math.max(0, q.out - dt); this.round.t = Math.max(0, this.round.t - dt); const two = this.is('mi_axes'); /* never wrapped: the second ring turns by a part of it */ q.a += AXES.v * as * (q.out > 0 || this.round.t > 0 ? 1.35 : 1) * dt; const R = AXES.size * S.area(), v = S.val('mi_axes'), t = S.t; if (q.cut.size > 60) for (const [k, w] of q.cut) if (w < t) q.cut.delete(k);
-    for (const [x, z, a, other] of this.blades()) for (const e of S.around(x, z, R)) { if ((q.cut.get(e.id) ?? -1) > t || e.st === 'rise') continue; q.cut.set(e.id, t + AXES.again / as); this.blow(e, v, 'axe', AXES.share, { push: AXES.push, stag: .5, fx: this.p.x, fz: this.p.z }); if (!two || e.dead >= 0 || e.gate) continue; S.addBleed(e, ROUND.bleed); if (e.dead < 0 && e.f.id !== 'boss' && e.hp < e.max * (e.elite || e.f.id === 'brute' ? ROUND.elite : ROUND.head)) { S.emit('behead', e.x, e.z, { id: e.f.id, a: a + (other ? -1 : 1) * Math.PI / 2 }); S.hurtFoe(e, e.hp + 1, 'axe', { crit: false }); } }
+    for (const [x, z, a, other] of this.blades()) for (const e of S.around(x, z, R)) { if ((q.cut.get(e.id) ?? -1) > t || e.st === 'rise') continue; q.cut.set(e.id, t + AXES.again / as); this.blow(e, v, 'axe', AXES.share, { push: AXES.push, stag: .5, fx: this.p.x, fz: this.p.z }); if (!two || e.dead >= 0 || e.gate) continue; S.addBleed(e, ROUND.bleed); if (e.dead < 0 && e.f.id !== 'boss' && e.hp < e.max * (e.elite || GREAT.has(e.f.id) ? ROUND.elite : ROUND.head)) { S.emit('behead', e.x, e.z, { id: e.f.id, a: a + (other ? -1 : 1) * Math.PI / 2 }); S.hurtFoe(e, e.hp + 1, 'axe', { crit: false }); } }
   }
 
   // ---------------------------------------------------------------- moths

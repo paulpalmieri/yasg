@@ -1,6 +1,6 @@
 // The second five miracles: a wheel that rolls through the crowd, a hand that falls from above, a splinter that leaps, a likeness at your back, and hands out of the ground. See POWERS.md; the first five are in miracles.ts.
 // They keep the same laws: attack speed is how often, size is how large and how far, duration is how long, and each blow carries a share of what your sword carries.
-import type { En, Sim } from './sim.ts';
+import { GREAT } from './data.ts'; import type { En, Sim } from './sim.ts';
 const TAU = Math.PI * 2, wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** Burning Wheel. By rank: how many, how large, how fast. It rolls straight on until it is `far` from you (across, and into the picture), then comes home past your side, `side` away. Strike it and it goes where you aim, `quick` faster and `boost` harder for every blow of the rally. */
@@ -49,7 +49,7 @@ export class Engines {
   /** The spot within `see` of you with most foes inside `R`, away from the spots already taken. Large foes count for more. */
   private thick(see: number, R: number, taken: { x: number; z: number }[] = []): En | null {
     const p = this.S.p, L = this.S.en.filter(e => this.live(e) && Math.hypot(e.x - p.x, e.z - p.z) < see); let b: En | null = null, bs = 0;
-    for (const e of L) { if (taken.some(q => Math.hypot(q.x - e.x, q.z - e.z) < R * 1.5)) continue; let v = 0; for (const o of L) if (Math.hypot(o.x - e.x, o.z - e.z) < R) v += o.f.id === 'boss' ? 5 : o.elite || o.f.id === 'brute' ? 2.5 : 1; v -= Math.hypot(e.x - p.x, e.z - p.z) / see * .5; if (v > bs) { bs = v; b = e; } } return b;
+    for (const e of L) { if (taken.some(q => Math.hypot(q.x - e.x, q.z - e.z) < R * 1.5)) continue; let v = 0; for (const o of L) if (Math.hypot(o.x - e.x, o.z - e.z) < R) v += o.f.id === 'boss' ? 5 : o.elite || GREAT.has(o.f.id) ? 2.5 : 1; v -= Math.hypot(e.x - p.x, e.z - p.z) / see * .5; if (v > bs) { bs = v; b = e; } } return b;
   }
 
   step(dt: number) {
@@ -134,9 +134,9 @@ export class Engines {
   private bury(dt: number) {
     const S = this.S, pit = this.is('mi_hands'); if (S.has('mi_hands') && (this.graveT -= dt * S.atkSpeed()) <= 0) { const R = (pit ? PIT.r : this.by('mi_hands', HANDS.r)) * S.area(), on: Grave[] = []; for (let i = (pit ? 1 : this.by('mi_hands', HANDS.n)) + this.many; i > 0; i--) { const e = this.thick(HANDS.see, R, on); if (!e) break; const g: Grave = { x: e.x, z: e.z, r: R, t: 0, T: (pit ? PIT.hold : this.by('mi_hands', HANDS.hold)) * S.last(), tick: 0, pit, held: [], seed: Math.floor(S.rnd() * 1000) }; on.push(g); this.graves.push(g); S.emit('graves', g.x, g.z, { r: R, T: g.T, pit }); } this.graveT = on.length ? pit ? PIT.every : HANDS.every : .2; }
     const v = S.val('mi_hands'); for (const g of this.graves) {
-      const was = g.t; g.t += dt; if (g.t < HANDS.rise) continue; const end = HANDS.rise + g.T; if (g.t < end) { for (const e of S.around(g.x, g.z, g.r - 4)) if (!g.held.includes(e) && e.st !== 'rise' && !e.gate) { g.held.push(e); const big = e.elite || e.f.id === 'brute'; if (e.f.id !== 'boss') { S.seize(e, (end - g.t) * (big ? HANDS.heavy : 1)); S.emit('grip', e.x, e.z, { en: e.id }); } } }
+      const was = g.t; g.t += dt; if (g.t < HANDS.rise) continue; const end = HANDS.rise + g.T; if (g.t < end) { for (const e of S.around(g.x, g.z, g.r - 4)) if (!g.held.includes(e) && e.st !== 'rise' && !e.gate) { g.held.push(e); const big = e.elite || GREAT.has(e.f.id); if (e.f.id !== 'boss') { S.seize(e, (end - g.t) * (big ? HANDS.heavy : 1)); S.emit('grip', e.x, e.z, { en: e.id }); } } }
       /* the first pull comes as they close */ if (g.t < end && (g.tick -= dt) <= 0) { g.tick = HANDS.tick; for (const e of g.held) if (this.live(e) && Math.hypot(e.x - g.x, e.z - g.z) < g.r + e.f.r + 8) this.blow(e, v, 'hands', HANDS.share, { soft: true }); }
-      if (was < end && g.t >= end && g.pit) { S.emit('sealed', g.x, g.z, { r: g.r }); for (const e of S.around(g.x, g.z, g.r)) { if (e.st === 'rise' || e.gate) continue; const big = e.elite || e.f.id === 'brute'; if (e.f.id !== 'boss' && e.hp < e.max * (big ? PIT.elite : PIT.take)) { S.emit('under', e.x, e.z, { en: e.id, id: e.f.id }); S.hurtFoe(e, e.hp + 1, 'hands', { crit: false }); } else this.blow(e, v * PIT.shut, 'hands', 0, { stag: 2 }); } }
+      if (was < end && g.t >= end && g.pit) { S.emit('sealed', g.x, g.z, { r: g.r }); for (const e of S.around(g.x, g.z, g.r)) { if (e.st === 'rise' || e.gate) continue; const big = e.elite || GREAT.has(e.f.id); if (e.f.id !== 'boss' && e.hp < e.max * (big ? PIT.elite : PIT.take)) { S.emit('under', e.x, e.z, { en: e.id, id: e.f.id }); S.hurtFoe(e, e.hp + 1, 'hands', { crit: false }); } else this.blow(e, v * PIT.shut, 'hands', 0, { stag: 2 }); } }
     }
     this.graves = this.graves.filter(g => g.t < HANDS.rise + g.T + .5);
   }

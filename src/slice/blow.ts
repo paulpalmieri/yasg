@@ -1,9 +1,9 @@
 // Which picture of an attack is shown at which moment. The weapon must land on the very step the blow counts, so this lives apart and `check.ts` holds it to the rules.
 
 /** How long before the blow counts the weapon is already on its way down. Slow, heavy things need the frame in between or they seem to jump. */
-const LEAD: Record<string, number> = { skel: .035, sweep: .035, slam: .04, brute: .05 };
+const LEAD: Record<string, number> = { skel: .035, sweep: .035, slam: .04, brute: .05, pall: .05 };
 /** Overhead blows pass through one more frame before they are down. The giant's hammer also jumps once, so his recovery starts later. */
-const DEEP: Record<string, [number, number]> = { slam: [1, 3], brute: [1, 4] };
+const DEEP: Record<string, [number, number]> = { slam: [1, 3], brute: [1, 4], pall: [1, 3] };
 /** `id` is the foe, or for the Abbot the pose he is in. `n` is how many frames the attack has. */
 export function blowFrame(id: string, n: number, st: 'wind' | 'act' | 'rec', t: number, T: number): number {
   const up = Math.floor(.56 * n), k = Math.max(0, Math.min(.999, t / Math.max(.01, T))), lead = LEAD[id] ?? 0, [deep, rest] = DEEP[id] ?? [0, 2];

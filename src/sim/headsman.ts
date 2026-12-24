@@ -1,5 +1,5 @@
 // The Headsman: every blow of the sword draws a chalk line on a neck, and the third strike cuts along all of them at once. What each number is stands in ways.ts.
-import { ATK, LUNGE, RAISE, type En, type Sim } from './sim.ts'; import { GIFT, LINE, type Walk } from './ways.ts';
+import { GREAT } from './data.ts'; import { ATK, LUNGE, RAISE, type En, type Sim } from './sim.ts'; import { GIFT, LINE, type Walk } from './ways.ts';
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** A cut on its way to a neck: `t` seconds from now, along `n` lines. `again` is how many lines the blow that sent it draws anew. */
 interface Due { e: En; n: number; t: number; again: number }
@@ -47,7 +47,7 @@ export class Headsman {
   wrath(L: En[]) { if (this.has('h_day')) for (const e of L) this.draw(e, LINE.most); }
   /** One cut along the lines of one neck. */
   private cut(d: Due) {
-    const S = this.S, e = d.e; if (e.dead >= 0 || e.gate) return; const boss = e.f.id === 'boss'; S.emit('axe', e.x, e.z, { en: e.id, n: d.n }); S.hurtFoe(e, d.n * (LINE.hit * S.edge() + e.max * (boss ? LINE.abbot : e.elite || e.f.id === 'brute' ? LINE.large : LINE.of)), 'head', { stag: 1 }); if (e.dead < 0 && !boss && e.hp < e.max * LINE.head) S.kill(e, 'head'); if (e.dead >= 0 && !boss) this.head(e); else this.draw(e, d.again);
+    const S = this.S, e = d.e; if (e.dead >= 0 || e.gate) return; const boss = e.f.id === 'boss'; S.emit('axe', e.x, e.z, { en: e.id, n: d.n }); S.hurtFoe(e, d.n * (LINE.hit * S.edge() + e.max * (boss ? LINE.abbot : e.elite || GREAT.has(e.f.id) ? LINE.large : LINE.of)), 'head', { stag: 1 }); if (e.dead < 0 && !boss && e.hp < e.max * LINE.head) S.kill(e, 'head'); if (e.dead >= 0 && !boss) this.head(e); else this.draw(e, d.again);
   }
   /** A head has come off. */
   private head(e: En) {

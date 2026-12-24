@@ -42,6 +42,7 @@
 - **Four sheets** (`tools/bake/main.ts`), none over 4096 rows, or the baker stops. `S` holds bodies, which take light, with their normals in `S_n` (3072 rows). `S_fx` holds effects and letters, which take none (3520). `S_ui` holds the interface: icons, frames, cards, portraits (960). `S_sh` holds cast shadows, 4096 wide (2048). A frame on `S_fx` has `FLAT` (8192) added to its row, one on `S_ui` has `PAGE` (16384), and only the shader and the tools need to know. Anything made with `addFx` goes to the right one by its name.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
+- **Two foes that ask something new** (`src/sim/mourners.ts` rules, `src/slice/mourners.ts` looks, `tools/bake/slice/mourners.ts` art, `tools/play/mourners.ts` checks; plan in `WORLD.md`). *The Pallbearer* (from 1:40) holds a coffin lid between you: from the front only 15% of a blow gets through, with a spark and a knock and no number (`dull` on the `hit` event). He turns slowly. When he heaves the lid up he is open, and after it falls he tugs at it for 1.5 s, open and taking 30% more. What falls from above, burns or comes from below ignores the lid (`PAST`). *The Thurifer* (from 3:25) whirls a censer for 2.2 s while he walks at you: the ring burns once, from 31 to 68, his own feet are safe, a stagger puts it out. Never more than two of them at once, three from toll 5. The first three nights each is named with one line that says the answer (`MEETING`, `met` in the save).
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: everything stands in the bottom left corner, and the middle of the screen is free. Health is blood in a globe (`src/slice/globe.ts`, art in `tools/bake/slice/globe.ts`), experience is the light in the groove round it, the level is the number on its stud. Round things fill up (blood, souls, blows round Wrath), square things are ready or not, and metal is rarity. The iron is lit from the upper left like the world. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
@@ -64,9 +65,9 @@
 > "While you develop systems, make sure game stays readable. Feel free to adjust things on your own if you think they make the game better. Always keep a high bar. You can also add enemy types, minimap, things to do around the map to keep it interesting. If you must find inspiration, look at other popular games in the genre and take the best of what they have to offer."
 
 - **Readable is a rule of every pass.** Film a full late fight with everything owned and answer three questions from one still: where am I, what is about to hit me, what is mine? Measure it (`node tools/play/warnings.ts` for the ear, the share of a warning and of the hero that is covered for the eye).
-- W1. **Research, then a plan** (`WORLD.md`): what makes the map worth crossing in the best of the genre, which foes to add, what a minimap must show.
-- W2. **New foes.** This settles item 10 below: we may choose. They also answer the top tolls, which nothing has made more dangerous.
-- W3. **A minimap**, small and quiet, and only once there is something on the map to look for.
+- ~~W1. **Research, then a plan**~~: [WORLD.md](WORLD.md). Read it before adding a foe, a place or the map.
+- ~~W2. **New foes**~~: the Pallbearer and the Thurifer, pass 66. The tolls that use them come in pass 68.
+- W3. **A minimap**, small and quiet, built together with the first two places (pass 67): the Sealed Vault and the Blood Font.
 - W4. **Things to do around the map**, each a choice with a risk.
 
 **Newest of all, 24 December, later the same day: items.** Comes right after the pass that was under way (group B of the powers). In their words:
@@ -115,7 +116,7 @@ Their list is done, so passes are now independent improvements, one at a time, i
 7. **A bigger world to fight in.** Waves with a shape: done in pass 18. A map you can fight with: done in pass 19. Still open: one or two new foes with their own telegraph (new art, so show the user options first).
 8. ~~**Blessings that change how you play.**~~ Done in pass 20 (five reworked, five new duos, so every pair of gods has one).
 9. ~~**Art and effects, again.**~~ Done in pass 21 (Judgement, the giant's fall, Cleave straight up and down, the slam that hid the hero).
-10. **New foes: options shown, waiting for the user's pick** (pass 22). The Gravehound (leaps onto a warned circle, open if you dodge), the Pallbearer (blows from the front ring off his coffin lid, drops it along a lane, then open), the Thurifer (whirls a censer: a ring that is safe up close or far away). They are drafts in `tools/bake/slice/drafts.ts` and not in the game. `DRAFTS=1 node tools/bake/main.ts S` bakes them for filming; bake again without it before committing. Build only what the user picks.
+10. ~~**New foes**~~: the user has since said we may choose. The Pallbearer and the Thurifer are in the game (pass 66). The Gravehound is dropped: it looks like the hounds that fight for you.
 11. ~~**The Abbot's fight.**~~ Done in pass 22 (the last toll and his death).
 12. ~~**His entrance.**~~ Done in pass 23 (the ring lights itself round you, and a bell brings him).
 13. ~~**Sound of the end.**~~ Done in pass 24 (recorded instruments, the organ and choir are his, the last toll has its own piece).
@@ -233,6 +234,15 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 66: Two new foes, and big foes that get to fight**
+- Research and a plan for foes, places and a corner map are in [WORLD.md](WORLD.md). Every foe asks one question and no two ask the same.
+- **The Pallbearer** (from 1:40) and **the Thurifer** (from 3:25): art, eight or more directions, deaths in pieces, own warnings in sight and sound, a first meeting alone with one line that says the answer.
+- **Found: big foes almost never attacked.** In an expert night 12 giants made 0.4 attacks between them. They arrived too late, and any axe or splinter broke every wind-up. Now only your own blows break their balance (`GREAT`, `ALONE`), and they walk fast while they are far (`STRIDE`). Attacks a night: giants 4, Pallbearers 3, Thurifers 4. Kindling's flares count as your own blow, because Saint Cinder has no other way in (48% without it, 66% with it).
+- **Your own fire no longer hides what is about to hurt you**: no flame stands on a warning, and with more than five pools at once each burns low.
+- **Bug caught before it went out:** the new warnings had taken the numbers of two shapes in `F_GROUND` that were in use (the pit of Mass Grave, The North Star), so all four were drawn wrong. They are 13 and 14 now, and `check.ts` fails if two shapes ever share a number.
+- Measured: expert 68%, average 17 to 18% (430 nights), novice 0%; gods 66 to 82%. The boss still deals 44% of what hurts an expert, the Thurifer 16%. Tolls bite again: toll 5 36%, toll 9 5%. Expert's own hands do 39% of the damage (target 40). Warnings: Thurifer 100%, Pallbearer 96%, 82% in the loudest minute (17 heard). 0.3 to 0.8% dots in late fights.
+- **Still weak:** the Pallbearer hurts little (3% of an expert's harm), he is a wall more than a threat. The giant still falls stiffly. Average is at the low end of its range, so watch it when the places of pass 67 give more.
 
 **Pass 65: Five more powers that fight beside you**
 - Burning Wheel, The Heavy Hand, The Splinter, Blood Mirror and Hands of the Dead, three ranks and a final form each. Every one answers your hands: strike the wheel home, dash perfectly for the hand, freeze for the splinter, strike with your likeness, strike whom the dead hold.

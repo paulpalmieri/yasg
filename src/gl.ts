@@ -35,16 +35,22 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
    if(w2>0.){ a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1); } continue; }
   if(k==10){ // a thread of light from nail to nail, and in strokes to where the next would stand
    if(al<0.||al>B.y||of>B.z) continue; float w2=(B.w>=1.?1.:fract((al-B.x)/11.)<.5?1.:0.)*C.w; a=vec4(mix(a.rgb,C.rgb,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1); continue; }
-  if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else if(k==6){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else { s=l-B.x; g=2.; }
+  if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else if(k==6){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==13){ float u=clamp(al/B.y,0.,1.); s=max(max(-al,al-B.y),of-B.z*(u<.68?.56+.44*u/.68:1.-.4*(u-.68)/.32)); g=al/B.y; } else if(k==14){ s=max(l-B.x,B.y-l); g=(l-B.y)/(B.x-B.y); } else { s=l-B.x; g=2.; }
   if(s>0.) continue; bool edge=s>-1.5;
 #if DITHER
   float w2=edge?1.:g<B.w?.5:.17; if(k==3) w2=edge?1.:.6; if(k==4) w2=edge?.8:.12; if(w2*C.w<d) continue; a=vec4(mix(a.rgb,C.rgb,edge?1.:.82),1); b=vec4(.5,.5,1.,1);
 #else
   // Drawn, not dotted: a solid rim, an ink line inside it, a flat fill, and a bright line showing how far the blow has charged.
-  vec3 col=C.rgb, ink=vec3(.1,.02,.05); float w2=.2; bool threat=k<3;
-  if(threat){ float sc=k==2?B.y:B.x; bool done=g<B.w, front=B.w<1.&&abs(g-B.w)*sc<1.; w2=done?.5:.24;
+  vec3 col=C.rgb, ink=vec3(.1,.02,.05); float w2=.2; bool threat=k<3||k==13||k==14;
+  if(threat){ float sc=k==2||k==13?B.y:k==14?B.x-B.y:B.x; bool done=g<B.w, front=B.w<1.&&abs(g-B.w)*sc<1.; w2=done?.5:.24;
    if(k==2){ if(!done && fract((al+of*.9)/15.)<.3 && s<-4.) w2=.55; } // arrowheads point where a charge will go
-   else { float an=atan(q.x*f.y-q.y*f.x,al), n=k==0?16.:28., lat=abs(fract(an/6.28319*n+.5)-.5)/n*6.28319*l; if(s<-2.5 && l>B.x*.84 && lat<1.) w2=.85; } // notches count round the rim
+   else if(k==13){ float u=al/B.y; if(u>.2&&u<.86&&of<1.1||abs(u-.66)<.8/B.y*2.&&of<B.z*.5) w2=max(w2,.6); } // the shape of a coffin lid, cross and all: what is about to lie here
+   else if(k==14&&B.w>=1.){ // it burns: brightest at the censer, dying away behind it
+    // three tails, one inside the other, each narrower the further it is behind; round where the censer is
+    float back=fract((A.z-atan(q.x,q.y))/6.28319), rr=l-(B.x+B.y)*.5, ah=(1.-back)*6.28319*l; w2=.5; col=vec3(.5,.07,.1);
+    #define TAIL(h,len) (ah<h? rr*rr+ah*ah<h*h : abs(rr)<h*sqrt(max(0.,1.-back/len)))
+    if(TAIL(15.,.62)){ col=vec3(.82,.13,.13); w2=.66; } if(TAIL(10.,.42)){ col=vec3(1.,.38,.26); w2=.82; } if(TAIL(5.,.24)){ col=vec3(1.,.9,.8); w2=.94; } }
+   else { float an=atan(q.x*f.y-q.y*f.x,al), n=k==0?16.:28., lat=abs(fract(an/6.28319*n+.5)-.5)/n*6.28319*l; if(s<-2.5 && (l>B.x*.84 || k==14&&l<B.y+6.) && lat<1.) w2=.85; } // notches count round the rim
    if(front && s<-2.){ w2=1.; col=min(col*1.25+.12,vec3(1)); }
    if(s>-2.6 && !edge){ col=ink; w2=.8; } if(edge) w2=1.; }
   else if(k==3) w2=edge?1.:.7;

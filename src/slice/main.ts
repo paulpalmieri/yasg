@@ -18,6 +18,7 @@ async function boot() {
   const go = (f: () => void, a = .4, h = .06, b = .55) => { if (busy()) return; const k = calm ? .25 : 1; tr = { t: 0, a: a * k, h, b: b * k, f, x: R.W / 2, y: R.H / 2, done: false }; snd.play('fire', { bus: 'ui', rate: .62, vary: 0, db: 3 }); };
   const burn = (dt: number) => { if (!tr) return; tr.t += dt; if (!tr.done && tr.t >= tr.a) { tr.done = true; tr.f(); } const q = tr.t - tr.a - tr.h; R.burn = !tr.done ? [tr.x, tr.y, (tr.t / tr.a) ** 1.5, 1] : q < 0 ? [tr.x, tr.y, 1, 1] : [tr.x, tr.y, 1 - (1 - Math.min(1, q / tr.b)) ** 1.6, 2]; if (q >= tr.b) { tr = null; R.burn = [0, 0, 0, 0]; if (mode === 'run') { H.in = 0; H.sel = -1; } } };
   const open = (q: Mode) => { mode = q; H.in = 0; H.sel = -1; }, home = () => { open('title'); scene(); snd.muffle(0); snd.music('title'); }; /** What the first runs have taught you so far. */
+  /* which foes you have been introduced to, and how often */ try { Object.assign(v.known, JSON.parse(localStorage.getItem('ashen.met') ?? '{}')); } catch { /* start again */ } v.onKnown = () => save('ashen.met', JSON.stringify(v.known));
   const Q = H.taught = new Lesson(s => save('ashen.known', s), (() => { try { return localStorage.getItem('ashen.known') ?? ''; } catch { return ''; } })());
   /** The gamepad in use: the first one plugged in, whichever slot the browser gave it. */
   const gamepad = () => navigator.getGamepads?.().find(q => q?.connected) ?? null;

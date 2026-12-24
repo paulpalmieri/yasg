@@ -1,5 +1,5 @@
 // The Inquisitor: every Judgement drives a nail of light into the ground, and the third nail closes a window of glass on everybody between them. What each number is stands in ways.ts.
-import type { En, Sim } from './sim.ts'; import { LAW, NAIL, type Walk } from './ways.ts';
+import { GREAT } from './data.ts'; import type { En, Sim } from './sim.ts'; import { LAW, NAIL, type Walk } from './ways.ts';
 export type Spot = [number, number];
 /** A nail in the ground, waiting for the others. `foot` was left by a dash. */
 export interface Nail { x: number; z: number; t: number; foot: boolean }
@@ -40,7 +40,7 @@ export class Inquisitor {
   }
   private strike(w: Pane, part: number) {
     const S = this.S, first = !w.struck++, L = S.en.filter(e => e.dead < 0 && e.st !== 'rise' && within(w.p, e.x, e.z, e.f.r + NAIL.near)); w.since = 0; S.emit('glass', w.x, w.z, { id: w.id, n: L.length, tight: w.tight, size: w.size, first }); if (first) this.most = Math.max(this.most, L.length);
-    for (const e of L) { S.hurtFoe(e, w.hit * part * (NAIL.glass * S.edge() + e.max * (e.f.id === 'boss' ? NAIL.abbot : e.elite || e.f.id === 'brute' ? NAIL.large : NAIL.of)), 'glass', { stag: first ? 1.5 + w.tight * 1.5 : .5 }); if (e.dead >= 0 || e.gate) continue; if (this.has('n_conf')) { e.guilt = S.t + LAW.conf.last * S.last(); S.emit('guilt', e.x, e.z, { en: e.id }); } if (first && this.has('n_rack') && e.f.id !== 'boss') this.drags.push({ e, x: w.x, z: w.z, t: 0 }); }
+    for (const e of L) { S.hurtFoe(e, w.hit * part * (NAIL.glass * S.edge() + e.max * (e.f.id === 'boss' ? NAIL.abbot : e.elite || GREAT.has(e.f.id) ? NAIL.large : NAIL.of)), 'glass', { stag: first ? 1.5 + w.tight * 1.5 : .5 }); if (e.dead >= 0 || e.gate) continue; if (this.has('n_conf')) { e.guilt = S.t + LAW.conf.last * S.last(); S.emit('guilt', e.x, e.z, { en: e.id }); } if (first && this.has('n_rack') && e.f.id !== 'boss') this.drags.push({ e, x: w.x, z: w.z, t: 0 }); }
     if (L.length) S.grace(first ? 3 : 1); if (first && this.has('n_tithe') && L.length >= LAW.tithe.foes) S.heal(LAW.tithe.heal); if (first && this.has('n_pyre')) w.fire = LAW.pyre.last * S.last();
   }
   /** `dt` is the hero's time. */
