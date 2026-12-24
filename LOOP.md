@@ -21,6 +21,7 @@
 - **Rest your blade and the dead stand guard** (`WATCH`, `postAt`, `watch`, `stand` and `spend` in `sim.ts`, `guardian` and `shielded` in `view.ts`, `shade.ts` and `rib` in the baker). With Barrow Guard, .1 s after your last swing the three nearest spirits fly to their places, one behind you and two in front at your sides, and stand up as hooded diggers. Your edge is pale green when all three are there. The next blow is theirs: they cross spades on the side it came from, are carried off, and ribs burst out of the ground all round for the damage on the card. Then the next three step in. Swing, and they are flames again and fight. With fewer than three they never guard. A dodged blow costs none of them, and ground fire and the closing wall go through. Their time does not run while they stand.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
+- **The throng** (`THRONG` and `clutch` in `sim.ts`): from 1:00, clutches of 3 to 8 weak skeletons climb out of the ground together. `want(t)` says how many foes should be near you, so the faster you kill, the sooner the next clutch rises. They have .45 of a skeleton's health and .75 of its blow, give .15 of its experience and wrath, a fifth of its ash and hardly any flasks. From 4:54 everything still in the ground comes up, until the silence. A death always has its pieces: when more than 170 bones lie about, the oldest sink (`tidy` in `gibs.ts`).
 - **You can see who stands in the hero's fire** (`blaze.ts` lays the flames, `blazes` in `view.ts` draws them, `bed` in the baker). The ground is black with glowing cracks, darkest in the middle. Flames stand along the edge, tall behind and low in front, pools that touch are one pool, and a flame burns low while it would cover somebody. A burning foe has its flames behind it and only wicks in front. Fire does not make a foe flash white: that is for blows. Bones stop burning within .7 s of landing.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
 - **What a foe carries is on its body, and each thing has its own place** (`marked` in `src/gl.ts`, `alight` and `core` in `view.ts`). Frost climbs from the feet, as high as the Chill is close to freezing. The curse seeps down from the head. One cut across the chest for each Bleed. The hero's fire sits on the shoulders and back: one tongue under 4 Burn, then more, a blaze past 10. The fewer things in front of the body the better: a foe about to strike burns low, and in a crowd of burning foes each small one wears less. A new state needs a place nobody has yet. Green at the feet reads as grass.
@@ -48,6 +49,21 @@
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
+
+**Newest notes, 24 December. These come before everything below.** In their words:
+> "I want the next iterations to be about adding powers. In these kind of games, the fun things come from combos. Right now we have like basic abilities, but we want like protectiles, auto shoot stuff, summons, axe whirling, auras, etc. Find a way to incorporate this as part of the game. We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills. Before you actually implement these, research what makes them fun. And make the best possible version of them."
+> "I also don't like the UI/HUD at the moment. The icons, art, and placement feel kind of off. I want something a little simpler maybe. Maybe health could be a globe in the bottom left, it's outline would be the xp, a simple digiti to show xp. Icons should either be better, or maybe shaded ?"
+> "all the environement is greatly designed and shaded, maybe we want to apply the same principles for our UI and icons ? (standard spells, power choices, talent tree, etc.). I want everything to be perfectly crafted."
+> "So we need to add powers to the game to make it more interesting, you can question core gameplay choices if it helps you."
+> "I also think we can do something a little better with the main font. Either get a font online or I don't know but it could be improved."
+> "when I speak about power (auto firing, axes, auras, etc.) it's a non-exhaustive list, we want a lot of power." "so you invent them yourself."
+
+- P1. **Research and design the powers** (`POWERS.md`): what makes automatic weapons, summons, orbiting blades, auras and their combos fun, then a big roster of our own, built so that new ones are easy to add. Attack speed and area apply to every one of them.
+- P2. **Build the powers**, a finished group at a time, each with its own effect, icon and sound from what we have, and combos between them. Balance and film each group.
+- P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.
+- P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.
+- P5. **A better main font**: try a few openly licensed pixel fonts against a redrawn one of ours, in the real HUD, cards and menus.
+
 The bar: "always have a really high bar". Inspired by Vampire Survivors and Death Must Die, with a super high amount of polish. Art and effects are refined on every pass, not once.
 1. ~~**Sword and kill feel.**~~ First version done in pass 12 ("it's really all about the feeling of destroying monster"). Keep refining it.
 2. ~~**Calmer HUD.**~~ Done in pass 13. Waiting on how it feels to the user.
@@ -94,7 +110,7 @@ Their list is done, so passes are now independent improvements, one at a time, i
 41. ~~**One whole night on film with a critical eye.**~~ Done in pass 52. The five weakest things: bones brighter than living archers, shrine words lying over the fight, a "0" over the Abbot, an end page that hid who hurt you (these four are fixed), and the map (next).
 42. ~~**The map has no places.**~~ Done in pass 53: a nave, a crypt, a fallen saint and a lantern oak.
 43. ~~**Saint Cinder's fire hides who stands in it.**~~ Done in pass 54 (black, cracked, glowing ground with the flames along its edge, and flames that bow to whoever they would cover).
-44. **The second half of the night is emptier than the first.** On three filmed nights 2 to 17 foes were left at 3:50 and 4:20, and kills a minute were no higher than at 1:30, though the hero had grown far stronger. Measure foes on screen and kills a minute over the night, then let the crowd grow with the hero. Winning rates must stay on target.
+44. ~~**The second half of the night is emptier than the first.**~~ Done in pass 55 (the throng: clutches of weak skeletons, more of them as the night goes on, and a last surge before the silence).
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -173,13 +189,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 52: One night on film**
-- Four runs, 82 pictures at 960x600 and larger, one pixel to one pixel. Then a measure of how far each thing stands out from the floor round it, every five seconds of four runs.
-- The bones on the floor were brighter than a living archer (light parts 85 against 70 to 82) and ten times as many. 36 to 42% of archers were hard to find. Now 3 to 7%, wraiths 15 to 18% before and 7 to 11% now, skeletons as before (0 to 1%). Bones went from 85 to 58.
-- The words over shrines lay in the fight in 17 of 74 pictures, several times across the hero. They stand beside the clock now, numbers and the sign with the arrow keep off them, and banners move down for them.
-- A blow the Abbot's ward stops in full is no longer written as 0. The end page at 960x600 shows two of those who hurt you instead of one.
-- Only the picture changed: no rules, no sprites, no sound. Checks for the cooling and the zeros, broken eight ways in copies, all caught.
-
 **Pass 53: Four places**
 - Measured first: a run walks 25,000 to 37,000 paces but stays within 300 to 800 of the start, and six spots of that map could not be told apart.
 - Four places round the start, added objects only: floor, mood and the title are as they were. 18 sprites and one shape of light are new, no other sprite changed.
@@ -197,3 +206,13 @@ Each one is its own pass, finished and polished before the next starts.
 - 40 fires with 137 foes take 1.1 ms a picture. Dots .3 to .5%. Only `bed` and `heat` are new, no other sprite changed. 240 equal nights came out identical, so the balance is untouched.
 - `dbg.bot('expert', 'ember')` now takes a god. Before, it ignored one without a word, and five films of five gods were the same night.
 - New checks, broken thirteen ways in copies, all caught, and the unbroken copy passed.
+
+**Pass 55: The crowd grows with you**
+- Measured first, 400 runs: from 0:50 to the end about 9 foes were on the screen and kills stayed at 110 a minute. At 2:10 there were three or fewer 34% of the time.
+- Now 12 on the screen at 1:30, 21 at 3:20, 26 at 4:00 and 35 at 5:00. Kills go from 155 a minute to over 400, and to 600 in the last surge. 1,380 a run, were 620. It is almost never empty.
+- The first version made the game easier (average 33%), because 750 more dead dropped flasks and filled Wrath. They now give little of anything but the pleasure.
+- Expert over 500 equal seeds: 78.2% before, 79.2% now. Average over 640: 21.7% and 23.1%. Gods 75 to 89%, toll 3 66%, toll 9 4%. Levels 16.1, were 15.4. With the whole Ash Tree the average player won 64% of 80, a little over the target: look again once the new powers are in.
+- With twice the dead the old limit of 240 pieces would have left foes that vanish without any. The floor now makes room for the newest.
+- The music took the bigger crowd for danger and played its drums 68% of the time instead of 34%. Its measure of a normal minute now rises with the crowd: calm 25% of the time, drums 42%, and the end of the night is no longer its quietest part.
+- Warnings in the loudest minute are heard 90 to 100% of the time. Drawing 55 foes takes half a millisecond.
+- New checks, broken in copies: all caught. One break did nothing until a second guard was taken out as well.

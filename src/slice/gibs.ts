@@ -35,6 +35,9 @@ export function shed(x: number, z: number, a0: number, tall: number, wide: numbe
   const n = Math.round(9 + tall / 5); for (let i = 0; i < n && out.length < room; i++) { const u = (i + .5) / n, side = (R() * 2 - 1), a = a0 + side * 1.05, v = 95 + R() * 150; /* already on their way in the picture the blow is held on */ const go = .05; out.push({ c: 'b_' + (i % 5 === 0 || tall > 60 && i % 2 === 0 ? 'ice1' : i % 2 ? 'ice2' : 'ice3'), x: x + side * wide + Math.sin(a) * v * go, z: z + 3 + R() * 3 + Math.cos(a) * v * go, h: 8 + u * tall * .9, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: 50 + R() * 130, t: 0, L: 1 + R() * .9, f: R() * 8, w: (R() < .5 ? -1 : 1) * (9 + R() * 12), down: false, tint: [1.2, 1.18, 1.12], trail: i % 4 === 0 ? FROST : null, k: 0 }); }
 }
 export const SINK = .45;
+/** Pieces that may lie about, and pieces there may be at all. A death always has its pieces: when the floor is full, the oldest bones sink to make room. */
+export const LITTER = 170, ROOM = 460;
+export function tidy(L: Gib[]) { let n = 0; for (const g of L) if (g.down && g.L < 20 && g.t < g.L) n++; if (n > LITTER) for (const g of L) if (g.down && g.L < 20 && g.t < g.L) { g.L = g.t; if (--n <= LITTER) return; } }
 /** How bright a piece is drawn. It lands as bright as the blow that threw it, then the light goes out of it in three steps: whatever is bright on the floor is alive. What was burned black is dark enough, and the Abbot's mitre and bell are not litter. */
 export const COLD = [[.3, .8], [.5, .66], [.75, .54], [Infinity, .43]] as const;
 /** The same for sherds of clay left where an urn stood, `t` seconds after it broke. */

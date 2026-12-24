@@ -1,4 +1,4 @@
-# History: passes 1 to 51
+# History: passes 1 to 52
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -473,3 +473,10 @@ How the game got here. Read it only to learn why something is the way it is.
 - The bots use it once or twice a run, because they see most blows coming and dodge. A person who lets go of the button when the floor turns red should get more from it. Teaching the bot to lean on it at the Abbot changed nothing, or cost him wins when it stopped dodging.
 - Drawn three times: first garden gnomes, then green blobs with one eye. The skull is now placed pixel by pixel for each way it looks, the cloth is dark, and a thin green edge lifts them off the crowd.
 - Twelve groups of checks, broken fourteen ways in copies. One was missed (covered while they are still flying) until a check started them far away.
+
+**Pass 52: One night on film**
+- Four runs, 82 pictures at 960x600 and larger, one pixel to one pixel. Then a measure of how far each thing stands out from the floor round it, every five seconds of four runs.
+- The bones on the floor were brighter than a living archer (light parts 85 against 70 to 82) and ten times as many. 36 to 42% of archers were hard to find. Now 3 to 7%, wraiths 15 to 18% before and 7 to 11% now, skeletons as before (0 to 1%). Bones went from 85 to 58.
+- The words over shrines lay in the fight in 17 of 74 pictures, several times across the hero. They stand beside the clock now, numbers and the sign with the arrow keep off them, and banners move down for them.
+- A blow the Abbot's ward stops in full is no longer written as 0. The end page at 960x600 shows two of those who hurt you instead of one.
+- Only the picture changed: no rules, no sprites, no sound. Checks for the cooling and the zeros, broken eight ways in copies, all caught.
