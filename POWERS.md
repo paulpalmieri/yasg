@@ -102,7 +102,7 @@ None of these is written on a card. Each should be found by somebody, and each m
 | Group | Miracles | State |
 |---|---|---|
 | A | The system, the second card, and one of each kind: **Whirling Axes, Cinder Moths, Halo, Breath of Winter, Grave Hounds** | done, pass 56 |
-| B | Their five ascended forms, and Multitude | next, after P3 to P5 in `LOOP.md` |
+| B | Their five ascended forms, and Multitude | next |
 | C | **Burning Wheel, The Gavel, Stained Glass, Blood Mirror, Hands of the Dead** | |
 | D | **Swinging Censer, Chains of Law, Ice Lances, Beating Heart, Coffin Nails** | |
 | E | **Votive Candles, Thunderhead, White Stag, Seven Sorrows, The Bone Heap** | |

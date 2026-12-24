@@ -114,7 +114,9 @@ export const MARKS: Mark[] = [
 export const MARK = new Map(MARKS.map(q => [q.id, q])); export const QUALITY = ['Worn', 'Blessed', 'Holy'] as const;
 /** One relic as it was found. `q` is its quality and also how many marks it has. */
 export interface Item { id: string; q: 0 | 1 | 2; m: [string, number][] }
-export const called = (it: Item) => { const f = it.m.find(q => MARK.get(q[0])!.front), b = it.m.find(q => !MARK.get(q[0])!.front), n = RELIC.get(it.id)!.name; return `${f ? MARK.get(f[0])!.name + ' ' + n.replace(/^The /, '') : n}${b ? ' ' + MARK.get(b[0])!.name : ''}`; };
+/** A relic's name in three parts: what stands before it, its own name, what stands after. */
+export const titled = (it: Item): [string, string, string] => { const f = it.m.find(q => MARK.get(q[0])!.front), b = it.m.find(q => !MARK.get(q[0])!.front), n = RELIC.get(it.id)!.name; return [f ? MARK.get(f[0])!.name : '', f ? n.replace(/^The /, '') : n, b ? MARK.get(b[0])!.name : '']; };
+export const called = (it: Item) => titled(it).filter(Boolean).join(' ');
 export const marked = ([id, v]: [string, number]) => MARK.get(id)!.text.replace('{v}', String(v));
 /** `luck` moves the odds: 0 is one Holy relic in eight, 1 is always Holy. */
 export function rollItem(rnd: () => number, luck = 0, not: (id: string) => boolean = () => false): Item {
