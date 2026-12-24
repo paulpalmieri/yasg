@@ -11,6 +11,7 @@
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
+- **What a foe carries is on its body, and each thing has its own place** (`marked` in `src/gl.ts`, `alight` and `core` in `view.ts`). Frost climbs from the feet, as high as the Chill is close to freezing. The curse seeps down from the head. One cut across the chest for each Bleed. The hero's fire sits on the shoulders and back: one tongue under 4 Burn, then more, a blaze past 10. The fewer things in front of the body the better: a foe about to strike burns low, and in a crowd of burning foes each small one wears less. A new state needs a place nobody has yet. Green at the feet reads as grass.
 - **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
 - **Heavy things shake the floor** (`quake`, `hop`, `tremble`, `pound` in `view.ts`): a wave runs out from the blow, and bones, souls and light foes jump as it passes. Only looks, never rules. What stone does is grey: gold is the hero's, red is a warning.
 - **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
@@ -67,7 +68,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 29. ~~**The hero should feel a blow too.**~~ Done in pass 40 (the hero recoils away from the striker, and any action cuts it short).
 30. ~~**Menus should name the buttons you are holding.**~~ Done in pass 41 (keys, or the buttons of an Xbox, PlayStation or Nintendo gamepad, and every menu can be used with one).
 31. ~~**Saint Cinder ends the Abbot too soon.**~~ Done in pass 42 (43 s, was 38 to 40. The Crown of Cinders stops at 15 Burn, and its fire now jumps from the dead to the living).
-32. **What is on a foe should show on its body.** With 12 Burn on him the Abbot shows a few loose sparks and nothing else, and 2 Burn looks like 15. Burn, Bleed, Chill and curse should be read at a glance, how much too, on every size of foe, without dots and without hiding a warning.
+32. ~~**What is on a foe should show on its body.**~~ Done in pass 43 (fire, cuts, frost and the green of the grave, each in its own place, and how much of it).
+33. **Two gods' Abbot fights hang on luck.** Sister Rime's last from 41 s to over 108, and the Martyr's end in about 31 s with Lacerate and in 90 without. Give the slow builds something to do against one big foe, without making the fast ones faster. Compare old and new on at least 500 equal seeds.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -141,14 +143,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 40: the hero feels a blow too**
-- Before: a hit turned you white, made you blink and pushed you, but the body kept its running or standing picture.
-- Two new animations, three frames in eight directions: `hurt` (struck from in front: head back, sword arm flung wide) and `lurch` (struck from behind: back arched, then a stumble). The body also bends away from the striker, further for a bigger loss, for 0.3 to 0.42 s.
-- It is only a picture, in `view.ts`. The recoil is drawn only while you are walking or standing. A swing or a spell keeps its own picture and bends at 60%, a dash not at all. No rule changed.
-- Over six runs of the average bot: 51 hits, 50 moved the body (the other one killed), 17 showed the full recoil, and no frame of it was drawn over an action.
-- The blinking that says nothing can hurt you now waits until the recoil is over; together neither could be read. The red wound sits 8 units towards the striker, so it covers less of the body.
-- The edge that shows you through a crowd bends with you (`lean` in `gl.ts`).
-
 **Pass 41: the menus name the buttons you are holding**
 - Before: every menu named keyboard keys, also to a gamepad player. Options and Give up on the pause screen, and Options on the title, had no key and no button at all: only a mouse could reach them.
 - `src/slice/pads.ts` holds what each button is called and what it types on each screen. A label is written `{ok}Light it`, and `Hud.rich` draws the key or the button in front of the word. Symbols (cross, circle, square, triangle, three lines) are letters of the small typeface.
@@ -168,3 +162,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Nights before the Abbot on 130 equal seeds: same kills, level and damage.
 - Tried and taken back: the Martyr's wounds at 0.3% of health instead of 0.65%. His fight got longer, but the average player fell from 19.6% to 12.6% wins over 500 runs. **Lesson: 140 runs of the average player hide a loss of 7 points. When a rule changes, compare old and new on at least 500 equal seeds** (`git archive HEAD` into a scratch folder gives the old rules).
 - Average player over 800 equal seeds: 17.5% before, 16.8% now, within chance. Expert 76%, random picks 40%, no dash 0%.
+
+**Pass 43: what a foe carries shows on its body**
+- Before: 2 Burn and 15 Burn looked the same (two loose sparks), Bleed and curses could not be seen, Chill was a faint tint.
+- Frost, cuts and curse are painted by the renderer on the foe's own pixels (`mark`, four more numbers a sprite), so they fit every pose, bend with a blow and need no drawings. They glow a little, or they would be lost in the dark.
+- The baker now writes where the middle of each foe's body is at three heights (frames 12 to 14 in `S.json`, only for foes), so fire and cuts sit on the body and not beside it. Swings throw that point up to 25 pixels in one frame, so `core` glides after it at 90 pixels a second.
+- Fire on a body counts as body for the see-through (`who` 3), so you still show through a burning foe.
+- Tried and thrown away: dead hands holding the feet of the cursed. Drawn three times, and at game size green at the feet is always grass.
+- 83 foes with everything on them: 1.41 ms to draw, the same as without. Dot patterns 0.4% on average, 0.5% at worst. No drawing changed, no rule changed.

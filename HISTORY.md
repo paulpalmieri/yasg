@@ -1,4 +1,4 @@
-# History: passes 1 to 39
+# History: passes 1 to 40
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -356,3 +356,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - Spirits, sparks and shards may not bend the same body again until it has rested 0.4 s, or crowds would tremble all the time. A foe near you is bending a fifth of the time.
 - The old one-pixel shake of a staggered foe is gone. No rule changed.
 - Lesson: to film a slam, set `p.comboT` as well as `p.combo`, or the rules forget the combo before the picture is taken.
+
+**Pass 40: the hero feels a blow too**
+- Before: a hit turned you white, made you blink and pushed you, but the body kept its running or standing picture.
+- Two new animations, three frames in eight directions: `hurt` (struck from in front: head back, sword arm flung wide) and `lurch` (struck from behind: back arched, then a stumble). The body also bends away from the striker, further for a bigger loss, for 0.3 to 0.42 s.
+- It is only a picture, in `view.ts`. The recoil is drawn only while you are walking or standing. A swing or a spell keeps its own picture and bends at 60%, a dash not at all. No rule changed.
+- Over six runs of the average bot: 51 hits, 50 moved the body (the other one killed), 17 showed the full recoil, and no frame of it was drawn over an action.
+- The blinking that says nothing can hurt you now waits until the recoil is over; together neither could be read. The red wound sits 8 units towards the striker, so it covers less of the body.
+- The edge that shows you through a crowd bends with you (`lean` in `gl.ts`).
