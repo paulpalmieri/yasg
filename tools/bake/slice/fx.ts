@@ -22,6 +22,30 @@ export function verdict(f: number): Fx {
   } else for (let i = 0; i < 15; i++) { const y = lerp(top - 20, gy - 6, (i + .5) / 15), s = i % 2 ? 1 : -1, d = (f - 4) * (4 + r() * 9), L = Math.max(1.5, (f === 5 ? 6 : 3.4) * (.6 + r() * .6)), x = gx + s * d + (r() - .5) * 6, gold = i < 4; c.part(30 + i, gold ? GILT[1] : f === 5 ? JUD[3] : JUD[2], [[x, y - L - (f - 5) * 6, 1], [x + L * .4, y - (f - 5) * 6, 1], [x, y + L * .8 - (f - 5) * 6, 1], [x - L * .4, y - (f - 5) * 6, 1]], 1); }
   return done(c.img(), gx, gy);
 }
+/** Final Verdict: a sword that hangs point down over somebody's head. `v` leans it, 3 is upright; the anchor is its point, so a fan of them all aim at the same skull. Frame 0 and 1 it is drawn out of the light, 2 it hangs, 3 to 5 a gleam runs down it, 6 it has been let go. */
+export function doom(v: number, f: number): Fx {
+  const W = 65, H = 66, gx = 32.5, gy = 60.5, c = new Cel(W, H), a = (v - 3) * .3, sn = Math.sin(a), cs = Math.cos(a), at = (t: number, w: number): P => [gx + sn * t + cs * w, gy - cs * t + sn * w, 1], xy = (t: number, w: number): [number, number] => { const q = at(t, w); return [q[0], q[1]]; }, L = 18;
+  if (f === 0) { c.part(1, JUD[2], [at(2, 0), at(12, -1.6), at(26, 0), at(12, 1.6)], 1).line(JUD[4], [xy(5, 0), xy(22, 0)]); return done(c.img(), gx | 0, gy); }
+  const hot = f === 1 || f === 6, blade = (g: number, side = 0): P[] => { const l = side > 0 ? 0 : -1, r = side < 0 ? 0 : 1; return [at(-g * 1.6, 0), at(5, (2.3 + g) * l), at(L, (2.7 + g) * l), at(L, (2.7 + g) * r), at(5, (2.3 + g) * r)]; };
+  if (f === 6) c.part(9, JUD[1], [at(8, -3.4), at(54, 0), at(8, 3.4)], 1).part(10, JUD[2], [at(8, -1.8), at(42, 0), at(8, 1.8)], 1);
+  c.part(1, hot ? JUD[2] : '#17112e', blade(1.1)).part(2, hot ? JUD[3] : JUD[1], blade(0)).on(2, hot ? JUD[4] : JUD[2], blade(.2, -1), 1);
+  if (f >= 3 && f <= 5) { const y = [15, 10, 4.5][f - 3]; c.on(2, JUD[4], [at(y + 3, -4), at(y + 5, 4), at(y, 4), at(y - 2, -4)], 1); }
+  const G = hot ? [JUD[2], GILT[2], '#ffffff'] : ['#2a1712', GILT[1], GILT[2]];
+  c.part(3, G[0], [at(L - 1.2, -7), at(L + 3.6, -7), at(L + 3.6, 7), at(L - 1.2, 7)], 1).part(4, G[1], [at(L, -5.8), at(L + 2.4, -5.8), at(L + 2.4, 5.8), at(L, 5.8)], 1).line(G[2], [xy(L + 1.8, -5), xy(L + 1.8, 1.5)]);
+  c.part(5, G[0], [at(L + 3, -1.9), at(L + 9.4, -1.9), at(L + 9.4, 1.9), at(L + 3, 1.9)], 1).part(6, hot ? GILT[1] : GILT[0], [at(L + 3, -.8), at(L + 8, -.8), at(L + 8, .8), at(L + 3, .8)], 1).disc(7, G[0], ...xy(L + 10, 0), 2.7).disc(8, G[1], ...xy(L + 10, 0), 1.6);
+  return done(c.img(), gx | 0, gy);
+}
+/** Where it goes in: the sword stands in the foe for an instant, white, then breaks into splinters of light. The anchor is the wound. */
+export function sentence(v: number, f: number): Fx {
+  const W = 71, H = 84, gx = 35.5, gy = 58.5, c = new Cel(W, H), r = rng(40 + v), spike = (tag: number, col: string, an: number, a0: number, a1: number, w: number) => { const x = Math.sin(an), y = -Math.cos(an) * .8; c.part(tag, col, [[gx + x * a0, gy + y * a0, 1], [gx + x * lerp(a0, a1, .3) - y * w, gy + y * lerp(a0, a1, .3) + x * w, 1], [gx + x * a1, gy + y * a1, 1], [gx + x * lerp(a0, a1, .3) + y * w, gy + y * lerp(a0, a1, .3) - x * w, 1]], 1); };
+  if (f < 3) {
+    const n = 5, off = v * .6; for (let i = 0; i < n; i++) { const an = Math.PI * (.62 + .76 * i / (n - 1)) + (r() - .5) * .3 + off * .1, l = [17, 27, 31][f] * (.75 + r() * .4); spike(20 + i, f < 2 ? JUD[2] : JUD[1], an, [0, 7, 17][f], l, [3, 2.6, 1.8][f]); if (f < 2) spike(30 + i, JUD[4], an, [0, 9, 0][f], l * .78, [1.6, 1.2, 0][f]); }
+    const w = [4.4, 3.4, 2.4][f], up = 24; c.part(1, f ? JUD[1] : JUD[2], [[gx - w, gy - up, 1], [gx + w, gy - up, 1], [gx + w * .6, gy, 1], [gx, gy + 5, 1], [gx - w * .6, gy, 1]], 1).part(2, f < 2 ? JUD[4] : JUD[3], [[gx - w + 1.2, gy - up, 1], [gx + w - 1.2, gy - up, 1], [gx, gy + 2, 1]], 1);
+    if (f === 0) c.part(3, JUD[2], [[gx - 3, gy - up - 3, 1], [gx, 0, 1], [gx + 3, gy - up - 3, 1]], 1).line(JUD[4], [[gx, 12], [gx, gy - up]]);
+    c.part(4, f ? '#2a1712' : JUD[2], [[gx - 7.5, gy - up - 4, 1], [gx + 7.5, gy - up - 4, 1], [gx + 7.5, gy - up + 1, 1], [gx - 7.5, gy - up + 1, 1]], 1).part(5, f ? GILT[1] : GILT[2], [[gx - 6, gy - up - 3, 1], [gx + 6, gy - up - 3, 1], [gx + 6, gy - up, 1], [gx - 6, gy - up, 1]], 1).part(6, f ? GILT[0] : GILT[2], [[gx - 1.4, gy - up - 9, 1], [gx + 1.4, gy - up - 9, 1], [gx + 1.4, gy - up - 4, 1], [gx - 1.4, gy - up - 4, 1]], 1).disc(7, f ? GILT[1] : GILT[2], gx, gy - up - 11, 2.4);
+  } else for (let i = 0; i < 9; i++) { const y = lerp(gy - 32, gy - 2, (i + .5) / 9), s = i % 2 ? 1 : -1, d = (f - 2) * (4 + r() * 6), l = [4.6, 3.2, 1.9][f - 3] * (.7 + r() * .6), x = gx + s * d + (r() - .5) * 3, Y = y - (f - 3) * 5; c.part(20 + i, i < 3 ? GILT[1] : f === 3 ? JUD[3] : f === 4 ? JUD[2] : JUD[1], [[x, Y - l, 1], [x + l * .42, Y, 1], [x, Y + l, 1], [x - l * .42, Y, 1]], 1); }
+  return done(c.img(), gx | 0, gy);
+}
 const BRZ = ['#1d1012', '#3a2118', '#614020', '#93672c', '#c79a48', '#f2d88a'], HELL = ['#3d0a1c', '#7c1424', '#c0283a', '#f0762a', '#ffc35c'];
 /** The great bell of the last toll. Frame 0 falls, 1 strikes and squats, 2 to 4 it stands and hums, 5 to 7 it splits and goes out like coals. */
 export function knell(f: number): Fx {

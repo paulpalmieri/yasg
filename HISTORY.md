@@ -1,4 +1,4 @@
-# History: passes 1 to 42
+# History: passes 1 to 43
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -384,3 +384,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - Nights before the Abbot on 130 equal seeds: same kills, level and damage.
 - Tried and taken back: the Martyr's wounds at 0.3% of health instead of 0.65%. His fight got longer, but the average player fell from 19.6% to 12.6% wins over 500 runs. **Lesson: 140 runs of the average player hide a loss of 7 points. When a rule changes, compare old and new on at least 500 equal seeds** (`git archive HEAD` into a scratch folder gives the old rules).
 - Average player over 800 equal seeds: 17.5% before, 16.8% now, within chance. Expert 76%, random picks 40%, no dash 0%.
+
+**Pass 43: what a foe carries shows on its body**
+- Before: 2 Burn and 15 Burn looked the same (two loose sparks), Bleed and curses could not be seen, Chill was a faint tint.
+- Frost, cuts and curse are painted by the renderer on the foe's own pixels (`mark`, four more numbers a sprite), so they fit every pose, bend with a blow and need no drawings. They glow a little, or they would be lost in the dark.
+- The baker now writes where the middle of each foe's body is at three heights (frames 12 to 14 in `S.json`, only for foes), so fire and cuts sit on the body and not beside it. Swings throw that point up to 25 pixels in one frame, so `core` glides after it at 90 pixels a second.
+- Fire on a body counts as body for the see-through (`who` 3), so you still show through a burning foe.
+- Tried and thrown away: dead hands holding the feet of the cursed. Drawn three times, and at game size green at the feet is always grass.
+- 83 foes with everything on them: 1.41 ms to draw, the same as without. Dot patterns 0.4% on average, 0.5% at worst. No drawing changed, no rule changed.

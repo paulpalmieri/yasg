@@ -28,7 +28,7 @@ export const BOONS: Boon[] = [
   b('st_exec', 'storm', 'passive', 'Execution', [30, 45, 60], 'Critical hits deal {v}% more. Foes under 20% health always take them.'),
   b('st_static', 'storm', 'passive', 'Static Charge', [40, 60, 80], 'After a dash, your next strike is the third. It always crits, for {v}% more.'),
   b('st_cond', 'storm', 'passive', 'Conductor', [8, 12, 16], 'Your lightning charges your sword, up to 12. Your third strike spends every charge for {v} each.'),
-  b('st_L', 'storm', 'legend', 'Final Verdict', [44, 44, 44], 'Critical hits call down a bolt for {v}.', { need: ['st_strike', 'st_prec'] }),
+  b('st_L', 'storm', 'legend', 'Final Verdict', [80, 80, 80], 'Critical hits hang swords over foes. Judgement drops them all: {v} each, and it breaks their blows.', { need: ['st_strike', 'st_prec'] }),
   b('fr_strike', 'pale', 'strike', 'Frostbite', [1, 1.5, 2], 'Attacks inflict {v} Chill. 6 Freeze a foe. Your third strike breaks the ice for 40 and 0.5% of its health.'),
   b('fr_dash', 'pale', 'dash', 'Glacial Step', [26, 39, 52], 'Dashing leaves an ice burst: {v} damage and 3 Chill.'),
   b('fr_cast', 'pale', 'cast', 'Frozen Sentence', [1.2, 1.7, 2.2], 'Judgement lands wider and Freezes foes for {v}s.'),

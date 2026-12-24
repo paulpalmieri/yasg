@@ -11,6 +11,7 @@
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
 - **Your third strike answers one big foe** (`sim.ts`, search `crack` and `exhume`). With Frostbite it breaks the ice of a Frozen foe for 40 and 0.5% of its health. With Gravebite it tears one spirit out of a Cursed foe that survives it. The Judge's lightning strikes a lone foe a second time at 60%.
+- **A sword over a head is a sentence you pass** (`Blade`, `pass` and `hanging` in `sim.ts`, `doomed` in `view.ts`). With Final Verdict every critical hit hangs a sword over that foe, up to twelve in all. They wait for ever. Judgement, or Rolling Thunder after it, drops all of them wherever you aimed it, nearest first, 80 each, and a sword breaks the blow its foe is preparing. The Abbot then needs 1.2 s to begin another. If the foe dies or stands behind a ward, its sword glides to the nearest one. A gleam runs down the blades while Judgement is ready, and its slot turns blue.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
@@ -74,7 +75,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 32. ~~**What is on a foe should show on its body.**~~ Done in pass 43 (fire, cuts, frost and the green of the grave, each in its own place, and how much of it).
 33. ~~**Two gods' Abbot fights hang on luck.**~~ Done in pass 44 (your third strike now answers one big foe, and the god you follow asks for your blade).
 34. ~~**Red Communion is worth nothing.**~~ Done in pass 45 (burst wounds leave blood, and a dash through it raises seven swords).
-35. **The Judge's legendary, and the Judge.** Final Verdict ("critical hits call down a bolt") asks nothing of the player, and the Judge is the weakest god (71% against the Martyr's 86). Give it a rule you play for, as Red Communion has now. The expert already stands at the top of the target (80%), so if the Judge rises the Abbot must too.
+35. ~~**The Judge's legendary, and the Judge.**~~ Done in pass 46 for the legendary (critical hits hang swords, Judgement drops them). The Judge himself did not move: 70%, still the lowest.
+36. **The Ferryman asks nothing either.** "Spirits strike twice as often and pierce" is worth +7 and cannot be seen or played for. Sexton is a gravedigger with a lantern: give his legendary a rule in that language, not blood to dash through and not swords to drop. Crown of Cinders is next in line, but its fire that jumps can at least be seen.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -139,22 +141,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Toll 9 without a tree is close to impossible for the expert bot (0 of 60 in pass 18, 12 of 100 in pass 19).
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
-- Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Boss fights in expert hands after pass 45: Cinder 39 s, Sexton 40, Martyr 41 to 43, Judge 47, Rime 47. Cinder is just under the 40 s target.
-- The expert wins 80.2% of 500, the top of the target. The next change that helps the player needs a harder Abbot with it.
+- Boss fights in expert hands after pass 46: Cinder 39 s, Sexton 41, Martyr 41, Judge 45 to 48, Rime 47. Cinder is just under the 40 s target.
+- The Judge wins least (70% of 600, the Martyr about 85). More damage does not help him: a four seconds shorter fight won exactly as often. His runs end in the Abbot's last part, with 1.9 blows taken for 85 health. Look for safety there, not for power.
+- The expert wins 79.6% of 500, the top of the target. The next change that helps the player needs a harder Abbot with it.
 - Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 43: what a foe carries shows on its body**
-- Before: 2 Burn and 15 Burn looked the same (two loose sparks), Bleed and curses could not be seen, Chill was a faint tint.
-- Frost, cuts and curse are painted by the renderer on the foe's own pixels (`mark`, four more numbers a sprite), so they fit every pose, bend with a blow and need no drawings. They glow a little, or they would be lost in the dark.
-- The baker now writes where the middle of each foe's body is at three heights (frames 12 to 14 in `S.json`, only for foes), so fire and cuts sit on the body and not beside it. Swings throw that point up to 25 pixels in one frame, so `core` glides after it at 90 pixels a second.
-- Fire on a body counts as body for the see-through (`who` 3), so you still show through a burning foe.
-- Tried and thrown away: dead hands holding the feet of the cursed. Drawn three times, and at game size green at the feet is always grass.
-- 83 foes with everything on them: 1.41 ms to draw, the same as without. Dot patterns 0.4% on average, 0.5% at worst. No drawing changed, no rule changed.
 
 **Pass 44: the third strike answers one big foe**
 - Found: the first cards come from three random gods, so 30 to 40% of runs never got the strike of the god they followed, and nearly all the long Abbot fights were those. Rime without her strike won 38%, with it 85%. The Martyr 49% and 93%.
@@ -177,3 +171,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Swords are single sprites sorted by depth, so foes stand among them. A red ring under them was tried and taken out: it looked like a warning.
 - Blood in a crowd was hidden behind the foes, so it is drawn in front of whoever stands right before it.
 - Seven new checks, each broken on purpose in a copy and each complained.
+
+**Pass 46: Final Verdict**
+- Before: a crit called one more bolt (44 damage, three times in four). Worth +3 over 300 seeds at toll 5, within chance, and lost among all his other lightning (71% of his damage).
+- Now swords hang until you pass Judgement. Worth +9 (2.4 sigma). An expert drops five or six at a time, four in five of them kill at night, and 1.5 of the Abbot's 12 blows a fight are broken.
+- **Lesson: ask what a god's runs die of before giving him anything.** Swords of 70, 80 and 100, and stronger lightning, moved his win rate by nothing in 600 runs. Breaking blows was the first thing that did something: with the legendary he wins 78% (74% before, about two sigma). Over all his runs 71.2% against 69.7%, within chance.
+- Lightning that finds nobody to arc to strikes the same foe again at 75% (was 60).
+- Average over 900 equal seeds: 17.8% before, 18.9% now. Expert over 500: 80.2% and 79.6%. Both within chance, so the Abbot stays as he is.
+- Bots had to learn it twice: first to wait for enough swords, then to keep them over the Abbot until he raises his arm.
+- The swords form a fan with every point at one skull, a second row from the eighth on. Three flaws found on film: the point ran through an elite's health bar, all of them went white at once and became one lump, and those still waiting shuffled up as others fell.
+- Ten new checks. Broken nine ways in copies, one was not caught (half damage, hidden by a lucky crit) until the check took luck out.
