@@ -28,6 +28,8 @@
 - **You show through whoever covers you** (`F_MEM` and the end of `F_LIT` in `src/gl.ts`). The third target of the renderer marks every body in front of the hero, one remembered pixel fades the effect in at 40% covered and out at 22%, and the last step paints only the covered part, with a pale edge. Over a foe that is winding up, striking or flashing from a blow only the hood and the edge are shown (`who` in `spr`). It never touches a hero who is in the clear.
 - **Words stand under the clock, never in the fight** (`herald` in `view.ts` and `hud.ts`). `say()` puts them there, `due` makes them take turns, and nothing is said of an elite that is dead or not yet seen. The line under a name has the same ends and colour as that elite's health. Under a formation's roll or the Abbot's bar they move down (`by`), and numbers keep clear of them (`apart`). Only the Abbot's own name is large and low, because nothing can be fought then. What is off the screen has a framed sign at the edge with an arrow (`marker`): bronze is yours to take, an elite's skull has the elite's colour.
 - **The only large letters in a fight are your slam's total.** Everything else is shown where it belongs. Dazed: four stars round the head that go out one by one, so what is left of them is what is left of the opening (`dazed`, `star` in `view.ts`). Wrath full: a spark flies from the hero to the seal and lights it (`comet`, `spark` in `hud.ts`). Health lost stands at the right end of the bar, health won at the left (`toll`). A formation that breaks is said by its roll. `pop()` is for small words about something only you did: "Perfect", "Shields broken".
+- **What is dead goes dark, what is alive stands out** (`glow`, `dull` and `COLD` in `gibs.ts`, `CATCH` in `view.ts`). Bones land as bright as the blow that threw them and lose their light in three steps within a second, broken clay too. The archer and the wraith catch more light than the others, because they wear dark cloth and stand far off. `piece` must measure darker than `foe` in light parts: about 58 against 93 or more.
+- **What a shrine offers stands beside the clock** (`beside` in `view.ts`, `gifts` in `hud.ts`): its sign, name and gift, left and right as the shrines stand on the field, for the first seconds and whenever you are near one. The frame turns pale while you hold its ground.
 - **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
 - **One number for one thing you did** (`notes.ts`). A blow into three or more foes is one total. Burning, lightning, frost, bleeding and spirits each keep one running count over the crowd, with their sign beside it, and it lifts off when they stop. Giants, elites and the Abbot keep their own number for your blows. Figures are pale and the sign carries the colour, or they vanish on fire. A new source of damage needs a line in `KINDS`, or it counts as a blow.
 - **Three sheets** (`tools/bake/main.ts`). `S` holds bodies, which take light, with their normals in `S_n`: 1664 of 4096 rows. `S_fx` holds effects, letters and interface, which take none: 2304 rows. `S_sh` holds cast shadows. A frame on `S_fx` has `FLAT` (8192) added to its row, and only the shader and the tools need to know. Anything made with `addFx` goes there by itself.
@@ -87,7 +89,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 38. ~~**The Crown of Cinders is the plainest legendary left.**~~ Done in pass 49 (you wear it, light it with third strikes and throw it).
 39. ~~**The Abbot is a little too easy for a strong hero.**~~ Done in pass 50 (he swings his bell round the whole ring, and cannot fall before it does): expert 82% to 77%.
 40. ~~**Old Sexton wins least.**~~ Done in pass 51 (rest your blade and three spirits take the next blow, and less hangs on finding Bone Choir): 72% to 79% on 840 seeds.
-41. **One whole night on film with a critical eye.** Pictures every few seconds from the first step to the verdict, at speed and at 960x600. Write down the five weakest things seen, and make them the next items.
+41. ~~**One whole night on film with a critical eye.**~~ Done in pass 52. The five weakest things: bones brighter than living archers, shrine words lying over the fight, a "0" over the Abbot, an end page that hid who hurt you (these four are fixed), and the map (next).
+42. **The map has no places.** Six minutes over the same dark floor, and nothing to remember or steer by. A few rare large set pieces (a chapel ruin, an open crypt, a fallen statue, a great dead tree) you can fight around, with their own light. Added objects only: the floor and the mood stay. Show the user pictures in the report.
+43. **Saint Cinder's fire hides who stands in it.** With her blessings half the fight is one orange mass. Foes inside must be as easy to count as outside.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -141,6 +145,7 @@ Each one is its own pass, finished and polished before the next starts.
 - When a god wins least, sort his runs by what they held. Old Sexton won 82% with Bone Choir and 54% without: the god was not weak, one card was too much of him.
 - Watch where the hero stands, not only what hits him. Until pass 50 the expert spent a third of the Abbot's fight standing inside him, and no picture had shown it.
 - A bot that is frozen for ever counts as a lost run. Print how many runs never ended before you believe a low win rate (Rime's "63%" in pass 50 was a third of the runs going round in circles).
+- Film with the clock running past the easy numbers. A table that ended at 99 seconds worked in every check and crashed the game 100 s after the first urn broke. Only the film of a late minute showed it.
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
 - Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
 - A number that lives in two places will drift: the title music was written at 63 beats a minute and looped at 58, so it stumbled once a minute from pass 10 to 23. `tools/play/music.ts` now compares every file with its loop.
@@ -165,15 +170,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 49: The Crown of Cinders**
-- Before: Burn up to 15, faster, and fire that jumped by itself from the dead to the living. Strong (+23 to +29 wins at toll 5), but nothing to do and nothing to see on you.
-- First idea thrown out by numbers: "your third strike crowns a foe, and what burns it burns its neighbours". A foe wore it 11% of the time with 0.4 others near, +8 wins.
-- Now you wear it. The expert keeps 5 flames on average, full 56% of the time, throws every 2.4 s, loses it five or six times a run and has it back after 22 s.
-- Thrown only, it was weaker than the old one: 63% and 64% of two sets of 240 runs with it, where the old Crown won 72% and 71% and runs without a crown 49% and 50%. More damage a flame changed nothing. Bursting when you are hit, flames that run further (135, was 100) and a bot that aims the fan where most foes stand brought it to 70% and 74%.
-- Expert over 500 equal seeds: 82.8% before, 82.0% now. Average over 900: 19.3% and 18.9%. Saint Cinder over 240: 79.2% and 82.1%. All within chance.
-- Flaws found on film: the crown sat over his eyes and was wider than his shoulders; flames running straight up or down the screen looked like candles, so their tongues now spread left and right.
-- Seven groups of checks, broken twenty ways in copies, all caught, and both unbroken copies passed.
-
 **Pass 50: The Abbot swings his bell**
 - Measured first: in winning runs his last part lasted 5 to 19 s, winners saw three of his six moves, stayed within reach 75% of the time and stood inside his body 34% of it. Nothing ever made them leave.
 - Now the great swing (see above). First versions made the game easier: he melted before the bell came round, and only 27% of winners saw it turn back. So he keeps 15% of his health until it has fallen. Now 93% see it turn back and 88% see him dragged down.
@@ -192,3 +188,10 @@ Each one is its own pass, finished and polished before the next starts.
 - The bots use it once or twice a run, because they see most blows coming and dodge. A person who lets go of the button when the floor turns red should get more from it. Teaching the bot to lean on it at the Abbot changed nothing, or cost him wins when it stopped dodging.
 - Drawn three times: first garden gnomes, then green blobs with one eye. The skull is now placed pixel by pixel for each way it looks, the cloth is dark, and a thin green edge lifts them off the crowd.
 - Twelve groups of checks, broken fourteen ways in copies. One was missed (covered while they are still flying) until a check started them far away.
+
+**Pass 52: One night on film**
+- Four runs, 82 pictures at 960x600 and larger, one pixel to one pixel. Then a measure of how far each thing stands out from the floor round it, every five seconds of four runs.
+- The bones on the floor were brighter than a living archer (light parts 85 against 70 to 82) and ten times as many. 36 to 42% of archers were hard to find. Now 3 to 7%, wraiths 15 to 18% before and 7 to 11% now, skeletons as before (0 to 1%). Bones went from 85 to 58.
+- The words over shrines lay in the fight in 17 of 74 pictures, several times across the hero. They stand beside the clock now, numbers and the sign with the arrow keep off them, and banners move down for them.
+- A blow the Abbot's ward stops in full is no longer written as 0. The end page at 960x600 shows two of those who hurt you instead of one.
+- Only the picture changed: no rules, no sprites, no sound. Checks for the cooling and the zeros, broken eight ways in copies, all caught.

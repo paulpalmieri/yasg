@@ -1,4 +1,4 @@
-# History: passes 1 to 48
+# History: passes 1 to 49
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -445,3 +445,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - Average over 900 equal seeds: 17.9% before, 19.3% now, within chance. Expert over 500: 78.8% and 82.8%, and 78.6% on 500 other seeds.
 - Two flaws found on film: the mark lay under the cracks of the blow it had just stopped, and the shield was a lumpy outline. The mark is now drawn after the floor effects, and the shield is one crescent that splits along clean lines.
 - Ten groups of checks, broken fourteen ways in copies. One was missed (two marks at once) until the check waited long enough to call twice.
+
+**Pass 49: The Crown of Cinders**
+- Before: Burn up to 15, faster, and fire that jumped by itself from the dead to the living. Strong (+23 to +29 wins at toll 5), but nothing to do and nothing to see on you.
+- First idea thrown out by numbers: "your third strike crowns a foe, and what burns it burns its neighbours". A foe wore it 11% of the time with 0.4 others near, +8 wins.
+- Now you wear it. The expert keeps 5 flames on average, full 56% of the time, throws every 2.4 s, loses it five or six times a run and has it back after 22 s.
+- Thrown only, it was weaker than the old one: 63% and 64% of two sets of 240 runs with it, where the old Crown won 72% and 71% and runs without a crown 49% and 50%. More damage a flame changed nothing. Bursting when you are hit, flames that run further (135, was 100) and a bot that aims the fan where most foes stand brought it to 70% and 74%.
+- Expert over 500 equal seeds: 82.8% before, 82.0% now. Average over 900: 19.3% and 18.9%. Saint Cinder over 240: 79.2% and 82.1%. All within chance.
+- Flaws found on film: the crown sat over his eyes and was wider than his shoulders; flames running straight up or down the screen looked like candles, so their tongues now spread left and right.
+- Seven groups of checks, broken twenty ways in copies, all caught, and both unbroken copies passed.

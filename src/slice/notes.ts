@@ -25,7 +25,7 @@ export class Notes {
   /** Everything that was hit in one step. `slam` is the third strike, whose total is written large, at the end of the blow. */
   add(hits: Hit[], page: Page, slam: { x: number; y: number } | null, sp: number) {
     const blows = new Map<string, Hit[]>();
-    for (const h of hits) { const k = KINDS[h.src]; if (k) this.feed(k, h, page, sp); else { const s = h.src === 'stoke' ? 'strike' : h.src, L = blows.get(s); if (L) L.push(h); else blows.set(s, [h]); } }
+    for (const h of hits) { /* a blow a ward stops in full is no number */ if (h.d <= 0) continue; const k = KINDS[h.src]; if (k) this.feed(k, h, page, sp); else { const s = h.src === 'stoke' ? 'strike' : h.src, L = blows.get(s); if (L) L.push(h); else blows.set(s, [h]); } }
     for (const [src, L] of blows) {
       const by = new Map<number, Hit>(); for (const h of L) { const q = by.get(h.id); if (q) { q.d += h.d; q.crit ||= h.crit; } else by.set(h.id, { ...h }); }
       const all = [...by.values()], great = all.filter(h => h.big || h.elite), small = all.filter(h => !h.big && !h.elite);

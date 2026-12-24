@@ -1,7 +1,7 @@
 // What happens to a body. A killing blow breaks a foe into its own bones, cloth and iron and throws them the way the blow went.
 import type { Ev } from '../sim/sim.ts';
 type RGB = [number, number, number];
-export interface Gib { c: string; x: number; z: number; h: number; vx: number; vz: number; vh: number; t: number; L: number; f: number; w: number; down: boolean; tint: RGB; trail: string[] | null; flame?: boolean; k: number }
+export interface Gib { c: string; x: number; z: number; h: number; vx: number; vz: number; vh: number; t: number; L: number; f: number; w: number; down: boolean; tint: RGB; trail: string[] | null; flame?: boolean; k: number; /** Seconds it has lain still. */ cold?: number }
 /** How a foe went: `break` in pieces, `ash` burned from inside, `shock` lit up by lightning, `fall` too big to throw, `rend` the Abbot, split open by his own light. */
 export type Fate = 'break' | 'ash' | 'shock' | 'fall' | 'rend';
 const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['maul', 'cuff', 'chip', 'chip', 'grit', 'grit', 'sack'] };
@@ -35,8 +35,13 @@ export function shed(x: number, z: number, a0: number, tall: number, wide: numbe
   const n = Math.round(9 + tall / 5); for (let i = 0; i < n && out.length < room; i++) { const u = (i + .5) / n, side = (R() * 2 - 1), a = a0 + side * 1.05, v = 95 + R() * 150; /* already on their way in the picture the blow is held on */ const go = .05; out.push({ c: 'b_' + (i % 5 === 0 || tall > 60 && i % 2 === 0 ? 'ice1' : i % 2 ? 'ice2' : 'ice3'), x: x + side * wide + Math.sin(a) * v * go, z: z + 3 + R() * 3 + Math.cos(a) * v * go, h: 8 + u * tall * .9, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: 50 + R() * 130, t: 0, L: 1 + R() * .9, f: R() * 8, w: (R() < .5 ? -1 : 1) * (9 + R() * 12), down: false, tint: [1.2, 1.18, 1.12], trail: i % 4 === 0 ? FROST : null, k: 0 }); }
 }
 export const SINK = .45;
+/** How bright a piece is drawn. It lands as bright as the blow that threw it, then the light goes out of it in three steps: whatever is bright on the floor is alive. What was burned black is dark enough, and the Abbot's mitre and bell are not litter. */
+export const COLD = [[.3, .8], [.5, .66], [.75, .54], [Infinity, .43]] as const;
+/** The same for sherds of clay left where an urn stood, `t` seconds after it broke. */
+export const dull = (t: number) => COLD.find(q => t - .4 < q[0])![1] + .12;
+export function glow(g: Gib): number { if (g.L >= 20) return .8; const c = g.cold ?? 0; if (!g.down && !c) return 1; const k = COLD.find(q => c < q[0])![1]; return Math.max(k, Math.min(.8, .42 / Math.max(...g.tint))); }
 /** Flight, bounce, rest. Returns true on the frame a piece first touches the ground. */
 export function fly(g: Gib, dt: number): boolean {
-  g.t += dt; if (g.t < 0 || g.down) return false; const drag = Math.exp(-dt * (g.k ? 2.6 : .5)); g.vx *= drag; g.vz *= drag; g.x += g.vx * dt; g.z += g.vz * dt; g.vh -= (g.k ? 260 : 460) * dt; if (g.k) g.vh = Math.max(g.vh, -70); g.h += g.vh * dt; g.f += g.w * dt;
+  g.t += dt; if (g.t >= 0 && g.down) g.cold = Math.min(9, (g.cold ?? 0) + dt); if (g.t < 0 || g.down) return false; const drag = Math.exp(-dt * (g.k ? 2.6 : .5)); g.vx *= drag; g.vz *= drag; g.x += g.vx * dt; g.z += g.vz * dt; g.vh -= (g.k ? 260 : 460) * dt; if (g.k) g.vh = Math.max(g.vh, -70); g.h += g.vh * dt; g.f += g.w * dt;
   if (g.h > 3) return false; g.h = 3; const hard = g.vh < -60; g.vh *= -.36; g.vx *= .52; g.vz *= .52; g.w *= .5; if (!hard || g.k) { g.down = true; g.vx = g.vz = g.vh = 0; if (g.L < 20) g.L = g.t + (g.k ? .8 : 1) * (1.5 + (g.L % 1) * 1.4); } return hard && !g.k;
 }
