@@ -1,0 +1,92 @@
+# Items: what you bring home and wear
+
+The user's wish of 24 December, in the form that holds: an inventory that can only be changed between runs, nothing drawn on the hero, 1 to 3 items a run, very powerful ones from the Abbot, a simple set of armor, two weapons and a Libram that changes Judgement. "Items must bring meaningful stats and have cool additionnal effects sometimes, like unique affixes."
+
+Read this before touching items. `LOOP.md` says where the work stands.
+
+## What makes itemization great
+Found by reading what the makers of Diablo III and IV wrote about their own mistakes, and guides to Death Must Die and Halls of Torment. What is marked (ours) is our own judgement.
+
+1. **Fewer drops, each worth opening.** Diablo III's makers cut the number of drops hard and narrowed the rolls, so that more of what falls is worth wearing. One to three a run is right.
+2. **A rare item asks "how good is this?", never "is this good at all?"** Narrow ranges: the worst roll is about two thirds of the best.
+3. **The best items change what you do.** The same makers found that critical chance and attack speed made all items feel alike, and moved to effects that open a build.
+4. **Main stats and side stats come from separate lists**, so a small bonus never takes the place of the thing the item is for.
+5. **The special item must not make the others worthless.** Diablo IV wants plain affixes to stay a real part of your power. Death Must Die lets you wear only one unique at a time.
+6. **What you found is yours, also when you fall.** Both survivors-likes do this. It makes a lost run worth something.
+7. **You can tell in two seconds whether it is better** (ours). The card shows the difference to what you wear, line by line.
+8. **Every slot answers a different question** (ours). If two slots give the same things, one of them is only a bigger number.
+
+## The six slots
+Each slot belongs to one thing you do, so the inventory is laid out like the fight.
+
+| Slot | Belongs to | Always gives | Its special effects are about |
+|---|---|---|---|
+| **Weapon** | Strike | strike damage | how you swing |
+| **Libram** | Judgement | Judgement damage | what Judgement is |
+| **Helm** | Wrath | Grace gained | how Wrath comes and what it does |
+| **Mail** | your body | health | being hit, healing |
+| **Boots** | dash | movement speed | what a dash does |
+| **Relic** | a rule | its rule, as today | the 14 relics we have |
+
+## Quality
+| Quality | Metal | Affixes | From |
+|---|---|---|---|
+| Worn | iron | 1 | any chest |
+| Blessed | steel | 2 | any chest |
+| Holy | gold | 3 | any chest, rarely. More often on higher tolls |
+| **Hallowed** | ember | 2, and an effect of its own that no other item has | the Abbot, always |
+
+**One Hallowed item at a time.** Choosing which one is the build.
+
+Affixes use the marks relics already have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. The third, on Holy items, is always about the slot itself. Relics keep their rules, qualities and marks as they are.
+
+## What a run brings home
+- **One** chest when your first elite falls. **A second** when you reach the Abbot. **A third**, always Hallowed, when you defeat him. So you always know what the next minute is worth.
+- A run that ends before its first elite brings nothing, or starting and dying would be the fastest way to items.
+- A chest does not stop the fight. It flies to you, and a small mark under the clock counts it. They open one after another on the end page: that is the moment of the reward. You may put the item on there, because the run is over.
+- Drops lean towards slots you have nothing good in.
+- Caskets with relics during a run stay as they are, for that run only. Relics no longer come home by themselves: a relic can be what is in a chest.
+
+## The inventory
+- A button under Play on the title, where the Reliquary is now. The Reliquary becomes the relic slot and part of the bag. **Every relic somebody has saved moves in, none is lost.** The old save is read and left alone.
+- Left: the six slots. Right: a bag of 24. One card in the middle: name, quality, what it does, and the difference to what you wear.
+- Click to wear, click to take off. Burn what you do not want for ash, as today. The bag never fills silently: when it is full the end page asks what to burn.
+- Mouse, keys and pad. No sound on hover.
+- The same stone, metal and light as the rest of the interface. Every kind of item has its own 32 px icon, drawn like the blessings.
+
+## The first items
+Nothing is drawn on the hero, and the hero always carries a greatsword. So the weapons are swords that differ in how they swing and in the light they leave, and they use the swings we have drawn.
+
+**Weapons**
+- **Penitent's Greatsword**, what everyone starts with: two cuts and a slam, as today.
+- **Evensong**, a light blade: strikes come 40% faster and narrower, and the third is a lunge that carries you through the crowd. For those who like to move.
+- **The Long Silence**, a heavy blade: hold the button and the slam grows, up to twice as wide. Let go early and it is a plain cut. For those who like to wait.
+
+**Librams**
+- **Libram of the Pillar**: Judgement stays, a beam that follows your aim for two seconds.
+- **Libram of Swords**: five smaller Judgements in a line, from you to where you aim.
+- **Libram of Mercy**: Judgement falls on you. It throws foes back, and you heal for each one it hits.
+
+**Armor: the First Watch**, helm, mail and boots, plain and good. Two pieces: a perfect dash gives a small ward. All three: while the ward holds, you deal 15% more damage.
+
+**First Hallowed items**
+- *Helm*, **Crown of the Drowned Choir**: Wrath no longer ends by itself. It drinks your Grace as long as you keep killing.
+- *Mail*, **Coat of Nails**: a blow that would hurt you is thrown back at everyone near. Once every 12 seconds.
+- *Boots*, **The Pilgrim's Last Steps**: a dash leaves your likeness behind, and it strikes when you strike.
+- *Weapon*, **Vesper and Matins**: every third strike is also thrown, and comes back.
+- *Libram*, **The Unwritten Book**: Judgement has no recovery of its own. Each cast costs 6 health.
+
+## Balance
+- An empty inventory changes nothing: the numbers in `LOOP.md` are for a hero without items.
+- A full Blessed kit is worth about as much as the whole Ash Tree. Both together are what tolls 3 to 9 are for.
+- Each effect gets a bot that knows how to use it before it is judged, and no weapon may win 15 points more than another in the expert's hands.
+
+## Order of work
+| Pass | What | State |
+|---|---|---|
+| I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | next |
+| I-2 | Evensong and The Long Silence | |
+| I-3 | The three Librams | |
+| I-4 | The Hallowed items. Until then the Abbot's chest is always Holy | |
+
+Sources: [Diablo III, itemization update](https://news.blizzard.com/en-gb/article/10056636/developer-journal-itemization-update), [BlizzCon 2013 panel](https://blizzplanet.substack.com/p/blizzcon-2013-diablo-iii-gameplay-systems-crusader-panel-transcript), [Diablo IV, system design part II](https://news.blizzard.com/en-us/article/23230076/system-design-in-diablo-iv-part-ii), [Death Must Die loot guide](https://gamesfuze.com/guides/death-must-die-complete-loot-guide/), [Halls of Torment item stash](https://www.gamepressure.com/newsroom/item-stash-in-halls-of-torment-explained/z95aba)

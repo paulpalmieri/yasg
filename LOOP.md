@@ -63,16 +63,16 @@
 Then, an hour later, narrower. **This is what holds:**
 > "Actually, for items, let's for now concentrate on invenotry system (can only change / equip while not in game), forget about showing the actual items on the character. I feel like this would be too hard. We want players to come back from a game with 1-3 items, last boss would give very powerful items). If you're not sure you can ask me questions."
 
-- I1. **The plan** (`ITEMS.md`): what makes itemization great, slots, stats, affixes, uniques, what a run brings home, how relics and the Reliquary fit in, the order of work.
-- I2. **The inventory**: opened from the title and after a run, never during one. Nothing is drawn on the hero.
-- I3. **What a run brings home**: 1 to 3 items, and a very powerful one from the Abbot.
-- I4. **The first items**: a simple set of armor, two weapons that play differently, a Libram that changes Judgement.
+- ~~I1. **The plan**~~: [ITEMS.md](ITEMS.md). Read it before touching items.
+- **I2. Next pass: the inventory**, chests, armor, and the saved relics moved in (`ITEMS.md`, "Order of work", I-1).
+- I3. Two weapons (I-2).
+- I4. Librams (I-3), then the Hallowed items from the Abbot (I-4).
 
 **And specializations**, the same day:
 > "Also, I want character specialization. I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
-- S1. **Research, then the plan** (`SPECS.md`): what makes World of Warcraft's specializations and talents great, which paths our one hero can take, what each changes in the hands, how it sits beside the Ash Tree (which stays, for passive boosts), the order of work.
-- S2. **Build them**, a finished path at a time.
+- ~~S1. **Research, then the plan**~~: [SPECS.md](SPECS.md), three paths. A proposal: the user may still change the paths.
+- S2. **Build them**, a finished path at a time, after I2 and I3.
 
 **Notes of 24 December. These come before everything below them.** In their words:
 > "I want the next iterations to be about adding powers. In these kind of games, the fun things come from combos. Right now we have like basic abilities, but we want like protectiles, auto shoot stuff, summons, axe whirling, auras, etc. Find a way to incorporate this as part of the game. We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills. Before you actually implement these, research what makes them fun. And make the best possible version of them."
