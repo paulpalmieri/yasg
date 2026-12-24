@@ -16,6 +16,7 @@
 - **Your slam is the hottest thing on the floor** (`cleave` in `view.ts`, `cleft` and `spike` in the baker). Its first frame is the picture the game freezes on, so it is composed: arc, hero, white spearhead, black bodies edged with fire. The hero is drawn over the crowd for the whole strike. More than three small foes hit give one total in large figures; giants, elites and the Abbot keep their own.
 - **You show through whoever covers you** (`F_MEM` and the end of `F_LIT` in `src/gl.ts`). The third target of the renderer marks every body in front of the hero, one remembered pixel fades the effect in at 40% covered and out at 22%, and the last step paints only the covered part, with a pale edge. Over a foe that is winding up, striking or flashing from a blow only the hood and the edge are shown (`who` in `spr`). It never touches a hero who is in the clear.
 - **Words stand under the clock, never in the fight** (`herald` in `view.ts` and `hud.ts`). `say()` puts them there, `due` makes them take turns, and nothing is said of an elite that is dead or not yet seen. The line under a name has the same ends and colour as that elite's health. Under a formation's roll or the Abbot's bar they move down (`by`), and numbers keep clear of them (`apart`). Only the Abbot's own name is large and low, because nothing can be fought then. What is off the screen has a framed sign at the edge with an arrow (`marker`): bronze is yours to take, an elite's skull has the elite's colour.
+- **The only large letters in a fight are your slam's total.** Everything else is shown where it belongs. Dazed: four stars round the head that go out one by one, so what is left of them is what is left of the opening (`dazed`, `star` in `view.ts`). Wrath full: a spark flies from the hero to the seal and lights it (`comet`, `spark` in `hud.ts`). Health lost stands at the right end of the bar, health won at the left (`toll`). A formation that breaks is said by its roll. `pop()` is for small words about something only you did: "Perfect", "Shields broken".
 - **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
 - **One number for one thing you did** (`notes.ts`). A blow into three or more foes is one total. Burning, lightning, frost, bleeding and spirits each keep one running count over the crowd, with their sign beside it, and it lifts off when they stop. Giants, elites and the Abbot keep their own number for your blows. Figures are pale and the sign carries the colour, or they vanish on fire. A new source of damage needs a line in `KINDS`, or it counts as a blow.
 - **Three sheets** (`tools/bake/main.ts`). `S` holds bodies, which take light, with their normals in `S_n`: 1664 of 4096 rows. `S_fx` holds effects, letters and interface, which take none: 2304 rows. `S_sh` holds cast shadows. A frame on `S_fx` has `FLAT` (8192) added to its row, and only the shader and the tools need to know. Anything made with `addFx` goes there by itself.
@@ -60,7 +61,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 23. ~~**Warnings you can hear.**~~ Done in pass 34 (distance no longer muffles a foe on the screen, and the Abbot's chain is heard over his music).
 24. ~~**Finding yourself in a crowd.**~~ Done in pass 35 (you show through whoever covers you, and a foe about to strike stays on top).
 25. ~~**Banners out of the fight.**~~ Done in pass 36 (words stand under the clock, an elite is named when you see it, and a marker shows where it is until then).
-26. **Big words in the fight.** STAGGERED, BROKEN, WRATH READY and a flask's number can stand over the hero at the same time, in the largest letters there are. Decide which of them earn that size, and show the rest on the thing they are about.
+26. ~~**Big words in the fight.**~~ Done in pass 37 (each is shown on the thing it is about, and only your slam's total is large).
+27. **The dazed should look dazed.** A staggered giant holds the last frame of its blow like a statue for 1.3 s, and so do elites. Give them a sway and a slump, so the opening is seen in the body before the stars.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -134,13 +136,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 34: warnings you can hear**
-- Archers were covered because the mixer took the air and 2.7 dB from anything past 120, and an archer draws from 215. Now a warning keeps its air until its foe leaves the screen (320). Six nights: archers 85 to 96%, priests 97 to 100%, worst single night 64 to 100%.
-- Looking further than the task found worse: the Abbot himself stood out only 62% of the time, always under his own music. His body of rope and groan is unchanged (within 1 dB below 420 Hz). On top his chain runs out link by link, slowing as it tightens, and the fibres crack. 86 of 86 now. Four takes instead of three, set to one loudness where it counts.
-- The other 189 takes are identical, the music is untouched, the peak of the full mix is the same.
-- New tool `warnings.ts`, and a rule in `check.ts` that fails if a foe on the screen is muffled (it catches the old fault).
-- Lesson: read `loud` against `want` in `foley.ts --table`. A take that is all peaks ends up far quieter than asked and loses its weight.
-
 **Pass 35: finding yourself in a crowd**
 - Measured over whole runs, pixel by pixel: more than 60% covered for 3.5 to 4.3 s a run, up to 0.43 s at a time, always in the thick of it. Now the longest is 0.05 s.
 - The hero shows through in his own colours, with what is behind him darkened, so he reads on bone, on teal and on the Abbot's red. This replaces the special case for the Abbot.
@@ -155,3 +150,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Until then a skull in its colour shows the side it comes from (on screen 3% of a run).
 - Found on the way: edge arrows pointing right or down had always been black, for shrines and caskets too.
 - `soak.ts` now fails if an elite is named out of sight. No rule changed.
+
+**Pass 37: big words in the fight**
+- Before: a large word or number of this kind was on the screen 26% of an expert's run, over the hero 8%, two or more at once 7%. STAGGERED came 32 times a run, heals 21, PERFECT 19, WRATH READY 16.
+- Now: a small word 5% of the time, over the hero 0.7%, never two at once.
+- STAGGERED was only needed because the old stars were single pixels. The new ones are drawn by hand in three sizes, circle in front of and behind the head, and count down.
+- The Abbot's broken ward and the Candle that saves you are said under the clock.
+- The large font has no plus sign, so heals had been reading "33" for "+33". It is drawn now.
+- Lesson for filming: skip drawing (`dbg.R.frame = () => {}`) while a script runs ahead, or Chrome draws every frame in software and hangs.

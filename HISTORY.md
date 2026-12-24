@@ -1,4 +1,4 @@
-# History: passes 1 to 33
+# History: passes 1 to 34
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -309,3 +309,10 @@ How the game got here. Read it only to learn why something is the way it is.
 - Nothing looks different: all 511 sprites identical, and 17 whole pictures (six fights with every elite, five menus, the cards, five moments of the Abbot) match the live game pixel for pixel.
 - Graphics memory for sprites 128 to 92 MB, download 0.36 MB smaller. A picture with 100 foes takes 1.3 ms on an M1 Pro.
 - Lesson: comparing pictures needs a frozen clock, a seeded `Math.random` and every timer in the view set to zero. Always compare the live game with itself first: five of the fights did not match even then, and prove nothing.
+
+**Pass 34: warnings you can hear**
+- Archers were covered because the mixer took the air and 2.7 dB from anything past 120, and an archer draws from 215. Now a warning keeps its air until its foe leaves the screen (320). Six nights: archers 85 to 96%, priests 97 to 100%, worst single night 64 to 100%.
+- Looking further than the task found worse: the Abbot himself stood out only 62% of the time, always under his own music. His body of rope and groan is unchanged (within 1 dB below 420 Hz). On top his chain runs out link by link, slowing as it tightens, and the fibres crack. 86 of 86 now. Four takes instead of three, set to one loudness where it counts.
+- The other 189 takes are identical, the music is untouched, the peak of the full mix is the same.
+- New tool `warnings.ts`, and a rule in `check.ts` that fails if a foe on the screen is muffled (it catches the old fault).
+- Lesson: read `loud` against `want` in `foley.ts --table`. A take that is all peaks ends up far quieter than asked and loses its weight.
