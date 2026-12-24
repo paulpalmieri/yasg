@@ -236,17 +236,18 @@ export const FOES: Record<string, Foe> = {
   hearse: { id: 'hearse', hp: 4000, speed: 126, r: 24, dmg: 22, range: 0, wind: 1.3, rec: 1, cd: 2, poise: 1e9, xp: 24, cost: 0, from: 9e9 },
   boss: { id: 'boss', hp: 164000, speed: 36, r: 20, dmg: 22, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
-/** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
-export const TOLLS: { name: string; text: string }[] = [
-  { name: 'The Dead Hurry', text: 'Foes move 18% faster. Your first relic is waiting for you.' },
-  { name: 'Twin Elites', text: 'Elites rise in pairs, tougher than before.' },
-  { name: 'The Long Procession', text: 'One more bell-bearer wards the Abbot.' },
-  { name: 'Dry Flasks', text: 'Flasks heal half as much.' },
-  { name: 'Volley', text: 'Archers loose three arrows.' },
-  { name: 'Double Toll', text: 'The Abbot rings his bell twice.' },
-  { name: 'Silent Saints', text: 'No rerolls.' },
-  { name: 'Heavy Boots', text: 'Dashes recover 25% slower.' },
-  { name: 'The Last Bell', text: 'The Abbot fights as if one toll further.' },
+/** Harder runs. Each toll adds its rule to all the earlier ones, and each rule asks something of you: none only takes something away. From the first toll on, the first of the four relics is there at the start. */
+export type Toll = 'hurry' | 'twins' | 'mile' | 'volley' | 'standard' | 'double' | 'restless' | 'great' | 'last';
+export const TOLLS: { id: Toll; name: string; text: string }[] = [
+  { id: 'hurry', name: 'The Dead Hurry', text: 'Foes move 18% faster. Your first relic is waiting for you.' },
+  { id: 'twins', name: 'Twin Elites', text: 'Elites rise in pairs, tougher than before.' },
+  { id: 'mile', name: 'The Burning Mile', text: 'The Hearse burns from the start and charges again and again.' },
+  { id: 'volley', name: 'Volley', text: 'Archers loose three arrows.' },
+  { id: 'standard', name: 'The Standard', text: 'A great foe leads each formation. Fell him and it scatters.' },
+  { id: 'double', name: 'Double Toll', text: 'The Abbot rings twice, and one more bearer wards him.' },
+  { id: 'restless', name: 'The Restless', text: 'What your miracles kill gets up again. Strike the bones first.' },
+  { id: 'great', name: 'The Great Dead', text: 'Giants, Pallbearers and Thurifers are the elites now.' },
+  { id: 'last', name: 'The Last Bell', text: 'The Abbot is faster. While he kneels, the Hearse rides for him.' },
 ];
 export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const; export type Affix = typeof AFFIX[number];
 /** The four kinds of elite. The name and the rule are shown when one rises, so the rule is the answer to it, in one line. */

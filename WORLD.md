@@ -34,7 +34,7 @@ Each foe asks one question. If two ask the same, one of them goes.
 - Later, each only if it still asks something new: **the Gravedigger** (raises what you have killed, so where you kill matters), **the Weeper** (foes near her cannot die until she does).
 - **The great foes** (`GREAT`: giant, Pallbearer, Thurifer) used to die without one attack: they came too slowly, and every wind-up was broken by the first axe or splinter that flew past. So: powers that fight by themselves (`ALONE`) hurt them but never break their balance, only your own blows do; and they walk fast while they are far (`STRIDE`), slow once they are near. A new large foe belongs in `GREAT`.
 - Rules for all: met alone the first time, with one line that says the answer. Never more than two of the new kinds at once. Every warning is heard as well as seen (`warnings.ts`). A new foe may not look like anything of yours.
-- Tolls 5 to 9 are too easy for whoever owns everything (LOOP.md). New rules for them use these foes, not bigger numbers.
+- The tolls use these foes too: see "The tolls" below.
 
 ## Mini bosses (B1, from pass 69)
 
@@ -69,6 +69,25 @@ The user, 24 December: "Let's make sure that any content we add is meaningful. I
 - Cold slows it while it drives round you. Nothing stops it once the lane is drawn.
 - *What it leaves:* its coffin, full of grave gold. It **gilds one of three blessings you already have**: that blessing becomes Epic. Your build gets deeper, not wider.
 
+## The tolls (pass 70)
+
+### What the good ones do
+
+| Source | What it teaches | What we take |
+|---|---|---|
+| Hades, Pact of Punishment | Its best clause changes the bosses' fights. The clauses people skip only raise numbers | The Hearse and the Abbot's kneeling change, not their health |
+| Ascension levels (articles on several games) | Each level changes one thing you can name. Bigger numbers leave the best way to play as it was | One rule a toll, with a name and one sentence |
+| Cogmind | Harder settings add things to deal with | Every rule can be answered with your hands |
+
+### Rules for a toll
+- One sentence on the title says what is new, and it is something you will see.
+- It has an answer, and the answer is active. The first three nights it is said once, when it is in front of you.
+- It never takes away something you earned (rerolls, flasks, dashes).
+- It keeps every rule below it, so ask whether they can be read together. Bones that will rise are lit from inside, never red: red is where it will hurt.
+- **The Restless is about whose hands do the killing.** What fights by itself (`ITSELF` in `src/sim/tolls.ts`) leaves bones, your blows and what they call do not. So the more a build plays itself, the more there is for you to do.
+- **The standard is a choice of target**: go through the line for the one who leads it, or take them one by one.
+- **The ride is a danger you can use.** It crosses the ring where you stand, so where you stand decides whom it runs down.
+
 ## Things to do (W4)
 
 What there is now: pairs of shrines that you hold, large places with a glow, urns, braziers to topple, a cortege that guards a flask. All of it comes to you. Nothing makes you cross the map.
@@ -94,5 +113,5 @@ Each stands on the ground as a real place, built and lit like the rest of the wo
 1. Pass 66: the Pallbearer and the Thurifer.
 2. Pass 67: the Sealed Vault and the Blood Font, with the map in the corner.
 3. **Mini bosses** (the user's wish of 24 December, LOOP.md, B1). ~~Pass 69: the Hearse.~~ Done. A second one later, so that nights differ.
-4. Tolls 5 to 9, using the new foes and the mini bosses.
+4. ~~Tolls 5 to 9, using the new foes and the mini bosses.~~ Done in pass 70.
 5. Then the Tithe and the Lost Soul, and the third path.

@@ -33,6 +33,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 27. **The vault is iron and stone, the font is wet.** A blow on the seal is a weight with chains jumping over it (`chains`), the second one lower. The lid grinds, tips and lands (`tomb`), and that is the reward: no chime. The dead climb out to the sound every foe climbs out with. The font has one low wet beat for each quarter, each lower than the last, so you hear how full it is without looking.
 
 28. **The Hearse is hooves, iron and glass.** Its horses are heard wherever it is, one stride of the drawing to one sound. Before a charge they blow twice and scrape the stone (`t_hearse`), and the whip cracks at the moment the lane stops following you (`whip`): that is your cue, so it sits with the warnings. The gallop is iron tyres (`tyres`). Going over is wood, then all its glass, then one wheel running out (`wreck`). The gold is a lid and a breath. From recordings we had.
+29. **The tolls are wood and bone.** A standard comes down like a dead tree, with a heavy knock where it lands and the seal of a broken formation. Bones that stir are one low dry crack, bones laid to rest a short high one under your own blow. The Hearse that rides for the Abbot sounds like the Hearse. From recordings we had.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

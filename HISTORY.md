@@ -1,4 +1,4 @@
-# History: passes 1 to 66
+# History: passes 1 to 67
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -607,3 +607,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - **Bug caught before it went out:** the new warnings had taken the numbers of two shapes in `F_GROUND` that were in use (the pit of Mass Grave, The North Star), so all four were drawn wrong. They are 13 and 14 now, and `check.ts` fails if two shapes ever share a number.
 - Measured: expert 68%, average 17 to 18% (430 nights), novice 0%; gods 66 to 82%. The boss still deals 44% of what hurts an expert, the Thurifer 16%. Tolls bite again: toll 5 36%, toll 9 5%. Expert's own hands do 39% of the damage (target 40). Warnings: Thurifer 100%, Pallbearer 96%, 82% in the loudest minute (17 heard). 0.3 to 0.8% dots in late fights.
 - **Still weak:** the Pallbearer hurts little (3% of an expert's harm), he is a wall more than a threat. The giant still falls stiffly. Average is at the low end of its range, so watch it when the places of pass 67 give more.
+
+**Pass 67: Two places worth walking to, and a map to find them**
+- **The Sealed Vault, the Blood Font and the corner map**, as planned in [WORLD.md](WORLD.md). Until now nothing made you cross the map.
+- Rounds: the font first looked like a horned helmet. The vault's candles smothered it and its light burned out the lid. The bound wore boxes that read as check marks: now a small cold flame stands over each. The casket was taken before the lid had moved. The first vault was cleared in 3 s: with three ranks and a big one at the end it takes 12 to 13 and can be lost (1 of 30 by an expert, 4 of 27 by an average player).
+- Of 30 nights each, an expert opens the vault in 29 and an average player in 23. The font is paid 17 to 19 times and broken 5 to 10, so both answers are used.
+- New check, `haunts.ts` (3,099): it found that the font marked one quarter twice. Seven rules broken on purpose, all seven noticed. Two older checks hung on luck: the lesson's stands still among foes and dies on most seeds (in the last release too), and the mirror's floor lay exactly on what it deals.
+- Measured: expert 78%, average 18 and 28% (370 nights), novice 0%; gods 73 to 95%; tolls 1/2/3/5/9: 80/68/59/52/14%. Warnings heard 82% or more (the lowest is the Pallbearer's, 17 heard). All 902 older sprites unchanged. Dots .1 to .6%.
+- Two sounds from recordings we had (`chains`, `tomb`), no credits used.
+- **Still weak:** a late fight as Saint Cinder is mostly flames (B2 above). Sister Rime wins 95%, 18% of it by hand, and the expert is near the top of the range, so the mini bosses should add danger before they add rewards. The vault's fight is still a crowd, not an opponent.
