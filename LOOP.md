@@ -3,7 +3,8 @@
 ## The game now
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgement, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
-- 55 blessings, up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30 (`ABBOT` and `TURN` in `src/sim/sim.ts`, see below). First power at level 2, about 12 s in. A win takes about six minutes.
+- **Miracles fight by themselves** (`src/sim/miracles.ts` rules, `src/slice/miracles.ts` looks, `tools/bake/slice/miracles.ts` art; plan and numbers in `POWERS.md`): the second card is always three of them, at most five at once, three ranks each. All obey the hero's attack speed, size, duration and damage, carry a share of the strike's blessing, and get better by something your hands do.
+- 60 blessings (five of them miracles), up to four rolled relics a run, nine tolls (harder runs), one boss: the Hollow Abbot at 5:30 (`ABBOT` and `TURN` in `src/sim/sim.ts`, see below). First power at level 2, about 12 s in. A win takes about six minutes.
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
 - **The Abbot's entrance** (`COME` in `src/sim/sim.ts`): every foe drops at 5:24 and the light sinks. From 5:26.4 the ring of candles lights itself, both ways round, and closes (`S.arena` is set from then on, before `S.boss` exists), while graves and trees inside it sink. A great bell falls in front of the hero (`S.land`), splits after .67 s, and he gets up off his knees while his health bar fills. He cannot be hurt inside the bell.
 - **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he fights in phrases (`PHRASES` in `src/sim/sim.ts`): sweep, back-sweep, pause, slam up close; a rush and a spin if you hang back; two rows of graves that raise skeletons; rings; and from the second part a fan of lines whose second volley fills the gaps. Never the same twice running, and each leaves him out of breath, leaning on his bell. Then he hides behind a ward until his bell-bearers are dead. **His balance** has its own gauge under his health: blows count double while he is out of breath and not at all while he is dazed, each daze in a part is 35% harder to earn, and he answers it with a slam around himself. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
@@ -59,7 +60,7 @@
 > "when I speak about power (auto firing, axes, auras, etc.) it's a non-exhaustive list, we want a lot of power." "so you invent them yourself."
 
 - P1. ~~**Research and design the powers.**~~ Done after pass 55: [POWERS.md](POWERS.md) says what makes them fun, the rules, 25 miracles with their ascended forms, the combos, and the order of work. Read it before touching powers.
-- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. Do group A first, then P3 to P5, then the other groups.
+- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56. **Now P3 to P5**, then group B and the others.
 - P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.
 - P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.
 - P5. **A better main font**: try a few openly licensed pixel fonts against a redrawn one of ours, in the real HUD, cards and menus.
@@ -141,9 +142,9 @@ Each one is its own pass, finished and polished before the next starts.
 | Average win rate | 12-35% |
 | Expert win rate | 55-80% |
 | Expert who never dashes | under 15% |
-| Damage from active play (attack, cast, dash, wrath, lightning, wounds, blade-commanded spirits) | over 55% |
+| Damage from active play (attack, cast, dash, wrath, lightning, wounds, blade-commanded spirits) | over 40% with miracles in the build (55% before them), and the sword is the largest single source |
 | Best patron win rate minus worst (expert) | under 25 points |
-| Levels per full run | 13-18 |
+| Levels per full run | 15-20 |
 | Expert boss fight length | 40-75 s |
 | Expert hands, random picks | at least 25 points below expert |
 | Average with the whole Ash Tree | 45-60% (up to 65% with a Holy relic too), and tolls 3 to 9 still bite |
@@ -165,6 +166,8 @@ Each one is its own pass, finished and polished before the next starts.
 - Watch where the hero stands, not only what hits him. Until pass 50 the expert spent a third of the Abbot's fight standing inside him, and no picture had shown it.
 - A bot that is frozen for ever counts as a lost run. Print how many runs never ended before you believe a low win rate (Rime's "63%" in pass 50 was a third of the runs going round in circles).
 - Film with the clock running past the easy numbers. A table that ended at 99 seconds worked in every check and crashed the game 100 s after the first urn broke. Only the film of a late minute showed it.
+- **A power that hits everyone near you is measured by how often, not how hard.** Halving the damage of the cold ring moved nothing: its burst was the culprit. Print blows per second and damage per blow for each source before turning a number.
+- A blow lands .12 s after the press. Anything the player should strike in flight has to wait for the blade.
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
 - Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
 - A number that lives in two places will drift: the title music was written at 63 beats a minute and looped at 58, so it stumbled once a minute from pass 10 to 23. `tools/play/music.ts` now compares every file with its loop.
@@ -188,6 +191,21 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 56: The first five miracles**
+- Powers that fight by themselves are in: Whirling Axes, Cinder Moths, Halo, Breath of Winter, Grave Hounds, three ranks each. The second card, about 26 s in, is always three of them. At most five at once. An expert ends a night with three.
+- All obey attack speed, size, duration and damage, and carry a share of your strike's blessing. Each has something for your hands: a third strike flings the axes out, a halo on its way back can be struck out again up to four times, a rested blade widens the ring and a dash bursts it, the hounds go for the foe you struck last, a Burning death hatches a moth.
+- First numbers were far too strong (expert 94%, average 52%). The burst of a dash did most of it: it hit the whole crowd three times a second. Now it is cold, not damage.
+- A strike at a returning halo never landed, because the blade needs .12 s and the halo was home by then. It now slows near you and waits for a blade that is on its way.
+- The sword had sunk from 15% to 8% of all damage. Every level now sharpens it by 4.5% (`KEEN`), and it is the largest single source again at 13%.
+- The night answers: more foes (`THRONG.want`), health and blows that grow faster (`swell`), an Abbot with 104,000 health. His blows are as before: a try with harder ones took 97 of 132 health at once, and `check.ts` refused it.
+- The field stood bare 2.1% of the time, because miracles kill so fast. When fewer than 40% of the wanted foes are left, the next clutch now rises in less than half the time (`THRONG.bare`): .9%.
+- Result: average 25.0% of 300 (23.1 before), expert 79.2% of 240 (79.2 before), fight 48 s, level 17, about 1,700 kills. Just before that last change to the throng: gods 80 to 90%, whole tree with average hands 65% of 40 and 57% of another 40, toll 5 33%, toll 9 10%.
+- Worth of each miracle to an expert at toll 3: +7 to +10 progress, +9 to +18 points of wins. None stands out.
+- Cards: the words must fit four lines, and a check now measures all 60. The end page gives long names room.
+- Warnings are heard as before (88% or more late in the night). Dots .4 to .6%. No old sprite changed. Drawing takes .5 ms with 60 foes. Soak without a crash.
+- Checks broken twelve ways beside an unbroken copy. The unbroken copy failed first, which is how the Abbot's unfair blows were found. Four breaks got through at first, all twelve are caught now.
+- Open: random picks win about 50%, 25 to 30 below the expert. Sister Rime does only 22% by hand.
 
 **Pass 53: Four places**
 - Measured first: a run walks 25,000 to 37,000 paces but stays within 300 to 800 of the start, and six spots of that map could not be told apart.

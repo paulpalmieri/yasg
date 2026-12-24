@@ -1,6 +1,6 @@
 export type Patron = 'ember' | 'storm' | 'pale' | 'martyr' | 'grave';
-export type Slot = 'strike' | 'dash' | 'cast' | 'wrath' | 'passive' | 'legend' | 'duo';
-export interface Boon { id: string; p: Patron; p2?: Patron; slot: Slot; name: string; text: string; v: [number, number, number]; need?: string[] }
+export type Slot = 'strike' | 'dash' | 'cast' | 'wrath' | 'passive' | 'legend' | 'duo' | 'miracle';
+export interface Boon { id: string; p: Patron; p2?: Patron; slot: Slot; name: string; text: string; v: [number, number, number]; need?: string[]; /** A miracle: what its second and its third rank add, in the words of the card. */ ranks?: [string, string] }
 export const PATRONS: Record<Patron, { name: string; title: string; line: string; ramp: string[] }> = {
   ember: { name: 'Saint Cinder', title: 'Patron of Pyres', line: 'What burns cannot be buried.', ramp: ['#6e1f1c', '#b2391a', '#f0762a', '#ffc35c', '#fff3c4'] },
   storm: { name: 'The Judge', title: 'Patron of Verdicts', line: 'Sentence first. Thunder after.', ramp: ['#2b2f6e', '#4a5fc0', '#7f9cf0', '#b8d6ff', '#ffffff'] },
@@ -66,6 +66,12 @@ export const BOONS: Boon[] = [
   b('d_crow', 'storm', 'duo', 'Storm Crows', [4, 4, 4], 'A perfect dash raises {v} spirits. Until its Vigil ends, your spirits strike with lightning.', { p2: 'grave' }),
   b('d_red', 'pale', 'duo', 'Red Ice', [120, 120, 120], 'Your third strike breaks Frozen foes open: {v} damage and 3 Bleed to all close to them.', { p2: 'martyr' }),
   b('d_reap', 'pale', 'duo', 'Cold Harvest', [60, 60, 60], 'Dash through a Chilled or Frozen foe to reap it: {v} damage, and a spirit rises.', { p2: 'grave' }),
+  // Miracles fight by themselves. {v} is the damage of one blow. How each moves is in miracles.ts.
+  b('mi_moths', 'ember', 'miracle', 'Cinder Moths', [9, 13, 17], 'Moths seek out foes that do not Burn yet, for {v} and Burn. A foe that dies Burning hatches one more.', { ranks: ['A third moth hatches each time.', 'A fourth moth hatches each time.'] }),
+  b('mi_halo', 'storm', 'miracle', 'Halo', [24, 34, 44], 'A disc of light flies out and back and cuts for {v}. Strike it as it returns and it flies again, harder.', { ranks: ['It is wider and flies farther.', 'A second halo.'] }),
+  b('mi_breath', 'pale', 'miracle', 'Breath of Winter', [6, 9, 12], 'A ring of cold deals {v} a second and Chills. It grows while your blade rests. A dash makes it burst.', { ranks: ['The ring is wider.', 'Wider again, and the burst runs much farther.'] }),
+  b('mi_axes', 'martyr', 'miracle', 'Whirling Axes', [11, 16, 21], "Headsman's axes circle you and cut for {v}. Your third strike flings them out to twice the distance.", { ranks: ['A third axe, and a wider circle.', 'A fourth axe, and a wider circle.'] }),
+  b('mi_hounds', 'grave', 'miracle', 'Grave Hounds', [14, 20, 26], 'Two bone hounds bite for {v}. They go for the foe you struck last, and a kill drives them wild.', { ranks: ['Their bite throws foes off balance.', 'A third hound.'] }),
 ];
 export const BOON = new Map(BOONS.map(q => [q.id, q]));
 export interface Relic { id: string; name: string; text: string }
@@ -140,7 +146,7 @@ export const FOES: Record<string, Foe> = {
   archer: { id: 'archer', hp: 24, speed: 42, r: 7, dmg: 11, range: 210, wind: .75, rec: .5, cd: 2.1, poise: 1, xp: 1.6, cost: 1.6, from: 65, keep: 140 },
   priest: { id: 'priest', hp: 58, speed: 32, r: 8, dmg: 15, range: 240, wind: .7, rec: .8, cd: 2.9, poise: 2, xp: 4, cost: 4, from: 125, keep: 165 },
   brute: { id: 'brute', hp: 210, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 6, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
-  boss: { id: 'boss', hp: 58000, speed: 36, r: 20, dmg: 22, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
+  boss: { id: 'boss', hp: 104000, speed: 36, r: 20, dmg: 22, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
 /** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
 export const TOLLS: { name: string; text: string }[] = [

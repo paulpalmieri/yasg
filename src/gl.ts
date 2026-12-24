@@ -37,6 +37,9 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
   else if(k==5){ // Wrath's sigil: blades and rings that thin out from the middle as it ages (B.w)
    float n=20., u=(atan(q.x,q.y)+A.z)/6.28319*n, odd=mod(floor(u),2.), lat=(fract(u)-.5)/n*6.28319*l, r1=B.x*(odd>.5?.86:.985), r0=mix(B.x*(odd>.5?.56:.3),r1,B.w), y=(l-r0)/max(1.,r1-r0), hw=B.z*(odd>.5?.6:1.)*(1.-B.w*.6)*min(1.,y*6.)*(1.-y); bool on=y>0.&&y<1.&&abs(lat)<hw, ring=abs(l-B.x*.97)<2.2*(1.-B.w)+.5||abs(l-B.x*.9)<.8||B.w<.5&&abs(l-B.x*.28)<1.2;
    if(on){ w2=1.; col=lat<0.?mix(C.rgb,vec3(1),.6):C.rgb*.72; } else if(ring) w2=1.; else w2=.1*(1.-B.w); }
+  else if(k==8){ // Breath of Winter: a line of frost with crystals growing inward from it, and a thin wave that runs out with every breath (B.w)
+   float n=floor(B.x*.46), u=(atan(q.x,q.y)+A.z)/6.28319*n, h=fract(sin(mod(floor(u),n)*12.9898)*43758.5453), lat=abs(fract(u)-.5)/n*6.28319*l, deep=(3.5+8.*h*h)*(1.-lat/(2.2+1.6*h))+1.5; bool tooth=-s<deep, run=B.w<1.&&abs(l-B.x*(.2+.8*B.w))<1.;
+   w2=edge?1.:tooth?.8:run?.5*(1.-B.w):.06; if(edge) col=mix(C.rgb,vec3(1),.35); else if(tooth) col=-s<deep-1.5?C.rgb*.62:C.rgb*.9; }
   else w2=edge?.8:.2;
   w2*=C.w; a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1);
 #endif
