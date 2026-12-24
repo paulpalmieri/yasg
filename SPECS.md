@@ -2,7 +2,7 @@
 
 The user's wish of 24 December: "I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
-Read this before touching specializations. `LOOP.md` says where the work stands. The Headsman is built. The other two are a proposal until the user has seen them.
+Read this before touching specializations. `LOOP.md` says where the work stands. The Headsman and the Inquisitor are built. The Shepherd is a proposal until the user has seen it.
 
 ## What makes them great
 Found by reading Blizzard's own explanations of World of Warcraft's talents, a history of how the system changed five times, and its critics. What is marked (ours) is our own judgement.
@@ -19,7 +19,7 @@ Found by reading Blizzard's own explanations of World of Warcraft's talents, a h
 - One hero, the same look. Between runs you choose a path, on a page of its own beside the inventory and the Ash Tree (`src/slice/path.ts`, saved as `ashen.path`). It cannot be changed during a run.
 - **Playing a path teaches it.** A run earns one merit for every second it lasted, 150 more for reaching the Abbot and 250 more for beating him. Points come at 150, 450, 950, 1600, 2400 and 3400 (`MERIT` in `src/sim/ways.ts`): the first after one short run, the last after about ten.
 - Each path has a heart, which is free, and ten gifts in four columns. Three pairs are either this or that, so seven can be lit at most, and there are six points: you always leave something out. A column opens when anything in the one before it is lit. Points move freely between runs.
-- The page is a stone block: blood runs from the heart along channels to everything you have lit. A path you do not walk is cold and dry.
+- The page is a stone block: blood runs from the heart along channels to everything you have lit, light on the Inquisitor's. A path you do not walk is cold and dry. Two tabs above it (Q) turn from one path to the other, and looking changes nothing: a run takes the gifts of the path you walk.
 - The gods, their blessings and the miracles stay open to every path. A path changes what your own hands do, so every blessing plays differently on each.
 - Without a path the game is as it was, step by step. The page opens after the first run that brings ash or an item home, like the Ash Tree.
 
@@ -44,14 +44,23 @@ Each takes one thing you do and makes it the centre.
 
 What we learned: the first version marked only whoever the blade touched, and took one neck a slam, because a careful player meets few foes at once. Lines that reach far ahead made it 8 to 14 at a time and about 170 a night. Evensong's lunge and the slam of The Long Silence count as third strikes. The slam of The Long Silence also draws lines all round, because that sword hardly ever cuts.
 
-### The Inquisitor: Judgement
-**Heart: Verdicts.** Judgement holds three charges and falls faster, and your sword gives charges back instead of doing much harm itself. You fight from a distance and aim.
-- *Witness*: a foe struck by Judgement shows where the next will hit hardest.
-- *Cross-examination*: two Judgements that overlap strike a third time between them.
-- *Either* **The Rack** (they pull foes in) *or* **The Pyre** (they leave holy fire).
-- *Swift justice*: a perfect dash drops one where you stood.
-- *Confession*: a foe that survives one takes more from everything.
-- *Last, either* **Cathedral**: three in a triangle close it, and whoever is inside is struck until it fades. *Or* **Final Hour**: during Wrath, Judgement has no end.
+### The Inquisitor: Judgement (built, pass 64)
+**Heart: Three Nails.** You hold three Judgements, called down up to 240 away and in a fifth of a second. Each drives a nail of light into the ground, and the third nail closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Nails wait six seconds. Your sword brings Judgements back sooner. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`.
+
+| Column | Gift | What it does |
+|---|---|---|
+| 1 | Witness | a dash leaves a nail where you stood |
+| 1 | Open and Shut | a Judgement that kills three comes straight back |
+| 2, either | The Rack | a closing window drags everyone to its middle |
+| 2, or | The Pyre | a closed window burns for three seconds |
+| 3 | Confession | whoever lives through a window takes a quarter more harm for five seconds |
+| 3 | Last Judgement | while Wrath lasts, Judgement has no end |
+| 3, either | Asylum | close a window round yourself, and blows hurt half as much for two seconds |
+| 3, or | Tithe | a window on five foes or more heals you |
+| 4, either | The Rose Window | windows stay for six seconds, and strike again when you close another |
+| 4, or | The Hammer | a hammer falls on the middle of every window |
+
+What we learned: the first plan had single verdicts, and one triangle as the last gift. The triangle was the only idea that asked something new of your hands, so it became the heart. It has to pay to aim: a small window strikes nearly three times as hard as a wide one, a wide one catches more. With keys or a gamepad nobody can point at the ground, so there the three nails go round the nearest foe (`NAIL.round`). Whoever walks this path for the first time is told once: "Drive three nails round them".
 
 ### The Shepherd: the miracles
 **Heart: Flock.** You begin with a miracle and may hold six. Your sword points: whatever you strike, all miracles turn to for a moment.
@@ -73,7 +82,7 @@ A fourth, **the Warden**, could be built around the perfect dash. First these th
 | Pass | What | State |
 |---|---|---|
 | S-1 | The page, ranks and points, saving, and one whole path: the Headsman | done, pass 63 |
-| S-2 | The Inquisitor | next |
+| S-2 | The Inquisitor | done, pass 64 |
 | S-3 | The Shepherd | once there are ten miracles |
 
 Sources: [Dragonflight talent preview](https://www.warcrafttavern.com/wow/news/world-of-warcraft-dragonflight-talent-preview/), [interview with the game director](https://www.laptopmag.com/features/wow-dragonflight-game-director-ion-hazzikostas-discusses-new-talent-trees-and-the-fate-of-covenant-abilities), [talents have come full circle](https://www.engadget.com/2014/04/11/wow-archivist-talents-have-come-full-circle/), [no-brainer talents](https://www.engadget.com/2012-07-10-the-no-brainer-talent-and-cookie-cutter-builds.html), [criticism from 2011](https://pcgamer.com/opinion-why-world-of-warcrafts-new-talent-system-doesnt-go-far-enough), [developer interview](https://mein-mmo.de/en/the-wow-developers-explain-to-us-the-new-talents-in-dragonflight-are-the-greatest-hits-of-the-last-6-years,890701)

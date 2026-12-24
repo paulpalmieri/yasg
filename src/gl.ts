@@ -20,6 +20,21 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
  // zones: (x,z,angle,kind) (r,half|len,w,progress) (rgb,strength). Drawn on the ground, under every sprite.
  ivec2 wp=p+uCam; vec2 P=vec2(float(wp.x),float(wp.y)/uSp); float d=bayer(wp);
  float fire=1e3; for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q); if(k==7){ fire=min(fire,l-B.x); continue; }
+  if(k==9){ // the Inquisitor's window, a triangle of coloured glass. Corners: A.xy, (A.z,B.x), (B.y,B.z). B.w closes it from its corners to its middle, C.r is how hard it is lit, C.g lets pane after pane fall out, C.b tells one window from another.
+   vec2 v1=vec2(A.z,B.x), v2=vec2(B.y,B.z), e1=v1-A.xy, e2=v2-A.xy; float D=e1.x*e2.y-e1.y*e2.x; if(abs(D)<1.) continue; float b1=(q.x*e2.y-q.y*e2.x)/D, b2=(e1.x*q.y-e1.y*q.x)/D, b0=1.-b1-b2, mb=min(b0,min(b1,b2)); if(mb<0.) continue;
+   int ei=mb==b0?0:mb==b1?1:2; float L=ei==0?length(v2-v1):ei==1?length(e2):length(e1), hgt=abs(D)/L, rim=mb*hgt, t=1.-3.*mb, fa=(ei==0?b2:ei==1?b0:b1)-mb, fb=(ei==0?b1:ei==1?b2:b0)-mb, u01=fa/max(1e-4,fa+fb), deep=hgt/3.;
+   float r1=deep<16.?.5:.62, r2=deep<16.?-1.:.26; int row=t>r1?0:t>r2?1:2; float n=row==0?max(2.,floor(L/27.+.5)):max(1.,floor(L/50.+.5)), u=u01*n, cell=floor(u), ray=row==2?9.:(.5-abs(fract(u)-.5))/n*L*t, ring=min(abs(t-r1),abs(t-r2))*deep, h=fract(sin(dot(vec3(cell+1.,float(row)+C.b,float(ei)*3.+1.),vec3(12.9898,78.233,37.719)))*43758.5453);
+   vec3 col; float fc=(cell+.5)/n, order=float(row)*.32+min(fc,1.-fc)*.7, w2; bool lit=B.w>order, lead=min(ray,ring)<1.05, gone=C.g>.02+h*.62, going=C.g>h*.62-.1&&C.g>0.;
+   if(rim<1.6){ col=mix(vec3(.92,.66,.24),vec3(1.,.97,.84),C.r); w2=C.g>.5+h*.5?0.:min(1.,B.w*3.); }
+   else if(rim<3.||lead){ col=vec3(.045,.03,.06); w2=C.g>.45+h*.4?0.:lit||rim<3.?.9:.35; }
+   else if(gone) w2=0.;
+   else { int c=int(mod(cell+float(row)*2.+float(ei),4.)); col=c==0?vec3(.12,.26,.78):c==1?vec3(.93,.58,.15):c==2?vec3(.1,.5,.62):vec3(.62,.13,.42); col*=.86+.3*h;
+    if(row==2){ vec2 m=P-(A.xy+v1+v2)/3.; bool bar=abs(m.x)<1.8&&abs(m.y)<deep*.42||abs(m.y+deep*.1)<2.6&&abs(m.x)<deep*.26; col=bar?vec3(1.,.86,.46):vec3(.2,.1,.42); }
+    if(fract((float(wp.x)+float(wp.y))/19.+h)<.3) col*=1.28; // light lies across the glass in bands
+    w2=lit?.66:.12; if(going) col=mix(col,vec3(1.),.55); col=mix(col,mix(col*1.5,vec3(1.,.95,.8),.35+.4*float(row==2)),min(1.,C.r*1.4)); w2=max(w2,C.r*.96)*C.w; if(!lit) w2=.12; }
+   if(w2>0.){ a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1); } continue; }
+  if(k==10){ // a thread of light from nail to nail, and in strokes to where the next would stand
+   if(al<0.||al>B.y||of>B.z) continue; float w2=(B.w>=1.?1.:fract((al-B.x)/11.)<.5?1.:0.)*C.w; a=vec4(mix(a.rgb,C.rgb,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1); continue; }
   if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else if(k==6){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else { s=l-B.x; g=2.; }
   if(s>0.) continue; bool edge=s>-1.5;
 #if DITHER
