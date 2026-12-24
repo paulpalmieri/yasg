@@ -12,6 +12,7 @@
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
 - **Your third strike answers one big foe** (`sim.ts`, search `crack` and `exhume`). With Frostbite it breaks the ice of a Frozen foe for 40 and 0.5% of its health. With Gravebite it tears one spirit out of a Cursed foe that survives it. The Judge's lightning strikes a lone foe a second time at 60%.
 - **A sword over a head is a sentence you pass** (`Blade`, `pass` and `hanging` in `sim.ts`, `doomed` in `view.ts`). With Final Verdict every critical hit hangs a sword over that foe, up to twelve in all. They wait for ever. Judgement, or Rolling Thunder after it, drops all of them wherever you aimed it, nearest first, 80 each, and a sword breaks the blow its foe is preparing. The Abbot then needs 1.2 s to begin another. If the foe dies or stands behind a ward, its sword glides to the nearest one. A gleam runs down the blades while Judgement is ready, and its slot turns blue.
+- **Six spirits pay for a crossing** (`Ferry`, `launch` and `sail` in `sim.ts`, `boat` and `water` in `view.ts`, the model in `tools/bake/slice/ferry.ts`). With The Ferryman every spirit that rises counts, also when the air is full of them. At six you and the strike's slot are edged in green and water stands round your feet. The third strike then launches a boat the way it goes: 90 to everyone in its lane, once. Small foes are carried off in it, giants and the Abbot stand, arrows break on it. For 5 s after, spirits burn gold and strike twice as fast. The lights along the bottom of the strike's slot count the fare.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
@@ -76,7 +77,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 33. ~~**Two gods' Abbot fights hang on luck.**~~ Done in pass 44 (your third strike now answers one big foe, and the god you follow asks for your blade).
 34. ~~**Red Communion is worth nothing.**~~ Done in pass 45 (burst wounds leave blood, and a dash through it raises seven swords).
 35. ~~**The Judge's legendary, and the Judge.**~~ Done in pass 46 for the legendary (critical hits hang swords, Judgement drops them). The Judge himself did not move: 70%, still the lowest.
-36. **The Ferryman asks nothing either.** "Spirits strike twice as often and pierce" is worth +7 and cannot be seen or played for. Sexton is a gravedigger with a lantern: give his legendary a rule in that language, not blood to dash through and not swords to drop. Crown of Cinders is next in line, but its fire that jumps can at least be seen.
+36. ~~**The Ferryman asks nothing either.**~~ Done in pass 47 (six spirits hail his boat, and your third strike launches it). He was never weak: the measuring tool was wrong.
+37. **The Judge dies in the Abbot's last part.** He wins least (70%), and more damage does not move that. Give him something to do there that keeps him alive, in his own language of lightning and verdicts. Measure what he dies of first.
+38. **The Crown of Cinders is the plainest legendary left**, and the least worth taking (+18 wins at toll 5, the others +19 to +36). Its fire jumps by itself. Look for a rule the player acts on.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -117,6 +120,7 @@ Each one is its own pass, finished and polished before the next starts.
 ## Lessons
 - Bots run on an even clock and browsers do not. Anything that depends on exact numbers needs an uneven-clock check (the Abbot once jammed at 66% health for good).
 - A bot only shows what it knows how to use. Before calling a blessing weak, check that the bot plays the way the blessing asks.
+- **Ask what the other side of a comparison really holds.** Until pass 47 the runs "without" a legendary were given what it needs, so they were soon offered the legendary itself, and every legendary measured near nothing. A test that breaks something on purpose needs an unbroken copy beside it for the same reason: once every copy failed on a missing file and looked "caught".
 - With 48 runs a win rate is only good to about 7 points. Retest outliers with 100 or more, on new seeds, before acting.
 - When numbers stop mattering, look for a rule. Test one change at a time in throwaway copies.
 - A stronger set of blessings makes the whole game easier. Rebalance the Abbot at the end of the pass, not blessing by blessing.
@@ -142,29 +146,18 @@ Each one is its own pass, finished and polished before the next starts.
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Boss fights in expert hands after pass 46: Cinder 39 s, Sexton 41, Martyr 41, Judge 45 to 48, Rime 47. Cinder is just under the 40 s target.
+- Boss fights in expert hands after pass 47: Cinder 39 s, Martyr 41, Sexton 44, Judge 45 to 48, Rime 47. Cinder is just under the 40 s target.
 - The Judge wins least (70% of 600, the Martyr about 85). More damage does not help him: a four seconds shorter fight won exactly as often. His runs end in the Abbot's last part, with 1.9 blows taken for 85 health. Look for safety there, not for power.
-- The expert wins 79.6% of 500, the top of the target. The next change that helps the player needs a harder Abbot with it.
+- The expert wins 78.8% of 500, near the top of the target. The next change that helps the player needs a harder Abbot with it.
 - Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
 
-**Pass 44: the third strike answers one big foe**
-- Found: the first cards come from three random gods, so 30 to 40% of runs never got the strike of the god they followed, and nearly all the long Abbot fights were those. Rime without her strike won 38%, with it 85%. The Martyr 49% and 93%.
-- Now that god asks for your blade, and an exchange costs no level and no rarity. Rime and Sexton got something to do against one foe (see "The game now").
-- Fights of a tenth to nine tenths of the wins: Rime 40-99 s before, 36-74 now. The Martyr 25-98 before, 28-54 now (different seeds, 140 runs a god or more).
-- Paid for by: Lacerate's wounds 0.4% of health (was 0.65), Leech 0.5 to 1 (was 0.8 to 1.6), Red Communion 1 (was 2), the Abbot 58000 health (was 55000) and 18.7 damage (was 20.5).
-- Expert on 500 equal seeds: 71.0% before, 79.6% now, at the top of the target. Average: 17.7% of 1100 before, 16.6% of 900 now, within chance. Novice 0%, no dash 0%.
-- **The measure changed:** wounds now count as active damage, because they burst only on the blow that fills them, as lightning already did. The Martyr reads 98% for that reason, 44% by the old count. Do not compare it with older passes.
-- Ice flies off in plates from every height of the body, already clear of the slam on the frame the game freezes on. The spirit first came out green over a green head and could not be seen, so it is pulled out sideways on a thinning sinew before it dives back.
-- Cards: two new texts ran into the red line at the bottom and were shortened. All 55 now fit in four lines at every level. Small windows never said what an exchange replaces: they do now.
-- New checks were broken on purpose in a copy, five ways, and complained each time.
-
 **Pass 45: Red Communion**
 - First the old number: "-4, and -8 to -12" was noise. 400 seeds a side gave +2, within chance. At toll 5 the build without it already won 83%, so nothing could show. `worth.ts` now takes `TOLL=8` for that. **Lesson: before calling a blessing weak, look at how often the build without it wins.**
 - What was really wrong: it healed 1 while the expert is at full health half of the time, and its extra Bleed could not be seen or steered.
-- Now a burst wound leaves blood, and a dash through it heals 2 and raises seven swords, as in the Martyr's halo. Worth +13 at toll 8 (the old rule: +7), and the Abbot's fight is no shorter for it.
+- Now a burst wound leaves blood, and a dash through it heals 2 and raises seven swords, as in the Martyr's halo. The worth given here at first (+13 at toll 8) came from the faulty tool, see pass 47. Measured right it is +19 wins at toll 5.
 - In play: one drink every 2.9 s, a third of all dashes go through blood, a third of those through more than one pool. The bots had to be taught.
 - The Martyr was the strongest god, so Open Wounds is 25/38/50% (was 40/60/80) and Lacerate 1/1.4/1.8 Bleed (was 1/1.5/2). He won 91% of 140 in pass 44 and 86% now, and his fight is 41 to 43 s (was 39).
 - Average over 900 equal seeds: 16.6% before, 17.8% now. Expert over 500: 79.6% and 80.2%. Both within chance.
@@ -173,11 +166,22 @@ Each one is its own pass, finished and polished before the next starts.
 - Seven new checks, each broken on purpose in a copy and each complained.
 
 **Pass 46: Final Verdict**
-- Before: a crit called one more bolt (44 damage, three times in four). Worth +3 over 300 seeds at toll 5, within chance, and lost among all his other lightning (71% of his damage).
-- Now swords hang until you pass Judgement. Worth +9 (2.4 sigma). An expert drops five or six at a time, four in five of them kill at night, and 1.5 of the Abbot's 12 blows a fight are broken.
+- Before: a crit called one more bolt (44 damage, three times in four). It was lost among all his other lightning (71% of his damage).
+- Now swords hang until you pass Judgement. Measured right (see pass 47) it is worth +26 wins at toll 5. An expert drops five or six at a time, four in five of them kill at night, and 1.5 of the Abbot's 12 blows a fight are broken.
 - **Lesson: ask what a god's runs die of before giving him anything.** Swords of 70, 80 and 100, and stronger lightning, moved his win rate by nothing in 600 runs. Breaking blows was the first thing that did something: with the legendary he wins 78% (74% before, about two sigma). Over all his runs 71.2% against 69.7%, within chance.
 - Lightning that finds nobody to arc to strikes the same foe again at 75% (was 60).
 - Average over 900 equal seeds: 17.8% before, 18.9% now. Expert over 500: 80.2% and 79.6%. Both within chance, so the Abbot stays as he is.
 - Bots had to learn it twice: first to wait for enough swords, then to keep them over the Abbot until he raises his arm.
 - The swords form a fan with every point at one skull, a second row from the eighth on. Three flaws found on film: the point ran through an elite's health bar, all of them went white at once and became one lump, and those still waiting shuffled up as others fell.
 - Ten new checks. Broken nine ways in copies, one was not caught (half damage, hidden by a lucky crit) until the check took luck out.
+
+**Pass 47: The Ferryman**
+- **The number that started this was wrong.** `worth.ts` gave the runs without a legendary everything it needs, so they were offered the legendary too. Now the tested blessing is never offered to them (`barred`), and each legendary has its own control group. At toll 5, extra wins: old Ferryman +40, Absolute Zero +27, Final Verdict +26, Red Communion +19, Crown of Cinders +18.
+- So he was the strongest, only nobody could see it, and the "pierce" on his card did not exist.
+- Now six spirits hail a boat, your third strike launches it, and its lantern hurries the spirits for 5 s. Worth +36, so as strong as before, but you decide when and where.
+- In play: a crossing every 7.5 s at night and every 6 s at the Abbot. The bots had to learn to point it down the fullest lane (3 foes, against 1.6).
+- Old Sexton over 500 equal seeds: 76.2% before, 74.0% now. Average over 900: 18.9% and 17.9%. Expert over 500: 79.6% and 78.8%. All within chance.
+- The boat is a 3D model in 16 directions like the heroes, in the greens of the grave, with one warm thing on it: the lantern.
+- First film: it drowned among spirits, bodies and rings. Now it is a fifth larger, drawn over whoever stands level with it so that those it carries stand in it, with half the rings, and the spirits turn gold.
+- The rings on the water are never closed: a full circle on the floor means a blow.
+- Six new groups of checks, broken fourteen ways in copies, all caught, and the unbroken copy passed.

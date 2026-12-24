@@ -11,7 +11,7 @@ export interface Run { kind: Kind; id: number; x: number; y: number; tx: number;
 /** What the screen looks like now. `cost` says how bad it would be to write there: 0 is free. */
 export interface Page { width(s: string, big: boolean): number; hero: [number, number]; aim: [number, number]; /** Words already standing there, such as STAGGERED. */ words: { x: number; y: number; w: number }[]; /** Left, top and right edge of what is on screen, clear of the clock. */ edge: [number, number, number]; warned(x: number, y: number): boolean }
 
-export const KINDS: Record<string, Kind> = { burn: 'fire', field: 'fire', coals: 'fire', burst: 'fire', zap: 'storm', ice: 'frost', steam: 'frost', bleed: 'blood', spirit: 'grave', curse: 'grave', dash: 'dash' };
+export const KINDS: Record<string, Kind> = { burn: 'fire', field: 'fire', coals: 'fire', burst: 'fire', zap: 'storm', ice: 'frost', steam: 'frost', bleed: 'blood', spirit: 'grave', ferry: 'grave', curse: 'grave', dash: 'dash' };
 /** Seconds a blow stays, how far it rises, when a run is over, how long it may count, how long it takes to leave. */
 export const NOTE = { stay: .75, great: 1.1, rise: 9, still: .5, most: 2.6, leave: .45, least: 10, crowd: 3, reach: 95 };
 const MARK = 9, MERGE = .22;

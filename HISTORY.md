@@ -1,4 +1,4 @@
-# History: passes 1 to 43
+# History: passes 1 to 44
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -392,3 +392,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Fire on a body counts as body for the see-through (`who` 3), so you still show through a burning foe.
 - Tried and thrown away: dead hands holding the feet of the cursed. Drawn three times, and at game size green at the feet is always grass.
 - 83 foes with everything on them: 1.41 ms to draw, the same as without. Dot patterns 0.4% on average, 0.5% at worst. No drawing changed, no rule changed.
+
+**Pass 44: the third strike answers one big foe**
+- Found: the first cards come from three random gods, so 30 to 40% of runs never got the strike of the god they followed, and nearly all the long Abbot fights were those. Rime without her strike won 38%, with it 85%. The Martyr 49% and 93%.
+- Now that god asks for your blade, and an exchange costs no level and no rarity. Rime and Sexton got something to do against one foe (see "The game now").
+- Fights of a tenth to nine tenths of the wins: Rime 40-99 s before, 36-74 now. The Martyr 25-98 before, 28-54 now (different seeds, 140 runs a god or more).
+- Paid for by: Lacerate's wounds 0.4% of health (was 0.65), Leech 0.5 to 1 (was 0.8 to 1.6), Red Communion 1 (was 2), the Abbot 58000 health (was 55000) and 18.7 damage (was 20.5).
+- Expert on 500 equal seeds: 71.0% before, 79.6% now, at the top of the target. Average: 17.7% of 1100 before, 16.6% of 900 now, within chance. Novice 0%, no dash 0%.
+- **The measure changed:** wounds now count as active damage, because they burst only on the blow that fills them, as lightning already did. The Martyr reads 98% for that reason, 44% by the old count. Do not compare it with older passes.
+- Ice flies off in plates from every height of the body, already clear of the slam on the frame the game freezes on. The spirit first came out green over a green head and could not be seen, so it is pulled out sideways on a thinning sinew before it dives back.
+- Cards: two new texts ran into the red line at the bottom and were shortened. All 55 now fit in four lines at every level. Small windows never said what an exchange replaces: they do now.
+- New checks were broken on purpose in a copy, five ways, and complained each time.

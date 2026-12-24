@@ -55,7 +55,7 @@ export const BOONS: Boon[] = [
   b('gr_choir', 'grave', 'passive', 'Bone Choir', [30, 45, 60], 'Spirits deal {v}% more damage.'),
   b('gr_reap', 'grave', 'passive', 'Reaper', [2.5, 3.8, 5], '{v}% more damage per kill in the last 4s, up to 10.'),
   b('gr_thorn', 'grave', 'passive', 'Barrow Thorns', [45, 68, 90], 'When struck, deal {v} around you and stagger.'),
-  b('gr_L', 'grave', 'legend', 'The Ferryman', [1, 1, 1], 'Spirits strike twice as often and pierce.', { need: ['gr_rest', 'gr_choir'] }),
+  b('gr_L', 'grave', 'legend', 'The Ferryman', [90, 90, 90], 'Six spirits hail a boat. Your third strike launches it for {v}, and spirits strike twice as fast for 5s.', { need: ['gr_rest', 'gr_choir'] }),
   b('d_plasma', 'ember', 'duo', 'White Fire', [3, 3, 3], 'Lightning inflicts {v} Burn. Burning foes take 30% more from lightning.', { p2: 'storm' }),
   b('d_steam', 'ember', 'duo', 'Thermal Shock', [80, 80, 80], 'Freezing a Burning foe causes a {v} damage blast.', { p2: 'pale' }),
   b('d_pact', 'martyr', 'duo', 'Pauper\'s Grave', [1, 1, 1], 'Bleed bursts release a hunting spirit.', { p2: 'grave' }),
