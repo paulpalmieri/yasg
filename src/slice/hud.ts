@@ -37,9 +37,9 @@ export class Hud {
 if (S.boss && S.boss.dead < 0) {
         // It comes down while he gets off his knees, and is full when he stands.
         const b = S.boss, up = b.st === 'rise' ? Math.max(0, Math.min(1, (b.t - COME.open - .35) / (b.T - COME.open - .45))) : 1, dy = -Math.round(44 * Math.pow(1 - Math.min(1, up * 4), 2)), k = b.hp / b.max * up, wide = W >= 330, w = wide ? 294 : W - 60, x = (W - w) >> 1;
-        if (up > 0) { if (b.gate || !v.banner) v.text(b.gate ? 'Warded by his bell-bearers' : 'The Hollow Abbot', W >> 1, b.gate || up < 1 ? 42 : 46, b.gate ? '#b8d6ff' : TXT, 1); if (wide) this.put('bar_boss', x - 5, 9 + dy); else this.frame(x, 21 + dy, w, 15, LINE, LT); this.bar(x + 3, 24 + dy, w - 6, 9, k, b.gate ? ['#26356e', '#4a5fc0', '#b8d6ff'] : ['#4d2a14', '#bd842a', '#fff0ae'], up < 1 ? 0 : this.bossS); for (const g of ABBOT.gates) v.rect(x + 3 + Math.round((w - 6) * g), 24 + dy, 1, 9, INK); if (up === 1 && !b.gate) this.balance(b.st === 'stag' ? 1 - b.t / b.T : 1 - b.poise / S.steady(b), b.st); }
+        if (up > 0) { if (!v.banner || b.gate && v.banner.y) v.text(b.gate ? 'Warded by his bell-bearers' : 'The Hollow Abbot', W >> 1, b.gate || up < 1 ? 42 : 46, b.gate ? '#b8d6ff' : TXT, 1); if (wide) this.put('bar_boss', x - 5, 9 + dy); else this.frame(x, 21 + dy, w, 15, LINE, LT); this.bar(x + 3, 24 + dy, w - 6, 9, k, b.gate ? ['#26356e', '#4a5fc0', '#b8d6ff'] : ['#4d2a14', '#bd842a', '#fff0ae'], up < 1 ? 0 : this.bossS); for (const g of ABBOT.gates) v.rect(x + 3 + Math.round((w - 6) * g), 24 + dy, 1, 9, INK); if (up === 1 && !b.gate) this.balance(b.st === 'stag' ? 1 - b.t / b.T : 1 - b.poise / S.steady(b), b.st); }
       }
-    if (v.banner) { const b = v.banner, a = Math.min(1, b.t * 3, (b.T - b.t) * 3), yy = Math.min(Math.round(H * b.y), H - 111); if (a > .3) { this.head(b.s, yy); if (b.sub) v.text(b.sub, W >> 1, yy + 34, TXT, 1); } }
+    if (v.banner && !v.banner.y) this.herald(v.banner, Math.round(v.by)); else if (v.banner) { const b = v.banner, a = Math.min(1, b.t * 3, (b.T - b.t) * 3), yy = Math.min(Math.round(H * b.y), H - 111); if (a > .3) { this.head(b.s, yy); if (b.sub) v.text(b.sub, W >> 1, yy + 34, TXT, 1); } }
     if (this.tip > 0 && !v.banner && !this.taught?.cur) v.text('Esc shows the blessings you hold', W >> 1, Math.round(H * .7), '#fff0ae', 1);
   }
   /** How close the Abbot is to losing his balance. It fills from the middle, shines while he is out of breath, because blows count double then, and runs out while he is down. */
@@ -47,13 +47,19 @@ if (S.boss && S.boss.dead < 0) {
     const { v, W } = this, h = 58, c = W >> 1, y = 38, n = Math.round(h * Math.max(0, Math.min(1, k))), col = st === 'stag' ? '#ffc35c' : st === 'rec' ? '#ffffff' : '#7f9cf0'; v.rect(c - h - 1, y - 1, h * 2 + 2, 4, INK); v.rect(c - h, y, h * 2, 2, '#20232f'); if (n) { v.rect(c - n, y, n * 2, 2, col); if (st !== 'stag') v.rect(c - n, y + 1, n * 2, 1, st === 'rec' ? '#b8d6ff' : '#4a5fc0'); else v.rect(c - n, y + 1, n * 2, 1, '#bd842a'); }
     for (const d of [-1, 1]) { const X = c + d * (h + 2) - (d < 0 ? 1 : 0); v.rect(X, y - 1, 1, 4, '#bd842a'); v.rect(X + d, y, 1, 2, '#eabd4f'); }
   }
+  /** Words over a fight stand under the clock, never in it. The line under the name has the same two ends as the health of the elite it is about. */
+  private herald(b: NonNullable<View['banner']>, y: number) {
+    const { v, W } = this, cx = W >> 1, k = Math.min(1, b.t / .14, (b.T - b.t) / .14), h = Math.round((v.bigW(b.s) / 2 + 6) * (1 - (1 - k) * (1 - k))), [c, d] = b.c, Y = y + 19;
+    v.rect(cx - h - 3, Y - 1, h * 2 + 6, 3, INK); v.rect(cx - h, Y, h * 2, 1, d); if (k > .5) v.rect(cx - (h >> 1), Y, h, 1, c); for (const X of [cx - h - 2, cx + h]) { v.rect(X - 1, Y - 3, 4, 7, INK); v.rect(X, Y - 2, 2, 5, d); v.rect(X, Y - 1, 2, 3, c); }
+    if (k === 1) { v.big(b.s, cx, y, 1, 1, 1, b.t < .2 ? 3 : 1); if (b.sub) v.text(b.sub, cx, y + 25, TXT, 1); }
+  }
   /** The roll of the formation on the field: one stroke for each foe that still stands, a stub for each that fell. */
   private roll(S: Sim) {
     const w = S.waves.filter(q => q.t > .25 && q.out < (q.broke ? 1.7 : .01)).pop(); if (!w) return; const { v, W } = this, M = MARCHES[w.k], cx = W >> 1, gap = w.n > 26 ? 4 : 5, x = cx - ((w.n * gap - gap + 2) >> 1), lit = w.broke && Math.floor(w.out * 12) % 2 === 0 && w.out < .5;
     if (w !== this.rollW) { this.rollW = w; this.rollN = w.n; this.rollT = 9; this.seen.set(w.k, (this.seen.get(w.k) ?? 0) + 1); } if (w.left < this.rollN) { this.rollN = w.left; this.rollT = 0; }
     v.text(w.broke ? `${M.name} is broken` : M.name, cx, 23, lit ? '#ffffff' : w.broke ? LT : '#fff0ae', 1); const bone = w.k === 'flight' ? ['#4f9c98', '#b8f0e0'] : ['#8c8f94', '#e6e2d0'];
     for (let i = 0; i < w.n; i++) { const X = x + i * gap, out = Math.abs(i - (w.n - 1) / 2) > w.left / 2 - .01, fresh = out && this.rollT < .16 && Math.abs(i - (w.n - 1) / 2) <= w.left / 2 + 1; v.rect(X - 1, 36, 4, 8, INK, .55); if (w.broke && w.out < 1.2) { const k = Math.abs(i - (w.n - 1) / 2) * gap / 130; v.rect(X, w.out > k ? 37 : 42, 2, w.out > k ? 6 : 1, w.out > k + .12 ? LT : '#ffffff'); } else if (fresh) v.rect(X, 37, 2, 6, '#ffffff'); else if (out) v.rect(X, 42, 2, 1, '#5f3a24'); else { v.rect(X, 37, 2, 6, bone[0]); v.rect(X, 37, 2, 2, bone[1]); } }
-    if (!w.broke && w.t < 4.2 && w.left > w.n * .7 && this.seen.get(w.k)! < 3) v.text(M.tip, cx, 48, TXT, 1);
+    if (!v.banner && !w.broke && w.t < 4.2 && w.left > w.n * .7 && this.seen.get(w.k)! < 3) v.text(M.tip, cx, 48, TXT, 1);
   }
   private rollW: object | null = null; private rollN = 0; private rollT = 9; private seen = new Map<March, number>();
   dim(a = .7) { this.v.rect(0, 0, this.W, this.H, INK, a); }

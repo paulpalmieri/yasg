@@ -1,4 +1,4 @@
-# History: passes 1 to 32
+# History: passes 1 to 33
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -303,3 +303,9 @@ How the game got here. Read it only to learn why something is the way it is.
 - Two bugs found on the way: ghosts struck by the sword never bled their own colour, and a burning giant could stop the drawing in the first seconds after loading (no player could have met one that early).
 - `check.ts` holds it: totals add up to the damage dealt, nothing on a warning, the hero or another number. Four rules broken on purpose, four caught.
 - The rules only say more about each hit. No balance change, so no playtest. Dot patterns 0.2%. No crash.
+
+**Pass 33: room for more art**
+- The one sheet was 3904 of 4096 rows, and every effect and letter carried a blank set of normals. Now bodies and effects have a sheet each, and effects need no normals.
+- Nothing looks different: all 511 sprites identical, and 17 whole pictures (six fights with every elite, five menus, the cards, five moments of the Abbot) match the live game pixel for pixel.
+- Graphics memory for sprites 128 to 92 MB, download 0.36 MB smaller. A picture with 100 foes takes 1.3 ms on an M1 Pro.
+- Lesson: comparing pictures needs a frozen clock, a seeded `Math.random` and every timer in the view set to zero. Always compare the live game with itself first: five of the fights did not match even then, and prove nothing.
