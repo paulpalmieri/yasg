@@ -36,10 +36,10 @@ export class AshTree {
   }
   private panel(x: number, y: number, w: number, h: number) {
     const { H } = this, v = H.v, q = TREE[this.look], n = has(this.got, q.id), N = q.cost.length, p = price(this.got, q.id), X = x + 13, iw = w - 26; H.frame(x, y, w, h);
-    H.put('ash', X, y + 12); v.big(String(this.ash), X + 19, y + 10, 0); v.text('ash', X + 23 + v.bigW(String(this.ash)), y + 15, DIM); const back = spent(this.got); if (back) { const s = this.sure ? 'Sure?  T' : 'T  Take back', tw = v.textW(s), o = H.btn('undo', x + w - 17 - tw, y + 10, tw + 8, 15); v.text(s, x + w - 13, y + 15, o || this.sure ? HOT : DIM, 2); }
+    H.put('ash', X, y + 12); v.big(String(this.ash), X + 19, y + 10, 0); v.text('ash', X + 23 + v.bigW(String(this.ash)), y + 15, DIM); const back = spent(this.got); if (back) { const s = this.sure ? '{t}Sure?' : '{t}Take back', tw = H.richW(s), o = H.btn('undo', x + w - 17 - tw, y + 10, tw + 8, 15); H.rich(s, x + w - 13, y + 15, o || this.sure ? HOT : DIM, 2); }
     let Y = y + 31; v.rect(X, Y, iw, 1, LINE); Y += 6; const f = H.fx('slot_' + (n ? N === 1 ? 'blood' : 'gold' : 'bare')); v.rect(X + 3, Y + 3, 24, 24, '#100e16'); v.icon('i_' + q.id, X + 15, Y + 15); v.spr(f, X, Y); v.text(q.name, X + 37, Y + 6, '#ffffff'); v.text(n === N ? 'Fully lit' : n ? `${n} of ${N} lit` : 'Dark', X + 37, Y + 17, n ? LT : DIM); Y = H.para(says(this.look, n), X, Y + 37, iw);
     if (n && n < N) { const u = q.text.includes('{v}%') ? '%' : ''; v.text(`Next candle: ${q.v * (n + 1)}${u}`, X, Y + 3, DIM); }
     const by = y + h - 33; if (!p) { v.text('Nothing more to light here', x + w / 2, by + 7, LT, 1); return; } if (!reached(this.got, q.id)) { v.text(`Light ${CANDLE.get(q.need)!.name} first`, x + w / 2, by + 7, DIM, 1); return; }
-    if (p > this.ash) { v.text(`${p} ash. ${p - this.ash} more to go`, x + w / 2, by + 3, DIM, 1); v.rect(X, by + 15, iw, 5, INK); H.bar(X + 1, by + 16, iw - 2, 3, this.ash / p, ['#38363f', '#92979c', '#d3d8d6']); return; } const s = `Enter  Light it   ${p}`; H.button('light', s, X, by, iw, 21); H.put('ash', X + iw / 2 + v.textW(s) / 2 + 4, by + 4);
+    if (p > this.ash) { v.text(`${p} ash. ${p - this.ash} more to go`, x + w / 2, by + 3, DIM, 1); v.rect(X, by + 15, iw, 5, INK); H.bar(X + 1, by + 16, iw - 2, 3, this.ash / p, ['#38363f', '#92979c', '#d3d8d6']); return; } const s = `{ok}Light it   ${p}`; H.button('light', s, X, by, iw, 21); H.put('ash', X + iw / 2 + H.richW(s) / 2 + 4, by + 4);
   }
 }

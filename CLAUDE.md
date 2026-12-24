@@ -31,7 +31,7 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 
 ## Where things are
 - `src/sim/`: the rules. Pure and seeded, shared by the game and the bots. No drawing or sound in here.
-- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `notes.ts` which damage numbers are written and where, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
+- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `notes.ts` which damage numbers are written and where, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `pads.ts` what keys and gamepad buttons are called, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
 - `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/icons.ts` icons, `cel.ts` the flat painter.
 - `tools/audio/`: `foley.ts` effects, `score.ts` music, `raw.ts` fetches recordings from ElevenLabs. That costs the user credits, so ask first.
 - `styles.html` holds the three early art directions. Keep them playable.

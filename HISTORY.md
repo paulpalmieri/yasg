@@ -1,4 +1,4 @@
-# History: passes 1 to 37
+# History: passes 1 to 38
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -339,3 +339,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - The Abbot's broken ward and the Candle that saves you are said under the clock.
 - The large font has no plus sign, so heals had been reading "33" for "+33". It is drawn now.
 - Lesson for filming: skip drawing (`dbg.R.frame = () => {}`) while a script runs ahead, or Chrome draws every frame in software and hangs.
+
+**Pass 38: the dazed look dazed**
+- Before: one picture, the last of its attack, held for the whole daze (0.5 s, 1.3 s for a giant, 1.8 s for a swift elite out of breath). Now no picture is held for a fifth of a second, and `check.ts` fails if one is.
+- Ten new frames in eight directions for each of five foes (`daze` in `foes.ts` and `bones.ts`, all from `reel()`): two of being knocked back, seven of one drunken circle, one of coming to. The giant hangs off his gravestone, the skeleton drags its sword, the archer's bow goes slack, the priest clings to his staff, the wraith sinks and folds over.
+- Each starts elsewhere in its circle, so a crowd does not sway together. A swift elite that ran out of breath only sags, because nobody struck it.
+- The stars circle where the head hangs now, and a burning elite's flames lean with its body (`hang()`).
+- Damage numbers no longer lie over the clock.
+- 360 frames more: the game downloads 0.5 MB more. The other 510 drawings are identical, and no rule changed.

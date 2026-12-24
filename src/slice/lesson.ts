@@ -1,12 +1,12 @@
 // The first lesson: one thing at a time, learned by doing it, and never shown again.
 // It holds the night back (`Sim.hold`) and slows the dead (`Sim.slow`) while you find the keys.
-import type { Input, Sim } from '../sim/sim'; import type { Hud } from './hud';
-export type Learn = 'move' | 'strike' | 'dash' | 'cast' | 'wrath'; export type Dev = 'mouse' | 'keys' | 'pad';
+import type { Input, Sim } from '../sim/sim'; import type { Hud } from './hud'; import { printed, type Dev } from './pads.ts';
+export type Learn = 'move' | 'strike' | 'dash' | 'cast' | 'wrath';
 const ALL: Learn[] = ['move', 'strike', 'dash', 'cast', 'wrath'];
 const SAY: Record<Learn, string> = { move: 'Walk', strike: 'Hold to strike', dash: 'Dash through the red', cast: 'Judgement falls where you aim', wrath: 'Loose your Wrath' };
 const CAPS: Record<Learn, Record<Dev, string[]>> = {
-  move: { mouse: ['W', 'A', 'S', 'D'], keys: ['W', 'A', 'S', 'D'], pad: ['stick'] }, strike: { mouse: ['lmb'], keys: ['J'], pad: ['X'] }, dash: { mouse: ['Space'], keys: ['Space'], pad: ['A'] },
-  cast: { mouse: ['rmb'], keys: ['K'], pad: ['Y'] }, wrath: { mouse: ['Q'], keys: ['L'], pad: ['B'] },
+  move: { mouse: ['W', 'A', 'S', 'D'], keys: ['W', 'A', 'S', 'D'], pad: ['stick'] }, strike: { mouse: ['lmb'], keys: ['J'], pad: ['#2'] }, dash: { mouse: ['Space'], keys: ['Space'], pad: ['#0'] },
+  cast: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, wrath: { mouse: ['Q'], keys: ['L'], pad: ['#1'] },
 };
 /** Where the clock of the night stands still: before the first dead man, with one, and with two. */
 const HOLD = { still: 0, one: 4.9, two: 10.9 };
@@ -32,9 +32,9 @@ export class Lesson {
     if (next !== this.cur && (next || this.t > 1.6)) { this.cur = next; this.t = 0; }
   }
   /** `held` says whether a key is down, so the caps move with your hands. */
-  draw(H: Hud, dev: Dev, held: (cap: string) => boolean) {
-    const id = this.cur ?? this.did?.id; if (!this.on || !id) return; const v = H.v, done = !!this.did, a = done ? 1 : Math.min(1, this.t / IN), out = done ? Math.max(0, (this.did!.t - OUT + .16) / .16) : 0, caps = CAPS[id][dev], keyb = caps.length === 4, w = keyb ? 47 : caps[0] === 'Space' ? 44 : 15, h = keyb ? 33 : 17, tw = v.textW(SAY[id]), X = Math.round((H.W - w - 8 - tw) / 2), Y = Math.round(H.H * .7 - h / 2 + (1 - a) * 5 + out * 5);
-    if (out > .75) return; caps.forEach((c, i) => { const x = X + (keyb ? (i ? (i - 1) * 16 : 16) : 0), y = Y + (keyb && i ? 16 : 0), /* until you touch them, the caps show how they are pressed, one after the other */ beat = (this.t - .7) / .42, on = done || held(c) || !caps.some(held) && beat > 0 && Math.floor(beat) % (caps.length * 2) === i * 2, s = c === 'Space' ? 'space' : c === 'lmb' || c === 'rmb' || c === 'stick' ? c : dev === 'pad' ? 'pad' : 'cap'; H.put(`${s}_${on ? 1 : 0}`, x, y); if (s === 'cap' || s === 'space' || s === 'pad') v.text(c, x + (s === 'space' ? 22 : 7.5), y + (on ? 5 : 3), on ? '#fff3b8' : '#ddd6c4', 1, false); });
+  draw(H: Hud, held: (cap: string) => boolean) {
+    const id = this.cur ?? this.did?.id; if (!this.on || !id) return; const v = H.v, dev = H.dev, done = !!this.did, a = done ? 1 : Math.min(1, this.t / IN), out = done ? Math.max(0, (this.did!.t - OUT + .16) / .16) : 0, caps = CAPS[id][dev], keyb = caps.length === 4, w = keyb ? 47 : caps[0] === 'Space' ? 44 : 15, h = keyb ? 33 : 17, tw = v.textW(SAY[id]), X = Math.round((H.W - w - 8 - tw) / 2), Y = Math.round(H.H * .7 - h / 2 + (1 - a) * 5 + out * 5);
+    if (out > .75) return; caps.forEach((c, i) => { const x = X + (keyb ? (i ? (i - 1) * 16 : 16) : 0), y = Y + (keyb && i ? 16 : 0), /* until you touch them, the caps show how they are pressed, one after the other */ beat = (this.t - .7) / .42, on = done || held(c) || !caps.some(held) && beat > 0 && Math.floor(beat) % (caps.length * 2) === i * 2, s = c === 'Space' ? 'space' : c === 'lmb' || c === 'rmb' || c === 'stick' ? c : dev === 'pad' ? 'pad' : 'cap'; H.put(`${s}_${on ? 1 : 0}`, x, y); if (s === 'cap' || s === 'space' || s === 'pad') v.text(s === 'pad' ? printed(H.make, +c[1]) : c, x + (s === 'space' ? 22 : 7.5), y + (on ? 5 : 3), on ? '#fff3b8' : '#ddd6c4', 1, false); });
     v.text(SAY[id], X + w + 8, Y + Math.round(h / 2) - 5, done ? '#ffd76a' : '#fff6df');
   }
 }

@@ -65,7 +65,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 27. ~~**The dazed should look dazed.**~~ Done in pass 38 (every foe reels, sags and sways until it comes to).
 28. ~~**Every blow should move the body it lands on.**~~ Done in pass 39 (bodies bend with the swing, and one caught walking is thrown back).
 29. ~~**The hero should feel a blow too.**~~ Done in pass 40 (the hero recoils away from the striker, and any action cuts it short).
-30. **Menus should name the buttons you are holding.** With a gamepad in use the menus still name keyboard keys. Use the lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) and switch the moment the other device is touched.
+30. ~~**Menus should name the buttons you are holding.**~~ Done in pass 41 (keys, or the buttons of an Xbox, PlayStation or Nintendo gamepad, and every menu can be used with one).
+31. **Saint Cinder ends the Abbot too soon.** His fight takes 37 s and the target is 40 to 75 (the other gods take 47 to 66). Find what melts the boss with `worth.ts` and `playtest.ts`, and slow that alone: his nights must not get weaker.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -124,7 +125,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
-- Button labels in menus always name keyboard keys, also when a gamepad is in use. The lesson's caps (`cap_`, `pad_`, `lmb_`, `stick_` in `frames.ts`) could be used there too.
 - The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
 - Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
 - Warnings are measured by `node tools/play/warnings.ts` over six nights and three parts of the night (`abbot why` for one part, with what covered each miss). One night has too few of each foe to judge by. Sounds the view starts itself (a giant's steps, bodies landing) are not in those recordings.
@@ -138,14 +138,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 38: the dazed look dazed**
-- Before: one picture, the last of its attack, held for the whole daze (0.5 s, 1.3 s for a giant, 1.8 s for a swift elite out of breath). Now no picture is held for a fifth of a second, and `check.ts` fails if one is.
-- Ten new frames in eight directions for each of five foes (`daze` in `foes.ts` and `bones.ts`, all from `reel()`): two of being knocked back, seven of one drunken circle, one of coming to. The giant hangs off his gravestone, the skeleton drags its sword, the archer's bow goes slack, the priest clings to his staff, the wraith sinks and folds over.
-- Each starts elsewhere in its circle, so a crowd does not sway together. A swift elite that ran out of breath only sags, because nobody struck it.
-- The stars circle where the head hangs now, and a burning elite's flames lean with its body (`hang()`).
-- Damage numbers no longer lie over the clock.
-- 360 frames more: the game downloads 0.5 MB more. The other 510 drawings are identical, and no rule changed.
 
 **Pass 39: every blow moves the body it lands on**
 - Before: half of the sword hits that did not kill (1,246 over two expert runs) only flashed the foe white. The other half staggered it. Now 99% move the body.
@@ -163,3 +155,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Over six runs of the average bot: 51 hits, 50 moved the body (the other one killed), 17 showed the full recoil, and no frame of it was drawn over an action.
 - The blinking that says nothing can hurt you now waits until the recoil is over; together neither could be read. The red wound sits 8 units towards the striker, so it covers less of the body.
 - The edge that shows you through a crowd bends with you (`lean` in `gl.ts`).
+
+**Pass 41: the menus name the buttons you are holding**
+- Before: every menu named keyboard keys, also to a gamepad player. Options and Give up on the pause screen, and Options on the title, had no key and no button at all: only a mouse could reach them.
+- `src/slice/pads.ts` holds what each button is called and what it types on each screen. A label is written `{ok}Light it`, and `Hud.rich` draws the key or the button in front of the word. Symbols (cross, circle, square, triangle, three lines) are letters of the small typeface.
+- The labels change the moment you touch the other device. Unplugging the gamepad in a fight pauses it. A gamepad in any slot of the browser works, not only the first.
+- Bug fixed: leaving the pause with B also loosed a full Wrath. Buttons are now watched all the time, so one that is held does nothing on the next screen.
+- Give up asks once more, by mouse too: it has a key now, and one slip ended the run.
+- With a gamepad the cards say how to choose and how to take. Nothing is chosen for you, because the button that takes is also the dash.
+- In windows between 330 and 351 pixels tall (1800x1014 is one) Reroll stood on the middle card. The cards move up and the line under the heading goes. The card you point at in small windows has a bright outline.
+- Checked by pressing every button through every screen with a pretend gamepad (20 checks), and `check.ts` now fails if a label names a button that does something else, or one the typeface cannot write.
+- Not tried with a real gamepad.
