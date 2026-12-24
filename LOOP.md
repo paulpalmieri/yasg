@@ -10,6 +10,8 @@
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
+- **Your third strike answers one big foe** (`sim.ts`, search `crack` and `exhume`). With Frostbite it breaks the ice of a Frozen foe for 40 and 0.5% of its health. With Gravebite it tears one spirit out of a Cursed foe that survives it. The Judge's lightning strikes a lone foe a second time at 60%.
+- **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
 - **What a foe carries is on its body, and each thing has its own place** (`marked` in `src/gl.ts`, `alight` and `core` in `view.ts`). Frost climbs from the feet, as high as the Chill is close to freezing. The curse seeps down from the head. One cut across the chest for each Bleed. The hero's fire sits on the shoulders and back: one tongue under 4 Burn, then more, a blaze past 10. The fewer things in front of the body the better: a foe about to strike burns low, and in a crowd of burning foes each small one wears less. A new state needs a place nobody has yet. Green at the feet reads as grass.
 - **A weapon is where it hurts on the step it hurts.** `src/slice/blow.ts` alone decides which frame of an attack is shown, and `check.ts` asks the drawings where the hammer, blade or arrow is at that moment. A new foe or a new attack goes through it.
@@ -69,7 +71,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 30. ~~**Menus should name the buttons you are holding.**~~ Done in pass 41 (keys, or the buttons of an Xbox, PlayStation or Nintendo gamepad, and every menu can be used with one).
 31. ~~**Saint Cinder ends the Abbot too soon.**~~ Done in pass 42 (43 s, was 38 to 40. The Crown of Cinders stops at 15 Burn, and its fire now jumps from the dead to the living).
 32. ~~**What is on a foe should show on its body.**~~ Done in pass 43 (fire, cuts, frost and the green of the grave, each in its own place, and how much of it).
-33. **Two gods' Abbot fights hang on luck.** Sister Rime's last from 41 s to over 108, and the Martyr's end in about 31 s with Lacerate and in 90 without. Give the slow builds something to do against one big foe, without making the fast ones faster. Compare old and new on at least 500 equal seeds.
+33. ~~**Two gods' Abbot fights hang on luck.**~~ Done in pass 44 (your third strike now answers one big foe, and the god you follow asks for your blade).
+34. **Red Communion is worth nothing.** The Martyr's legendary measured -4 as an extra pick under the old rules and -8 to -12 in pass 44. A legendary must change how you play. Measure it again first with `worth.ts`, then give it a rule.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -100,7 +103,7 @@ Each one is its own pass, finished and polished before the next starts.
 | Average win rate | 12-35% |
 | Expert win rate | 55-80% |
 | Expert who never dashes | under 15% |
-| Damage from active play (attack, cast, dash, wrath, lightning, blade-commanded spirits) | over 55% |
+| Damage from active play (attack, cast, dash, wrath, lightning, wounds, blade-commanded spirits) | over 55% |
 | Best patron win rate minus worst (expert) | under 25 points |
 | Levels per full run | 13-18 |
 | Expert boss fight length | 40-75 s |
@@ -136,23 +139,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Boss fights in expert hands after pass 42: Cinder 43 s, Martyr 41, Judge 48, Sexton 47, Rime 72. Rime's vary most (a tenth end by 41 s, a tenth last over 108). The Martyr with Lacerate and Open Wounds ends his in about 31, without Lacerate in about 90: his fight hangs on that one blessing.
-- The Martyr's own damage from active play is 50% against a target of 55.
-- Random picks win 36% against the expert's 76% after pass 25 (47 against 77 before).
+- Boss fights in expert hands after pass 44: Cinder 38 s, Martyr 39, Sexton 40 to 43, Judge 47, Rime 47 to 50. Cinder and the Martyr are just under the 40 s target.
+- The Judge (69 to 71% wins) is the weakest god and the Martyr (89 to 91%) the strongest. Within the 25 points allowed, but the next change to either should close it.
+- Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 41: the menus name the buttons you are holding**
-- Before: every menu named keyboard keys, also to a gamepad player. Options and Give up on the pause screen, and Options on the title, had no key and no button at all: only a mouse could reach them.
-- `src/slice/pads.ts` holds what each button is called and what it types on each screen. A label is written `{ok}Light it`, and `Hud.rich` draws the key or the button in front of the word. Symbols (cross, circle, square, triangle, three lines) are letters of the small typeface.
-- The labels change the moment you touch the other device. Unplugging the gamepad in a fight pauses it. A gamepad in any slot of the browser works, not only the first.
-- Bug fixed: leaving the pause with B also loosed a full Wrath. Buttons are now watched all the time, so one that is held does nothing on the next screen.
-- Give up asks once more, by mouse too: it has a key now, and one slip ended the run.
-- With a gamepad the cards say how to choose and how to take. Nothing is chosen for you, because the button that takes is also the dash.
-- In windows between 330 and 351 pixels tall (1800x1014 is one) Reroll stood on the middle card. The cards move up and the line under the heading goes. The card you point at in small windows has a bright outline.
-- Checked by pressing every button through every screen with a pretend gamepad (20 checks), and `check.ts` now fails if a label names a button that does something else, or one the typeface cannot write.
-- Not tried with a real gamepad.
 
 **Pass 42: Saint Cinder's fire**
 - Found: what melted the Abbot was the Crown of Cinders. It let Burn stack without limit (99 on the boss with nothing to detonate it, 43 at the peak with Backdraft), so one detonation was worth 578.
@@ -170,3 +162,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Fire on a body counts as body for the see-through (`who` 3), so you still show through a burning foe.
 - Tried and thrown away: dead hands holding the feet of the cursed. Drawn three times, and at game size green at the feet is always grass.
 - 83 foes with everything on them: 1.41 ms to draw, the same as without. Dot patterns 0.4% on average, 0.5% at worst. No drawing changed, no rule changed.
+
+**Pass 44: the third strike answers one big foe**
+- Found: the first cards come from three random gods, so 30 to 40% of runs never got the strike of the god they followed, and nearly all the long Abbot fights were those. Rime without her strike won 38%, with it 85%. The Martyr 49% and 93%.
+- Now that god asks for your blade, and an exchange costs no level and no rarity. Rime and Sexton got something to do against one foe (see "The game now").
+- Fights of a tenth to nine tenths of the wins: Rime 40-99 s before, 36-74 now. The Martyr 25-98 before, 28-54 now (different seeds, 140 runs a god or more).
+- Paid for by: Lacerate's wounds 0.4% of health (was 0.65), Leech 0.5 to 1 (was 0.8 to 1.6), Red Communion 1 (was 2), the Abbot 58000 health (was 55000) and 18.7 damage (was 20.5).
+- Expert on 500 equal seeds: 71.0% before, 79.6% now, at the top of the target. Average: 17.7% of 1100 before, 16.6% of 900 now, within chance. Novice 0%, no dash 0%.
+- **The measure changed:** wounds now count as active damage, because they burst only on the blow that fills them, as lightning already did. The Martyr reads 98% for that reason, 44% by the old count. Do not compare it with older passes.
+- Ice flies off in plates from every height of the body, already clear of the slam on the frame the game freezes on. The spirit first came out green over a green head and could not be seen, so it is pulled out sideways on a thinning sinew before it dives back.
+- Cards: two new texts ran into the red line at the bottom and were shortened. All 55 now fit in four lines at every level. Small windows never said what an exchange replaces: they do now.
+- New checks were broken on purpose in a copy, five ways, and complained each time.

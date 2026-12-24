@@ -30,6 +30,10 @@ const WRECK: Record<string, [string[], number, number]> = { urn: [['lip', 'sherd
 export function scatter(k: 'urn' | 'grave', x: number, z: number, a0: number, out: Gib[], room: number) {
   const [kit, sp, up] = WRECK[k]; kit.forEach((c, i) => { if (out.length >= room) return; const a = a0 + (R() + R() - 1) * (k === 'urn' ? 1.5 : .6), v = sp * (.35 + R() * .85) * (c === 'slab' ? .7 : 1); out.push({ c: 'b_' + c, x: x + (R() - .5) * 12, z: z + (R() - .5) * 8, h: 7 + R() * 12, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: up * (.5 + R() * .8), t: 0, L: 1.6 + R() * 1.4 + i * .04, f: R() * 8, w: (R() < .5 ? -1 : 1) * 16 * (.6 + R() * .8), down: false, tint: [1.12, 1.08, 1.02], trail: null, k: 0 }); });
 }
+/** The coat of ice knocked off someone who still stands: pieces from every height of the body, thrown the way the blow went. */
+export function shed(x: number, z: number, a0: number, tall: number, wide: number, out: Gib[], room: number) {
+  const n = Math.round(9 + tall / 5); for (let i = 0; i < n && out.length < room; i++) { const u = (i + .5) / n, side = (R() * 2 - 1), a = a0 + side * 1.05, v = 95 + R() * 150; /* already on their way in the picture the blow is held on */ const go = .05; out.push({ c: 'b_' + (i % 5 === 0 || tall > 60 && i % 2 === 0 ? 'ice1' : i % 2 ? 'ice2' : 'ice3'), x: x + side * wide + Math.sin(a) * v * go, z: z + 3 + R() * 3 + Math.cos(a) * v * go, h: 8 + u * tall * .9, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: 50 + R() * 130, t: 0, L: 1 + R() * .9, f: R() * 8, w: (R() < .5 ? -1 : 1) * (9 + R() * 12), down: false, tint: [1.2, 1.18, 1.12], trail: i % 4 === 0 ? FROST : null, k: 0 }); }
+}
 export const SINK = .45;
 /** Flight, bounce, rest. Returns true on the frame a piece first touches the ground. */
 export function fly(g: Gib, dt: number): boolean {

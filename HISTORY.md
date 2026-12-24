@@ -1,4 +1,4 @@
-# History: passes 1 to 40
+# History: passes 1 to 41
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -364,3 +364,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Over six runs of the average bot: 51 hits, 50 moved the body (the other one killed), 17 showed the full recoil, and no frame of it was drawn over an action.
 - The blinking that says nothing can hurt you now waits until the recoil is over; together neither could be read. The red wound sits 8 units towards the striker, so it covers less of the body.
 - The edge that shows you through a crowd bends with you (`lean` in `gl.ts`).
+
+**Pass 41: the menus name the buttons you are holding**
+- Before: every menu named keyboard keys, also to a gamepad player. Options and Give up on the pause screen, and Options on the title, had no key and no button at all: only a mouse could reach them.
+- `src/slice/pads.ts` holds what each button is called and what it types on each screen. A label is written `{ok}Light it`, and `Hud.rich` draws the key or the button in front of the word. Symbols (cross, circle, square, triangle, three lines) are letters of the small typeface.
+- The labels change the moment you touch the other device. Unplugging the gamepad in a fight pauses it. A gamepad in any slot of the browser works, not only the first.
+- Bug fixed: leaving the pause with B also loosed a full Wrath. Buttons are now watched all the time, so one that is held does nothing on the next screen.
+- Give up asks once more, by mouse too: it has a key now, and one slip ended the run.
+- With a gamepad the cards say how to choose and how to take. Nothing is chosen for you, because the button that takes is also the dash.
+- In windows between 330 and 351 pixels tall (1800x1014 is one) Reroll stood on the middle card. The cards move up and the line under the heading goes. The card you point at in small windows has a bright outline.
+- Checked by pressing every button through every screen with a pretend gamepad (20 checks), and `check.ts` now fails if a label names a button that does something else, or one the typeface cannot write.
+- Not tried with a real gamepad.
