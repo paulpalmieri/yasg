@@ -129,9 +129,12 @@ export const SLOTS: { id: Wear; name: string; act: string; text: string; of: [nu
 ];
 export const SLOT = new Map(SLOTS.map(q => [q.id, q]));
 /** Pieces to wear. `set` pieces help each other, the others give half as much again of their main number. */
-export interface Piece { id: string; slot: Wear; name: string; set?: 'watch'; more?: number }
+export interface Piece { id: string; slot: Wear; name: string; set?: 'watch'; more?: number; /** What it changes about the thing you do. */ rule?: string }
 export const PIECES: Piece[] = [
-  { id: 'g_sword', slot: 'weapon', name: 'Greatsword' }, { id: 'g_book', slot: 'libram', name: 'Psalter' },
+  { id: 'g_sword', slot: 'weapon', name: 'Greatsword' },
+  { id: 'g_even', slot: 'weapon', name: 'Evensong', rule: 'Your cuts are 40% faster and narrower. Every third strike is a lunge through the crowd.' },
+  { id: 'g_hush', slot: 'weapon', name: 'The Long Silence', rule: 'Hold to raise it, let go to slam: a third strike up to twice as wide. Let go as it flashes for 35% more damage.' },
+  { id: 'g_book', slot: 'libram', name: 'Psalter' },
   { id: 'g_helm', slot: 'helm', name: 'Watch Helm', set: 'watch' }, { id: 'g_hood', slot: 'helm', name: 'Choir Hood', more: 1.5 },
   { id: 'g_mail', slot: 'mail', name: 'Watch Mail', set: 'watch' }, { id: 'g_robe', slot: 'mail', name: 'Choir Robe', more: 1.5 },
   { id: 'g_boots', slot: 'boots', name: 'Watch Boots', set: 'watch' }, { id: 'g_shoes', slot: 'boots', name: 'Choir Sandals', more: 1.5 },
@@ -178,16 +181,18 @@ export function rollItem(rnd: () => number, luck = 0, not: (id: string) => boole
   return { id, q, m: (q === 2 ? [true, false] : q === 1 ? [front] : []).map(f => some(rnd, f, null)) };
 }
 /** A piece for one slot. Worn has one mark, Blessed two or one and a charm, Holy two and a charm. */
-export function rollPiece(rnd: () => number, slot: Wear, q: 0 | 1 | 2): Item {
-  const P = PIECES.filter(p => p.slot === slot), p = P[Math.floor(rnd() * P.length)], [lo, hi] = SLOT.get(slot)!.of[q], front = rnd() < .5, with_ = q === 2 || q === 1 && rnd() < .35, C = CHARMS.filter(c => c.slot === slot);
+export function rollPiece(rnd: () => number, slot: Wear, q: 0 | 1 | 2, id?: string): Item {
+  const P = PIECES.filter(p => (id ? p.id === id : p.slot === slot)), p = P[Math.floor(rnd() * P.length)], [lo, hi] = SLOT.get(slot)!.of[q], front = rnd() < .5, with_ = q === 2 || q === 1 && rnd() < .35, C = CHARMS.filter(c => c.slot === slot);
   const it: Item = { id: p.id, q, m: (q === 2 || q === 1 && !with_ ? [true, false] : [front]).map(f => some(rnd, f, q)), v: Math.round((lo + rnd() * (hi - lo)) * (p.more ?? 1)) }; if (with_) it.c = C[Math.floor(rnd() * C.length)].id; return it;
 }
 /** The three chests of a run: your first elite carries one, one stands where the Abbot rises, and he guards the last. */
 export type Haul = 'elite' | 'gate' | 'abbot'; export const HAULS: Record<Haul, { name: string; holy: number; toll: number; blessed: number }> = { elite: { name: 'From your first elite', holy: .06, toll: .02, blessed: .4 }, gate: { name: 'From the Abbot\'s gate', holy: .16, toll: .03, blessed: .6 }, abbot: { name: 'From the Hollow Abbot', holy: 1, toll: 0, blessed: 0 } };
 /** What is in a chest. It leans towards slots where you have nothing good, and one run never brings two things for the same slot. */
 export function unpack(rnd: () => number, from: Haul, tier: number, have: Item[], out: Item[] = []): Item {
+  /* the two weapons that change how you fight are worth meeting early: your first chest holds one of them, and the other waits at the Abbot's gate */
+  const miss = PIECES.filter(p => p.slot === 'weapon' && p.rule && !have.some(i => i.id === p.id)), arms = !out.some(o => wearOf(o) === 'weapon') && (miss.length > 1 || miss.length === 1 && from !== 'elite');
   const H = HAULS[from], r = rnd(), holy = H.holy + H.toll * tier, q = r < holy ? 2 : r < holy + H.blessed ? 1 : 0, L = SLOTS.filter(s => !out.some(o => wearOf(o) === s.id)).map(s => ({ s, w: 3 - Math.max(-1, ...have.filter(i => wearOf(i) === s.id).map(i => i.q)) })); let k = rnd() * L.reduce((a, b) => a + b.w, 0); const slot = (L.find(l => (k -= l.w) < 0) ?? L[L.length - 1]).s.id;
-  if (slot !== 'relic') return rollPiece(rnd, slot, q); const it = rollItem(rnd); return { id: it.id, q, m: (q === 2 ? [true, false] : q === 1 ? [rnd() < .5] : []).map(f => some(rnd, f, null)) };
+  if (arms) return rollPiece(rnd, 'weapon', q, miss[Math.floor(rnd() * miss.length)].id); if (slot !== 'relic') return rollPiece(rnd, slot, q); const it = rollItem(rnd); return { id: it.id, q, m: (q === 2 ? [true, false] : q === 1 ? [rnd() < .5] : []).map(f => some(rnd, f, null)) };
 }
 /** An item from a save, or null when it could never have been rolled. */
 export const real = (o: unknown): Item | null => {

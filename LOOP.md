@@ -38,7 +38,7 @@
 - **What a shrine offers stands beside the clock** (`beside` in `view.ts`, `gifts` in `hud.ts`): its sign, name and gift, left and right as the shrines stand on the field, for the first seconds and whenever you are near one. The frame turns pale while you hold its ground.
 - **Being hurt never covers the floor** (`wound`, `thorn` in the baker, `thorns` in `view.ts`). No full-screen colour while you can still act. The long shard of the wound points at whoever struck, and the thorns grow on that side of the screen. The dark red edge that stays is for low health only.
 - **One number for one thing you did** (`notes.ts`). A blow into three or more foes is one total. Burning, lightning, frost, bleeding and spirits each keep one running count over the crowd, with their sign beside it, and it lifts off when they stop. Giants, elites and the Abbot keep their own number for your blows. Figures are pale and the sign carries the colour, or they vanish on fire. A new source of damage needs a line in `KINDS`, or it counts as a blow.
-- **Three sheets** (`tools/bake/main.ts`). `S` holds bodies, which take light, with their normals in `S_n`: 1664 of 4096 rows. `S_fx` holds effects, letters and interface, which take none: 2752 rows. `S_sh` holds cast shadows. A frame on `S_fx` has `FLAT` (8192) added to its row, and only the shader and the tools need to know. Anything made with `addFx` goes there by itself.
+- **Three sheets** (`tools/bake/main.ts`). `S` holds bodies, which take light, with their normals in `S_n`: 2752 of 4096 rows. `S_fx` holds effects, letters and interface, which take none: **3776 of 4096 rows, nearly full**. Give effects a second sheet before the next large batch of them. `S_sh` holds cast shadows. A frame on `S_fx` has `FLAT` (8192) added to its row, and only the shader and the tools need to know. Anything made with `addFx` goes there by itself.
 - **Red is where it will hurt, hot is about to.** Every attack shows on the ground first. A wraith's line is used up by its body: it hurts where the wraith is (`S.rush`), not on the whole line at once, so you can cross behind it. An archer's aim is a broken red line that follows you and turns white and solid when it is set (`AIMED`), and arrows have a hot head and a streak under them. Teal is for souls and the dead, never for danger.
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
@@ -53,6 +53,7 @@
 - **Relics are rolled** (`rollItem` in `src/sim/data.ts`): one of 14 rules, a quality (Worn, Blessed, Holy = iron, steel, gold), and no, one or two marks that also name it ("Cruel Glass Eye of the Ox"). Marks before the name are general and small, most marks after it belong to a god and are large, so they reward a build. A casket's light shows its best relic. `S.relics` is a Map of items, `S.mark(id)` is what all marks add.
 - **Items come home** (`ITEMS.md`, rules in `src/sim/data.ts` from `SLOTS` on): six slots, one for each thing you do. A chest for the first elite, one for reaching the Abbot, one from him, always Holy. A chest does not stop the fight (`haul` in `sim.ts`): a mark under the kill count shows it. What is in it is rolled at home, so a night with the same seed plays the same.
 - **What you bring home** (`src/slice/spoils.ts`) comes before the end page: you open each chest, see what it is worth against what you wear, and may put it on. **The inventory** (`src/slice/bag.ts`, measures in `bagmap.ts`): six niches, a bag of 24, one card. Only between runs. A full bag burns nothing: finds wait until there is room. Saved as `ashen.bag`. The old `ashen.relics` is read once and left alone.
+- **Three weapons, three ways to fight** (`ATK`, `EVEN`, `LONG`, `LUNGE`, `RAISE`, `heave`, `thrust`, `heft` in `sim.ts`; `quell` and `heroPose` in `view.ts`; `tools/bake/slice/arms.ts`). *Evensong*: two quick narrow cuts, and the third strike carries you through the crowd and cuts everyone on the way once. A dash breaks it off. *The Long Silence*: hold to raise it, let go and it falls. A tap is a plain cut. The ring on the floor is exactly where it will land and turns white for .2 s when it is all the way up: let go then for 35% more. It stays up through a dash, a Judgement and a card. Both are third strikes for every blessing. Dusk blue is Evensong's light, bone white The Long Silence's, and the hero always carries the same sword. Anything that reads the combo must use `S.atk(n)`, never `ATK` itself.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
@@ -66,14 +67,14 @@ Then, an hour later, narrower. **This is what holds:**
 
 - ~~I1. **The plan**~~: [ITEMS.md](ITEMS.md). Read it before touching items.
 - ~~I2. **The inventory**~~, chests, armor, and the saved relics moved in. Done in pass 61.
-- **I3. Next pass: two weapons**, Evensong and The Long Silence (`ITEMS.md`, "Order of work", I-2).
-- I4. Librams (I-3), then the Hallowed items from the Abbot (I-4).
+- ~~I3. **Two weapons**~~, Evensong and The Long Silence. Done in pass 62.
+- I4. Librams (`ITEMS.md`, "Order of work", I-3), then the Hallowed items from the Abbot (I-4).
 
 **And specializations**, the same day:
 > "Also, I want character specialization. I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
 - ~~S1. **Research, then the plan**~~: [SPECS.md](SPECS.md), three paths. A proposal: the user may still change the paths.
-- S2. **Build them**, a finished path at a time, after I2 and I3.
+- **S2. Next pass: build them**, a finished path at a time. The page where you choose and the Headsman first. They must play really differently: the user took the three old classes out because "They don't really bring anything crazy for now".
 
 **Notes of 24 December. These come before everything below them.** In their words:
 > "I want the next iterations to be about adding powers. In these kind of games, the fun things come from combos. Right now we have like basic abilities, but we want like protectiles, auto shoot stuff, summons, axe whirling, auras, etc. Find a way to incorporate this as part of the game. We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills. Before you actually implement these, research what makes them fun. And make the best possible version of them."
@@ -171,6 +172,7 @@ Each one is its own pass, finished and polished before the next starts.
 | Levels per full run | 15-20 |
 | Expert boss fight length | 40-75 s |
 | Expert hands, random picks | at least 25 points below expert |
+| Best weapon minus worst (expert, `playtest.ts 48 arms`) | under 15 points |
 | Average with the whole Ash Tree | 45-60% (up to 65% with a Holy relic too), and tolls 3 to 9 still bite |
 
 ## Lessons
@@ -215,6 +217,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 62: Evensong and The Long Silence**
+- Two weapons that change how you fight, with their own poses, arcs, scars on the floor, icons and sounds (from recordings we had). Your first chest holds one, the Abbot's gate the other. The cards say how each one works, and The Long Silence is taught once, in the first run with it.
+- Rounds of art: Evensong's crescents were lost against the night in plain blue, so they went from violet to a white edge. The crater of The Long Silence was spider legs, then a web, then a turtle's shell. Now it is slabs that broke and tilted, and it cools into the paving. Its slam first came out in Saint Cinder's orange when you faced straight up or down.
+- Wins of 48 fresh nights each, greatsword / Evensong / The Long Silence: expert 83, 81, 90%. Average 23, 38, 21%. Novice 0, 2, 0%. Evensong forgives more, because the third strike takes you out of the crowd. The Long Silence asks for the most: a novice is hit nearly twice as often with it.
+- At first the expert won 20 points less with Evensong. 60% of the wounds it took from the Abbot came during the lunge: the bot looked at where it ends and not at what it passes through. Looking along the whole way made it level, and no number of the weapon had to change.
+- Found on the way: picking a card let go of the button, so the raised blade fell by itself at every level. The ring on the floor lay 6 short of where the blow landed.
+- The greatsword plays exactly as before, step by step, over 14 whole nights. New checks in `items.ts` for both weapons, nine breaks on purpose, all caught. `soak.ts` plays all three, `warnings.ts` takes a weapon.
 
 **Pass 61: The inventory**
 - Six slots, eight pieces (one set, the First Watch), three qualities, 15 charms and the marks relics already had. Up to three chests a night, opened one by one before the end page, and an inventory in place of the Reliquary. Saved relics moved in.

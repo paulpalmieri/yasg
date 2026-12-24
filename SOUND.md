@@ -25,6 +25,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 19. **The guard is earth and bone**: three spades going in is the grave, short, high and barely heard. A blow they take is a key sound like rule 16: the knock of a heavy stagger, bones breaking low, and the grave under it. From recordings we had.
 20. **Miracles sit under your own blows**: what they do alone is quiet and thinned out, what your hands do to them is loud. The axes leave with a heavy swing, a halo struck back rises in pitch each time. The dead hounds bite, they do not bark. From recordings we had.
 21. **An ascension speaks once.** A quake and the voice of its god, then the new form's own sound. No chime. The Phoenix is a rush of fire, the pack is paws and teeth, a beheading is a short heavy cut, and arrows that fall in The Long Dark only tick on the stone. All from recordings we had.
+22. **One voice at three weights.** Evensong cuts high and quick, and its lunge is one long rush of air. The Long Silence leaves the floor in a slow breath, settles in both hands when it is all the way up (a weight, never a ring: that is your cue, so it is a key sound), and falls lower and louder the longer you held it, with a quake under it. Let go on the beat and a heavy hit is added. From recordings we had.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

@@ -1,12 +1,12 @@
 // The first lesson: one thing at a time, learned by doing it, and never shown again.
 // It holds the night back (`Sim.hold`) and slows the dead (`Sim.slow`) while you find the keys.
 import type { Input, Sim } from '../sim/sim'; import type { Hud } from './hud'; import { printed, type Dev } from './pads.ts';
-export type Learn = 'move' | 'strike' | 'dash' | 'cast' | 'wrath';
-const ALL: Learn[] = ['move', 'strike', 'dash', 'cast', 'wrath'];
-const SAY: Record<Learn, string> = { move: 'Walk', strike: 'Hold to strike', dash: 'Dash through the red', cast: 'Judgement falls where you aim', wrath: 'Loose your Wrath' };
+export type Learn = 'move' | 'strike' | 'dash' | 'cast' | 'wrath' | 'raise';
+const ALL: Learn[] = ['move', 'strike', 'dash', 'cast', 'wrath', 'raise'];
+const SAY: Record<Learn, string> = { move: 'Walk', strike: 'Hold to strike', dash: 'Dash through the red', cast: 'Judgement falls where you aim', wrath: 'Loose your Wrath', /* only with The Long Silence in hand */ raise: 'Hold, then let go to slam' };
 const CAPS: Record<Learn, Record<Dev, string[]>> = {
   move: { mouse: ['W', 'A', 'S', 'D'], keys: ['W', 'A', 'S', 'D'], pad: ['stick'] }, strike: { mouse: ['lmb'], keys: ['J'], pad: ['#2'] }, dash: { mouse: ['Space'], keys: ['Space'], pad: ['#0'] },
-  cast: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, wrath: { mouse: ['Q'], keys: ['L'], pad: ['#1'] },
+  cast: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, wrath: { mouse: ['Q'], keys: ['L'], pad: ['#1'] }, raise: { mouse: ['lmb'], keys: ['J'], pad: ['#2'] },
 };
 /** Where the clock of the night stands still: before the first dead man, with one, and with two. */
 const HOLD = { still: 0, one: 4.9, two: 10.9 };
@@ -22,19 +22,19 @@ export class Lesson {
   private danger(S: Sim) { const p = S.p; return S.zones.some(z => !z.done && z.dmg > 0 && !!z.src && z.t > z.dur * .3 && z.t < z.dur && S.inside(z, p.x, p.z, 4)); }
   update(dt: number, S: Sim, i: Input | null) {
     if (!this.on || S.state !== 'play') return; const p = S.p, k = this.known, red = this.danger(S), dashed = S.m.dashes > this.dashes; this.t += dt; if (this.did && (this.did.t += dt) > OUT) this.did = null; if (i && (Math.hypot(i.mx, i.mz) > .1 || i.atk || i.cast || i.dash || i.wrath)) this.woke = true;
-    if (Math.hypot(p.x - this.x, p.z - this.z) > 34) this.learn('move'); if (p.kills > 0) this.learn('strike'); if (dashed && (this.cur === 'dash' || S.m.perfect > 0 || S.m.dashes >= 4)) this.learn('dash'); if (S.m.casts > 0) this.learn('cast'); if (S.m.wraths > 0) this.learn('wrath'); this.dashes = S.m.dashes;
+    if (Math.hypot(p.x - this.x, p.z - this.z) > 34) this.learn('move'); if (p.kills > 0) this.learn('strike'); if (dashed && (this.cur === 'dash' || S.m.perfect > 0 || S.m.dashes >= 4)) this.learn('dash'); if (S.m.casts > 0) this.learn('cast'); if (S.m.wraths > 0) this.learn('wrath'); if (S.arm === 'g_hush' && p.act === 'atk3' && p.big > .8) this.learn('raise'); this.dashes = S.m.dashes;
     // the night goes no further than what you can do, but it does not wait for ever
     if (S.hold < 1e8) { if (k.has('strike') && !k.has('dash')) this.wait += dt; S.hold = !this.woke ? HOLD.still : !k.has('strike') ? HOLD.one : !k.has('dash') && this.wait < PATIENCE ? HOLD.two : 1e9; }
     if (!k.has('strike')) p.hp = Math.max(p.hp, p.max * .4); // nobody falls while still looking for the sword
     if (!k.has('dash') && red && k.has('strike')) S.slow = Math.max(S.slow, .06);
-    const next: Learn | null = this.did ? null : !k.has('move') ? 'move' : !k.has('strike') ? 'strike' : !k.has('dash') && red ? 'dash' : !k.has('cast') && S.t > 14 && p.casts > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 130).length >= 3 ? 'cast' : !k.has('wrath') && p.grace >= 100 && k.has('dash') ? 'wrath' : null;
+    const next: Learn | null = this.did ? null : !k.has('move') ? 'move' : !k.has('strike') ? 'strike' : !k.has('dash') && red ? 'dash' : !k.has('raise') && S.arm === 'g_hush' && S.t > 4 && S.en.some(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 150) ? 'raise' : !k.has('cast') && S.t > 14 && p.casts > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 130).length >= 3 ? 'cast' : !k.has('wrath') && p.grace >= 100 && k.has('dash') ? 'wrath' : null;
     // a prompt stays up a moment after its cause is gone, or it could not be read
     if (next !== this.cur && (next || this.t > 1.6)) { this.cur = next; this.t = 0; }
   }
   /** `held` says whether a key is down, so the caps move with your hands. */
   draw(H: Hud, held: (cap: string) => boolean) {
     const id = this.cur ?? this.did?.id; if (!this.on || !id) return; const v = H.v, dev = H.dev, done = !!this.did, a = done ? 1 : Math.min(1, this.t / IN), out = done ? Math.max(0, (this.did!.t - OUT + .16) / .16) : 0, caps = CAPS[id][dev], keyb = caps.length === 4, w = keyb ? 47 : caps[0] === 'Space' ? 44 : 15, h = keyb ? 33 : 17, tw = v.textW(SAY[id]), X = Math.round((H.W - w - 8 - tw) / 2), Y = Math.round(H.H * .7 - h / 2 + (1 - a) * 5 + out * 5);
-    if (out > .75) return; caps.forEach((c, i) => { const x = X + (keyb ? (i ? (i - 1) * 16 : 16) : 0), y = Y + (keyb && i ? 16 : 0), /* until you touch them, the caps show how they are pressed, one after the other */ beat = (this.t - .7) / .42, on = done || held(c) || !caps.some(held) && beat > 0 && Math.floor(beat) % (caps.length * 2) === i * 2, s = c === 'Space' ? 'space' : c === 'lmb' || c === 'rmb' || c === 'stick' ? c : dev === 'pad' ? 'pad' : 'cap'; H.put(`${s}_${on ? 1 : 0}`, x, y); if (s === 'cap' || s === 'space' || s === 'pad') v.text(s === 'pad' ? printed(H.make, +c[1]) : c, x + (s === 'space' ? 22 : 7.5), y + (on ? 5 : 3), on ? '#fff3b8' : '#ddd6c4', 1, false); });
+    if (out > .75) return; caps.forEach((c, i) => { const x = X + (keyb ? (i ? (i - 1) * 16 : 16) : 0), y = Y + (keyb && i ? 16 : 0), /* until you touch them, the caps show how they are pressed, one after the other */ beat = (this.t - .7) / .42, on = done || held(c) || !caps.some(held) && beat > 0 && (id === 'raise' ? Math.floor(beat) % 4 < 3 : Math.floor(beat) % (caps.length * 2) === i * 2), s = c === 'Space' ? 'space' : c === 'lmb' || c === 'rmb' || c === 'stick' ? c : dev === 'pad' ? 'pad' : 'cap'; H.put(`${s}_${on ? 1 : 0}`, x, y); if (s === 'cap' || s === 'space' || s === 'pad') v.text(s === 'pad' ? printed(H.make, +c[1]) : c, x + (s === 'space' ? 22 : 7.5), y + (on ? 5 : 3), on ? '#fff3b8' : '#ddd6c4', 1, false); });
     v.text(SAY[id], X + w + 8, Y + Math.round(h / 2) - 5, done ? '#ffd76a' : '#fff6df');
   }
 }

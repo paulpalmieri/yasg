@@ -1,7 +1,7 @@
 // Attacks grow, and pixels must not stretch, so sweeps and blasts are painted at several sizes. The baker paints these and the view picks the nearest.
 export const SWEEP = [1, 1.2, 1.4, 1.62];
 /** Radii of the ground blasts, by colour: only the sizes the rules can ask for. */
-export const BLAST: Record<string, number[]> = { ember: [36, 50, 64, 80], storm: [38, 54, 66, 80], pale: [48, 62, 78], martyr: [30, 48, 62], grave: [50, 64, 80], gold: [42, 70, 86] };
+export const BLAST: Record<string, number[]> = { ember: [36, 50, 64, 80], storm: [38, 54, 66, 80], pale: [48, 62, 78], martyr: [30, 48, 62], grave: [50, 64, 80], gold: [42, 70, 86], bone: [54, 80, 116] };
 /** Sizes of the split your third strike leaves in the floor. */
 export const CLEFT = [1, 1.28, 1.6];
 /** How far a thorn reaches in from the edge of the screen when you are hurt. */
@@ -30,3 +30,9 @@ export const METAL: Record<string, string[]> = {
 };
 /** How many screen pixels one drawn pixel takes. `page` is for menus full of things: a window that is both narrow and low shows them smaller, so they fit. */
 export const zoomFor = (w: number, h: number, target: number, zoom = 0, page = false) => { let s = Math.max(1, Math.round(Math.min(h / target, w / (target * .92))) + zoom); while (page && s > 1 && w / s < 440 && h / s < 500) s--; return s; };
+/** The same for the arcs of Evensong and The Long Silence. */
+export const ARC = [1, 1.28, 1.62];
+/** How long the light of a lunge is drawn, as a part of 142 units. */
+export const LANCE = [1, 1.35];
+/** How far the floor breaks under The Long Silence, in units. */
+export const CRATER = [52, 78, 116];

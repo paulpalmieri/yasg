@@ -30,6 +30,7 @@ export class Store {
   /** What a card says about a thing, line by line, against what you wear in its place. */
   facts(it: Item): Line[] {
     const w = this.worn.get(wearOf(it)), d = PIECE.has(it.id) ? it.v! - (w && w !== it ? w.v! : 0) : 0, L: Line[] = [{ s: mainOf(it), c: TXT, hi: '#ffffff', ...(w && w !== it && PIECE.has(it.id) ? { b: [d > 0 ? `+${d}` : d < 0 ? `-${-d}` : 'the same', d > 0 ? UP : d < 0 ? DOWN : DIM] as [string, string] } : {}) }];
+    /* what this one changes about how you fight comes before its numbers */ const rule = PIECE.get(it.id)?.rule; if (rule) L.push({ s: rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
     it.m.forEach((m, i) => L.push({ s: marked(m), c: markC(m[0]), hi: '#ffffff', k: PATRONS[m[0].slice(2) as Patron] ? 'relic' : 'virtue', gap: i ? 0 : 4 })); if (it.c) L.push({ s: charmed(it.c), c: '#ffc35c', hi: HOT, gap: 5 });
     if (PIECE.get(it.id)?.set) { const n = this.watch(it), on = w === it; L.push({ s: `${FIRST.name}, ${n} of 3${on ? '' : ' with this'}`, c: QC[1], hi: QC[1], gap: 5 }, { s: n >= 3 ? FIRST.three.replace('{v}', String(FIRST.edge)) : FIRST.two.replace('{v}', String(FIRST.ward)), c: n > 1 ? TXT : DIM, hi: n > 1 ? '#ffffff' : DIM }); } return L;
   }

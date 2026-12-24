@@ -47,6 +47,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 - A run that ends before its first elite brings nothing, or starting and dying would be the fastest way to items.
 - A chest does not stop the fight. It flies to you, and a small mark under the kill count shows it. They open one after another before the end page: that is the moment of the reward. You may put the item on there, because the run is over.
 - Drops lean towards slots you have nothing good in.
+- The two weapons that change how you fight come early: your first chest holds one of them, and the chest at the Abbot's gate the other. After that chance decides.
 - Caskets with relics during a run stay as they are, for that run only. Relics no longer come home by themselves: a relic can be what is in a chest.
 
 ## The inventory
@@ -61,8 +62,8 @@ Nothing is drawn on the hero, and the hero always carries a greatsword. So the w
 
 **Weapons**
 - **Penitent's Greatsword**, what everyone starts with: two cuts and a slam, as today.
-- **Evensong**, a light blade: strikes come 40% faster and narrower, and the third is a lunge that carries you through the crowd. For those who like to move.
-- **The Long Silence**, a heavy blade: hold the button and the slam grows, up to twice as wide. Let go early and it is a plain cut. For those who like to wait.
+- **Evensong**, a light blade: cuts come 40% faster and narrower, and the third is a lunge that carries you 96 through the crowd and cuts each foe on the way once. A dash breaks it off. For those who like to move.
+- **The Long Silence**, a heavy blade: hold the button and the slam grows, up to twice as wide. A tap is a plain cut. .9 s to raise it, three quarters of your pace meanwhile, and 35% more damage if you let go in the .2 s it flashes. For those who like to wait.
 
 **Librams**
 - **Libram of the Pillar**: Judgement stays, a beam that follows your aim for two seconds.
@@ -81,14 +82,14 @@ Nothing is drawn on the hero, and the hero always carries a greatsword. So the w
 ## Balance
 - An empty inventory changes nothing: the numbers in `LOOP.md` are for a hero without items.
 - Measured in pass 61 for an average player who wins 25% bare: full Worn 29%, Blessed 48%, Holy 55%, whole Ash Tree about 60%. Each quality must stay a clear step. Kit and tree together are what tolls 3 to 9 are for.
-- Each effect gets a bot that knows how to use it before it is judged, and no weapon may win 15 points more than another in the expert's hands.
+- Each effect gets a bot that knows how to use it before it is judged, and no weapon may win 15 points more than another in the expert's hands. Measured in pass 62, plain weapons and nothing else: expert 83% greatsword, 81% Evensong, 90% The Long Silence. Average 23, 38, 21%.
 
 ## Order of work
 | Pass | What | State |
 |---|---|---|
 | I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | done in pass 61 |
-| I-2 | Evensong and The Long Silence | next |
-| I-3 | The three Librams | |
+| I-2 | Evensong and The Long Silence | done in pass 62 |
+| I-3 | The three Librams | next of the items |
 | I-4 | The Hallowed items. Until then the Abbot's chest is always Holy | |
 
 Sources: [Diablo III, itemization update](https://news.blizzard.com/en-gb/article/10056636/developer-journal-itemization-update), [BlizzCon 2013 panel](https://blizzplanet.substack.com/p/blizzcon-2013-diablo-iii-gameplay-systems-crusader-panel-transcript), [Diablo IV, system design part II](https://news.blizzard.com/en-us/article/23230076/system-design-in-diablo-iv-part-ii), [Death Must Die loot guide](https://gamesfuze.com/guides/death-must-die-complete-loot-guide/), [Halls of Torment item stash](https://www.gamepressure.com/newsroom/item-stash-in-halls-of-torment-explained/z95aba)
