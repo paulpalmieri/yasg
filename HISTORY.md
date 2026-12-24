@@ -1,4 +1,4 @@
-# History: passes 1 to 35
+# History: passes 1 to 36
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -323,3 +323,11 @@ How the game got here. Read it only to learn why something is the way it is.
 - First version flickered: 107 appearances a run, 77 of them shorter than a tenth of a second. With a memory: 54, fading both ways. The card agreed with the model on all 260 frames compared.
 - A picture with 100 foes takes 1.4 ms (1.25 before) on an M1 Pro. No rule changed. `soak.ts` now hides the hero behind four giants and fails if he does not show, or does not stop.
 - Lesson: an effect that depends on a threshold in a moving crowd needs a memory. Count its switches before judging it from stills.
+
+**Pass 36: banners out of the fight**
+- Before: words over the hero's head for about 80 s of a run, with a striking foe behind them 11% of that time. In 11 of 19 cases the elite was not on the screen when it was named, once for 9.8 s.
+- Now: under the clock, 33 pixels high instead of 44, at least 54 clear of the hero's head (27 in a 960x600 window). A striking foe is behind them 2.6% of the time.
+- An elite is named when it is seen: its outline flashes white and its health opens from the middle at the same moment. Two that arrive together are each named with their own rule. Before, only "TWO ELITES RISE".
+- Until then a skull in its colour shows the side it comes from (on screen 3% of a run).
+- Found on the way: edge arrows pointing right or down had always been black, for shrines and caskets too.
+- `soak.ts` now fails if an elite is named out of sight. No rule changed.

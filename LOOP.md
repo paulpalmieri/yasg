@@ -63,7 +63,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 25. ~~**Banners out of the fight.**~~ Done in pass 36 (words stand under the clock, an elite is named when you see it, and a marker shows where it is until then).
 26. ~~**Big words in the fight.**~~ Done in pass 37 (each is shown on the thing it is about, and only your slam's total is large).
 27. ~~**The dazed should look dazed.**~~ Done in pass 38 (every foe reels, sags and sways until it comes to).
-28. **Every blow should move the body it lands on.** A strike that does not stagger only flashes the foe white and shoves it: the drawing does not react. Give each foe a flinch along the swing, short enough never to hide a warning, and look at whether a heavy blow bends them further than a light one.
+28. ~~**Every blow should move the body it lands on.**~~ Done in pass 39 (bodies bend with the swing, and one caught walking is thrown back).
+29. **The hero should feel a blow too.** When you are hit, the screen's edges and the health bar tell you, but your hero does not move. Use the same bend, away from whoever struck, and never let it delay a dash or a swing.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -137,14 +138,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 36: banners out of the fight**
-- Before: words over the hero's head for about 80 s of a run, with a striking foe behind them 11% of that time. In 11 of 19 cases the elite was not on the screen when it was named, once for 9.8 s.
-- Now: under the clock, 33 pixels high instead of 44, at least 54 clear of the hero's head (27 in a 960x600 window). A striking foe is behind them 2.6% of the time.
-- An elite is named when it is seen: its outline flashes white and its health opens from the middle at the same moment. Two that arrive together are each named with their own rule. Before, only "TWO ELITES RISE".
-- Until then a skull in its colour shows the side it comes from (on screen 3% of a run).
-- Found on the way: edge arrows pointing right or down had always been black, for shrines and caskets too.
-- `soak.ts` now fails if an elite is named out of sight. No rule changed.
-
 **Pass 37: big words in the fight**
 - Before: a large word or number of this kind was on the screen 26% of an expert's run, over the hero 8%, two or more at once 7%. STAGGERED came 32 times a run, heals 21, PERFECT 19, WRATH READY 16.
 - Now: a small word 5% of the time, over the hero 0.7%, never two at once.
@@ -160,3 +153,12 @@ Each one is its own pass, finished and polished before the next starts.
 - The stars circle where the head hangs now, and a burning elite's flames lean with its body (`hang()`).
 - Damage numbers no longer lie over the clock.
 - 360 frames more: the game downloads 0.5 MB more. The other 510 drawings are identical, and no rule changed.
+
+**Pass 39: every blow moves the body it lands on**
+- Before: half of the sword hits that did not kill (1,246 over two expert runs) only flashed the foe white. The other half staggered it. Now 99% move the body.
+- The renderer can bend a sprite (`bend` in `gl.ts`, two numbers a sprite): the feet stay, each row above moves by whole pixels, the head most. No new drawings. It goes with the sword: across for the first two swings, straight back and down for the slam.
+- A foe that was only walking also takes a picture from its daze: shoulder turned by a light blow, thrown back by a slam or a critical one. One that is winding up keeps its aim and bends less, so no warning changes.
+- Weight shows: the giant only gives way to heavy blows, the Abbot barely, a shield halves it, ice does not bend, lightning pulls bodies up straight.
+- Spirits, sparks and shards may not bend the same body again until it has rested 0.4 s, or crowds would tremble all the time. A foe near you is bending a fifth of the time.
+- The old one-pixel shake of a staggered foe is gone. No rule changed.
+- Lesson: to film a slam, set `p.comboT` as well as `p.combo`, or the rules forget the combo before the picture is taken.
