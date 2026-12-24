@@ -1,4 +1,4 @@
-# History: passes 1 to 49
+# History: passes 1 to 50
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -454,3 +454,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - Expert over 500 equal seeds: 82.8% before, 82.0% now. Average over 900: 19.3% and 18.9%. Saint Cinder over 240: 79.2% and 82.1%. All within chance.
 - Flaws found on film: the crown sat over his eyes and was wider than his shoulders; flames running straight up or down the screen looked like candles, so their tongues now spread left and right.
 - Seven groups of checks, broken twenty ways in copies, all caught, and both unbroken copies passed.
+
+**Pass 50: The Abbot swings his bell**
+- Measured first: in winning runs his last part lasted 5 to 19 s, winners saw three of his six moves, stayed within reach 75% of the time and stood inside his body 34% of it. Nothing ever made them leave.
+- Now the great swing (see above). First versions made the game easier: he melted before the bell came round, and only 27% of winners saw it turn back. So he keeps 15% of his health until it has fallen. Now 93% see it turn back and 88% see him dragged down.
+- Expert over 500 equal seeds: 82.0% before, 77.0% now. Average over 900: 18.9% and 19.8%. The shortest tenth of the fights: 30 s before, 37 s now. His blows are 22, were 18.7, because the new opening is a gift to everyone. Whole Ash Tree: average 54%, toll 3 43%.
+- Gods, 140 runs each: 74 to 89%. Rime first fell to 63%: her ice made him start again and again, for ever. Ice now only holds the bell up.
+- He is drawn anew while it is out, in 24 directions, leaning against the pull. The chain is real links on a curve that may never leave the ground the rule strikes.
+- Flaws found on film: the bronze bell vanished in front of the wall of fire (it now runs 30 inside it), the chain hung so high over its line that it lied to whoever stood behind it (he swings lower, and it casts a full shadow), and a brown haze behind the bell is now three streaks of torn air.
+- When he dies with the bell out, it stays lying where it fell.
+- Eleven groups of checks on uneven clocks, broken nineteen ways in copies, all caught in the end. Two needed a stricter check first, and one was caught only with both guards on his health taken out.
