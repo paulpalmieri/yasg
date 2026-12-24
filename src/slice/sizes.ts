@@ -13,3 +13,13 @@ export const CROWN: Record<string, [number, number, number, number]> = { boss: [
 export const BEDS = [20, 26, 33, 42, 53, 66, 82]; export const bedOf = (r: number) => BEDS.reduce((b, R, i) => (Math.abs(R - r) < Math.abs(BEDS[b] - r) ? i : b), 0);
 /** Halo is painted at these radii. The nearest to its true reach is shown. */
 export const HALOS = [15, 20, 26];
+/** Radius of the glass that holds your health, in pixels. */
+export const GLASS = 24;
+/** The groove of souls round it: how wide, how many steps, and how much of the circle (radians, each side) the stud with your level covers. */
+export const SOUL = { w: 4, n: 48, gap: .28 } as const;
+/** The iron round the glass: its size, where the middle of the glass is, and where the stud with your level sits. */
+export const HOLD = { w: 72, h: 81, x: 36, y: 36, stud: 69.5 };
+/** The surface of what the globe holds: far edge, middle, near edge. */
+export const TOP: Record<string, string[]> = { blood: ['#8a1c24', '#b23029', '#ef8a5e'], beat: ['#c22f30', '#ea5a45', '#ffc39a'], pale: ['#e39a80', '#ffd8c0', '#ffffff'], ward: ['#4f7f3f', '#7fae52', '#dcf0a0'] };
+/** A niche for one skill, and the ring round Wrath: their sizes, and how many steps the ring fills in. */
+export const NICHE = 34; export const SEAL = { n: 46, in: 12.6, w: 3.4, steps: 40 } as const;

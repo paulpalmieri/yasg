@@ -31,8 +31,8 @@ Node 22.18 or later runs the `.ts` files directly, so imports keep their `.ts` e
 
 ## Where things are
 - `src/sim/`: the rules. Pure and seeded, shared by the game and the bots. No drawing or sound in here. `places.ts` says where the large places and their stones stand.
-- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `notes.ts` which damage numbers are written and where, `blaze.ts` where the flames of burning ground stand, `places.ts` what burns and glows in the large places, `flail.ts` the Abbot's bell on its chain, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `pads.ts` what keys and gamepad buttons are called, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
-- `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/icons.ts` icons, `cel.ts` the flat painter.
+- `src/slice/`: `main.ts` screens and input, `view.ts` world, `hud.ts` cards and menus, `globe.ts` the globe of blood that shows your health, `notes.ts` which damage numbers are written and where, `blaze.ts` where the flames of burning ground stand, `places.ts` what burns and glows in the large places, `flail.ts` the Abbot's bell on its chain, `lesson.ts` what a new player is taught, `recap.ts` the end of a run, `pads.ts` what keys and gamepad buttons are called, `ashtree.ts` the talent tree, `shelf.ts` the reliquary, `sound.ts` what plays when, `audio.ts` the mixer.
+- `tools/bake/`: sprites. `slice/frames.ts` interface metalwork, `slice/globe.ts` the globe and the frames of the skills, `slice/icons.ts` icons, `cel.ts` the flat painter.
 - `tools/audio/`: `foley.ts` effects, `score.ts` music, `raw.ts` fetches recordings from ElevenLabs. That costs the user credits, so ask first.
 - `styles.html` holds the three early art directions. Keep them playable.
 

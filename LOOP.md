@@ -41,7 +41,7 @@
 - **New foes are met alone** (`MEET` in `src/sim/sim.ts`): one wraith or archer at a time when the kind first comes, one more every nine seconds.
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
-- **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
+- **HUD rule**: everything stands in the bottom left corner, and the middle of the screen is free. Health is blood in a globe (`src/slice/globe.ts`, art in `tools/bake/slice/globe.ts`), experience is the light in the groove round it, the level is the number on its stud. Round things fill up (blood, souls, blows round Wrath), square things are ready or not, and metal is rarity. The iron is lit from the upper left like the world. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
 - **The end** (`src/slice/recap.ts`): the HUD leaves, the light goes out around the fallen (or morning comes), the verdict is carved, then one page: what ended it, five numbers against your best, the night as a line, what you held, what did the work. Giving up shows it too. Bests live in `localStorage` as `ashen.best`, the toll as `ashen.toll`. A new kind of damage or foe needs a name there (`npm run check` fails without one).
 - **The Ash Tree** (`src/slice/ashtree.ts`, `TREE` in `src/sim/data.ts`, shape in `src/slice/treemap.ts`): every run leaves ash, also a lost one, and ash lights candles on a tree. Three limbs of four: a basic boost near the ground, two or three ranks each, and at the tip a talent that changes how you fight (Surge, Holy Fury, Mercy). `new Sim(seed, toll, tree)`; `S.lit(id)` is what a candle adds. Saved as `ashen.tree`. An empty tree must change nothing. Candles mean progress everywhere in this game: lit is yours, flickering is next.
 - **Every pair of gods has a blessing together** (ten duos, offered once you hold two from each), and the best blessings ask you to do something: stand in your own fire (Wildfire), stay close during Wrath (Immolation), save lightning for the third strike (Conductor), stand where Judgement fell and steer the blows after it (Rolling Thunder), pay health to cast early (Blood Price). A state the player must act on shows twice: an outline on the hero and a colour on the skill it changes.
@@ -60,8 +60,8 @@
 > "when I speak about power (auto firing, axes, auras, etc.) it's a non-exhaustive list, we want a lot of power." "so you invent them yourself."
 
 - P1. ~~**Research and design the powers.**~~ Done after pass 55: [POWERS.md](POWERS.md) says what makes them fun, the rules, 25 miracles with their ascended forms, the combos, and the order of work. Read it before touching powers.
-- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56. **Now P3 to P5**, then group B and the others.
-- P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.
+- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56. **Now P4 and P5**, then group B and the others.
+- ~~P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.~~ Done in pass 57. Waiting on how it feels to the user.
 - P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.
 - P5. **A better main font**: try a few openly licensed pixel fonts against a redrawn one of ours, in the real HUD, cards and menus.
 
@@ -191,6 +191,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 57: The globe of blood**
+- The ledge at the bottom centre is gone. Health is blood in a glass globe at the bottom left, experience is the light in the groove round it, the level is a plain number on the stud. Sword, dash, Judgement and Wrath stand beside it in the same worn iron. The exact health is on the pause screen.
+- The blood is a liquid: it tips when you dash and makes waves when you are hit, the same at 30, 60 and 144 pictures a second. What you just lost stays pale for a moment and drains. Below 30% the glass lights up with each heartbeat, faster the closer you are to death. A ward lies green on top.
+- Two rounds of art: loose claws became one casting, the soul light was too thin, layers under a surface looked muddled, the yellow of lost health looked like another liquid, and the lower rays of Wrath were cut by the edge of the screen.
+- The Abbot's bar is shaded as a round tube.
+- The icons still look flat inside their new frames. That is P4.
 
 **Pass 56: The first five miracles**
 - Powers that fight by themselves are in: Whirling Axes, Cinder Moths, Halo, Breath of Winter, Grave Hounds, three ranks each. The second card, about 26 s in, is always three of them. At most five at once. An expert ends a night with three.
