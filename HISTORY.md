@@ -1,4 +1,4 @@
-# History: passes 1 to 41
+# History: passes 1 to 42
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -375,3 +375,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - In windows between 330 and 351 pixels tall (1800x1014 is one) Reroll stood on the middle card. The cards move up and the line under the heading goes. The card you point at in small windows has a bright outline.
 - Checked by pressing every button through every screen with a pretend gamepad (20 checks), and `check.ts` now fails if a label names a button that does something else, or one the typeface cannot write.
 - Not tried with a real gamepad.
+
+**Pass 42: Saint Cinder's fire**
+- Found: what melted the Abbot was the Crown of Cinders. It let Burn stack without limit (99 on the boss with nothing to detonate it, 43 at the peak with Backdraft), so one detonation was worth 578.
+- The Crown now stops at 15 Burn. Fights went from 40 s to 43 on the usual seeds and from 38 to 42 on others. Backdraft and Burn itself are as they were.
+- The Crown was also worth nothing as an extra pick before this (-0 over 260 pairs). Now a foe that dies Burning passes its Burn to the nearest one (`leap` in `sim.ts`, within 90): +5 progress, +7 wins. About one jump a second. Half of the Burn was tried first and was hardly felt, because small foes die with 2 or 3 on them.
+- The jump is drawn as one solid lick of fire over the flying bones (`comets` in `view.ts`), and lands before its first damage number. Drawn as separate rounds it fell apart into beads at speed.
+- Nights before the Abbot on 130 equal seeds: same kills, level and damage.
+- Tried and taken back: the Martyr's wounds at 0.3% of health instead of 0.65%. His fight got longer, but the average player fell from 19.6% to 12.6% wins over 500 runs. **Lesson: 140 runs of the average player hide a loss of 7 points. When a rule changes, compare old and new on at least 500 equal seeds** (`git archive HEAD` into a scratch folder gives the old rules).
+- Average player over 800 equal seeds: 17.5% before, 16.8% now, within chance. Expert 76%, random picks 40%, no dash 0%.

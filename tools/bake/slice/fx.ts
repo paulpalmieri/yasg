@@ -218,3 +218,30 @@ export function clap(f: number): Fx {
   if (f < 2) c.part(1, '#868f97', star(out, inn), 1).part(2, '#d3d8d6', star(out * .74, inn * .8), 1).part(3, '#ffffff', star(out * .44, inn * .6), 1); else for (let i = 0; i < n; i++) { const a = i / n * TAU + .12 + r() * .1, k = out * (.8 + r() * .24), l = 5 + r() * 6; c.part(1, '#868f97', [[cx + Math.cos(a) * k, cy + Math.sin(a) * k * SP, 1], [cx + Math.cos(a + .05) * (k - l * .5), cy + Math.sin(a + .05) * (k - l * .5) * SP, 1], [cx + Math.cos(a) * (k - l), cy + Math.sin(a) * (k - l) * SP, 1], [cx + Math.cos(a - .05) * (k - l * .5), cy + Math.sin(a - .05) * (k - l * .5) * SP, 1]], 1); }
   return done(c.img(), cx, cy);
 }
+const WINE = PATRONS.martyr.ramp;
+/** Red Communion: blood that waits for a dash. It stands up from its pool as one heavy drop, so it reads as something to take: what lies flat and red with a rim is what hurts. It breathes in six frames, and `v` 1 and 2 are the last seconds, when it sinks back. */
+export function drop(v: number, f: number): Fx {
+  const W = 25, H = 36, x = 12.5, y = 29, c = new Cel(W, H), b = Math.sin(f / 6 * TAU), h = [19 + b * 1.2, 13 + b * .8, 7.5 + b * .4][v], w = [5.6 - b * .35, 4.8 - b * .25, 3.9][v], low = y + 1.5 - (v < 2 ? 1 + b * .7 : 0);
+  // a round belly and hollow shoulders up to a point; `g` is how much fatter, for the outline
+  const body = (g: number): P[] => { const q = w + g, m = low - w; return [[x, m + q], [x - q * .74, m + q * .68], [x - q, m], [x - q * .66, m - (h - w) * .34], [x - .4 - g * .35, m - (h - w) * .72], [x + .3, m - (h - w) - g * 1.2, 1], [x + .9 + g * .35, m - (h - w) * .68], [x + q * .7, m - (h - w) * .3], [x + q, m], [x + q * .74, m + q * .68]]; }, m = low - w;
+  c.part(1, '#1c050b', body(1.3)); c.part(2, WINE[2], body(0)); c.on(2, WINE[1], [[x + w * .3, m - h * .4], [x + w + 2, m - w], [x + w + 2, low + 2], [x - w * .8, low + 2], [x - w * .1, m + w * .55], [x + w * .5, m]]); if (v < 2) c.on(2, WINE[3], [[x - w * .15, m - w * .9], [x - w * .75, m - w * .2], [x - w * .62, m + w * .42], [x - w * .2, m - w * .1]]);
+  const gx = Math.round(x - w * .5), gy = Math.round(m - w * .25); if (v < 2) c.dot('#ffffff', [gx, gy], [gx, gy + 1]); else c.dot(WINE[3], [gx, gy], [gx, gy + 1]);
+  return done(c.img(), x | 0, y);
+}
+/** The pool under it: nearly black, without an edge of light, or it would be a warning. */
+export function pool(v: number, f: number): Fx {
+  const W = 53, H = 31, x = 26, y = 15, c = new Cel(W, H), k = [1, .88, .7, .46][f], S = ([[[0, 0, 12, 6.4], [-9, 2, 7, 3.6], [8, -2, 7.5, 3.8], [5, 4, 5, 2.4], [-19, -1, 2.6, 1.4], [17, 5, 2, 1.1]], [[0, 0, 11, 6], [9, 2, 7.5, 3.8], [-7, -2.5, 7, 3.4], [-6, 4, 4.5, 2.2], [19, -2, 2.4, 1.3], [-16, 5, 2.4, 1.2]], [[0, 0, 11.5, 6.6], [-8, -1, 8, 4], [6, 3.5, 7, 3.2], [9, -3, 5, 2.4], [-18, 4, 2.2, 1.2], [18, 1, 2.8, 1.5]]] as number[][][])[v];
+  const lay = (tag: number, col: string, g: number) => S.forEach(([a, b, p, q]) => { if (p * k + g > 1.2) c.disc(tag, col, x + a * k, y + b * k, p * k + g, q * k + g * .7); });
+  lay(1, '#1c050b', 1); lay(2, '#470c18', 0); if (f < 3) c.on(2, '#7c1424', [[x - 10 * k, y - .5], [x - 5 * k, y - 4.2 * k], [x + 4 * k, y - 4.6 * k], [x + 1 * k, y - 2.6 * k], [x - 5 * k, y - 1.6 * k]]);
+  return done(c.img(), x, y);
+}
+/** One of the Martyr's seven swords, driven up out of the floor to its guard, then drawn back down. `v` leans it left, not at all, right. White hot while it cuts. */
+export function sword(v: number, f: number): Fx {
+  const W = 49, H = 66, gx = 24.5, gy = 60, c = new Cel(W, H), up = [.62, 1.1, 1.02, 1, .98, .66, .26][f], a = (v - 1) * .2, sn = Math.sin(a), cs = Math.cos(a), L = 45, off = (up - 1) * L, at = (t: number, w: number): P => [gx + sn * (t + off) + cs * w, gy - cs * (t + off) + sn * w, 1];
+  const [rim, dark, lit, core] = [['#ef6a62', '#ffd0c0', '#ffffff', ''], ['#c0283a', '#ffd0c0', '#ffffff', ''], ['#7c1424', '#ef6a62', '#ffffff', '#c0283a'], ['#3d0a14', '#c98a86', '#f4ddd2', '#a81f33'], ['#3d0a14', '#a06a6c', '#d8bdb6', '#7c1424'], ['#3d0a14', '#7c4a50', '#a98a8a', '#5a0f1e'], ['#3d0a14', '#7c4a50', '#a98a8a', '']][f];
+  const blade = (g: number, side = 0): P[] => { const l = side > 0 ? 0 : -1, r = side < 0 ? 0 : 1; return [at(4, (3.2 + g) * l), at(L * .78, (2.5 + g) * l), at(L + g * 2.4, 0), at(L * .78, (2.5 + g) * r), at(4, (3.2 + g) * r)]; };
+  c.part(1, rim, blade(1.2)).part(2, dark, blade(0)).on(2, lit, blade(.2, -1), 1); if (core) c.line(core, [[at(8, 0)[0], at(8, 0)[1]], [at(L * .62, 0)[0], at(L * .62, 0)[1]]]);
+  const G = f < 2 ? ['#80501b', '#fff0ae', '#ffffff'] : ['#4d2a14', '#bd842a', '#fff0ae']; c.part(3, G[0], [at(1, -9), at(6.4, -9), at(6.4, 9), at(1, 9)], 1).part(4, G[1], [at(2.2, -7.8), at(5.2, -7.8), at(5.2, 7.8), at(2.2, 7.8)], 1).line(G[2], [[at(5, -7)[0], at(5, -7)[1]], [at(5, 3)[0], at(5, 3)[1]]]).part(5, G[0], [at(-6, -2.2), at(1, -2.2), at(1, 2.2), at(-6, 2.2)], 1);
+  /* the floor hides what has not come up yet, along a broken edge */
+  const im = c.img(); for (let q = 0; q < W; q++) { const e = gy + [0, 1, 0, -1, 0, 0, 1][(q + v * 3) % 7]; for (let p = Math.max(0, e); p < H; p++) im.d[(p * W + q) * 4 + 3] = 0; } return done(im, gx | 0, gy);
+}

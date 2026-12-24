@@ -11,6 +11,7 @@
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
 - **Your third strike answers one big foe** (`sim.ts`, search `crack` and `exhume`). With Frostbite it breaks the ice of a Frozen foe for 40 and 0.5% of its health. With Gravebite it tears one spirit out of a Cursed foe that survives it. The Judge's lightning strikes a lone foe a second time at 60%.
+- **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
 - **What a foe carries is on its body, and each thing has its own place** (`marked` in `src/gl.ts`, `alight` and `core` in `view.ts`). Frost climbs from the feet, as high as the Chill is close to freezing. The curse seeps down from the head. One cut across the chest for each Bleed. The hero's fire sits on the shoulders and back: one tongue under 4 Burn, then more, a blaze past 10. The fewer things in front of the body the better: a foe about to strike burns low, and in a crowd of burning foes each small one wears less. A new state needs a place nobody has yet. Green at the feet reads as grass.
@@ -72,7 +73,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 31. ~~**Saint Cinder ends the Abbot too soon.**~~ Done in pass 42 (43 s, was 38 to 40. The Crown of Cinders stops at 15 Burn, and its fire now jumps from the dead to the living).
 32. ~~**What is on a foe should show on its body.**~~ Done in pass 43 (fire, cuts, frost and the green of the grave, each in its own place, and how much of it).
 33. ~~**Two gods' Abbot fights hang on luck.**~~ Done in pass 44 (your third strike now answers one big foe, and the god you follow asks for your blade).
-34. **Red Communion is worth nothing.** The Martyr's legendary measured -4 as an extra pick under the old rules and -8 to -12 in pass 44. A legendary must change how you play. Measure it again first with `worth.ts`, then give it a rule.
+34. ~~**Red Communion is worth nothing.**~~ Done in pass 45 (burst wounds leave blood, and a dash through it raises seven swords).
+35. **The Judge's legendary, and the Judge.** Final Verdict ("critical hits call down a bolt") asks nothing of the player, and the Judge is the weakest god (71% against the Martyr's 86). Give it a rule you play for, as Red Communion has now. The expert already stands at the top of the target (80%), so if the Judge rises the Abbot must too.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -139,21 +141,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Boss fights in expert hands after pass 44: Cinder 38 s, Martyr 39, Sexton 40 to 43, Judge 47, Rime 47 to 50. Cinder and the Martyr are just under the 40 s target.
-- The Judge (69 to 71% wins) is the weakest god and the Martyr (89 to 91%) the strongest. Within the 25 points allowed, but the next change to either should close it.
+- Boss fights in expert hands after pass 45: Cinder 39 s, Sexton 40, Martyr 41 to 43, Judge 47, Rime 47. Cinder is just under the 40 s target.
+- The expert wins 80.2% of 500, the top of the target. The next change that helps the player needs a harder Abbot with it.
 - Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 42: Saint Cinder's fire**
-- Found: what melted the Abbot was the Crown of Cinders. It let Burn stack without limit (99 on the boss with nothing to detonate it, 43 at the peak with Backdraft), so one detonation was worth 578.
-- The Crown now stops at 15 Burn. Fights went from 40 s to 43 on the usual seeds and from 38 to 42 on others. Backdraft and Burn itself are as they were.
-- The Crown was also worth nothing as an extra pick before this (-0 over 260 pairs). Now a foe that dies Burning passes its Burn to the nearest one (`leap` in `sim.ts`, within 90): +5 progress, +7 wins. About one jump a second. Half of the Burn was tried first and was hardly felt, because small foes die with 2 or 3 on them.
-- The jump is drawn as one solid lick of fire over the flying bones (`comets` in `view.ts`), and lands before its first damage number. Drawn as separate rounds it fell apart into beads at speed.
-- Nights before the Abbot on 130 equal seeds: same kills, level and damage.
-- Tried and taken back: the Martyr's wounds at 0.3% of health instead of 0.65%. His fight got longer, but the average player fell from 19.6% to 12.6% wins over 500 runs. **Lesson: 140 runs of the average player hide a loss of 7 points. When a rule changes, compare old and new on at least 500 equal seeds** (`git archive HEAD` into a scratch folder gives the old rules).
-- Average player over 800 equal seeds: 17.5% before, 16.8% now, within chance. Expert 76%, random picks 40%, no dash 0%.
 
 **Pass 43: what a foe carries shows on its body**
 - Before: 2 Burn and 15 Burn looked the same (two loose sparks), Bleed and curses could not be seen, Chill was a faint tint.
@@ -173,3 +166,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Ice flies off in plates from every height of the body, already clear of the slam on the frame the game freezes on. The spirit first came out green over a green head and could not be seen, so it is pulled out sideways on a thinning sinew before it dives back.
 - Cards: two new texts ran into the red line at the bottom and were shortened. All 55 now fit in four lines at every level. Small windows never said what an exchange replaces: they do now.
 - New checks were broken on purpose in a copy, five ways, and complained each time.
+
+**Pass 45: Red Communion**
+- First the old number: "-4, and -8 to -12" was noise. 400 seeds a side gave +2, within chance. At toll 5 the build without it already won 83%, so nothing could show. `worth.ts` now takes `TOLL=8` for that. **Lesson: before calling a blessing weak, look at how often the build without it wins.**
+- What was really wrong: it healed 1 while the expert is at full health half of the time, and its extra Bleed could not be seen or steered.
+- Now a burst wound leaves blood, and a dash through it heals 2 and raises seven swords, as in the Martyr's halo. Worth +13 at toll 8 (the old rule: +7), and the Abbot's fight is no shorter for it.
+- In play: one drink every 2.9 s, a third of all dashes go through blood, a third of those through more than one pool. The bots had to be taught.
+- The Martyr was the strongest god, so Open Wounds is 25/38/50% (was 40/60/80) and Lacerate 1/1.4/1.8 Bleed (was 1/1.5/2). He won 91% of 140 in pass 44 and 86% now, and his fight is 41 to 43 s (was 39).
+- Average over 900 equal seeds: 16.6% before, 17.8% now. Expert over 500: 79.6% and 80.2%. Both within chance.
+- Swords are single sprites sorted by depth, so foes stand among them. A red ring under them was tried and taken out: it looked like a warning.
+- Blood in a crowd was hidden behind the foes, so it is drawn in front of whoever stands right before it.
+- Seven new checks, each broken on purpose in a copy and each complained.
