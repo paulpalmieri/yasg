@@ -1,4 +1,4 @@
-# History: passes 1 to 64
+# History: passes 1 to 65
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -588,3 +588,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - **Filming real play found what staged films did not**: a crash west of the start (a glint counted backwards into a picture that is not there). And the pause page showed that a run took the gifts of the page opened last, so everyone who came back as an Inquisitor would have played with the Headsman's. Both fixed, the second has a check of its own.
 - Wins, average over 90 nights: heart only 39%, four full builds 44, 47, 50 and 54%. Expert over 40: 90%, and 85 to 100%. Without a path 21 and 85%. Cut on the way: the glass from 10 to 7.5% of a foe's health, Judgement back in 3.9 s instead of 3.6, Asylum from three seconds to two, casts during Last Judgement to one in .34 s. Asylum decided more than damage did.
 - Without a path every night is the same as before, step by step, and all 807 older sprites are unchanged. `paths.ts` now holds both paths (32,400 checks, 19 breaks on purpose, all caught). `playtest.ts law`, `soak.ts … other` and `warnings.ts law` are new.
+
+**Pass 65: Five more powers that fight beside you**
+- Burning Wheel, The Heavy Hand, The Splinter, Blood Mirror and Hands of the Dead, three ranks and a final form each. Every one answers your hands: strike the wheel home, dash perfectly for the hand, freeze for the splinter, strike with your likeness, strike whom the dead hold.
+- **Readability decided the art**, after the user asked for it. The hand and the ice turn to clear glass in front of the knight, the wheel passes behind, the likeness is dried blood and not red, and what hits many at once no longer turns them all white. Judged on full late fights with all five held.
+- Measured against the live rules: the sword had sunk to 7% of all damage and the average player's own hands to 31%. Miracles were cut by about a fifth and `KEEN` raised from .052 to .095. Now the sword is the largest single source again (10%), hands 39%.
+- Sister Rime won 97% almost without hands: she froze the Abbot 16 times in 41 s. He hardens to the cold now, and Brittle pays your own blows double.
+- Wins: average 22%, expert 71% (28 and 83% before), gods 70 to 90%, average with the whole tree 33 to 38%, on a path 35 to 68%. The tree is below its target of 45%: look again with the tolls.
+- Checks found what films did not: the wheel passed lone foes by (3 blows in 30 s, so it leans to them now), the dead grabbed crowds your third strike could not reach, three cards ran over. An event named one of its own fields `k` and lost its name, so the hand's shock wave was never drawn.
+- 16 breaks on purpose in copies: 14 caught, two checks tightened, all caught. All 833 older sprites unchanged. Warnings heard 87% or more. Dots .4 to .7%. The bake takes 20 s, with the interface on a sheet of its own.
+- Open: Hands of the Dead is worth nothing extra to an expert at toll 3 (within the noise). Sister Rime is still only 18% by hand.

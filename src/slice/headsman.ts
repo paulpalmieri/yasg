@@ -1,7 +1,7 @@
 // The Headsman on the screen. The rules are in src/sim/headsman.ts, the pictures in tools/bake/slice/chalk.ts.
 // Everything of his is ivory, the one colour no god has and no warning uses: chalk on a neck, the cut along it, the light on his edges.
 import { type En, type Ev, type Sim, TAU } from '../sim/sim'; import { GIFT, LINE } from '../sim/ways'; import type { Echo } from '../sim/headsman'; import type { View } from './view'; import type { Put } from './miracles'; import { nearest, SHADE } from './sizes';
-type Queue = [number, () => void][]; type RGB = [number, number, number];
+type Queue = import('./view').Queue; type RGB = [number, number, number];
 export const IVORY = ['#ffffff', '#f2ecd9', '#cdc5b0', '#8d877a'], LIGHT: RGB = [1.35, 1.25, 1.02], CHALK: RGB = [.95, .92, .85], DUSK: RGB = [.055, .05, .09];
 /** What comes off, and how high the neck is over the feet. A giant has only its sack. */
 const HEAD: Record<string, string> = { skel: 'skull', archer: 'skull', wraith: 'hood', priest: 'skull', brute: 'skull', pall: 'skull', thur: 'beak' }, NECK: Record<string, number> = { skel: 27, archer: 27, wraith: 26, priest: 30, brute: 40, pall: 34, thur: 36, boss: 62, ringer: 62 };

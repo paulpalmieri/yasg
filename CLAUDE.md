@@ -20,7 +20,7 @@ Read `LOOP.md` before changing the game (what the game is now, what the user wan
 | `npm run check` | types, rules, items, paths, the newest foes and places, whole nights and music, side by side in 17 s. Run before every commit |
 | `npm run playtest` | win rates of bots. One section at a time takes about a minute: `node tools/play/playtest.ts 140 skill` (or `patron`, `toll`, `tree`, `relic`, `kit`, `arms`, `path`, `law`, `martyr`…), and `@average` for one kind of player. Targets are in `LOOP.md` |
 | `node tools/play/worth.ts` | what each blessing is worth, or each virtue or candle: `worth.ts 130 5000 virtues` (or `tree`) |
-| `node tools/play/soak.ts` | bots play far from the start while everything is drawn, to catch crashes. Run after changing `view.ts`, about 45 s, and again with `other` after changing a path |
+| `node tools/play/soak.ts` | bots play far from the start while everything is drawn, to catch crashes and anything that steps back in a crowd and must not (hero, striking foes, the swing). Run after changing `view.ts`, about 45 s, and again with `other` after changing a path |
 | `npm run bake` | redraws the sprites (needs ffmpeg). `node tools/bake/main.ts S` does only this game's |
 | `node tools/play/same.ts` | which sprites changed since the last commit, pixel by pixel. Run after every bake (needs ffmpeg) |
 | `node tools/play/warnings.ts` | how often each foe's warning is heard over the mix. Run after changing sounds or music, about 80 s, or name a part: `night`, `late`, `abbot`. Add `g_hush` or `g_even` to hear it with that weapon, `path` or `law` to hear it as a Headsman or an Inquisitor |

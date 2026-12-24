@@ -1,6 +1,6 @@
 // What the Sealed Vault and the Blood Font look like in play. Rules in src/sim/haunts.ts, art in tools/bake/slice/haunts.ts.
 import { FONT, type Haunt, HAUNT, VAULT, waits } from '../sim/haunts.ts'; import type { Ev, Sim } from '../sim/sim.ts'; import type { View } from './view'; import { CROWN } from './sizes.ts'; import { WICKS } from './wicks.ts';
-type Queue = [number, () => void][]; type RGB = [number, number, number];
+type Queue = import('./view').Queue; type RGB = [number, number, number];
 const TAU = Math.PI * 2, DUST = ['#6f7880', '#4e5663', '#343a48'], CHIPS = ['#a9aaa4', '#7b7f86', '#565a65'], GOLD = ['#ffffff', '#fff0ae', '#eabd4f', '#bd842a'], COLD = ['#e6fff2', '#8fe0cc', '#3c9a94', '#1f5f66'], GORE = ['#ffb49a', '#ef6a4c', '#d23a33', '#8a1c24'], RUST = ['#d9b98f', '#b27d54', '#5a3425'];
 const WARM: RGB = [1.7, .92, .4], TEAL: RGB = [.35, 1.3, 1.15], SUN: RGB = [1.9, 1.35, .55], ROSE: RGB = [1.5, .55, .42];
 /** How high the lid of the vault and the blood in the bowl lie. */
