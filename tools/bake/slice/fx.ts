@@ -174,6 +174,32 @@ export function ripple(v: number, f: number): Fx {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const X = i - x, Y = (j - y) / SP, d = Math.hypot(X, Y), a = Math.atan2(Y, X), open = Math.cos((a - a0) * 2) * .5 + .5, w = th * (1.15 - open * (.55 + f * .16)); if (w > .35 && Math.abs(d - R) < w / 2 + .3) im.hex(i, j, col); else if (f < 4 && d < R && d > R - th * 1.6 - 1.5 && w > .5) im.hex(i, j, dark); else if (f < 2 && d < R) im.hex(i, j, '#1f3324'); }
   return done(im, x, y);
 }
+/** The ground Judgement marks: the Judge's scales, burned into the floor. Its rim burns down like a fuse as its time runs out (frames 0 to 11). Then a blow is turned aside: it flares and flies apart (12 to 15). It lies over the red, because inside it the red does not count. */
+export function stay(f: number): Fx {
+  const R = 25, W = 71, H = 49, x = 35, y = 24, im = new Img(W, H), gone = f - 12, left = 1 - f / 12, E = JUD[1], B = JUD[3], rr = rng(77), forks = seqN(9).map(i => { const a = (i + .2 + rr() * .6) / 9 * TAU, l = 4 + rr() * 5, b = a + (rr() - .5) * .34; return [Math.cos(a) * (R - 1), Math.sin(a) * (R - 1), Math.cos(b) * (R + l * .55), Math.sin(b) * (R + l * .55), Math.cos(a + (rr() - .5) * .2) * (R + l), Math.sin(a + (rr() - .5) * .2) * (R + l)]; });
+  // u, w: the floor seen from straight above, so everything on it is foreshortened alike
+  const sd = (u: number, w: number, x0: number, y0: number, x1: number, y1: number) => { const dx = x1 - x0, dy = y1 - y0, t = clamp(((u - x0) * dx + (w - y0) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(u - x0 - dx * t, w - y0 - dy * t); };
+  const scales = (u: number, w: number) => Math.min(sd(u, w, 0, -13, 0, 13) - 1.1, sd(u, w, -12, -9, 12, -9) - 1.1, sd(u, w, -6, 14, 6, 14) - 1.3, Math.hypot(u, w + 14) - 2.6, ...[-12, 12].map(c => Math.min(sd(u, w, c, -9, c - 5, 3) - .55, sd(u, w, c, -9, c + 5, 3) - .55, Math.max(Math.hypot(u - c, w - 3) - 5.6, 3 - w)))) ;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    let u = i - x, w = (j - y) / SP; const a = Math.atan2(w, u), d = Math.hypot(u, w), k = Math.floor(((a / TAU + 1.25) % 1) * 8), mid = ((k + .5) / 8 - .25) * TAU;
+    if (gone > 0) { const q = [0, 3, 6, 8][gone]; u -= Math.cos(mid) * q; w -= Math.sin(mid) * q; const a2 = Math.atan2(w, u); if (Math.floor(((a2 / TAU + 1.25) % 1) * 8) !== k) continue; const d2 = Math.hypot(u, w), th = [0, 9, 5, 2.4][gone]; if (d2 > R || d2 < R - th) continue; im.hex(i, j, [B, JUD[2], E][gone - 1]); continue; }
+    if (d > R) { if (forks.some(q => Math.min(sd(u, w, q[0], q[1], q[2], q[3]), sd(u, w, q[2], q[3], q[4], q[5]) + .25) < .8)) im.hex(i, j, gone === 0 ? B : f < 3 ? JUD[2] : E); continue; } const on = scales(u, w) < 0, edge = d > R - 2.6, burns = ((a / TAU + 1.25) % 1) < left, tip = burns && ((a / TAU + 1.25) % 1) > left - .035 && f > 0;
+    if (gone === 0) { im.hex(i, j, on || edge ? '#ffffff' : JUD[2]); continue; }
+    im.hex(i, j, edge ? (tip ? '#ffffff' : burns ? JUD[2] : '#2b2f6e') : on ? (f < 2 ? '#ffffff' : B) : d > R - 4.2 ? '#0e1028' : d < 15 && f < 2 ? '#2b2f6e' : '#171a3c');
+  }
+  return done(im, x, y);
+}
+/** A blow turned aside: a bell of light round you that takes it and splits. Only its edge is drawn, thickest where the light falls, so you are always seen inside. */
+export function aegis(f: number): Fx {
+  const W = 111, H = 104, x = 55, y = 84, im = new Img(W, H), rx = 27, ry = 52, N = 7, cuts = [0, .13, .3, .46, .61, .74, .89, 1], out = [0, 1.5, 7, 13, 18, 22][f], th = [5.4, 5, 5.6, 4.2, 2.8, 1.4][f], turn = [.0, .02, .1, .2, .3, .4][f];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) for (let n = 0; n < N; n++) {
+    if (f === 5 && n % 2) continue; const m = Math.PI * (cuts[n] + cuts[n + 1]) / 2, side = n % 2 ? 1 : -1, mx = Math.cos(m) * rx, my = Math.sin(m) * ry; let X = i - x - Math.cos(m) * out, Y = y - j - Math.sin(m) * out + (f > 2 ? (f - 2) ** 2 : 0);
+    /* every splinter turns a little about its own middle */ const t = turn * side, c = Math.cos(t), q = Math.sin(t), ax = X - mx, ay = Y - my; X = mx + ax * c - ay * q; Y = my + ax * q + ay * c; if (Y < 0) continue; const a = Math.atan2(Y / ry, X / rx) / Math.PI; if (a < cuts[n] || a >= cuts[n + 1]) continue;
+    const k = Math.hypot(X / rx, Y / ry), deep = (1 - k) * (rx * Math.abs(Math.cos(a * Math.PI)) + (ry * .62) * Math.sin(a * Math.PI)), w = th * (.5 + .5 * Math.max(0, Math.cos((a - .62) * Math.PI))); if (deep < 0 || deep > w) continue;
+    im.hex(i, j, f === 0 ? '#ffffff' : f < 3 ? (deep < w * .5 ? '#ffffff' : JUD[2]) : f === 3 ? (deep < w * .4 ? JUD[3] : JUD[2]) : f === 4 ? JUD[2] : JUD[1]); break;
+  }
+  return done(im, x, y);
+}
 /** Dust pushed outward along the floor by something very heavy: a rolling wall of clouds that thins into tufts. */
 export function dustring(f: number): Fx {
   const W = 156, H = 110, cx = 78, cy = 62, im = new Img(W, H), r = rng(77), R = [18, 31, 42, 50, 56, 60, 63, 65][f], big = [9, 12, 12, 10.5, 8.6, 6.6, 4.6, 2.8][f], N = 26;

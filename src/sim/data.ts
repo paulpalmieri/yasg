@@ -22,7 +22,7 @@ export const BOONS: Boon[] = [
   b('em_L', 'ember', 'legend', 'Crown of Cinders', [15, 15, 15], 'Burn stacks to {v} and ticks twice as fast. Foes that die Burning pass it on to the nearest foe.', { need: ['em_strike', 'em_kindle'] }),
   b('st_strike', 'storm', 'strike', 'Verdict', [15, 22, 30], 'Every third hit calls lightning for {v}. It arcs to a second foe, or strikes a lone one again.'),
   b('st_dash', 'storm', 'dash', 'Thunderstep', [17, 25, 34], 'Dashing leaves a shock blast for {v} where you start and where you land.'),
-  b('st_cast', 'storm', 'cast', 'Rolling Thunder', [1, 2, 3], 'Judgement falls {v} more times, each where you are aiming at that moment.'),
+  b('st_cast', 'storm', 'cast', 'Rolling Thunder', [1, 2, 3], 'Stand where Judgement falls: one blow is turned aside. Then it falls {v} more times where you aim.'),
   b('st_wrath', 'storm', 'wrath', 'Tempest', [28, 42, 56], 'During Wrath, bolts fall on random foes for {v}.'),
   b('st_prec', 'storm', 'passive', 'Precision', [10, 15, 20], '{v}% critical chance.'),
   b('st_exec', 'storm', 'passive', 'Execution', [30, 45, 60], 'Critical hits deal {v}% more. Foes under 20% health always take them.'),

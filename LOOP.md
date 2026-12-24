@@ -12,6 +12,8 @@
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
 - **Your third strike answers one big foe** (`sim.ts`, search `crack` and `exhume`). With Frostbite it breaks the ice of a Frozen foe for 40 and 0.5% of its health. With Gravebite it tears one spirit out of a Cursed foe that survives it. The Judge's lightning strikes a lone foe a second time at 60%.
 - **A sword over a head is a sentence you pass** (`Blade`, `pass` and `hanging` in `sim.ts`, `doomed` in `view.ts`). With Final Verdict every critical hit hangs a sword over that foe, up to twelve in all. They wait for ever. Judgement, or Rolling Thunder after it, drops all of them wherever you aimed it, nearest first, 80 each, and a sword breaks the blow its foe is preparing. The Abbot then needs 1.2 s to begin another. If the foe dies or stands behind a ward, its sword glides to the nearest one. A gleam runs down the blades while Judgement is ready, and its slot turns blue.
+- **Stand where Judgement falls** (`Stay`, `STAY`, `stayed` in `sim.ts`, `marked` in `view.ts`, `stay` and `aegis` in the baker). With Rolling Thunder the first fall leaves the Judge's scales on the floor for 2.5 s, 30 wide (`last()` and `area()` apply). The next blow that would reach you inside is turned aside, thunder strikes back for 45, and the mark is spent. One mark at a time. The Abbot's wall of fire and ground fire are no blows and go through. The rim burns down like a fuse, and your edge is pale blue while you are covered. It is drawn over the red, because there the red does not count.
+- **No press is lost** (`cbuf`, `wbuf` in `sim.ts`). Judgement and Wrath are remembered for .3 s, as strikes and dashes already were. A Judgement that is ready cuts a swing short like a dash does. One paid for with Blood Price waits for the swing instead, and a second press while it falls is a double click, not another order.
 - **Six spirits pay for a crossing** (`Ferry`, `launch` and `sail` in `sim.ts`, `boat` and `water` in `view.ts`, the model in `tools/bake/slice/ferry.ts`). With The Ferryman every spirit that rises counts, also when the air is full of them. At six you and the strike's slot are edged in green and water stands round your feet. The third strike then launches a boat the way it goes: 90 to everyone in its lane, once. Small foes are carried off in it, giants and the Abbot stand, arrows break on it. For 5 s after, spirits burn gold and strike twice as fast. The lights along the bottom of the strike's slot count the fare.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
@@ -33,7 +35,7 @@
 - **HUD rule**: round things fill up (souls round the level, blows round Wrath), square things are ready or not, and metal is rarity. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
 - **The end** (`src/slice/recap.ts`): the HUD leaves, the light goes out around the fallen (or morning comes), the verdict is carved, then one page: what ended it, five numbers against your best, the night as a line, what you held, what did the work. Giving up shows it too. Bests live in `localStorage` as `ashen.best`, the toll as `ashen.toll`. A new kind of damage or foe needs a name there (`npm run check` fails without one).
 - **The Ash Tree** (`src/slice/ashtree.ts`, `TREE` in `src/sim/data.ts`, shape in `src/slice/treemap.ts`): every run leaves ash, also a lost one, and ash lights candles on a tree. Three limbs of four: a basic boost near the ground, two or three ranks each, and at the tip a talent that changes how you fight (Surge, Holy Fury, Mercy). `new Sim(seed, toll, tree)`; `S.lit(id)` is what a candle adds. Saved as `ashen.tree`. An empty tree must change nothing. Candles mean progress everywhere in this game: lit is yours, flickering is next.
-- **Every pair of gods has a blessing together** (ten duos, offered once you hold two from each), and the best blessings ask you to do something: stand in your own fire (Wildfire), stay close during Wrath (Immolation), save lightning for the third strike (Conductor), steer the blows that follow Judgement (Rolling Thunder), pay health to cast early (Blood Price). A state the player must act on shows twice: an outline on the hero and a colour on the skill it changes.
+- **Every pair of gods has a blessing together** (ten duos, offered once you hold two from each), and the best blessings ask you to do something: stand in your own fire (Wildfire), stay close during Wrath (Immolation), save lightning for the third strike (Conductor), stand where Judgement fell and steer the blows after it (Rolling Thunder), pay health to cast early (Blood Price). A state the player must act on shows twice: an outline on the hero and a colour on the skill it changes.
 - **Relics are rolled** (`rollItem` in `src/sim/data.ts`): one of 14 rules, a quality (Worn, Blessed, Holy = iron, steel, gold), and no, one or two marks that also name it ("Cruel Glass Eye of the Ox"). Marks before the name are general and small, most marks after it belong to a god and are large, so they reward a build. A casket's light shows its best relic. `S.relics` is a Map of items, `S.mark(id)` is what all marks add.
 - **The Reliquary** (`src/slice/shelf.ts`, measures in `shelfmap.ts`): relics you find come home, also when you fall. Twelve niches, one relic hangs in the sunburst and starts the next run with you as one of the four. The Abbot always leaves a Holy one. Any can be burned for ash. Saved as `ashen.relics`.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
@@ -78,7 +80,7 @@ Their list is done, so passes are now independent improvements, one at a time, i
 34. ~~**Red Communion is worth nothing.**~~ Done in pass 45 (burst wounds leave blood, and a dash through it raises seven swords).
 35. ~~**The Judge's legendary, and the Judge.**~~ Done in pass 46 for the legendary (critical hits hang swords, Judgement drops them). The Judge himself did not move: 70%, still the lowest.
 36. ~~**The Ferryman asks nothing either.**~~ Done in pass 47 (six spirits hail his boat, and your third strike launches it). He was never weak: the measuring tool was wrong.
-37. **The Judge dies in the Abbot's last part.** He wins least (70%), and more damage does not move that. Give him something to do there that keeps him alive, in his own language of lightning and verdicts. Measure what he dies of first.
+37. ~~**The Judge dies in the Abbot's last part.**~~ Done in pass 48 (Rolling Thunder marks the ground, and one blow is turned aside there): 71% to 83% on the same 480 seeds.
 38. **The Crown of Cinders is the plainest legendary left**, and the least worth taking (+18 wins at toll 5, the others +19 to +36). Its fire jumps by itself. Look for a rule the player acts on.
 
 Each one is its own pass, finished and polished before the next starts.
@@ -136,6 +138,8 @@ Each one is its own pass, finished and polished before the next starts.
 - Look at the overtones of a recording before building chords on it. Four of ours had a fifth partial as loud as the note, which is a major third over every minor chord.
 - A state that should protect a foe must stop the meter that causes it. The Abbot's balance kept dropping while he was dazed, so half of the next daze was already earned (passes 4 to 24).
 - Bots never hesitate, so they cannot show what a new player goes through. A person who had not found the keys was dead at 0:23 with hints scrolling by on a timer.
+- **Try every button in the middle of every other action.** For 47 passes a press of Judgement while the attack was held did nothing 95% of the time, and no bot could complain: bots ask again on the next step, people press once.
+- A new freedom changes what a bot spends. When paid Judgements became easier to call, the bot paid three times as often and the Martyr fell from 90% to 69%. The rule was fine, the bot needed restraint. Look at how often a thing is used before blaming its strength.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
@@ -147,23 +151,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
 - Boss fights in expert hands after pass 47: Cinder 39 s, Martyr 41, Sexton 44, Judge 45 to 48, Rime 47. Cinder is just under the 40 s target.
-- The Judge wins least (70% of 600, the Martyr about 85). More damage does not help him: a four seconds shorter fight won exactly as often. His runs end in the Abbot's last part, with 1.9 blows taken for 85 health. Look for safety there, not for power.
-- The expert wins 78.8% of 500, near the top of the target. The next change that helps the player needs a harder Abbot with it.
+- Old Sexton now wins least (75 to 76%), the others 81 to 88%.
+- The expert wins 80.7% of 1000 (82.8% and 78.6% of 500), at the very top of the target. The next change that helps the player needs a harder Abbot with it.
 - Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 45: Red Communion**
-- First the old number: "-4, and -8 to -12" was noise. 400 seeds a side gave +2, within chance. At toll 5 the build without it already won 83%, so nothing could show. `worth.ts` now takes `TOLL=8` for that. **Lesson: before calling a blessing weak, look at how often the build without it wins.**
-- What was really wrong: it healed 1 while the expert is at full health half of the time, and its extra Bleed could not be seen or steered.
-- Now a burst wound leaves blood, and a dash through it heals 2 and raises seven swords, as in the Martyr's halo. The worth given here at first (+13 at toll 8) came from the faulty tool, see pass 47. Measured right it is +19 wins at toll 5.
-- In play: one drink every 2.9 s, a third of all dashes go through blood, a third of those through more than one pool. The bots had to be taught.
-- The Martyr was the strongest god, so Open Wounds is 25/38/50% (was 40/60/80) and Lacerate 1/1.4/1.8 Bleed (was 1/1.5/2). He won 91% of 140 in pass 44 and 86% now, and his fight is 41 to 43 s (was 39).
-- Average over 900 equal seeds: 16.6% before, 17.8% now. Expert over 500: 79.6% and 80.2%. Both within chance.
-- Swords are single sprites sorted by depth, so foes stand among them. A red ring under them was tried and taken out: it looked like a warning.
-- Blood in a crowd was hidden behind the foes, so it is drawn in front of whoever stands right before it.
-- Seven new checks, each broken on purpose in a copy and each complained.
 
 **Pass 46: Final Verdict**
 - Before: a crit called one more bolt (44 damage, three times in four). It was lost among all his other lightning (71% of his damage).
@@ -185,3 +178,13 @@ Each one is its own pass, finished and polished before the next starts.
 - First film: it drowned among spirits, bodies and rings. Now it is a fifth larger, drawn over whoever stands level with it so that those it carries stand in it, with half the rings, and the spirits turn gold.
 - The rings on the water are never closed: a full circle on the floor means a blow.
 - Six new groups of checks, broken fourteen ways in copies, all caught, and the unbroken copy passed.
+
+**Pass 48: The Judge's marked ground**
+- Measured first, 480 runs: three quarters of his losses come in the Abbot's last part, half of those blows with no dash left, nine in ten in the middle of a swing, and Judgement stood ready and unused half the time.
+- Now Rolling Thunder leaves a mark where Judgement first falls, and one blow is turned aside there. On the same 480 seeds he wins 83.3%, was 70.8%. He turns 1.7 blows aside at night and 3.2 at the Abbot.
+- Tried in copies: a mark at the last fall (74%), 6 s and wider (87%), 3 s (85%), 1.6 s (82%). 2.5 s asks for timing and still helps.
+- **Found on the way: Judgement was deaf.** Pressed once while holding the attack it answered 5% of the time. Now 100%, for every god. The press is remembered for .3 s, Wrath too.
+- That made Blood Price cheap to call, and the Martyr's bot bled itself from 90% down to 69%. A paid Judgement now waits for the swing, a double click never pays twice, and the bot leaves 3 s between payments: 86 to 88%.
+- Average over 900 equal seeds: 17.9% before, 19.3% now, within chance. Expert over 500: 78.8% and 82.8%, and 78.6% on 500 other seeds.
+- Two flaws found on film: the mark lay under the cracks of the blow it had just stopped, and the shield was a lumpy outline. The mark is now drawn after the floor effects, and the shield is one crescent that splits along clean lines.
+- Ten groups of checks, broken fourteen ways in copies. One was missed (two marks at once) until the check waited long enough to call twice.

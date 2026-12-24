@@ -1,4 +1,4 @@
-# History: passes 1 to 44
+# History: passes 1 to 45
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -403,3 +403,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Ice flies off in plates from every height of the body, already clear of the slam on the frame the game freezes on. The spirit first came out green over a green head and could not be seen, so it is pulled out sideways on a thinning sinew before it dives back.
 - Cards: two new texts ran into the red line at the bottom and were shortened. All 55 now fit in four lines at every level. Small windows never said what an exchange replaces: they do now.
 - New checks were broken on purpose in a copy, five ways, and complained each time.
+
+**Pass 45: Red Communion**
+- First the old number: "-4, and -8 to -12" was noise. 400 seeds a side gave +2, within chance. At toll 5 the build without it already won 83%, so nothing could show. `worth.ts` now takes `TOLL=8` for that. **Lesson: before calling a blessing weak, look at how often the build without it wins.**
+- What was really wrong: it healed 1 while the expert is at full health half of the time, and its extra Bleed could not be seen or steered.
+- Now a burst wound leaves blood, and a dash through it heals 2 and raises seven swords, as in the Martyr's halo. The worth given here at first (+13 at toll 8) came from the faulty tool, see pass 47. Measured right it is +19 wins at toll 5.
+- In play: one drink every 2.9 s, a third of all dashes go through blood, a third of those through more than one pool. The bots had to be taught.
+- The Martyr was the strongest god, so Open Wounds is 25/38/50% (was 40/60/80) and Lacerate 1/1.4/1.8 Bleed (was 1/1.5/2). He won 91% of 140 in pass 44 and 86% now, and his fight is 41 to 43 s (was 39).
+- Average over 900 equal seeds: 16.6% before, 17.8% now. Expert over 500: 79.6% and 80.2%. Both within chance.
+- Swords are single sprites sorted by depth, so foes stand among them. A red ring under them was tried and taken out: it looked like a warning.
+- Blood in a crowd was hidden behind the foes, so it is drawn in front of whoever stands right before it.
+- Seven new checks, each broken on purpose in a copy and each complained.
