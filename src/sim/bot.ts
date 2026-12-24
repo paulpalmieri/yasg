@@ -18,6 +18,7 @@ export class Bot {
   /** Seconds until this zone hurts someone standing at x,z, or 99. */
   private threat(S: Sim, z: Zone, x: number, y: number, after: number) {
     const left = z.dur - z.t; if (z.k === 'ring') { const d = Math.hypot(x - z.x, y - z.z), w = left + (d - z.r) / z.v; return w > -.05 && w < left + z.act ? w : 99; }
+    /* the chain: how long until it has come round to here */ if (z.k === 'hand') { const dx = x - z.x, dz = y - z.z, d = Math.hypot(dx, dz); let g = (Math.atan2(dx, dz) - z.a) * Math.sign(z.v); g = ((g % TAU) + TAU) % TAU; const wide = Math.min(1, (z.w + 7) / Math.max(12, d)); if (g > TAU - wide) g = 0; g = Math.max(0, g - wide); if (g > (z.left ?? 0)) return 99; const w = Math.max(left, z.hold ?? 0, 0) + g / Math.abs(z.v); return w < 1.05 ? w : 99; }
     if (left < -z.act) return 99; if (z.k === 'line' && z.src?.f.lunge) { const w = left + ((x - z.x) * Math.sin(z.a) + (y - z.z) * Math.cos(z.a)) / z.src.f.lunge * RUSH; return w > -.04 && S.inside(z, x, y, 6) ? Math.max(w, 0) : 99 + after; } return S.inside(z, x, y, 6) ? Math.max(left, 0) : 99 + after;
   }
   input(S: Sim): Input {

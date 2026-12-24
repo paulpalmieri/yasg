@@ -1,4 +1,4 @@
-# History: passes 1 to 46
+# History: passes 1 to 47
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -424,3 +424,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Bots had to learn it twice: first to wait for enough swords, then to keep them over the Abbot until he raises his arm.
 - The swords form a fan with every point at one skull, a second row from the eighth on. Three flaws found on film: the point ran through an elite's health bar, all of them went white at once and became one lump, and those still waiting shuffled up as others fell.
 - Ten new checks. Broken nine ways in copies, one was not caught (half damage, hidden by a lucky crit) until the check took luck out.
+
+**Pass 47: The Ferryman**
+- **The number that started this was wrong.** `worth.ts` gave the runs without a legendary everything it needs, so they were offered the legendary too. Now the tested blessing is never offered to them (`barred`), and each legendary has its own control group. At toll 5, extra wins: old Ferryman +40, Absolute Zero +27, Final Verdict +26, Red Communion +19, Crown of Cinders +18.
+- So he was the strongest, only nobody could see it, and the "pierce" on his card did not exist.
+- Now six spirits hail a boat, your third strike launches it, and its lantern hurries the spirits for 5 s. Worth +36, so as strong as before, but you decide when and where.
+- In play: a crossing every 7.5 s at night and every 6 s at the Abbot. The bots had to learn to point it down the fullest lane (3 foes, against 1.6).
+- Old Sexton over 500 equal seeds: 76.2% before, 74.0% now. Average over 900: 18.9% and 17.9%. Expert over 500: 79.6% and 78.8%. All within chance.
+- The boat is a 3D model in 16 directions like the heroes, in the greens of the grave, with one warm thing on it: the lantern.
+- First film: it drowned among spirits, bodies and rings. Now it is a fifth larger, drawn over whoever stands level with it so that those it carries stand in it, with half the rings, and the spirits turn gold.
+- The rings on the water are never closed: a full circle on the floor means a blow.
+- Six new groups of checks, broken fourteen ways in copies, all caught, and the unbroken copy passed.

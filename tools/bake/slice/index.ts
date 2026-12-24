@@ -1,5 +1,5 @@
 // Slice 1 cast. `src` lists the files a character depends on, so the baker only redraws what changed.
-import type { Char } from '../registry.ts'; import { S as SA, priest, priestAnims, brute, bruteAnims, abbot, abbotAnims } from './foes.ts';
+import type { Char } from '../registry.ts'; import { S as SA, priest, priestAnims, brute, bruteAnims, abbot, abbotAnims, flungBell, ringerAnims } from './foes.ts';
 import { heroAnims, heroBuild } from './hero.ts'; import { skelAnims, archerAnims, archerBuild, wraithAnims, wraithBuild } from './bones.ts'; import { skeletonA } from '../styleA.ts';
 const S = 'tools/bake/', st = S + 'styleA.ts';
 import { drafts } from './drafts.ts'; import { items } from './items.ts'; import { bits } from './bits.ts'; import { scenery } from './scenery.ts';
@@ -10,6 +10,9 @@ export const slice: Record<string, Char & { src: string[] }> = {
   S_priest: { style: SA, build: priest, anims: priestAnims, src: [st, S + 'slice/foes.ts', S + 'slice/bones.ts'] },
   S_brute: { style: SA, build: brute, anims: bruteAnims, size: 230, src: [st, S + 'slice/foes.ts', S + 'slice/bones.ts'] },
   S_boss: { style: SA, build: p => abbot(p, 0), anims: abbotAnims, size: 264, src: [st, S + 'slice/foes.ts'] },
+  S_ringer: { style: SA, build: p => abbot(p, 0), anims: ringerAnims, size: 264, dirs: 24, src: [st, S + 'slice/foes.ts'] },
+  S_unrung: { style: SA, build: p => abbot(p, 0), anims: { die: { ...abbotAnims.die, pose: t => { const p = abbotAnims.die.pose(t); p.x.far = 1; return p; } } }, size: 264, src: [st, S + 'slice/foes.ts'] },
+  S_bigbell: { style: SA, build: p => flungBell(p.k), anims: { fly: { n: 1, fps: 1, pose: () => ({ k: 0 }) }, down: { n: 1, fps: 1, pose: () => ({ k: 1 }) } }, size: 110, dirs: 24, src: [st, S + 'slice/foes.ts'] },
   S_wraith: { style: SA, build: wraithBuild, anims: wraithAnims, src: [st, S + 'slice/bones.ts'] },
 };
 Object.assign(slice, items, bits, scenery, drafts);

@@ -140,7 +140,7 @@ export const FOES: Record<string, Foe> = {
   archer: { id: 'archer', hp: 24, speed: 42, r: 7, dmg: 11, range: 210, wind: .75, rec: .5, cd: 2.1, poise: 1, xp: 1.6, cost: 1.6, from: 65, keep: 140 },
   priest: { id: 'priest', hp: 58, speed: 32, r: 8, dmg: 15, range: 240, wind: .7, rec: .8, cd: 2.9, poise: 2, xp: 4, cost: 4, from: 125, keep: 165 },
   brute: { id: 'brute', hp: 210, speed: 38, r: 13, dmg: 25, range: 52, wind: .85, rec: .8, cd: 1.5, poise: 6, xp: 9, cost: 8, from: 170, shape: { k: 'circle', r: 40, fwd: 34 } },
-  boss: { id: 'boss', hp: 58000, speed: 36, r: 20, dmg: 18.7, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
+  boss: { id: 'boss', hp: 58000, speed: 36, r: 20, dmg: 22, range: 80, wind: .7, rec: .7, cd: .7, poise: 40, xp: 0, cost: 0, from: 9e9 },
 };
 /** Harder runs. Each toll adds its rule to all the earlier ones. From the first toll on, the first of the four relics is there at the start. */
 export const TOLLS: { name: string; text: string }[] = [

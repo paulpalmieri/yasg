@@ -146,6 +146,11 @@ export function runner(d: number, f: number): Fx {
   /* sparks it sheds */ for (let i = 0; i < 3; i++) { const q = (t + i / 3) % 1, s = 16 + q * 24, x = Math.round(ox - sx * s + cz * (i - 1) * 4), y = Math.round(oy - cz * s * SP - 8 - q * 13); if (q < .85) c.dot(EMB[q < .4 ? 3 : 2], [x, y]); }
   return done(c.img(), ox, oy);
 }
+/** One link of the Abbot's chain, in sixteen slopes over a half turn. 0 seen flat: a ring with a hole. 1 seen on edge: a bar. */
+export function link(d: number, edge: number): Fx {
+  const im = new Img(15, 15), a = d / 16 * Math.PI, c = Math.cos(a), s = Math.sin(a), L = 4.1, W = edge ? 1.05 : 2.5; for (let pass = 0; pass < 2; pass++) for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) { const u = (x - 7) * c + (y - 7) * s, v = (y - 7) * c - (x - 7) * s, q = Math.hypot(Math.max(0, Math.abs(u) - (L - W)), v), on = q <= W && (edge || q >= W - 1.45 || Math.abs(u) > L - 1.2); if (!on) continue; if (pass === 0) { for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) im.hex(x + i, y + j, '#0e0f16'); } else im.hex(x, y, y - 7 < -.6 * W + .4 ? '#c3ccd6' : y - 7 > .5 * W ? '#3b4252' : '#7c8796'); }
+  return done(im, 7, 7);
+}
 /** The circlet of the Crown of Cinders: a ring of black iron with a glowing seam. 0 the half behind the head, 1 the half in front. */
 export function circlet(front: number): Fx {
   const im = new Img(27, 13); for (let i = 0; i < 27; i++) { const u = (i - 13) / 10.5; if (Math.abs(u) > 1) continue; const y = 5 + (front ? 1 : -1) * Math.sqrt(1 - u * u) * 3.6, Y = Math.round(y); im.hex(i, Y, front ? '#7a3416' : '#4a1c14'); im.hex(i, Y + 1, front ? (i % 4 === 1 ? '#ffc35c' : '#e06a28') : '#6a2416'); im.hex(i, Y + 2, '#22100f'); if (front) im.hex(i, Y + 3, '#120809'); }

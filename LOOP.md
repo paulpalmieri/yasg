@@ -7,6 +7,7 @@
 - **The night has a shape** (`MARCHES` in `src/sim/data.ts`; `muster`, `orders`, `march` in `src/sim/sim.ts`): eight times a run a formation of ordinary foes marches in, and each kind asks for its own answer. The Noose (a ring that closes), the Tide (ranks of weak skeletons, from both sides the last time), the Flight (wraiths that charge abreast, up to three times), the Rank (archers loosing in a ripple), the Cortege (a procession that guards a flask and passes by unless struck). Loners thin out while one marches, almost stop for five seconds after it, then build up to the next. Killing all of one brings every soul on the ground to you. `S.waves` holds them, the strokes under the clock count them.
 - **The Abbot's entrance** (`COME` in `src/sim/sim.ts`): every foe drops at 5:24 and the light sinks. From 5:26.4 the ring of candles lights itself, both ways round, and closes (`S.arena` is set from then on, before `S.boss` exists), while graves and trees inside it sink. A great bell falls in front of the hero (`S.land`), splits after .67 s, and he gets up off his knees while his health bar fills. He cannot be hurt inside the bell.
 - **The Abbot's fight has three parts.** Down to 75% and to 55% of his health he fights in phrases (`PHRASES` in `src/sim/sim.ts`): sweep, back-sweep, pause, slam up close; a rush and a spin if you hang back; two rows of graves that raise skeletons; rings; and from the second part a fan of lines whose second volley fills the gaps. Never the same twice running, and each leaves him out of breath, leaning on his bell. Then he hides behind a ward until his bell-bearers are dead. **His balance** has its own gauge under his health: blows count double while he is out of breath and not at all while he is dazed, each daze in a part is 35% harder to earn, and he answers it with a slam around himself. The last toll is over half of his health and is different: the candles flare into a wall of fire that closes in to 165 and burns whoever touches it (`S.rim`, not the constant `ARENA`, is the edge), and he always takes the same turn: three great bells that fall where you stand, sweep, slam, lines, sweep, rings. The third bell rings, wakes up to four skeletons, and leaves him open for 2.4 s. That opening is what the player learns to wait for.
+- **The great swing** (`ABBOT.whirl`, `unhook`, `whirl`, `check` and `bound` in `sim.ts`, zone kind `hand`; `flail.ts` for the picture, `chain` and `lash` in `view.ts`; `ringer`, `unrung`, `bigbell` and `link` in the baker). At 33% of his health he walks to the middle, throws his bell to the wall of fire and swings it round the whole ring: one turn at 2 radians a second, it strikes the ground and rings, then 1.1 turns back at 2.4, and it drags him down for 2.6 s. That is your opening. The floor is red (`lead`) where the chain is about to be. Walk ahead of it (at sword's length you turn a little slower than it does), or dash through. His blows are off, so you may strike all the while, but until the bell has fallen once he keeps 15% of his health (third mark on his bar, which turns blue). Ice, sentences and light staggers hold the bell up only as long as they last; a true daze ends the swing. After the first time it takes the place of the second sweep in his turn. He is solid now: nobody stands inside him. The chain topples braziers.
 - **The map answers your blows** (`wreck` in `src/sim/sim.ts`). Clay urns break to anything, a dash included, and hold two or three souls, one in fourteen a flask. Braziers and graves need a heavy blow: the third strike, Judgement, Wrath, or a giant's or the Abbot's fist. A brazier topples the way it was hit and spills three patches of burning coals, which hurt foes only and grow with the night and with Reach. A grave throws its stones. Out of sight for 40 s, fires are lit again and urns stand again; graves stay broken. State lives on the `Prop` (`at`, `a`), the wrecked sprites are `x_*` in `tools/bake/slice/scenery.ts`.
 - **The first lesson** (`src/slice/lesson.ts`): every run waits at 0:00 until you touch a control (`S.hold` stops the clock of the night; only the lesson sets it). A new player then learns walk, strike, dash, Judgement and Wrath, one prompt at a time with drawn key caps for mouse, keys or pad, when each is needed. One skeleton waits until it is struck, and foes slow down while the first red mark is under you, for 25 s at most. What is learned is saved as `ashen.known` and never shown again. `dbg.teach()` starts a run as a new player gets it, `dbg.start()` skips it all.
 - **Elites** (`ELITE` and `RITE` in `src/sim/data.ts`, `rite()` in `sim.ts`, `regalia`, `gauge`, `vein` and `slain` in `view.ts`): four rise in a night, one of each kind before any comes twice, and it is named, with its rule, once you can see it. *Swift* (bone white, afterimages) strikes three times, then stands dazed. *Burning* (orange, in flames) leaves a trail of red fire and bursts 0.9 s after it dies, with the relic lying inside the circle. *Warded* (steel, three shields circling it) takes a third of every blow until three heavy ones (third strike, Judgement) break the shields, then it is open. *Thirsting* (blood red, threads to its victims) drinks from up to three foes near it, down to their last drop. The foe itself is never redrawn.
@@ -83,8 +84,9 @@ Their list is done, so passes are now independent improvements, one at a time, i
 36. ~~**The Ferryman asks nothing either.**~~ Done in pass 47 (six spirits hail his boat, and your third strike launches it). He was never weak: the measuring tool was wrong.
 37. ~~**The Judge dies in the Abbot's last part.**~~ Done in pass 48 (Rolling Thunder marks the ground, and one blow is turned aside there): 71% to 83% on the same 480 seeds.
 38. ~~**The Crown of Cinders is the plainest legendary left.**~~ Done in pass 49 (you wear it, light it with third strikes and throw it).
-39. **The Abbot is a little too easy for a strong hero.** The expert wins 80 to 82%, at the top of the target, and the fight lasts 36 to 48 s, at the bottom of it. Not more health: something in his last part that asks for a new answer. Film his whole fight first, and look at what the best runs never have to do.
-40. **Old Sexton wins least** (75%, the others 81 to 88%). Ask first what his runs die of, as for the Judge in pass 48.
+39. ~~**The Abbot is a little too easy for a strong hero.**~~ Done in pass 50 (he swings his bell round the whole ring, and cannot fall before it does): expert 82% to 77%.
+40. **Old Sexton and Saint Cinder win least** (74 to 76%, the others 81 to 89%). Ask first what their runs die of, as for the Judge in pass 48.
+41. **One whole night on film with a critical eye.** Pictures every few seconds from the first step to the verdict, at speed and at 960x600. Write down the five weakest things seen, and make them the next items.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -135,6 +137,8 @@ Each one is its own pass, finished and polished before the next starts.
 - Experts only die to blows, not to long fights: to make the end harder raise late damage, not health.
 - No sheet may be more than 4096 pixels tall, or some computers cannot load it. The baker stops if one is, and `check.ts` fails if a sheet and the atlas were not baked together.
 - A new rule for the Abbot can starve a god: Old Sexton lives on kills, and fell to 51% when the last part had no skeletons. Test all five gods after touching the boss.
+- Watch where the hero stands, not only what hits him. Until pass 50 the expert spent a third of the Abbot's fight standing inside him, and no picture had shown it.
+- A bot that is frozen for ever counts as a lost run. Print how many runs never ended before you believe a low win rate (Rime's "63%" in pass 50 was a third of the runs going round in circles).
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
 - Two effects with one name: the second silently replaced the first, and shrine candles went live with a giant flame (pass 22). The baker now refuses that, and `tools/play/same.ts` lists every sprite that changed.
 - A number that lives in two places will drift: the title music was written at 63 beats a minute and looped at 58, so it stumbled once a minute from pass 10 to 23. `tools/play/music.ts` now compares every file with its loop.
@@ -153,22 +157,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Bots never aim a brazier on purpose: they topple about 15 a run by accident and coals do 1% of their damage. The best single one killed 16. If the user finds coals too strong, cut `pop` first.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Boss fights in expert hands after pass 47: Cinder 39 s (36 in pass 49, lost ones included), Martyr 41, Sexton 44, Judge 45 to 48, Rime 47. Cinder is under the 40 s target.
-- Random picks win 42 to 47% against the expert's 79 to 84% after pass 44.
+- Boss fights in expert hands after pass 50: Cinder 45 s, Martyr 49, Sexton 51, Judge 52, Rime 52. Nine in ten last over 37 s.
+- Random picks win 44% against the expert's 77 to 80% after pass 50, in fights of 71 s.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 47: The Ferryman**
-- **The number that started this was wrong.** `worth.ts` gave the runs without a legendary everything it needs, so they were offered the legendary too. Now the tested blessing is never offered to them (`barred`), and each legendary has its own control group. At toll 5, extra wins: old Ferryman +40, Absolute Zero +27, Final Verdict +26, Red Communion +19, Crown of Cinders +18.
-- So he was the strongest, only nobody could see it, and the "pierce" on his card did not exist.
-- Now six spirits hail a boat, your third strike launches it, and its lantern hurries the spirits for 5 s. Worth +36, so as strong as before, but you decide when and where.
-- In play: a crossing every 7.5 s at night and every 6 s at the Abbot. The bots had to learn to point it down the fullest lane (3 foes, against 1.6).
-- Old Sexton over 500 equal seeds: 76.2% before, 74.0% now. Average over 900: 18.9% and 17.9%. Expert over 500: 79.6% and 78.8%. All within chance.
-- The boat is a 3D model in 16 directions like the heroes, in the greens of the grave, with one warm thing on it: the lantern.
-- First film: it drowned among spirits, bodies and rings. Now it is a fifth larger, drawn over whoever stands level with it so that those it carries stand in it, with half the rings, and the spirits turn gold.
-- The rings on the water are never closed: a full circle on the floor means a blow.
-- Six new groups of checks, broken fourteen ways in copies, all caught, and the unbroken copy passed.
 
 **Pass 48: The Judge's marked ground**
 - Measured first, 480 runs: three quarters of his losses come in the Abbot's last part, half of those blows with no dash left, nine in ten in the middle of a swing, and Judgement stood ready and unused half the time.
@@ -188,3 +181,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Expert over 500 equal seeds: 82.8% before, 82.0% now. Average over 900: 19.3% and 18.9%. Saint Cinder over 240: 79.2% and 82.1%. All within chance.
 - Flaws found on film: the crown sat over his eyes and was wider than his shoulders; flames running straight up or down the screen looked like candles, so their tongues now spread left and right.
 - Seven groups of checks, broken twenty ways in copies, all caught, and both unbroken copies passed.
+
+**Pass 50: The Abbot swings his bell**
+- Measured first: in winning runs his last part lasted 5 to 19 s, winners saw three of his six moves, stayed within reach 75% of the time and stood inside his body 34% of it. Nothing ever made them leave.
+- Now the great swing (see above). First versions made the game easier: he melted before the bell came round, and only 27% of winners saw it turn back. So he keeps 15% of his health until it has fallen. Now 93% see it turn back and 88% see him dragged down.
+- Expert over 500 equal seeds: 82.0% before, 77.0% now. Average over 900: 18.9% and 19.8%. The shortest tenth of the fights: 30 s before, 37 s now. His blows are 22, were 18.7, because the new opening is a gift to everyone. Whole Ash Tree: average 54%, toll 3 43%.
+- Gods, 140 runs each: 74 to 89%. Rime first fell to 63%: her ice made him start again and again, for ever. Ice now only holds the bell up.
+- He is drawn anew while it is out, in 24 directions, leaning against the pull. The chain is real links on a curve that may never leave the ground the rule strikes.
+- Flaws found on film: the bronze bell vanished in front of the wall of fire (it now runs 30 inside it), the chain hung so high over its line that it lied to whoever stood behind it (he swings lower, and it casts a full shadow), and a brown haze behind the bell is now three streaks of torn air.
+- When he dies with the bell out, it stays lying where it fell.
+- Eleven groups of checks on uneven clocks, broken nineteen ways in copies, all caught in the end. Two needed a stricter check first, and one was caught only with both guards on his health taken out.

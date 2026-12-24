@@ -21,6 +21,7 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 15. **The Ferryman is earth and wood**: the grave opening at a low pitch, and the dull knock of a heavy stagger for his hull. When the fare is full the same grave sounds once, lower and quieter. No bell and no water, from recordings we had.
 16. **A blow turned aside is something hard giving way**: the breaking shield at a lower pitch over a heavy stagger, from recordings we had. It is a key sound, so the mix makes room: you must know that you were hit and it did not count.
 17. **The crown is your own fire**: thrown, it is the sound of fire at a low pitch, louder with every flame and a key sound from five on. Broken, the iron falls like a brazier, higher and quieter, and the same fire bursts deeper. Lighting a flame makes no sound: the third strike that lit it already did.
+18. **The great swing is weight and air**: when the bell lands at the wall you hear its weight and not its voice, then a low rush of air from wherever it is, twice a second. It rings only when it strikes the ground: once as it turns back, and once more, lower, when it drags him down. That last one is a key sound, because it is your opening. From recordings we had.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.

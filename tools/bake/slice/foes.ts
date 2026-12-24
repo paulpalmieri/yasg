@@ -86,7 +86,7 @@ export const bruteAnims: A = {
 };
 
 // ---------------------------------------------------------------- the Hollow Abbot
-const AD: Dims = { thigh: 20, shin: 20, ankle: 3, hip: 5, spine: 30, shoulder: 11, upper: 15.5, fore: 15.5, neck: 5 };
+export const AD: Dims = { thigh: 20, shin: 20, ankle: 3, hip: 5, spine: 30, shoulder: 11, upper: 15.5, fore: 15.5, neck: 5 };
 /** His two horned plates with a gold cross and band, standing on `F`. */
 export function mitre(m: Model, F: Frame) { for (const z of [2.6, -2.8]) m.plate('robe', rot(moved(F, [0, 0, z]), z > 0 ? -.12 : .1), [[-7, -2], [7, -2], [8.2, 8], [5, 14], z > 0 ? [2.4, 19] : [0, 22], z > 0 ? [.6, 15.6] : [-.2, 21.6], [-3.4, 18], [-5.4, 13], [-8.2, 8]], 1.3, { group: 43, frag: (u, w) => (Math.abs(u - .5) < .07 || (Math.abs(w - .46) < .05 && Math.abs(u - .5) < .3) || w < .12 ? { mat: 'gold' } : undefined) }); m.loft('gold', F, [{ y: -2.6, rx: 7.6, rz: 6.2 }, { y: .4, rx: 7.8, rz: 6.4 }], { group: 44, cap: false, seg: 26 }); }
 /** The church bell on his crozier. It hangs along the up axis of `B`. */
@@ -108,7 +108,7 @@ export function abbot(p: Pose, v = 0): Model {
   if (v === 2) { const F = rot(moved(H, [0, 9, -6.5]), -.1); m.grid('gold', 36, 5, (u, w) => { const a = u * TAU, q = w * TAU, R = 15 + Math.cos(q) * .95; return at(F, [Math.cos(a) * R, Math.sin(a) * R, Math.sin(q) * .95]); }, { wrap: true, group: 44 }); for (let i = 0; i < 9; i++) { const a = (i / 8) * Math.PI * 1.1 - .16, b = at(F, [Math.cos(a) * 15, Math.sin(a) * 15, 0]), h = 5 + (i % 3) * 1.4; m.limb('bone', b, add(b, [0, h, 0]), 1.25, 1.1, { group: 45 + i }); m.mark(add(b, [0, h + 2.6, 0]), '#ffc35c', 1, [[0, 0], [0, 1]], 4); m.mark(add(b, [0, h + 3.4, 0]), '#f0762a', 1, [[0, -1]], 4); } }
   // bell flail: a crozier with a church bell on a short chain
   const f = aim(J.ha[1], p.wdir, p.wup), tip = at(f, [0, 34, 0]); m.limb('bark', at(f, [0, -20, 0]), at(f, [0, 31, 0]), 1.5, 1.6, { group: 50 }); m.tube('gold', [[0, 30, 0], [0, 36, 0], [0, 40, 3], [0, 39, 7], [0, 34.5, 8], [0, 32, 5]].map(q => at(f, q as V3)), t => lerp(1.7, 1, t), { group: 51 });
-  const cf = p.x.cf ?? 0, dn = norm(mix([0, -1, 0], p.wdir, cf)), ch = at(f, [0, 35, 6]); void tip; m.tube('iron', [ch, mad(ch, dn, 3), mad(ch, dn, 6)], () => .8, { group: 52, frag: (_, w) => (w * 5 % 1 > .5 ? { tone: -.3 } : undefined) }); const B = aim(mad(ch, dn, 5.4), dn);
+  if (p.x.far) { if (p.x.die) m.dissolve(p.x.die, 12, 11); return m; } const cf = p.x.cf ?? 0, dn = norm(mix([0, -1, 0], p.wdir, cf)), ch = at(f, [0, 35, 6]); void tip; m.tube('iron', [ch, mad(ch, dn, 3), mad(ch, dn, 6)], () => .8, { group: 52, frag: (_, w) => (w * 5 % 1 > .5 ? { tone: -.3 } : undefined) }); const B = aim(mad(ch, dn, 5.4), dn);
   handbell(m, B);
   if (p.x.die) m.dissolve(p.x.die, 12, 11); return m;
 }
@@ -122,5 +122,16 @@ export const abbotAnims: A = {
   stun: { n: 6, fps: 7, pose: t => { const p = aBase(); const b = Math.sin(TAU * t); p.root = [0, -21 + b * .7, 0]; p.lean = .46 + b * .03; p.hp = .25; p.fL = [8, 0, 11]; p.fR = [-8, 1, -17]; p.pR = 1.1; p.hR = [-15, 38 + b * .5, 15]; p.wdir = norm([-.05, 1, .05]); p.wup = [1, 0, 0]; p.hL = [-10, 32, 16]; p.cape = .12; p.wave = .08; p.ph = t; return p; } },
   die: { n: 14, fps: 9, pose: t => { const p = abbotAnims.stun.pose(0); const k = smooth(t / .3); p.root = [0, lerp(-10, -23, k), 0]; p.lean = lerp(-.1, .62, smooth(t / .5)); p.hp = lerp(-.7, .4, smooth(t / .5)); p.hL = [14, lerp(60, 26, k), 14]; p.ph = t; p.wave = .12; if (t > .45) p.x.out = 1; if (t > .42) p.x.die = (t - .42) / .56; return p; } },
 };
+/** The Abbot with his bell let out on its whole chain, which the game draws. He holds the crozier with both hands and leans against the pull. Baked in 24 directions, because he turns with it. */
+const pull = (le: number, el: number, h: number, z: number, down: number, ph: number, cape: number) => { const p = aBase(), d = az(0, el); p.root = [0, -5 - down, z]; p.fL = [8, 0, 12]; p.fR = [-9, 0, -4]; p.lean = le; p.twist = -.12; p.hp = -.2 - le * .5; p.hR = add([-1.5, h, 7], mul(d, 13)); p.wdir = d; p.wup = [0, -1, 0]; p.hL = sub(p.hR, mul(d, 11)); p.eL = [.9, -.6, -.2]; p.eR = [-.9, -.6, -.2]; p.cape = cape; p.wave = .26; p.ph = ph; p.x.far = 1; return p; };
+export const ringerAnims: A = {
+  heave: { n: 3, fps: 6, pose: t => t < .3 ? pull(.34, -14, 41, 4, 3, .1, .1) : t < .6 ? pull(-.16, -20, 37, -3, 7, .3, .2) : pull(-.36, -18, 39, -6, 5, .5, .4) },
+  spin: { n: 2, fps: 7, pose: t => pull(-.56, -17, 40, -8, 4, t, 1.1) },
+  spent: { n: 2, fps: 2.4, pose: t => { const p = abbotAnims.stun.pose(t); p.x.far = 1; return p; } },
+};
+/** Where the end of his crozier is: his chain begins there. */
+export const crook = (p: Pose): V3 => { const J = solve(AD, p); return at(aim(J.ha[1], p.wdir, p.wup), [0, 34, 6]); };
+/** The bell when it is out on the chain, twice as large as it hangs from his crozier. 0 in the air, mouth outward. 1 on the ground, leaning back towards him. */
+export function flungBell(k: number): Model { const m = new Model(), el = k ? 1.02 : .2, d: V3 = norm([0, -Math.sin(el), Math.cos(el)]), B = aim(k ? [0, 26, -13] : [0, 4, -15], d); handbell(m, B); m.tube('iron', [[0, 1, 0], [0, -4, 0]].map(q => at(B, q as V3)), () => 1.3, { group: 57 }); const O = at(B, [0, 0, 0]), g = 1.75; m.transform({ o: [O[0] - O[0] * g, k ? -O[1] * g + O[1] * g : 0, 0], x: [g, 0, 0], y: [0, g, 0], z: [0, 0, g] }); return m; }
 export const still: A = { idle: { n: 1, fps: 1, pose: () => abbotAnims.run.pose(.1) } };
 void clamp;

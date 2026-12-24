@@ -8,4 +8,4 @@ export const CLEFT = [1, 1.28, 1.6];
 export const THORN = [5, 9, 14, 20, 27, 35];
 export const nearest = (L: number[], v: number) => { let b = 0; for (let i = 1; i < L.length; i++) if (Math.abs(L[i] - v) < Math.abs(L[b] - v)) b = i; return b; };
 /** How tall each foe stands (up to the crown of its head), how wide and flat the ring round its head is, and how far the head hangs when it is dazed. */
-export const CROWN: Record<string, [number, number, number, number]> = { boss: [64, 25, 7, 0], brute: [48, 22, 6, 13], skel: [37, 15, 4, 5], archer: [37, 15, 4, 5], wraith: [35, 15, 4, 10], priest: [42, 16, 4, 10] };
+export const CROWN: Record<string, [number, number, number, number]> = { boss: [64, 25, 7, 0], ringer: [64, 25, 7, 0], unrung: [64, 25, 7, 0], brute: [48, 22, 6, 13], skel: [37, 15, 4, 5], archer: [37, 15, 4, 5], wraith: [35, 15, 4, 10], priest: [42, 16, 4, 10] };
