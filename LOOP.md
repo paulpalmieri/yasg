@@ -66,7 +66,8 @@ Their list is done, so passes are now independent improvements, one at a time, i
 28. ~~**Every blow should move the body it lands on.**~~ Done in pass 39 (bodies bend with the swing, and one caught walking is thrown back).
 29. ~~**The hero should feel a blow too.**~~ Done in pass 40 (the hero recoils away from the striker, and any action cuts it short).
 30. ~~**Menus should name the buttons you are holding.**~~ Done in pass 41 (keys, or the buttons of an Xbox, PlayStation or Nintendo gamepad, and every menu can be used with one).
-31. **Saint Cinder ends the Abbot too soon.** His fight takes 37 s and the target is 40 to 75 (the other gods take 47 to 66). Find what melts the boss with `worth.ts` and `playtest.ts`, and slow that alone: his nights must not get weaker.
+31. ~~**Saint Cinder ends the Abbot too soon.**~~ Done in pass 42 (43 s, was 38 to 40. The Crown of Cinders stops at 15 Burn, and its fire now jumps from the dead to the living).
+32. **What is on a foe should show on its body.** With 12 Burn on him the Abbot shows a few loose sparks and nothing else, and 2 Burn looks like 15. Burn, Bleed, Chill and curse should be read at a glance, how much too, on every size of foe, without dots and without hiding a warning.
 
 Each one is its own pass, finished and polished before the next starts.
 
@@ -133,20 +134,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Four virtues, up to four relics and 15 levels is a lot of rewards in six minutes. Watch whether shrines feel like a choice or a chore.
 - Weakest blessings after pass 20 (`worth.ts`, 90 runs each before the rework): Final Verdict and Absolute Zero as an extra pick (-5, -4), Penance, White Fire, Crimson Step, Thermal Shock (-3). All within noise of zero. Strongest: Black Ice, Shatter, Thunderstep (+15).
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
-- Saint Cinder's boss fight is short (37 s, the others 47 to 66).
+- Boss fights in expert hands after pass 42: Cinder 43 s, Martyr 41, Judge 48, Sexton 47, Rime 72. Rime's vary most (a tenth end by 41 s, a tenth last over 108). The Martyr with Lacerate and Open Wounds ends his in about 31, without Lacerate in about 90: his fight hangs on that one blessing.
+- The Martyr's own damage from active play is 50% against a target of 55.
 - Random picks win 36% against the expert's 76% after pass 25 (47 against 77 before).
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
-
-**Pass 39: every blow moves the body it lands on**
-- Before: half of the sword hits that did not kill (1,246 over two expert runs) only flashed the foe white. The other half staggered it. Now 99% move the body.
-- The renderer can bend a sprite (`bend` in `gl.ts`, two numbers a sprite): the feet stay, each row above moves by whole pixels, the head most. No new drawings. It goes with the sword: across for the first two swings, straight back and down for the slam.
-- A foe that was only walking also takes a picture from its daze: shoulder turned by a light blow, thrown back by a slam or a critical one. One that is winding up keeps its aim and bends less, so no warning changes.
-- Weight shows: the giant only gives way to heavy blows, the Abbot barely, a shield halves it, ice does not bend, lightning pulls bodies up straight.
-- Spirits, sparks and shards may not bend the same body again until it has rested 0.4 s, or crowds would tremble all the time. A foe near you is bending a fifth of the time.
-- The old one-pixel shake of a staggered foe is gone. No rule changed.
-- Lesson: to film a slam, set `p.comboT` as well as `p.combo`, or the rules forget the combo before the picture is taken.
 
 **Pass 40: the hero feels a blow too**
 - Before: a hit turned you white, made you blink and pushed you, but the body kept its running or standing picture.
@@ -166,3 +159,12 @@ Each one is its own pass, finished and polished before the next starts.
 - In windows between 330 and 351 pixels tall (1800x1014 is one) Reroll stood on the middle card. The cards move up and the line under the heading goes. The card you point at in small windows has a bright outline.
 - Checked by pressing every button through every screen with a pretend gamepad (20 checks), and `check.ts` now fails if a label names a button that does something else, or one the typeface cannot write.
 - Not tried with a real gamepad.
+
+**Pass 42: Saint Cinder's fire**
+- Found: what melted the Abbot was the Crown of Cinders. It let Burn stack without limit (99 on the boss with nothing to detonate it, 43 at the peak with Backdraft), so one detonation was worth 578.
+- The Crown now stops at 15 Burn. Fights went from 40 s to 43 on the usual seeds and from 38 to 42 on others. Backdraft and Burn itself are as they were.
+- The Crown was also worth nothing as an extra pick before this (-0 over 260 pairs). Now a foe that dies Burning passes its Burn to the nearest one (`leap` in `sim.ts`, within 90): +5 progress, +7 wins. About one jump a second. Half of the Burn was tried first and was hardly felt, because small foes die with 2 or 3 on them.
+- The jump is drawn as one solid lick of fire over the flying bones (`comets` in `view.ts`), and lands before its first damage number. Drawn as separate rounds it fell apart into beads at speed.
+- Nights before the Abbot on 130 equal seeds: same kills, level and damage.
+- Tried and taken back: the Martyr's wounds at 0.3% of health instead of 0.65%. His fight got longer, but the average player fell from 19.6% to 12.6% wins over 500 runs. **Lesson: 140 runs of the average player hide a loss of 7 points. When a rule changes, compare old and new on at least 500 equal seeds** (`git archive HEAD` into a scratch folder gives the old rules).
+- Average player over 800 equal seeds: 17.5% before, 16.8% now, within chance. Expert 76%, random picks 40%, no dash 0%.

@@ -19,7 +19,7 @@ export const BOONS: Boon[] = [
   b('em_wild', 'ember', 'passive', 'Wildfire', [40, 60, 80], 'Foes that die Burning leave fire. While you stand in any fire, your strikes deal {v}% more.'),
   b('em_back', 'ember', 'passive', 'Backdraft', [60, 90, 120], 'Your third strike detonates Burn for {v}% of what remains.'),
   b('em_fever', 'ember', 'passive', 'Fever', [7, 10, 14], '{v}% attack speed for each Burning foe nearby, up to 5.'),
-  b('em_L', 'ember', 'legend', 'Crown of Cinders', [1, 1, 1], 'Burn stacks without limit and ticks twice as fast.', { need: ['em_strike', 'em_kindle'] }),
+  b('em_L', 'ember', 'legend', 'Crown of Cinders', [15, 15, 15], 'Burn stacks to {v} and ticks twice as fast. Foes that die Burning pass it on to the nearest foe.', { need: ['em_strike', 'em_kindle'] }),
   b('st_strike', 'storm', 'strike', 'Verdict', [15, 22, 30], 'Every third hit arcs lightning to 2 foes for {v}.'),
   b('st_dash', 'storm', 'dash', 'Thunderstep', [17, 25, 34], 'Dashing leaves a shock blast for {v} where you start and where you land.'),
   b('st_cast', 'storm', 'cast', 'Rolling Thunder', [1, 2, 3], 'Judgement falls {v} more times, each where you are aiming at that moment.'),

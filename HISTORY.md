@@ -1,4 +1,4 @@
-# History: passes 1 to 38
+# History: passes 1 to 39
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -347,3 +347,12 @@ How the game got here. Read it only to learn why something is the way it is.
 - The stars circle where the head hangs now, and a burning elite's flames lean with its body (`hang()`).
 - Damage numbers no longer lie over the clock.
 - 360 frames more: the game downloads 0.5 MB more. The other 510 drawings are identical, and no rule changed.
+
+**Pass 39: every blow moves the body it lands on**
+- Before: half of the sword hits that did not kill (1,246 over two expert runs) only flashed the foe white. The other half staggered it. Now 99% move the body.
+- The renderer can bend a sprite (`bend` in `gl.ts`, two numbers a sprite): the feet stay, each row above moves by whole pixels, the head most. No new drawings. It goes with the sword: across for the first two swings, straight back and down for the slam.
+- A foe that was only walking also takes a picture from its daze: shoulder turned by a light blow, thrown back by a slam or a critical one. One that is winding up keeps its aim and bends less, so no warning changes.
+- Weight shows: the giant only gives way to heavy blows, the Abbot barely, a shield halves it, ice does not bend, lightning pulls bodies up straight.
+- Spirits, sparks and shards may not bend the same body again until it has rested 0.4 s, or crowds would tremble all the time. A foe near you is bending a fifth of the time.
+- The old one-pixel shake of a staggered foe is gone. No rule changed.
+- Lesson: to film a slam, set `p.comboT` as well as `p.combo`, or the rules forget the combo before the picture is taken.
