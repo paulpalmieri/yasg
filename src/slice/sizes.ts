@@ -36,3 +36,5 @@ export const ARC = [1, 1.28, 1.62];
 export const LANCE = [1, 1.35];
 /** How far the floor breaks under The Long Silence, in units. */
 export const CRATER = [52, 78, 116];
+/** Half the width of the Long Shadow. */
+export const SHADE = [20, 27, 35];

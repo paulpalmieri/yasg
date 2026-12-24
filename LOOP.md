@@ -54,6 +54,7 @@
 - **Items come home** (`ITEMS.md`, rules in `src/sim/data.ts` from `SLOTS` on): six slots, one for each thing you do. A chest for the first elite, one for reaching the Abbot, one from him, always Holy. A chest does not stop the fight (`haul` in `sim.ts`): a mark under the kill count shows it. What is in it is rolled at home, so a night with the same seed plays the same.
 - **What you bring home** (`src/slice/spoils.ts`) comes before the end page: you open each chest, see what it is worth against what you wear, and may put it on. **The inventory** (`src/slice/bag.ts`, measures in `bagmap.ts`): six niches, a bag of 24, one card. Only between runs. A full bag burns nothing: finds wait until there is room. Saved as `ashen.bag`. The old `ashen.relics` is read once and left alone.
 - **Three weapons, three ways to fight** (`ATK`, `EVEN`, `LONG`, `LUNGE`, `RAISE`, `heave`, `thrust`, `heft` in `sim.ts`; `quell` and `heroPose` in `view.ts`; `tools/bake/slice/arms.ts`). *Evensong*: two quick narrow cuts, and the third strike carries you through the crowd and cuts everyone on the way once. A dash breaks it off. *The Long Silence*: hold to raise it, let go and it falls. A tap is a plain cut. The ring on the floor is exactly where it will land and turns white for .2 s when it is all the way up: let go then for 35% more. It stays up through a dash, a Judgement and a card. Both are third strikes for every blessing. Dusk blue is Evensong's light, bone white The Long Silence's, and the hero always carries the same sword. Anything that reads the combo must use `S.atk(n)`, never `ATK` itself.
+- **Paths** (`SPECS.md`, rules in `src/sim/ways.ts` and `src/sim/headsman.ts`, page in `src/slice/path.ts`): what your character is about, chosen between runs. The Headsman is the first. `new Sim(seed, toll, tree, kit, walk)`, `S.axe` holds his rules and does nothing without a path. Saved as `ashen.path`.
 - **One branch: `main`.** Every push goes live at yasg-beryl.vercel.app, where the user and their friends play.
 
 ## What the user wants next (their notes, in order)
@@ -74,7 +75,9 @@ Then, an hour later, narrower. **This is what holds:**
 > "Also, I want character specialization. I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
 - ~~S1. **Research, then the plan**~~: [SPECS.md](SPECS.md), three paths. A proposal: the user may still change the paths.
-- **S2. Next pass: build them**, a finished path at a time. The page where you choose and the Headsman first. They must play really differently: the user took the three old classes out because "They don't really bring anything crazy for now".
+- ~~S2. **The page and the first path, the Headsman**~~. Done in pass 63. Waiting on how it feels to the user.
+- **S3. Next pass: the Inquisitor** (`SPECS.md`, S-2), all about Judgement. It must play really differently: the user took the three old classes out because "They don't really bring anything crazy for now". First make room for effects: `S_fx` has about 190 rows left of 4096, so move a part of it (the interface paintings, for example) to a sheet of its own.
+- S4. The Shepherd, once there are ten miracles (so after group C of `POWERS.md`).
 
 **Notes of 24 December. These come before everything below them.** In their words:
 > "I want the next iterations to be about adding powers. In these kind of games, the fun things come from combos. Right now we have like basic abilities, but we want like protectiles, auto shoot stuff, summons, axe whirling, auras, etc. Find a way to incorporate this as part of the game. We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills. Before you actually implement these, research what makes them fun. And make the best possible version of them."
@@ -173,6 +176,7 @@ Each one is its own pass, finished and polished before the next starts.
 | Expert boss fight length | 40-75 s |
 | Expert hands, random picks | at least 25 points below expert |
 | Best weapon minus worst (expert, `playtest.ts 48 arms`) | under 15 points |
+| A path with all six points (`playtest.ts 56 path @average`, `@expert`) | average up to 52%, expert within 15 points of no path, the two sides of a pair within 10 points |
 | Average with the whole Ash Tree | 45-60% (up to 65% with a Holy relic too), and tolls 3 to 9 still bite |
 
 ## Lessons
@@ -214,9 +218,20 @@ Each one is its own pass, finished and polished before the next starts.
 - Blood Price measures at zero because the bot is careful with its health. A bolder player may get much more from it, so ask the user.
 - Boss fights in expert hands after pass 50: Cinder 45 s, Martyr 49, Sexton 51, Judge 52, Rime 52. Nine in ten last over 37 s.
 - Random picks win 44% against the expert's 77 to 80% after pass 50, in fights of 71 s.
+- As a Headsman the average bot wins 63% with Evensong, 43% with the greatsword and 28% with The Long Silence (40 nights each, pass 63). Evensong's third strike comes most often, so it cuts the most lines. Look at it again with the tolls.
+- **The top tolls have become too easy for whoever has everything.** Expert, whole tree, full Holy, at toll 9: 70% without a path and 88% as a Headsman (pass 63). Average at toll 3: 66 and 82%. Every system so far has added strength and none has added danger. Make tolls 5 to 9 bite before the third path.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 63: The Headsman, the first path**
+- A page where you choose what your character is about, and one whole path. Its heart: strikes draw chalk lines on foes far beyond the blade, and the third strike cuts along every line at once. Whoever is nearly dead loses the head. Ten gifts in four columns, six points, three pairs of which you can only have one side. Playing the path earns the points.
+- The page is a block of stone with channels cut in it, and blood runs from the heart to what you have lit. It sits beside the inventory and the Ash Tree (F on the title), and the end page says when a new point is there.
+- **The first version was dull.** It marked whoever the blade touched and took one neck a slam. A careful player meets few foes at once, so lines now reach 190 ahead. That made 6 to 11 lines per third strike and about 170 heads a night.
+- Rounds of art: rolling heads had white rings and looked like bubbles. The hanging blade was washed out and had numbers written over it. The Block's stillness was milky, then dark. The dead now fall in real time while only the living stand still.
+- Wins of 56 nights each. Average: heart only 38%, four full builds 43 to 52%. Expert: 80%, and 88 to 96%. Without a path: 23 to 27 and 83%. Lines were brought down three times (a third strike hits for 5 + 4% now), the hanging blade to half the blow, the second Headsman to 40%.
+- Found on the way: a click on a gift you only wanted to read chose the path for you. The dead lay frozen in the air during The Block. Heads taken by the path's own rolling heads and shadow did not count.
+- Without a path the game plays exactly as before, step by step, over 14 whole nights, and all 778 older sprites are the same. New check `tools/play/paths.ts` (16,200 checks, 17 breaks on purpose, all caught). `soak.ts` and `warnings.ts` walk the path too.
 
 **Pass 62: Evensong and The Long Silence**
 - Two weapons that change how you fight, with their own poses, arcs, scars on the floor, icons and sounds (from recordings we had). Your first chest holds one, the Abbot's gate the other. The cards say how each one works, and The Long Silence is taught once, in the first run with it.

@@ -2,7 +2,7 @@
 
 The user's wish of 24 December: "I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
-Read this before touching specializations. `LOOP.md` says where the work stands. The paths below are a proposal until the user has seen them.
+Read this before touching specializations. `LOOP.md` says where the work stands. The Headsman is built. The other two are a proposal until the user has seen them.
 
 ## What makes them great
 Found by reading Blizzard's own explanations of World of Warcraft's talents, a history of how the system changed five times, and its critics. What is marked (ours) is our own judgement.
@@ -10,29 +10,39 @@ Found by reading Blizzard's own explanations of World of Warcraft's talents, a h
 1. **Never let strength and play compete for the same point.** Whenever a plain bonus stands beside something that changes how you play, people take the bonus. World of Warcraft now keeps two separate pools. We have the first already: the **Ash Tree is for strength**, and specializations are for how you fight. No node here is a plain number.
 2. **The heart of a path is free.** Its first power is yours the moment you choose it. Points only decide what grows from it.
 3. **Either this or that.** Pairs of which you can have only one make two players of the same path different.
-4. **Few points, every one felt.** World of Warcraft has about 61. A run here is six minutes, so eight is plenty.
+4. **Few points, every one felt.** World of Warcraft has about 61. A run here is six minutes, so six is plenty.
 5. **Changing your mind is free.** When changing cost gold, everybody copied one build and stayed with it.
 6. **No must-haves and no traps.** A node that everyone takes belongs in the free part. A node nobody takes gets redesigned.
 7. **It must show in the first ten seconds** (ours). Early on we had three starting oaths and the user removed them, because they "don't really bring anything crazy". A path that only shifts numbers would be the same mistake again.
 
 ## How it works here
-- One hero, the same look. Before a run you choose a path, on a page of its own beside the Ash Tree. It cannot be changed during a run.
-- **Playing a path teaches it.** Every run on a path brings it closer to its next rank, further runs more, the Abbot most. Eight ranks, one point each. Points can be moved freely between runs.
-- Each path is a small tree of five rows: its heart (free), two nodes, a pair to choose from, two nodes, and a pair of last talents that are a new sight. Eleven to light, eight points, and you can never have both of a pair.
+- One hero, the same look. Between runs you choose a path, on a page of its own beside the inventory and the Ash Tree (`src/slice/path.ts`, saved as `ashen.path`). It cannot be changed during a run.
+- **Playing a path teaches it.** A run earns one merit for every second it lasted, 150 more for reaching the Abbot and 250 more for beating him. Points come at 150, 450, 950, 1600, 2400 and 3400 (`MERIT` in `src/sim/ways.ts`): the first after one short run, the last after about ten.
+- Each path has a heart, which is free, and ten gifts in four columns. Three pairs are either this or that, so seven can be lit at most, and there are six points: you always leave something out. A column opens when anything in the one before it is lit. Points move freely between runs.
+- The page is a stone block: blood runs from the heart along channels to everything you have lit. A path you do not walk is cold and dry.
 - The gods, their blessings and the miracles stay open to every path. A path changes what your own hands do, so every blessing plays differently on each.
-- Without a path the game is as it is now. The first one opens after the first run that reaches the Abbot, so nobody has to choose before knowing the game.
+- Without a path the game is as it was, step by step. The page opens after the first run that brings ash or an item home, like the Ash Tree.
 
 ## Three paths to begin with
 Each takes one thing you do and makes it the centre.
 
-### The Headsman: the sword
-**Heart: Sentence.** Every strike that lands on a foe marks it. The third strike collects all marks within reach at once, and foes under a tenth of their health lose their heads. You want to be in the middle.
-- *Follow through*: a beheading makes the next slam come at once.
-- *Heavy hands*: slams throw light foes into others and hurt both.
-- *Either* **Long Shadow** (the slam runs on along the ground) *or* **Red Floor** (it stays, and strikes again as you leave).
-- *No rest*: dashing does not break the row of three.
-- *Grindstone*: marks nobody collects sharpen your next Wrath.
-- *Last, either* **The Block**: collecting twenty marks at once stops time for a second. *Or* **Second Headsman**: your shadow swings half a beat behind you.
+### The Headsman: the sword (built, pass 63)
+**Heart: The Chalk Line.** Strikes draw a line on every foe in front of you, far beyond the blade, up to three each. The third strike cuts along every line near you, from the nearest outward, and whoever is left under a tenth of their health loses the head. The rules are in `src/sim/headsman.ts`, what you see in `src/slice/headsman.ts`, the art in `tools/bake/slice/chalk.ts`.
+
+| Column | Gift | What it does |
+|---|---|---|
+| 1 | Rolling Heads | a head flies at another foe, hits it and draws a line |
+| 1 | No Rest | a dash keeps your row of three and draws lines on everyone you pass through |
+| 2, either | Long Shadow | the third strike runs on along the ground and draws lines |
+| 2, or | The Hanging Blade | a blade hangs where it fell, and drops when you step away |
+| 3 | Follow Through | take a head, and the next strike is a third strike |
+| 3 | Day of Reckoning | Wrath draws three lines on all it reaches, and third strikes find every line in sight |
+| 3, either | Steady Hands | blows during the third strike hurt half as much |
+| 3, or | Last Rites | three heads in one strike heal you |
+| 4, either | The Block | twenty lines in one strike, and every foe stands still for a second |
+| 4, or | The Second Headsman | your shadow strikes beside you, a beat later |
+
+What we learned: the first version marked only whoever the blade touched, and took one neck a slam, because a careful player meets few foes at once. Lines that reach far ahead made it 8 to 14 at a time and about 170 a night. Evensong's lunge and the slam of The Long Silence count as third strikes. The slam of The Long Silence also draws lines all round, because that sword hardly ever cuts.
 
 ### The Inquisitor: Judgement
 **Heart: Verdicts.** Judgement holds three charges and falls faster, and your sword gives charges back instead of doing much harm itself. You fight from a distance and aim.
@@ -62,8 +72,8 @@ A fourth, **the Warden**, could be built around the perfect dash. First these th
 ## Order of work
 | Pass | What | State |
 |---|---|---|
-| S-1 | The page, ranks and points, saving, and one whole path: the Headsman | after the first items |
-| S-2 | The Inquisitor | |
+| S-1 | The page, ranks and points, saving, and one whole path: the Headsman | done, pass 63 |
+| S-2 | The Inquisitor | next |
 | S-3 | The Shepherd | once there are ten miracles |
 
 Sources: [Dragonflight talent preview](https://www.warcrafttavern.com/wow/news/world-of-warcraft-dragonflight-talent-preview/), [interview with the game director](https://www.laptopmag.com/features/wow-dragonflight-game-director-ion-hazzikostas-discusses-new-talent-trees-and-the-fate-of-covenant-abilities), [talents have come full circle](https://www.engadget.com/2014/04/11/wow-archivist-talents-have-come-full-circle/), [no-brainer talents](https://www.engadget.com/2012-07-10-the-no-brainer-talent-and-cookie-cutter-builds.html), [criticism from 2011](https://pcgamer.com/opinion-why-world-of-warcrafts-new-talent-system-doesnt-go-far-enough), [developer interview](https://mein-mmo.de/en/the-wow-developers-explain-to-us-the-new-talents-in-dragonflight-are-the-greatest-hits-of-the-last-6-years,890701)
