@@ -1,4 +1,4 @@
-# History: passes 1 to 47
+# History: passes 1 to 48
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -435,3 +435,13 @@ How the game got here. Read it only to learn why something is the way it is.
 - First film: it drowned among spirits, bodies and rings. Now it is a fifth larger, drawn over whoever stands level with it so that those it carries stand in it, with half the rings, and the spirits turn gold.
 - The rings on the water are never closed: a full circle on the floor means a blow.
 - Six new groups of checks, broken fourteen ways in copies, all caught, and the unbroken copy passed.
+
+**Pass 48: The Judge's marked ground**
+- Measured first, 480 runs: three quarters of his losses come in the Abbot's last part, half of those blows with no dash left, nine in ten in the middle of a swing, and Judgement stood ready and unused half the time.
+- Now Rolling Thunder leaves a mark where Judgement first falls, and one blow is turned aside there. On the same 480 seeds he wins 83.3%, was 70.8%. He turns 1.7 blows aside at night and 3.2 at the Abbot.
+- Tried in copies: a mark at the last fall (74%), 6 s and wider (87%), 3 s (85%), 1.6 s (82%). 2.5 s asks for timing and still helps.
+- **Found on the way: Judgement was deaf.** Pressed once while holding the attack it answered 5% of the time. Now 100%, for every god. The press is remembered for .3 s, Wrath too.
+- That made Blood Price cheap to call, and the Martyr's bot bled itself from 90% down to 69%. A paid Judgement now waits for the swing, a double click never pays twice, and the bot leaves 3 s between payments: 86 to 88%.
+- Average over 900 equal seeds: 17.9% before, 19.3% now, within chance. Expert over 500: 78.8% and 82.8%, and 78.6% on 500 other seeds.
+- Two flaws found on film: the mark lay under the cracks of the blow it had just stopped, and the shield was a lumpy outline. The mark is now drawn after the floor effects, and the shield is one crescent that splits along clean lines.
+- Ten groups of checks, broken fourteen ways in copies. One was missed (two marks at once) until the check waited long enough to call twice.

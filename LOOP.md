@@ -17,6 +17,7 @@
 - **A crown you wear** (`FLAMES`, `Tongue`, `fling`, `run`, `shatter` in `sim.ts`, `wear` and `strew` in `view.ts`, `runner`, `circlet` and `crownfire` in the baker). With the Crown of Cinders every Burning foe your third strike hits lights a flame on your head, up to seven. Every third strike throws all of them in a fan the way it goes, 30 degrees apart, 40 each and 2 Burn, and they come back. The next blow that takes health bursts it: the flames fly off on all sides, the first at whoever struck, foes within 60 stagger (not the Abbot), and the bare circlet is knocked off your head. Ground fire and the closing wall do not break it. Seven small lights in the strike slot count the flames. The baker stores where the top of the hero's head is in every picture (`frames[i][12]` and `[13]`), so anything can be worn.
 - **No press is lost** (`cbuf`, `wbuf` in `sim.ts`). Judgement and Wrath are remembered for .3 s, as strikes and dashes already were. A Judgement that is ready cuts a swing short like a dash does. One paid for with Blood Price waits for the swing instead, and a second press while it falls is a double click, not another order.
 - **Six spirits pay for a crossing** (`Ferry`, `launch` and `sail` in `sim.ts`, `boat` and `water` in `view.ts`, the model in `tools/bake/slice/ferry.ts`). With The Ferryman every spirit that rises counts, also when the air is full of them. At six you and the strike's slot are edged in green and water stands round your feet. The third strike then launches a boat the way it goes: 90 to everyone in its lane, once. Small foes are carried off in it, giants and the Abbot stand, arrows break on it. For 5 s after, spirits burn gold and strike twice as fast. The lights along the bottom of the strike's slot count the fare.
+- **Rest your blade and the dead stand guard** (`WATCH`, `postAt`, `watch`, `stand` and `spend` in `sim.ts`, `guardian` and `shielded` in `view.ts`, `shade.ts` and `rib` in the baker). With Barrow Guard, .1 s after your last swing the three nearest spirits fly to their places, one behind you and two in front at your sides, and stand up as hooded diggers. Your edge is pale green when all three are there. The next blow is theirs: they cross spades on the side it came from, are carried off, and ribs burst out of the ground all round for the damage on the card. Then the next three step in. Swing, and they are flames again and fight. With fewer than three they never guard. A dodged blow costs none of them, and ground fire and the closing wall go through. Their time does not run while they stand.
 - **Blood on the floor is yours** (`Drop`, `spill` and `drink` in `sim.ts`, `pooled` in `view.ts`). With Red Communion every wound that bursts throws blood past the foe. Walking over it does nothing. A dash through it heals 2 and raises seven swords (`SWORDS` damage and 2 Bleed within `swordR`). At most ten pools, eight seconds each. It stands up as a drop so that it reads as something to take: flat red on the floor is where it will hurt. The dash slot turns red when a dash could reach some.
 - **The god you follow asks for your blade** (`calls` in `sim.ts`). Hold two blessings of a god, and more than from the god of your strike, and its strike is offered as an exchange, at most every third level. An exchange keeps the level and never lowers the rarity, and the card says what it replaces.
 - **A foe's fire is red and has one red rim** however many flames overlap (ground kind 7). The hero's fire is orange and has none.
@@ -85,7 +86,7 @@ Their list is done, so passes are now independent improvements, one at a time, i
 37. ~~**The Judge dies in the Abbot's last part.**~~ Done in pass 48 (Rolling Thunder marks the ground, and one blow is turned aside there): 71% to 83% on the same 480 seeds.
 38. ~~**The Crown of Cinders is the plainest legendary left.**~~ Done in pass 49 (you wear it, light it with third strikes and throw it).
 39. ~~**The Abbot is a little too easy for a strong hero.**~~ Done in pass 50 (he swings his bell round the whole ring, and cannot fall before it does): expert 82% to 77%.
-40. **Old Sexton and Saint Cinder win least** (74 to 76%, the others 81 to 89%). Ask first what their runs die of, as for the Judge in pass 48.
+40. ~~**Old Sexton wins least.**~~ Done in pass 51 (rest your blade and three spirits take the next blow, and less hangs on finding Bone Choir): 72% to 79% on 840 seeds.
 41. **One whole night on film with a critical eye.** Pictures every few seconds from the first step to the verdict, at speed and at 960x600. Write down the five weakest things seen, and make them the next items.
 
 Each one is its own pass, finished and polished before the next starts.
@@ -137,6 +138,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Experts only die to blows, not to long fights: to make the end harder raise late damage, not health.
 - No sheet may be more than 4096 pixels tall, or some computers cannot load it. The baker stops if one is, and `check.ts` fails if a sheet and the atlas were not baked together.
 - A new rule for the Abbot can starve a god: Old Sexton lives on kills, and fell to 51% when the last part had no skeletons. Test all five gods after touching the boss.
+- When a god wins least, sort his runs by what they held. Old Sexton won 82% with Bone Choir and 54% without: the god was not weak, one card was too much of him.
 - Watch where the hero stands, not only what hits him. Until pass 50 the expert spent a third of the Abbot's fight standing inside him, and no picture had shown it.
 - A bot that is frozen for ever counts as a lost run. Print how many runs never ended before you believe a low win rate (Rime's "63%" in pass 50 was a third of the runs going round in circles).
 - New checks that pass at once prove nothing. Break the rule on purpose in a copy and see them complain.
@@ -163,16 +165,6 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
-**Pass 48: The Judge's marked ground**
-- Measured first, 480 runs: three quarters of his losses come in the Abbot's last part, half of those blows with no dash left, nine in ten in the middle of a swing, and Judgement stood ready and unused half the time.
-- Now Rolling Thunder leaves a mark where Judgement first falls, and one blow is turned aside there. On the same 480 seeds he wins 83.3%, was 70.8%. He turns 1.7 blows aside at night and 3.2 at the Abbot.
-- Tried in copies: a mark at the last fall (74%), 6 s and wider (87%), 3 s (85%), 1.6 s (82%). 2.5 s asks for timing and still helps.
-- **Found on the way: Judgement was deaf.** Pressed once while holding the attack it answered 5% of the time. Now 100%, for every god. The press is remembered for .3 s, Wrath too.
-- That made Blood Price cheap to call, and the Martyr's bot bled itself from 90% down to 69%. A paid Judgement now waits for the swing, a double click never pays twice, and the bot leaves 3 s between payments: 86 to 88%.
-- Average over 900 equal seeds: 17.9% before, 19.3% now, within chance. Expert over 500: 78.8% and 82.8%, and 78.6% on 500 other seeds.
-- Two flaws found on film: the mark lay under the cracks of the blow it had just stopped, and the shield was a lumpy outline. The mark is now drawn after the floor effects, and the shield is one crescent that splits along clean lines.
-- Ten groups of checks, broken fourteen ways in copies. One was missed (two marks at once) until the check waited long enough to call twice.
-
 **Pass 49: The Crown of Cinders**
 - Before: Burn up to 15, faster, and fire that jumped by itself from the dead to the living. Strong (+23 to +29 wins at toll 5), but nothing to do and nothing to see on you.
 - First idea thrown out by numbers: "your third strike crowns a foe, and what burns it burns its neighbours". A foe wore it 11% of the time with 0.4 others near, +8 wins.
@@ -191,3 +183,12 @@ Each one is its own pass, finished and polished before the next starts.
 - Flaws found on film: the bronze bell vanished in front of the wall of fire (it now runs 30 inside it), the chain hung so high over its line that it lied to whoever stood behind it (he swings lower, and it casts a full shadow), and a brown haze behind the bell is now three streaks of torn air.
 - When he dies with the bell out, it stays lying where it fell.
 - Eleven groups of checks on uneven clocks, broken nineteen ways in copies, all caught in the end. Two needed a stricter check first, and one was caught only with both guards on his health taken out.
+
+**Pass 51: Old Sexton's guard**
+- Measured first, 420 runs: two thirds of his losses come in the Abbot's last part. He wins back the least health of the five and had nothing that stops a blow, while three or more spirits were flying round him during 60 to 75% of the blows he took. Barrow Thorns (hurt those around you when struck) made runs worse: 10 fewer wins in 100.
+- Now it is Barrow Guard (see above). At toll 3 on 240 equal seeds: 60% without it, 75 to 83% with it.
+- Then his luck: runs without Bone Choir won 54%, with it 82%. Spirits now do 15, were 13, and Bone Choir adds 22, 34 or 45%, was 30, 45 or 60. A full Choir is as strong as before, and without one he wins 62%.
+- Old Sexton over 840 seeds: about 72% before, 79% now. Expert over 500: 77.0% and 78.6%. Average over 900: 19.8% and 19.7%.
+- The bots use it once or twice a run, because they see most blows coming and dodge. A person who lets go of the button when the floor turns red should get more from it. Teaching the bot to lean on it at the Abbot changed nothing, or cost him wins when it stopped dodging.
+- Drawn three times: first garden gnomes, then green blobs with one eye. The skull is now placed pixel by pixel for each way it looks, the cloth is dark, and a thin green edge lifts them off the crowd.
+- Twelve groups of checks, broken fourteen ways in copies. One was missed (covered while they are still flying) until a check started them far away.
