@@ -4,8 +4,8 @@ import { zoomFor } from './slice/sizes.ts';
 export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
 export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
 export const hex = (s: string): [number, number, number] => { const n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
-/** Sprites that take no light are on a sheet of their own, which needs no normals. Their row in the atlas starts here, so nobody who draws a sprite has to know. */
-export const FLAT = 8192;
+/** Sprites that take no light are on a sheet of their own, which needs no normals. Their row in the atlas starts here, so nobody who draws a sprite has to know. Letters, icons and metalwork are on a third one, further down. */
+export const FLAT = 8192, PAGE = 16384;
 const V_FULL = `#version 300 es
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }`;
 const HEAD = `#version 300 es
@@ -61,6 +61,17 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
     vec2 cs=vec2(cos(A.z*.35),sin(A.z*.35)), t=vec2(q.x*cs.x-q.y*cs.y,q.x*cs.y+q.y*cs.x)/19., c0=floor(t); float h1=fract(sin(dot(c0,vec2(41.3,289.1)))*43758.5453), h2=fract(h1*91.7); vec2 e=(t-c0-vec2(.3+.4*h1,.3+.4*h2))*19.; e.y*=uSp; e=abs(vec2(e.x*cs.x+e.y*cs.y,-e.x*cs.y+e.y*cs.x)); float tw=.5+.5*sin(A.z*9.+h2*40.), arm=h2>.6?1.+2.*tw:.6;
     vec2 m=vec2(sin(A.z*.6),cos(A.z*.6))*B.x*.56, mq=vec2(q.x-m.x,(q.y-m.y)); float R0=max(9.,B.x*.17), moon=max(length(mq)-R0,R0*.86-length(mq-vec2(R0*.42,-R0*.3))); // and a thin moon goes round with them
     if(moon<0.){ col=moon<-1.3?vec3(.93,1.,.98):C.rgb; w2=B.z; } else if(moon<2.2){ col=vec3(.07,.13,.24); w2=.8*B.z; } else if(h1>.62&&l<B.x*.9&&(e.x<.55&&e.y<arm||e.y<.55&&e.x<arm)){ col=max(e.x,e.y)<.6?vec3(.92,1.,1.):C.rgb; w2=B.z*(h2>.6?1.:.55+.45*tw); } } }
+  else if(k==11){ // The North Star: six lines of frost and their side branches run out from the middle (B.w). It goes out from its tips
+   float u=(atan(q.x,q.y)-A.z)/6.28319*6., th=(fract(u+.5)-.5)/6.*6.28319, x=cos(th)*l, y=abs(sin(th)*l), run=B.x*B.w, far=x/B.x; bool stem=y<mix(2.6,.7,far), arm=false; for(int j=1;j<5;j++){ float at=B.x*(.2*float(j)-.02), len=B.x*(.25-.035*float(j)), t=x-at; if(t>0.&&t<len*.62&&abs(y-t*1.45)<1.2) arm=true; } bool hex=abs(max(x,x*.5+y*.866)-B.x*.13)<1.1;
+   if(x>run||!(stem||arm||hex)) w2=0.; else { w2=arm?.8:1.; col=stem&&y<.8?vec3(1.):arm?C.rgb*.8:C.rgb; if(x>run-7.) col=vec3(1.); } }
+  else if(k==12){ // a grave torn open. B.y is how wide it is now, B.w how much light is left in it, A.z tells one from another
+   float an=atan(q.x,q.y), dep=min(13.,B.x*.3); vec2 q2=q-vec2(0.,dep); float a2=atan(q2.x,q2.y), l2=length(q2);
+   #define RAG(t) (1.+.06*sin(t*3.+A.z)+.045*sin(t*7.+A.z*2.3)+.03*sin(t*13.+A.z*3.7))
+   float R=B.x*.93*B.y*RAG(an), e=l-R, e2=l2-B.x*.93*B.y*RAG(a2); float h=fract(sin(dot(floor(vec2(an*B.x*.16,A.z)),vec2(12.9898,78.233)))*43758.5453);
+   if(e>4.5*h+1.) w2=0.; else if(e>0.){ w2=1.; col=e>4.5*h-.4?vec3(.05,.035,.05):q.y<0.?vec3(.2,.15,.13):vec3(.3,.225,.17); } // clods thrown up round it
+   else if(e>-1.6){ w2=1.; col=q.y>0.?vec3(.42,.33,.23):vec3(.08,.055,.06); }
+   else if(e2<0.&&l2<1e3&&q.y<R){ /* the bottom, black, with light that crawls */ float s1=sin(q.x*.13+A.z+sin(q.y*.1+B.z)*2.)+sin(q.y*.17-A.z*.7+B.z*1.3); w2=1.; col=vec3(.025,.03,.035); if(s1>1.05) col=mix(col,C.rgb,.42*B.w); if(s1>1.5) col=mix(col,C.rgb,.8*B.w); }
+   else { /* the wall you look at: earth in layers, lit from below */ float d2=clamp(e2/dep,0.,1.); w2=1.; col=d2>.72?vec3(.16,.115,.1):d2>.4?mix(vec3(.11,.08,.08),C.rgb,.16*B.w):mix(vec3(.07,.055,.06),C.rgb,.36*B.w); } }
   else w2=edge?.8:.2;
   w2*=C.w; a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1);
 #endif
@@ -74,7 +85,7 @@ void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-
 // misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does. The blue of the third target says who is in front: 1 a body, .7 one about to strike, 0 the hero, the ground or an effect
 // mark: what a foe carries, painted on its own body so that it fits every pose. x: how many pixels of frost have climbed up from the feet, y: how many cuts it has, and 8 more if it is cursed, z: how tall it stands, w: the column its feet are on.
 const F_SPR = HEAD + `
-uniform sampler2D uC,uN,uS,uF; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+uniform sampler2D uC,uN,uS,uF,uI; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
 float seep(float x){ float q=x+65., c=floor(q/4.), r=h1(c+9.); return floor(vE.z*(vE.z>45.?.92:.7))-floor((2.-abs(q-c*4.-1.5))*(.4+2.2*r)); }
 float rime(float x){ float q=x+64., c=floor(q/5.), r=h1(c); return vE.x+floor((2.5-abs(q-c*5.-2.))*(.8+1.9*r)); }
@@ -84,7 +95,7 @@ vec4 marked(vec3 raw,vec3 k,float up,float lx){ float glow=0., n=mod(vE.y,8.), l
   if(a<=w&&d<=0.&&d>-(a<w-2.?big*1.6:1.)){ k=d>-1.&&a<w-1.?vec3(1.,.5,.42):vec3(.78,.1,.16); glow=.75; } else if(d<0.&&(dx==-floor(w*.5)&&d>-6.*big||dx==floor(w*.4)&&d>-4.*big)){ k=vec3(.55,.06,.12); glow=.5; } }
  if(vE.x>0.){ float e=rime(lx); if(up<e){ k=l<.09?vec3(.09,.2,.33):l<.24?vec3(.2,.44,.63):l<.46?vec3(.45,.73,.88):vec3(.84,.96,1.); if(up>=min(e,min(rime(lx-1.),rime(lx+1.)))-1.) k=vec3(.93,.99,1.); glow=.34; } }
  return vec4(k,glow); }
-void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool flat_=m!=1&&s.y>=${FLAT}; if(flat_) s.y-=${FLAT}; vec4 t=m==1?texelFetch(uS,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard; 
+void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool flat_=m!=1&&s.y>=${FLAT},page=m!=1&&s.y>=${PAGE}; if(flat_) s.y-=page?${PAGE}:${FLAT}; vec4 t=m==1?texelFetch(uS,s,0):page?texelFetch(uI,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard; 
 #if DITHER
  float A=1.; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
 #else
@@ -154,15 +165,15 @@ export class Renderer {
   }
   push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (this.n >= MAX || x + w < 0 || y + h < 0 || x > this.W || y > this.H) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, who, bx, by, frost, cuts, tall, mid], this.n++ * STRIDE); }
   private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
-  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
+  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
   private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, w?.f[1] ?? 0, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
-  /** `sh` is the sheet of cast shadows, `fx` the one of effects, letters and interface. The early demos keep both in the colour sheet. */
-  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; sh?: WebGLTexture; fx?: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array) {
+  /** `sh` is the sheet of cast shadows, `fx` the one of effects, `ui` the one of letters and interface. The early demos keep all of it in the colour sheet. */
+  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; sh?: WebGLTexture; fx?: WebGLTexture; ui?: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array) {
     const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col; this.n = 0; sprites(); this.flush(tex.col, tex.nrm, sh, fx);
+    const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col, ui = tex.ui ?? tex.col; this.n = 0; sprites(); this.flush(tex.col, tex.nrm, sh, fx, ui);
     { const { p, u } = this.pg.mem, [old, now] = this.mem; this.mem = [now, old]; gl.bindFramebuffer(gl.FRAMEBUFFER, now.f); gl.viewport(0, 0, 1, 1); gl.useProgram(p); this.bind(u, 'uC', this.fb.t[2], 0); this.bind(u, 'uO', tex.col, 1); this.bind(u, 'uM', old.t, 2); this.mine(u); gl.uniform1i(u.uH, H); gl.uniform1f(u.uDt, Math.max(0, Math.min(.1, time - this.then))); this.then = time; gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, W, H); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.lit; gl.useProgram(p); this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); this.bind(u, 'uO', tex.col, 3); this.bind(u, 'uM', this.mem[0].t, 4); this.mine(u); gl.uniform3fv(u.uRim, this.own?.c ?? [0, 0, 0]); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); const L = lights.slice(0, 32); gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    hud(); this.flush(tex.col, tex.nrm, sh, fx);
+    hud(); this.flush(tex.col, tex.nrm, sh, fx, ui);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); gl.uniform1i(u.uS, this.scale); gl.uniform2i(u.uOff, 0, H * this.scale - this.cv.height); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }

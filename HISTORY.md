@@ -1,4 +1,4 @@
-# History: passes 1 to 52
+# History: passes 1 to 57
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -480,3 +480,53 @@ How the game got here. Read it only to learn why something is the way it is.
 - The words over shrines lay in the fight in 17 of 74 pictures, several times across the hero. They stand beside the clock now, numbers and the sign with the arrow keep off them, and banners move down for them.
 - A blow the Abbot's ward stops in full is no longer written as 0. The end page at 960x600 shows two of those who hurt you instead of one.
 - Only the picture changed: no rules, no sprites, no sound. Checks for the cooling and the zeros, broken eight ways in copies, all caught.
+
+**Pass 53: Four places**
+- Measured first: a run walks 25,000 to 37,000 paces but stays within 300 to 800 of the start, and six spots of that map could not be told apart.
+- Four places round the start, added objects only: floor, mood and the title are as they were. 18 sprites and one shape of light are new, no other sprite changed.
+- First drawings that failed: the saint's head was an onion (now he faces you, sunk to the lip), the crypt was all roof, broken piers ended in spikes, the paving was darker than the floor it lay on.
+- Every stone was walked round 8,640 times. With plain pushing 2% of foes stood behind stone for 20 seconds. Three rules failed at the corners of long walls before one worked: now none is more than 3.5 s late.
+- The balance did not move. Average over 900 equal seeds: 19.7% before, 20.0% now. Expert over 500: 78.6% and 78.2%. Gods 73 to 89%, toll 3 67%, toll 9 5%.
+- Dot patterns .3 to .4% in all four. Soak without a crash.
+- Checks broken eleven ways in copies. Two got through at first: one check never walked, because it used a wrong name for the input. All are caught now.
+
+**Pass 54: Fire you can see through**
+- Measured on seven nights with her blessings: a foe in ground fire showed 59 to 66% of its body, a burning one 73 to 77%, all others 100%. Flames alone hid 20 to 22% of a foe in ground fire. The bones of the dead carried 15 to 18 small flames a picture.
+- Now 81 to 89% and 84 to 89%. Flames hide 4 to 7%. What is left is mostly the sword's own light, sparks and other foes. Half as many bones burn.
+- Everyone in a fire turned pure white in the same instant, four times a second, because standing in fire counted as a blow. Only blows flash now.
+- First drawings that failed: cracks so fine that they hid feet as well as flames did (larger plates, dark middle), tall flames all round a small pool (they covered it), and a giant whose wicks were as large as bonfires.
+- 40 fires with 137 foes take 1.1 ms a picture. Dots .3 to .5%. Only `bed` and `heat` are new, no other sprite changed. 240 equal nights came out identical, so the balance is untouched.
+- `dbg.bot('expert', 'ember')` now takes a god. Before, it ignored one without a word, and five films of five gods were the same night.
+- New checks, broken thirteen ways in copies, all caught, and the unbroken copy passed.
+
+**Pass 55: The crowd grows with you**
+- Measured first, 400 runs: from 0:50 to the end about 9 foes were on the screen and kills stayed at 110 a minute. At 2:10 there were three or fewer 34% of the time.
+- Now 12 on the screen at 1:30, 21 at 3:20, 26 at 4:00 and 35 at 5:00. Kills go from 155 a minute to over 400, and to 600 in the last surge. 1,380 a run, were 620. It is almost never empty.
+- The first version made the game easier (average 33%), because 750 more dead dropped flasks and filled Wrath. They now give little of anything but the pleasure.
+- Expert over 500 equal seeds: 78.2% before, 79.2% now. Average over 640: 21.7% and 23.1%. Gods 75 to 89%, toll 3 66%, toll 9 4%. Levels 16.1, were 15.4. With the whole Ash Tree the average player won 64% of 80, a little over the target: look again once the new powers are in.
+- With twice the dead the old limit of 240 pieces would have left foes that vanish without any. The floor now makes room for the newest.
+- The music took the bigger crowd for danger and played its drums 68% of the time instead of 34%. Its measure of a normal minute now rises with the crowd: calm 25% of the time, drums 42%, and the end of the night is no longer its quietest part.
+- Warnings in the loudest minute are heard 90 to 100% of the time. Drawing 55 foes takes half a millisecond.
+- New checks, broken in copies: all caught. One break did nothing until a second guard was taken out as well.
+
+**Pass 56: The first five miracles**
+- Powers that fight by themselves are in: Whirling Axes, Cinder Moths, Halo, Breath of Winter, Grave Hounds, three ranks each. The second card, about 26 s in, is always three of them. At most five at once. An expert ends a night with three.
+- All obey attack speed, size, duration and damage, and carry a share of your strike's blessing. Each has something for your hands: a third strike flings the axes out, a halo on its way back can be struck out again up to four times, a rested blade widens the ring and a dash bursts it, the hounds go for the foe you struck last, a Burning death hatches a moth.
+- First numbers were far too strong (expert 94%, average 52%). The burst of a dash did most of it: it hit the whole crowd three times a second. Now it is cold, not damage.
+- A strike at a returning halo never landed, because the blade needs .12 s and the halo was home by then. It now slows near you and waits for a blade that is on its way.
+- The sword had sunk from 15% to 8% of all damage. Every level now sharpens it by 4.5% (`KEEN`), and it is the largest single source again at 13%.
+- The night answers: more foes (`THRONG.want`), health and blows that grow faster (`swell`), an Abbot with 104,000 health. His blows are as before: a try with harder ones took 97 of 132 health at once, and `check.ts` refused it.
+- The field stood bare 2.1% of the time, because miracles kill so fast. When fewer than 40% of the wanted foes are left, the next clutch now rises in less than half the time (`THRONG.bare`): .9%.
+- Result: average 25.0% of 300 (23.1 before), expert 79.2% of 240 (79.2 before), fight 48 s, level 17, about 1,700 kills. Just before that last change to the throng: gods 80 to 90%, whole tree with average hands 65% of 40 and 57% of another 40, toll 5 33%, toll 9 10%.
+- Worth of each miracle to an expert at toll 3: +7 to +10 progress, +9 to +18 points of wins. None stands out.
+- Cards: the words must fit four lines, and a check now measures all 60. The end page gives long names room.
+- Warnings are heard as before (88% or more late in the night). Dots .4 to .6%. No old sprite changed. Drawing takes .5 ms with 60 foes. Soak without a crash.
+- Checks broken twelve ways beside an unbroken copy. The unbroken copy failed first, which is how the Abbot's unfair blows were found. Four breaks got through at first, all twelve are caught now.
+- Open: random picks win about 50%, 25 to 30 below the expert. Sister Rime does only 22% by hand.
+
+**Pass 57: The globe of blood**
+- The ledge at the bottom centre is gone. Health is blood in a glass globe at the bottom left, experience is the light in the groove round it, the level is a plain number on the stud. Sword, dash, Judgement and Wrath stand beside it in the same worn iron. The exact health is on the pause screen.
+- The blood is a liquid: it tips when you dash and makes waves when you are hit, the same at 30, 60 and 144 pictures a second. What you just lost stays pale for a moment and drains. Below 30% the glass lights up with each heartbeat, faster the closer you are to death. A ward lies green on top.
+- Two rounds of art: loose claws became one casting, the soul light was too thin, layers under a surface looked muddled, the yellow of lost health looked like another liquid, and the lower rays of Wrath were cut by the edge of the screen.
+- The Abbot's bar is shaded as a round tube.
+- The icons still look flat inside their new frames. That is P4.

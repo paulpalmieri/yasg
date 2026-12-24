@@ -69,7 +69,7 @@ export class Miracles {
   }
   /** It shows what it has become at once. */
   private ascend(id: string) {
-    const S = this.S, p = this.p; this.up.add(id); S.emit('ascend', p.x, p.z, { id }); if (id === 'mi_axes') { this.axes.out = 0; this.round.t = ROUND.trade; } if (id === 'mi_moths') this.birdT = .35; if (id === 'mi_halo') { this.halos = []; this.haloT = .3; } if (id === 'mi_breath') { this.waveT = 0; this.dashed(); } if (id === 'mi_hounds') this.huntT = .35;
+    const S = this.S, p = this.p; this.up.add(id); S.emit('ascend', p.x, p.z, { id }); if (id === 'mi_axes') { this.axes.out = 0; this.round.t = ROUND.trade; } if (id === 'mi_moths') this.birdT = .35; if (id === 'mi_halo') { this.halos = []; this.haloT = .3; } if (id === 'mi_breath') { this.waveT = 0; this.dashed(); } if (id === 'mi_hounds') this.huntT = .35; S.eng.ascend(id);
   }
   /** Your blade has just landed. The third strike flings the axes out, and any strike turns a halo that is on its way back. */
   swung(third: boolean, a: number, reach: number) {

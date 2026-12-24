@@ -25,6 +25,9 @@ Read on 24 December. Interviews and talks were thinner than hoped: no talk by th
 7. **Five at most**, so choosing still hurts.
 8. **Seen but never in the way.** The hero is drawn over them. Red on the floor stays the foes' alone. Rings and auras are thin lines on the ground, bodies are never covered for longer than a blink, and each miracle is filmed with 60 foes on the screen before it goes in.
 
+9. **Only one of you is bright.** A likeness, a ghost or a double wears dark, dried colours. What is large (a hand, a spear) turns to clear glass while it stands in front of you. What strikes many at once does not flash them white.
+10. **The sword stays the largest single source.** `playtest.ts skill` prints it. When a new group pushes it down, take from the miracles and give to `KEEN`.
+
 ## What changes in the game around them
 - The first card stays a blessing for the sword (level 2). **The second is always a miracle**, three to choose from, about 25 seconds in. After that at least one card in three is a miracle or a rank, until three are held.
 - About 22 levels a run instead of 16, because there is more to build. The crowd of pass 55 pays for them.
@@ -37,7 +40,7 @@ Five for each god. "Hands" is what you do to make it better.
 | Miracle | What it does | Hands | Ascends with |
 |---|---|---|---|
 | **Cinder Moths** | Moths of fire flutter out and each looks for a foe that is not burning yet | A foe that dies Burning hatches another | Wildfire → **Phoenix**: a bird of fire hunts through the crowd, sooner for each foe that dies Burning |
-| **Burning Wheel** | A spiked wheel rolls through everyone and turns back at the edge of the screen | Strike it and it flies where you aim, faster each time | Kindling → **Catherine Wheel**: throws sparks to all sides as it rolls |
+| **Burning Wheel** | A spiked wheel rolls out through everyone, comes home past your side and leans to where most foes stand | Strike it as it comes home and it goes where you aim, faster and harder each time | Kindling → **Catherine Wheel**: throws sparks to all sides as it rolls |
 | **Swinging Censer** | A heavy censer on a chain, back and forth in front of you, trailing hot smoke | A third strike lets the chain out to its full length | Fever → **High Mass**: two censers, and the smoke itself catches fire |
 | **Votive Candles** | You leave candles where you walk. A foe that comes close sets one off, and it lights the next | Judgement lights them all at once | Trail of Coals → **Procession**: they walk after you |
 | **Firebrands** | Three brands thrown high, each lands and burns the ground | Dash under one to catch it and throw it again | Pyre → **Rain of Brands** |
@@ -46,7 +49,7 @@ Five for each god. "Hands" is what you do to make it better.
 | Miracle | What it does | Hands | Ascends with |
 |---|---|---|---|
 | **Halo** | A disc of light cuts through to the farthest foe and comes back | Strike as it returns and it leaves again at once, harder | Precision → **Trinity**: three at once, and the beams between them cut |
-| **The Gavel** | A hammer of light falls where the crowd is thickest | A perfect dash brings it down now | Rolling Thunder → **Court in Session**: three falls, each wider |
+| **The Heavy Hand** (planned as The Gavel; the Inquisitor had taken the hammer) | A hand of light falls where most foes stand. From rank two a shock runs out from it | A perfect dash calls it down on whoever struck at you | Rolling Thunder → **Court in Session**: three blows on one spot, each wider |
 | **Chains of Law** | Chains tie three foes together. What one suffers, all suffer | A third strike pulls them into one heap | Execution → **Shared Sentence**: when one dies, the others are struck for it |
 | **The Watching Eye** | An eye over your shoulder sweeps a beam slowly after your aim | Hold your aim still and the beam widens | Conductor → **Nothing Hidden**: the beam goes through to the edge and splits |
 | **Thunderhead** | A small black cloud drifts over the crowd and strikes under itself | Dash through it and your sword takes its charge | Tempest → **The Long Storm**: it grows with every kill beneath it |
@@ -56,7 +59,7 @@ Five for each god. "Hands" is what you do to make it better.
 |---|---|---|---|
 | **Breath of Winter** | A ring of cold round you that chills whoever is in it | Rest your blade and it widens, dash and it bursts outward | Stillness → **The Long Dark**: night falls inside it, arrows drop out of the air, and nothing Frozen thaws |
 | **Ice Lances** | Lances form round you like a crown, then fly out to all sides | A perfect dash fires a second crown | Brittle → **Black Frost**: every lance splits where it lands |
-| **Stained Glass** | A shard leaps from foe to foe | Through a Frozen foe it becomes three | Shatter → **Rose Window**: the last leap opens a window of glass that falls on them |
+| **The Splinter** (planned as Stained Glass; the Inquisitor had taken the glass) | A splinter of ice leaps from foe to foe | Out of a Frozen foe fly three. A third strike throws one more | Shatter → **The North Star**: where it ends, six rows of ice spears run out |
 | **Weeping Statue** | A statue rises and foes turn on it instead of you | Strike it and it bursts into ice | Frozen Sentence → **Garden of Statues**: Frozen foes that die become statues |
 | **White Stag** | A stag of frost charges across the field, leaving ice | It runs the way you last dashed | Glacial Step → **The Winter Herd** |
 
@@ -67,14 +70,14 @@ Five for each god. "Hands" is what you do to make it better.
 | **Crown of Thorns** | Thorned vines lash out to both sides | Faster the less health you have | Leech → **Bramble King**: what they kill feeds you |
 | **Seven Sorrows** | Seven swords fall in a line, away from you, along your aim | Judgement calls them at once | Penance → **The Eighth**: one last sword, as large as a house |
 | **Beating Heart** | A heart beats in your chest and every beat strikes all round you. It beats faster when foes are close | Strike on the beat for double | Vitality → **Two Hearts**: beats that answer one another |
-| **Blood Mirror** | A red likeness of you repeats every strike half a second later | All of them | Sanguine Rite → **Hall of Mirrors**: three likenesses |
+| **Blood Mirror** | A likeness of you in dried blood stands at your back and strikes when you do, for a share of the blow | All of them: it does nothing without you | Sanguine Rite → **Hall of Mirrors**: a third strike calls six in a ring, and all cut inward |
 
 ### Old Sexton
 | Miracle | What it does | Hands | Ascends with |
 |---|---|---|---|
 | **Grave Hounds** | Two hounds of bone hunt by themselves | They drop everything for the foe you struck last | Restless Dead → **The Wild Hunt**: a whole pack runs across the screen |
 | **Coffin Nails** | A quick stream of nails towards your aim | The third strike drives every nail in a foe home at once | Reaper → **Sealed Shut** |
-| **Hands of the Dead** | Hands burst from the ground and hold whoever is above them | A held foe takes your third strike twice | Gravebite → **Mass Grave**: the ground opens under all of them |
+| **Hands of the Dead** | Hands burst from the ground, hold whoever is there and tear at them | A held foe takes your third strike twice | Gravebite → **Mass Grave**: one great pit, and as it shuts it keeps the weak |
 | **Murder of Crows** | A flock circles far out and dives into the crowd | Judgement sends it where you point | Bone Choir → **Blackout of Wings** |
 | **The Bone Heap** | Every 25 kills, the bones on the floor pile up into a giant who fights for you | Dash through him and he slams | Barrow Guard → **He Will Not Lie Down**: he rises again once |
 
@@ -93,6 +96,7 @@ None of these is written on a card. Each should be found by somebody, and each m
 
 ## How it is built
 - `src/sim/miracles.ts`: one table of miracles (god, period, damage, count, size, share, ranks, partner) and a few ways to move: circle, seek, there and back, roll, fall, spread, leap, aura, likeness, and bodies that hunt. A new miracle is a line in the table and, at most, one new way to move. No drawing or sound in it.
+- `src/sim/engines.ts`, `src/slice/engines.ts` and `tools/bake/slice/engines.ts`: the same three for the second five.
 - `src/slice/miracles.ts`: how each looks. Art in `tools/bake/slice/miracles.ts`, shaded like the foes and the scenery, not flat.
 - A source name for each in `m.by`, so the end page can say what did the work.
 - The bots learn to choose them and to use their hands: strike a returning Halo, rest the blade in the ring.
@@ -103,10 +107,10 @@ None of these is written on a card. Each should be found by somebody, and each m
 |---|---|---|
 | A | The system, the second card, and one of each kind: **Whirling Axes, Cinder Moths, Halo, Breath of Winter, Grave Hounds** | done, pass 56 |
 | B | Their five ascended forms, and Multitude | done, pass 60 |
-| C | **Burning Wheel, The Gavel, Stained Glass, Blood Mirror, Hands of the Dead** | next of the powers |
-| D | **Swinging Censer, Chains of Law, Ice Lances, Beating Heart, Coffin Nails** | |
+| C | **Burning Wheel, The Heavy Hand, The Splinter, Blood Mirror, Hands of the Dead**, with their five ascended forms | done, pass 65 |
+| D | **Swinging Censer, Chains of Law, Ice Lances, Beating Heart, Coffin Nails**, with their ascended forms | next of the powers, after W1 to W4 of `LOOP.md` |
 | E | **Votive Candles, Thunderhead, White Stag, Seven Sorrows, The Bone Heap** | |
 | F | **Firebrands, The Watching Eye, Weeping Statue, Crown of Thorns, Murder of Crows** | |
-| G | The remaining ascended forms, then the unions | |
+| G | The unions | |
 
 The new HUD, icons and font (P3 to P5 in `LOOP.md`) come between groups, early, so that new icons are drawn once, in the new style.

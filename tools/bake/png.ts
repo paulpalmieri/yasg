@@ -24,11 +24,12 @@ export class Img {
       }
     }
   }
-  save(path: string) {
+  /** `level` 1 is ten times faster and a third larger: right for pictures that are only packed into WebP afterwards. */
+  save(path: string, level = 9) {
     const raw = Buffer.alloc((this.w * 4 + 1) * this.h);
     for (let y = 0; y < this.h; y++) raw.set(this.d.subarray(y * this.w * 4, (y + 1) * this.w * 4), y * (this.w * 4 + 1) + 1);
     const ih = Buffer.alloc(13); ih.writeUInt32BE(this.w, 0); ih.writeUInt32BE(this.h, 4); ih[8] = 8; ih[9] = 6;
-    fs.writeFileSync(path, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', new Uint8Array())]));
+    fs.writeFileSync(path, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw, { level })), chunk('IEND', new Uint8Array())]));
   }
 }
 const cache = new Map<string, [number, number, number]>();

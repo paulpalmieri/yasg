@@ -2,12 +2,12 @@
 import type { Ev } from '../sim/sim.ts';
 type RGB = [number, number, number];
 export interface Gib { c: string; x: number; z: number; h: number; vx: number; vz: number; vh: number; t: number; L: number; f: number; w: number; down: boolean; tint: RGB; trail: string[] | null; flame?: boolean; k: number; /** Seconds it has lain still. */ cold?: number }
-/** How a foe went: `break` in pieces, `ash` burned from inside, `shock` lit up by lightning, `fall` too big to throw, `rend` the Abbot, split open by his own light. */
-export type Fate = 'break' | 'ash' | 'shock' | 'fall' | 'rend';
+/** How a foe went: `break` in pieces, `ash` burned from inside, `shock` lit up by lightning, `fall` too big to throw, `rend` the Abbot, split open by his own light, `under` dragged into the ground. */
+export type Fate = 'break' | 'ash' | 'shock' | 'fall' | 'rend' | 'under';
 const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['maul', 'cuff', 'chip', 'chip', 'grit', 'grit', 'sack'] };
 const ICE = ['ice1', 'ice1', 'ice2', 'ice2', 'ice2', 'ice3', 'ice3', 'ice3'], CLOTH = new Set(['shred', 'wisp', 'robe', 'cowlrag', 'sack', 'hood']);
 const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], CHAR: RGB = [.42, .3, .28];
-const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst', 'tongue']), BOLT = new Set(['zap', 'cast']);
+const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst', 'tongue', 'wheel', 'spark']), BOLT = new Set(['zap', 'cast', 'fist']);
 export const fate = (e: Ev): Fate => (e.id === 'boss' ? 'rend' : e.id === 'brute' ? 'fall' : e.ice ? 'break' : e.elite === 'ember' || FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) ? 'shock' : 'break');
 const R = Math.random, TAU2 = Math.PI * 2;
 /** The pieces one death throws. `late` holds them back for bodies that burn or flash first. */

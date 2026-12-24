@@ -38,3 +38,5 @@ export const LANCE = [1, 1.35];
 export const CRATER = [52, 78, 116];
 /** Half the width of the Long Shadow. */
 export const SHADE = [20, 27, 35];
+/** Burning Wheel and The Heavy Hand: the sizes they are drawn in, as how far they reach in the rules. */
+export const WHEELS = [15, 20, 26], PALMS = [40, 54, 74, 100];
