@@ -42,6 +42,8 @@
 - **Virtues**: eight plain modifiers that belong to no god (Reach, Might, Zeal, Swiftness, Readiness, Endurance, Vigour, Calling), up to three ranks each. Four times a run (0:34, 1:48, 3:04, 4:18) two shrines rise on either side of you. Stand inside one circle for four seconds in all and you win its virtue; the other crumbles. The first candle wakes skeletons.
 - **Everything has a size and a length.** Any new attack must use `S.area()` for its radius and `S.last()` for how long it stays, and must be drawn at that radius. Sweeps and blasts are painted at several sizes, listed in `src/slice/sizes.ts`.
 - **HUD rule**: everything stands in the bottom left corner, and the middle of the screen is free. Health is blood in a globe (`src/slice/globe.ts`, art in `tools/bake/slice/globe.ts`), experience is the light in the groove round it, the level is the number on its stud. Round things fill up (blood, souls, blows round Wrath), square things are ready or not, and metal is rarity. The iron is lit from the upper left like the world. An ornament appears only when it says something. What you hold is on the pause screen, not in play.
+- **Icons are lit, not coloured in** (`tools/bake/slice/relief.ts` lights, `icons.ts` says the shapes). An icon is a list of bodies with a material: `s` cut, `r` round, `g` glowing, `in` paint or a hole. The painter works out height, lights it from the upper left in five steps, throws its shadow into the niche and lets fire and lightning shine on what is near. So never paint a highlight by hand: change the shape. Every icon is drawn at 24 px (`i_`, without its tile `j_`), blessings and relics also at 32 for their cards (`I_`, `J_`). Print them with `node tools/bake/iconsheet.ts`.
+- **Interface = worn metal round dark stone.** Metals are one table (`METAL` in `src/slice/sizes.ts`), used by the baker and the game. Words stand on a slab (`slab` in `frames.ts`, `stone` in `hud.ts`): shadow along the top and left, a worn lip on the far side, cracks only at the edges. Frames are `niche_` (34, wide rim) where a thing stands alone and `slot_` (30, slim) where many stand together. Metal is rarity everywhere, also on the wide cards of small windows.
 - **The end** (`src/slice/recap.ts`): the HUD leaves, the light goes out around the fallen (or morning comes), the verdict is carved, then one page: what ended it, five numbers against your best, the night as a line, what you held, what did the work. Giving up shows it too. Bests live in `localStorage` as `ashen.best`, the toll as `ashen.toll`. A new kind of damage or foe needs a name there (`npm run check` fails without one).
 - **The Ash Tree** (`src/slice/ashtree.ts`, `TREE` in `src/sim/data.ts`, shape in `src/slice/treemap.ts`): every run leaves ash, also a lost one, and ash lights candles on a tree. Three limbs of four: a basic boost near the ground, two or three ranks each, and at the tip a talent that changes how you fight (Surge, Holy Fury, Mercy). `new Sim(seed, toll, tree)`; `S.lit(id)` is what a candle adds. Saved as `ashen.tree`. An empty tree must change nothing. Candles mean progress everywhere in this game: lit is yours, flickering is next.
 - **Every pair of gods has a blessing together** (ten duos, offered once you hold two from each), and the best blessings ask you to do something: stand in your own fire (Wildfire), stay close during Wrath (Immolation), save lightning for the third strike (Conductor), stand where Judgement fell and steer the blows after it (Rolling Thunder), pay health to cast early (Blood Price). A state the player must act on shows twice: an outline on the hero and a colour on the skill it changes.
@@ -60,9 +62,9 @@
 > "when I speak about power (auto firing, axes, auras, etc.) it's a non-exhaustive list, we want a lot of power." "so you invent them yourself."
 
 - P1. ~~**Research and design the powers.**~~ Done after pass 55: [POWERS.md](POWERS.md) says what makes them fun, the rules, 25 miracles with their ascended forms, the combos, and the order of work. Read it before touching powers.
-- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56. **Now P4 and P5**, then group B and the others.
+- P2. **Build the miracles**, a finished group at a time (`POWERS.md`, "Order of work"). Balance and film each group. ~~Group A~~ is done in pass 56. **Now P5**, then group B and the others.
 - ~~P3. **A simpler HUD**: a globe of health at the bottom left, experience as its outline, the level as a simple number.~~ Done in pass 57. Waiting on how it feels to the user.
-- P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.
+- ~~P4. **Icons, power cards and Ash Tree drawn and shaded like the world**, not flat.~~ Done in pass 58. Waiting on how it looks to the user.
 - P5. **A better main font**: try a few openly licensed pixel fonts against a redrawn one of ours, in the real HUD, cards and menus.
 
 The bar: "always have a really high bar". Inspired by Vampire Survivors and Death Must Die, with a super high amount of polish. Art and effects are refined on every pass, not once.
@@ -191,6 +193,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 58: Icons, cards and Ash Tree lit like the world**
+- All 98 icons are drawn again as solid things: a small painter gives each part a material and a height, lights it from the upper left, and throws its shadow into the niche behind it. Fire, lightning and holy light shine on what stands near them.
+- Cards: the picture is a third larger (32 px) in a deep setting, the words stand on a slab of cut stone with worn edges and cracks, and the stone of a legendary glows from its frame. The metals are darker and worn, like the iron of the globe.
+- The Ash Tree has niches with real depth: gold when lit, iron when you can reach it, dead iron when you cannot. Candles have wax with a lit and a dark side. The pause page, the end page, the Reliquary, panels and buttons use the same stone and metal.
+- Rounds: the first blades were blunt, lightning washed whole tiles grey, the coin's skull and the helmet did not read, the first slab was too smooth to be stone, and the shadow of the setting had odd corners.
+- Fixed on the way: in a window both narrow and low (800x600) the pause page, the Ash Tree and the Reliquary did not fit, so you could not read what you were buying. They are now shown smaller there. A check tries 4,048 window sizes, and it found square windows on sharp screens, which had the same fault. Wide cards were all gold whatever their rarity.
+- Gods, hero, foes and world are the same pixel for pixel, and no rule changed.
 
 **Pass 57: The globe of blood**
 - The ledge at the bottom centre is gone. Health is blood in a glass globe at the bottom left, experience is the light in the groove round it, the level is a plain number on the stud. Sword, dash, Judgement and Wrath stand beside it in the same worn iron. The exact health is on the pause screen.

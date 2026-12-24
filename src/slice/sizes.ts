@@ -22,4 +22,11 @@ export const HOLD = { w: 72, h: 81, x: 36, y: 36, stud: 69.5 };
 /** The surface of what the globe holds: far edge, middle, near edge. */
 export const TOP: Record<string, string[]> = { blood: ['#8a1c24', '#b23029', '#ef8a5e'], beat: ['#c22f30', '#ea5a45', '#ffc39a'], pale: ['#e39a80', '#ffd8c0', '#ffffff'], ward: ['#4f7f3f', '#7fae52', '#dcf0a0'] };
 /** A niche for one skill, and the ring round Wrath: their sizes, and how many steps the ring fills in. */
-export const NICHE = 34; export const SEAL = { n: 46, in: 12.6, w: 3.4, steps: 40 } as const;
+export const NICHE = 34; /** The setting on a card, for the larger pictures. */ export const SEAT = 50, BIG = 32; /** How far down the card its middle sits. */ export const SEATY = 104; export const SEAL = { n: 46, in: 12.6, w: 3.4, steps: 40 } as const;
+/** Worn metals, as they look by torchlight. Bare is iron that nobody has touched for a long time. */
+export const METAL: Record<string, string[]> = {
+  bare: ['#100e16', '#201e27', '#35333d', '#4c4b54', '#6c6d74'], iron: ['#1b1921', '#34323b', '#57575f', '#898c92', '#c9cdca'], steel: ['#141a30', '#2a3b68', '#4d6cac', '#86a6dd', '#d8e6f9'],
+  gold: ['#2a160d', '#5c3512', '#9d6a22', '#d6a444', '#f8e2a0'], blood: ['#33100f', '#7f2a18', '#d25f28', '#ffab48', '#fff2c4'], bronze: ['#1f1412', '#432a1e', '#7a5030', '#b58550', '#ecd09a'],
+};
+/** How many screen pixels one drawn pixel takes. `page` is for menus full of things: a window that is both narrow and low shows them smaller, so they fit. */
+export const zoomFor = (w: number, h: number, target: number, zoom = 0, page = false) => { let s = Math.max(1, Math.round(Math.min(h / target, w / (target * .92))) + zoom); while (page && s > 1 && w / s < 440 && h / s < 500) s--; return s; };

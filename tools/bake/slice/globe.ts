@@ -1,7 +1,7 @@
 // The globe of blood at the foot of the screen, and the iron that holds it.
 // It is lit like the world is: one warm light from the upper left, flat steps of a few tones, no dots. What glass does is painted too:
 // it is dark where you look along its wall, and light that has passed through the blood gathers on the far side, low on the right.
-import { Work, METAL, INK } from './frames.ts'; import { type Img } from '../png.ts'; import { GLASS, HOLD, NICHE, SEAL, SOUL } from '../../../src/slice/sizes.ts';
+import { Work, METAL, INK } from './frames.ts'; import { type Img } from '../png.ts'; import { GLASS, HOLD, SEAL, SOUL } from '../../../src/slice/sizes.ts';
 const TAU = Math.PI * 2, LX = -.52, LY = -.66, LZ = .54, LN = Math.hypot(LX, LY, LZ), lit = (x: number, y: number, z: number) => (x * LX + y * LY + z * LZ) / LN;
 /** What the globe can hold. From the darkest edge to the light that gathers low on the right. */
 export const BLOOD: Record<string, string[]> = {
@@ -11,7 +11,6 @@ export const BLOOD: Record<string, string[]> = {
 const N = GLASS * 2;
 /** Worn metals: the same as on the cards, but as they look by torchlight. */
 export const IRON = ['#15131b', '#2c2a33', '#4c4b54', '#7b7d84', '#b9bdbb'];
-const WORN: Record<string, string[]> = { bare: ['#100e16', '#201e27', '#35333d', '#4c4b54', '#6c6d74'], iron: IRON, steel: ['#141a30', '#273760', '#45629c', '#7c9cd4', '#cfdff6'], gold: ['#2a160d', '#55310f', '#93621f', '#c9973d', '#f3da92'] };
 /** A full globe of one liquid. The game cuts it off at the height it stands. */
 export function filled(m: string): Img {
   const k = new Work(N, N), R = BLOOD[m]; k.n++;
@@ -72,18 +71,6 @@ export function souls(f: number, bright = false): Img {
   }
   return k.img();
 }
-/** A niche for one skill: a square moulding, deep enough to throw a shadow on what lies in it. Its metal is the rarity of the blessing. */
-export function niche(m: string): Img {
-  const n = NICHE, k = new Work(n, n), R = WORN[m], c = n / 2; k.n++;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const X = Math.abs(x + .5 - c), Y = Math.abs(y + .5 - c), cut = (X + Y) - (n - 3.4), side = Math.max(X, Y), e = Math.min(n / 2 - side, -cut / Math.SQRT2 + .1); if (e < 0) continue;
-    if (e < 1) { k.px(x, y, INK); continue; } if (e > 5) { /* the shadow of the rim, along the top and the left */ if (e < 6 && (y < c - 11 || x < c - 11)) k.px(x, y, INK); continue; } if (e > 4) { k.px(x, y, INK); continue; }
-    const slope = (e - 2.5) / 1.7, corner = cut > -5.2 && Math.abs(X - Y) < 4, sx = corner ? .71 : X > Y ? 1 : 0, sy = corner ? .71 : X > Y ? 0 : 1, gx = Math.sign(x + .5 - c) * sx * -slope, gy = Math.sign(y + .5 - c) * sy * -slope, l = lit(gx * .92, gy * .92, Math.sqrt(Math.max(0, 1 - slope * slope * .85))); k.px(x, y, R[l > .92 ? 4 : l > .7 ? 3 : l > .4 ? 2 : l > .06 ? 1 : 0]);
-  }
-  // a rivet in each corner
-  for (const [a, b] of [[4, 4], [n - 4, 4], [4, n - 4], [n - 4, n - 4]]) k.ball(R, a, b, 2.1);
-  return k.img();
-}
 /** Wrath: the same iron and the same groove as the globe, filled with holy light by your blows. */
 export function seal2(f: number): Img {
   const { n, w } = SEAL, k = new Work(n, n), c = n / 2, a0 = SEAL.in + .9, a1 = a0 + w, out = a1 + 4.2, C = ['#6d3f18', '#c98a2c', '#f3c955', '#fff6d8'], full = f >= SEAL.steps; k.n++;
@@ -95,4 +82,4 @@ export function seal2(f: number): Img {
   for (const d of [45, 135, 225, 315]) { const a = d / 360 * TAU; k.ball(METAL.bronze, c + Math.cos(a) * (out - 1.7), c + Math.sin(a) * (out - 1.7), 2.5); }
   return k.img();
 }
-export const GLOBE: Record<string, () => Img> = { globe_hollow: hollow, globe_shine: shine, globe_hold: hold, globe_claws: claws, globe_risen: () => souls(SOUL.n, true), ...Object.fromEntries(Object.keys(BLOOD).map(m => ['globe_' + m, () => filled(m)])), ...Object.fromEntries([...Array(SOUL.n).keys()].map(f => [`globe_soul_${f + 1}`, () => souls(f + 1)])), ...Object.fromEntries(Object.keys(WORN).map(m => ['niche_' + m, () => niche(m)])), ...Object.fromEntries([...Array(SEAL.steps + 1).keys()].map(f => [`grace_${f}`, () => seal2(f)])) };
+export const GLOBE: Record<string, () => Img> = { globe_hollow: hollow, globe_shine: shine, globe_hold: hold, globe_claws: claws, globe_risen: () => souls(SOUL.n, true), ...Object.fromEntries(Object.keys(BLOOD).map(m => ['globe_' + m, () => filled(m)])), ...Object.fromEntries([...Array(SOUL.n).keys()].map(f => [`globe_soul_${f + 1}`, () => souls(f + 1)])), ...Object.fromEntries([...Array(SEAL.steps + 1).keys()].map(f => [`grace_${f}`, () => seal2(f)])) };

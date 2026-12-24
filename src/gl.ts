@@ -1,5 +1,6 @@
 // Low-resolution deferred renderer. Everything is drawn at 1:1 internal pixels, lit in stepped
 // bands, then enlarged by a whole number so every art pixel is a perfect square on screen.
+import { zoomFor } from './slice/sizes.ts';
 export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
 export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
 export const hex = (s: string): [number, number, number] => { const n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -125,8 +126,9 @@ export class Renderer {
   }
   async texture(src: string | Blob) { let b = src as Blob; if (typeof src === 'string') { const r = await fetch(src); if (!r.ok) throw new Error(`Could not load ${src} (${r.status})`); b = await r.blob(); } const im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const gl = this.gl, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close(); this.near(); return t; }
   private near() { const gl = this.gl; for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
-  resize(targetH: number, zoom = 0) {
-    const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d)); const s = Math.max(1, Math.round(Math.min(h / targetH, w / (targetH * .92))) + zoom), W = Math.ceil(w / s), H = Math.ceil(h / s); if (this.cv.width === w && this.cv.height === h && s === this.scale && this.fb) return; this.cv.width = w; this.cv.height = h; this.scale = s; this.W = W; this.H = H;
+  /** `page` is for menus that are full of things: a window that is both narrow and low shows them smaller, so they fit. */
+  resize(targetH: number, zoom = 0, page = false) {
+    const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d)); const s = zoomFor(w, h, targetH, zoom, page), W = Math.ceil(w / s), H = Math.ceil(h / s); if (this.cv.width === w && this.cv.height === h && s === this.scale && this.fb) return; this.cv.width = w; this.cv.height = h; this.scale = s; this.W = W; this.H = H;
     const gl = this.gl; const tgt = (n: number) => { const f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); const t: WebGLTexture[] = []; for (let i = 0; i < n; i++) { const x = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); this.near(); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0); t.push(x); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t }; };
     for (const q of [this.fb, this.lit]) if (q) { gl.deleteFramebuffer(q.f); q.t.forEach((x: WebGLTexture) => gl.deleteTexture(x)); } this.fb = tgt(3); this.lit = tgt(1);
   }
