@@ -135,8 +135,9 @@ export function knight(p: Pose, yaw = 0): Model {
 const GREY = ['#12131c', '#262b3b', '#414b60', '#64728a', '#8d9baa', '#bcc6c9', '#f0eedf'];
 /** His own paint: what is on his legs is lighter than the rest of his steel, because they stand in the shadow of everything above them. */
 export const KNIGHT: { style: Style; size: number; anchor: number } = { size: 152, anchor: .72, style: { ...styleA, mats: { ...styleA.mats, holy: { ramp: ['#ffd76a', '#fff0b0', '#fffbe6'], glow: 1, bias: .25 },
-  greave: { ramp: GREY, spec: .3, gloss: 26, edge: 1, gain: 1.05, bias: .06 }, greave2: { ramp: GREY, spec: .1, gloss: 26, gain: .8, bias: -.1 },
-  hose: { ramp: ['#11111b', '#212434', '#363b50', '#525a72', '#747d92'], gain: 1.05, bias: .1 }, hose2: { ramp: ['#11111b', '#212434', '#363b50', '#525a72', '#747d92'], gain: .85, bias: -.06 },
+  greave: { ramp: GREY, spec: .3, gloss: 26, edge: 1, gain: .95, bias: .15 }, greave2: { ramp: GREY, spec: .1, gloss: 26, gain: .75, bias: .1 },
+  hose: { ramp: ['#11111b', '#212434', '#363b50', '#525a72', '#747d92'], gain: .9, bias: .34 }, hose2: { ramp: ['#11111b', '#212434', '#363b50', '#525a72', '#747d92'], gain: .7, bias: .2 },
+  /* his sword is the brightest thing he has: turned from the light it is steel, never black */ blade: { ...styleA.mats.blade, ramp: ['#444e60', '#606d80', '#7f8d9c', '#a6b3bb', '#d0dadb', '#f7f6ea'] },
 } } };
 
 /** Halfway between two poses. */

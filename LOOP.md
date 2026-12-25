@@ -86,7 +86,7 @@
 - ~~J7. **Slim Options, a debug panel in the run**~~ (pass 85): "Keep normal, slim options for things a player would tweak, and all other behind a debug UI accessible in game." Anything new that is only there to be compared goes into the panel (`looks` in `main.ts`), never into Options.
 - ~~J8. **Solid enemies**~~ (pass 86): "perspective/collision may still need some work i don't want to be able to go through enemies. It should collide."
 - ~~J9. **Candlelit is the default light**~~: "also the default light should be candle lit. including the main welcome screen." It was the default already, but a light once tried in the debug panel stayed. Every browser is put back to Candlelit once (`ashen.candle`), what is picked after that is kept.
-- J10. **The knight's animation** (pass 87 done: attacks, run, sprint, slower blows. Pass 88 done: dash, Judgment, wounds, the fall, stopping, standing still. Pass 89 done: the blows of the other two weapons. Every pose is now on the new body): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
+- J10. **The knight's animation** (pass 87 done: attacks, run, sprint, slower blows. Pass 88 done: dash, Judgment, wounds, the fall, stopping, standing still. Pass 89 done: the blows of the other two weapons. Pass 91 done: a last look from every side, lighter legs. The loop ended there): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
 > "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
@@ -293,6 +293,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 91: The knight, a last look from every side**
+- Every move laid out in all directions once more. The poses hold up. Two things were paint: his thighs and the leg behind were nearly black, so his steps went under in his own shadow, and his blade turned black at some angles.
+- His legs are now lighter from hip to foot, the leg behind still darker than the one in front (`greave`, `hose` in `KNIGHT`), and the blade never falls below a dark steel. Shapes, colours and moves are the same.
+- Feet do not slide in any gait. No rules changed. The loop on the knight ends here: what is next is for the user to say after playing.
 
 **Pass 90: Why a crowd felt slow while the counter said 120**
 - The user: "Even though the game says 120 fps fixed, whenever there's a lot of monsters and effects, something feels off framerate wise."
