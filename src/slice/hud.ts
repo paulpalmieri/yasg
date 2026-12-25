@@ -172,13 +172,6 @@ if (S.boss && S.boss.dead < 0) {
   /** Frames in a second, for whoever turns it on in the options. It is read twice a second: a number that changes faster cannot be read. */
   fps = { on: false, n: 0, /** The longest frame of the last half second. A mean hides it. */ worst: 0, max: 0, sum: 0, count: 0, tick(ms: number) { if (ms > 1000) return; this.sum += ms; this.max = Math.max(this.max, ms); this.count++; if (this.sum >= 500) { this.n = Math.round(this.count * 1000 / this.sum); this.worst = Math.round(this.max); this.sum = this.count = this.max = 0; } } };
   rate() { if (this.fps.on && this.fps.n) this.v.text(`${this.fps.n} FPS, slowest ${this.fps.worst} ms`, 6, 5, TXT); }
-  /** A small plate at the left edge, out of the way of the fight. Rows can be clicked or selected with the key shown. */
-  debug(rows: [string, string, string][], turned: string) {
-    const v = this.v, x = 6, y = this.fps.on ? 20 : 6, w = 206, h = 14, height = rows.length * h + 24;
-    // Register the full panel under the rows so its margins cover camp targets too.
-    this.btn('debug', x, y, w, height); v.rect(x, y, w, height, '#07060c', .94); v.rect(x, y + 18, w, 1, LINE); v.text('DEBUG', x + 8, y + 6, LT); this.rich('{Tab}Close', x + w - 8, y + 6, DIM, 2);
-    rows.forEach(([id, label, val], i) => { const Y = y + 21 + i * h, on = this.btn('look' + i, x, Y, w, h) || turned === id; if (on) v.rect(x, Y, w, h, turned === id ? '#4a3416' : '#241a20'); v.text(id === 'intro' ? '0' : id === 'blend' ? 'B' : id === 'mix' ? 'M' : i < 9 ? String(i + 1) : '', x + 8, Y + 3, DIM); v.text(label, x + 20, Y + 3, on ? '#fff0ae' : TXT); v.text(val, x + w - 8, Y + 3, on ? '#fff0ae' : LT, 2); });
-  }
   /** Rows are [id, label, value]. A number from 0 to 1 is drawn as ten steps to click on. */
   options(rows: [string, string, string | number][], back: string) {
     const { v, W, H } = this, w = Math.min(320, W - 16), x = (W - w) >> 1, h = 22, y0 = Math.max(8, Math.round(H / 2 - 150)); this.dim(.72); this.head('OPTIONS', y0); const y = y0 + 40; this.frame(x, y, w, rows.length * h + 22);

@@ -99,7 +99,7 @@ export class Yard {
     const i = anim.f[0][Math.round(open * (anim.n - 1))], f = v.a.frames[i];
     const small = (n: number) => Math.round(n * .82);
     const left = x - small(f[4]), top = y - small(f[5]), w = small(f[2]), h = small(f[3]);
-    v.R.print(f, x - small(f[10]), y - small(f[11]), small(f[8]), small(f[9]), true);
+    v.R.shadow(f, x, y, .6, .82);
     v.mass(i, x, y, .82);
     q.push([z + 3, () => {
       if (open) for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {

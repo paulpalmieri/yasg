@@ -1,5 +1,6 @@
 // Low-resolution deferred renderer. Everything is drawn at 1:1 internal pixels, lit in stepped
 // bands, then enlarged at an integer scale by default. Only the world can zoom.
+import { keyLight, ORIGINAL } from './lighting.ts';
 import { Viewport } from './slice/zoom.ts';
 import { zoomFor } from './slice/sizes.ts';
 export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
@@ -98,7 +99,14 @@ layout(location=0) in vec4 dst; layout(location=1) in vec2 src; layout(location=
 void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-dst.y), side=ceil(abs(bend.x)*pow(up/48.,1.5)), over=ceil(max(0.,-bend.y)*up/48.*1.2); vP=vec2(mix(-side,dst.z+side,q.x),mix(-over,dst.w,q.y)); vec2 p=dst.xy+vP; vS=src; vT=tint; vM=misc; vD=dst; vB=bend; vE=mark; vY=p.y;
  // Enlarged museum prints. Geometry is in screen pixels, sampling stays in
  // original texels. The mark channels carry the unscaled width and height.
- if(misc.x>=6.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=vec4(0.); }
+ // Mode 12 projects the sprite silhouette from its foot. The source
+ // remains in atlas coordinates so this works for the live knight too.
+ if(misc.x==12.){
+   float height=misc.z-p.y;
+   p=vec2(p.x,misc.z)+mark.xy*height;
+   vP*=mark.zw/dst.zw;
+ }
+ else if(misc.x>=6.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=vec4(0.); }
  gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
 // misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The green of the third target marks the visible knight. The blue says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
 // mark: what a foe carries, painted on its own body so that it fits every pose. x: how many pixels of frost have climbed up from the feet, y: how many cuts it has, and 8 more if it is cursed, z: how tall it stands, w: the column its feet are on.
@@ -117,7 +125,7 @@ vec4 marked(vec3 raw,vec3 k,float up,float lx){ float glow=0., n=mod(vE.y,8.), l
 vec3 dust(vec3 k,float up,float lx){ float l=dot(k,vec3(.3,.59,.11)); vec3 g=l<.06?vec3(.11,.095,.095):l<.15?vec3(.27,.24,.225):l<.28?vec3(.45,.405,.365):l<.5?vec3(.68,.62,.55):vec3(.84,.79,.7); g=mix(g,k,.2); if(vE.x!=0.){ float q=lx+64., c=floor(q/2.), r=h1(c+5.), e=vE.x+floor(lx*.22)+floor(9.*r*r)-floor(abs(lx)*.12); if(up>=e) discard; /* and a few crumbs just under the break */ float cr=h1(floor(q/2.)*7.3+floor(up/2.)*3.1); if(up>=e-7.&&cr<.34*(up-e+8.)/7.) discard; } return g; }
 // What steps back (x of vE, for anything that is not a foe): colours sink the way embers cool. Cream turns amber, amber red, white goes down to slate, and green stays green. A flat colour stays flat.
 vec3 sunk(vec3 k){ if(vE.z>0.||vE.x<=0.) return k; k=max(k,vec3(0)); float q=vE.x, w=smoothstep(.0,.14,k.r-k.b)*smoothstep(-.06,.0,k.r-k.g); return pow(k,vec3(1.+q*.5))*(1.-.32*q)*mix(vec3(1),vec3(1.,1.-.28*q,1.-.6*q),w); }
-void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool live=s.y>=${LIVE}; if(live) s.y-=${LIVE}; bool flat_=!live&&m!=1&&s.y>=${FLAT},page=!live&&m!=1&&s.y>=${PAGE}; if(flat_) s.y-=page?${PAGE}:${FLAT}; vec4 t=live?texelFetch(uL,s,0):m==1?texelFetch(uS,s,0):page?texelFetch(uI,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard; 
+void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool live=s.y>=${LIVE}; if(live) s.y-=${LIVE}; bool flat_=!live&&m!=1&&s.y>=${FLAT},page=!live&&m!=1&&s.y>=${PAGE}; if(flat_) s.y-=page?${PAGE}:${FLAT}; vec4 t=live?texelFetch(uL,s,0):m==1?texelFetch(uS,s,0):page?texelFetch(uI,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard;
 #if DITHER
  float A=1.; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
 #else
@@ -125,6 +133,12 @@ void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD
 #endif
 
  float front=vM.w>3.5?.8:vM.w>2.5?1.:flat_||m==2||m==3||(vM.w>.5&&vM.w<1.5)?0.:vM.w>1.5?.7:1.;
+ if(m==12){
+   float height=vM.z-vD.y-vP.y*vD.w/vE.w;
+   if(height<0.) discard;
+   a=vec4(vT.rgb,A*(1.-.72*smoothstep(0.,max(1.,vM.z-vD.y),height)));
+   b=vec4(0); c=vec4(0); return;
+ }
  if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(sunk(vT.rgb),A); b=vec4(.5,.5,1,A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,A); return; } vec4 n=flat_?vec4(128,208,255,255)/255.:live?texelFetch(uM,s,0):texelFetch(uN,s,0); if(m==5){ a=vec4(mix(dust(t.rgb,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w)*vT.rgb,vec3(1),vM.y),1); b=vec4(n.rg,.34,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,1); return; } vec3 k=sunk(t.rgb*vT.rgb); if(vE.z>0.){ vec4 g=marked(t.rgb,k,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w); k=g.rgb; n.b=max(n.b,g.a); } k=mix(k,vec3(1),vM.y); a=vec4(k,A); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),A);
  // Only the knight, never his outline, afterimages or anything covering him.
  float knight=live&&m==0&&vM.w==1.&&vM.y==0.?1.:0.;
@@ -138,6 +152,27 @@ void main(){ int n=0,k=0; ivec2 sz=textureSize(uC,0); vec4 m=texelFetch(uM,ivec2
 const F_LIT = HEAD + `
 uniform sampler2D uO; uniform sampler2D uG; uniform int uHide,uKin; uniform ivec4 uOwn; uniform ivec2 uAt; uniform sampler2D uM; uniform vec3 uRim; uniform vec3 uLean; ivec2 self(ivec2 q){ return ivec2(floor(bent(vec2(q)+.5,uLean.z,uLean.xy))); } bool own(ivec2 q){ q=self(q); return q.x>=0&&q.y>=0&&q.x<uOwn.z&&q.y<uOwn.w&&texelFetch(uO,uOwn.xy+q,0).a>.5; }
 uniform sampler2D uA,uB,uC; uniform ivec2 uCam; uniform int uH; uniform vec2 uRes; uniform float uSp,uTime,uVig,uBands; uniform vec3 uAir; uniform vec3 uAmb,uEdge; uniform vec4 uFog; uniform int uCount; uniform vec4 uL[32]; uniform vec3 uK[32]; uniform int uPal; uniform vec3 uP[24]; uniform vec2 uHero; uniform float uClear; uniform bool uBlend; out vec4 o;
+uniform vec3 uKey, uKeyColor;   // direction and tint
+uniform vec4 uSurface;          // relief, contact shade, rim, gloss
+uniform vec3 uModel;            // sole shade, shoulder of highlight curve, key strength
+uniform int uPass;
+float heightAt(ivec2 f) {
+ return texelFetch(uC,clamp(f,ivec2(0),ivec2(uRes)-1),0).r*255.;
+}
+// Short-range occlusion at the base of a sprite. In this height field two
+// pixels up a painted wall are two units higher even on a flat face. Ignore
+// that slope, and reject high silhouettes overhanging a distant floor.
+float crease(ivec2 f, float h, ivec2 delta){
+ float rise=heightAt(f+delta)-h;
+ return smoothstep(.5,4.,rise)*(1.-smoothstep(8.,18.,rise));
+}
+float cavity(ivec2 f,float h){
+ if(h>=8. || uSurface.y==0.) return 0.;
+ float a=crease(f,h,ivec2(0,3)) + crease(f,h,ivec2(0,-3))
+         +crease(f,h,ivec2(3,1)) + crease(f,h,ivec2(-3,1));
+ float b=crease(f,h,ivec2(1,2)) + crease(f,h,ivec2(-1,2));
+ return min(1.,a*.28+b*.45)*(1.-smoothstep(0.,8.,h));
+}
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 al=texelFetch(uA,f,0), nn=texelFetch(uB,f,0); vec3 surface=texelFetch(uC,f,0).rgb; float hp=surface.r*255.; vec3 n; n.x=nn.r*2.-1.; n.z=nn.g*2.-1.; n.y=sqrt(max(0.,1.-n.x*n.x-n.z*n.z)); ivec2 wp=p+uCam;
 #if DITHER
@@ -146,17 +181,49 @@ void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 a
  // A light band ends where the painting changes, so its edge follows stones, cracks and folds instead of dots.
  float d=clamp(.5+(dot(al.rgb,vec3(.3,.59,.11))-.2)*2.6-(nn.r-.5)*.5,-.4,1.4);
 #endif
+ // Scale slope instead of the normal itself. A flat setting removes the
+ // relief of the paint but leaves light falloff and object height intact.
+ if(uSurface.x!=1.) n=uSurface.x==0.?vec3(0,1,0):normalize(vec3(n.x*uSurface.x,max(.001,n.y),n.z*uSurface.x));
+ float occlusion=cavity(f,hp)*uSurface.y;
+ if(uPass==1){ o=vec4(al.rgb,1); return; }
+ if(uPass==2){ o=vec4(n*.5+.5,1); return; }
+ if(uPass==3){ o=vec4(vec3(min(1.,hp/70.)),1); return; }
+ if(uPass==5){ o=vec4(vec3(1.-occlusion),1); return; }
  float cp=sqrt(1.-uSp*uSp); vec3 P=vec3(float(wp.x),hp/cp,(float(wp.y)+hp)/uSp); vec3 sum=vec3(0);
  for(int i=0;i<uCount;i++){ vec3 q=vec3(uL[i].x,uL[i].z,uL[i].y)-P; float l=length(q); float a=max(0.,1.-l/uL[i].w); if(a<=0.) continue; float nl=clamp((dot(n,q/max(l,1.))+.35)/1.35,0.,1.); sum+=uK[i]*a*a*(.25+.75*nl); }
+ // The sky source has no falloff. It consumes none of the 32 local slots
+ // and is quantized with the lamps, not laid over the finished picture.
+ float facing=max(0.,dot(n,uKey));
+ sum+=uKeyColor*uModel.z*(.08+.92*facing);
  float m=max(sum.r,max(sum.g,sum.b)); /* no crowd of lights may bleach a body: the hero stays red, bones stay bones */ if(m>.001){ float k=min(m,uOwn.z>0&&own(p-uAt)?1.05:hp>0.||texelFetch(uC,f,0).b>.5?1.5:2.2); float qz=floor(k*uBands+.5+(d-.5)*.42)/uBands; sum*=qz/m; }
- vec2 vd=(vec2(p)-uHero)/uRes; float vg=clamp(dot(vd,vd)*uVig,0.,1.); vg=floor(vg*9.+.5+(d-.5)*.5)/9.; vec3 amb=mix(uAmb,uEdge,vg); vec3 c=al.rgb*mix(amb+sum,vec3(1.),nn.b);
+ vec2 vd=(vec2(p)-uHero)/uRes; float vg=clamp(dot(vd,vd)*uVig,0.,1.); vg=floor(vg*9.+.5+(d-.5)*.5)/9.; vec3 amb=mix(uAmb,uEdge,vg); vec3 irradiance=(amb+sum)*(1.-.72*occlusion);
+ if(uPass==4){ o=vec4(irradiance*.55,1); return; }
+ vec3 c=al.rgb*mix(irradiance,vec3(1.),nn.b);
+ // Glints on pale, low-chroma facets. On silhouettes only brighten the
+ // inside pixel facing open sky. Neither effect outlines ground decals.
+ if((uSurface.z>0.||uSurface.w>0.) && nn.b<1.){
+   vec3 eye=vec3(0,uSp,cp);
+   float lum=dot(al.rgb,vec3(.30,.59,.11));
+   float neutral=1.-smoothstep(.06,.32,max(al.r,max(al.g,al.b))-min(al.r,min(al.g,al.b)));
+   float spec=max(0.,dot(n,normalize(uKey+eye)));
+   spec*=spec; spec*=spec; spec*=spec; spec*=spec;
+   float gloss=floor(4.*spec+.5)*.25*neutral*smoothstep(.15,.55,lum)*facing;
+   float edge=0.;
+   if(hp>3. && uSurface.z>0.){
+     vec2 ray=vec2(uKey.x,uKey.y*cp-uKey.z*uSp);
+     ivec2 dir=ivec2(round(ray/max(.001,max(abs(ray.x),abs(ray.y)))));
+     edge=step(3.,hp-heightAt(f+dir))*smoothstep(3.,16.,hp)*(.35+.65*facing);
+   }
+   vec3 specular=uKeyColor*(.36*gloss*uSurface.w+.22*edge*uSurface.z);
+   c+=specular*(1.-nn.b)*smoothstep(.025,.18,lum)*(1.-clamp(c,0.,1.));
+ }
  // Ease white glints into the local light before bloom. Shadow rises from
  // the soles, with a little reflected light in the darkest folds.
  if(uBlend&&surface.g>0.){
    float low=1.-smoothstep(0.,23.,hp);
-   vec3 shaded=c*(.96-.19*low);
+   vec3 shaded=c*(.96-uModel.x*low);
    float peak=max(shaded.r,max(shaded.g,shaded.b));
-   shaded/=1.+.61*max(0.,peak-.76);
+   shaded/=1.+uModel.y*max(0.,peak-.76);
    shaded+=(amb+.5*sum)*(.009+.012*low)*(1.-smoothstep(.0,.32,peak));
    float red=smoothstep(.12,.42,al.r-max(al.g,al.b));
    c=mix(c,shaded,surface.g*(1.-nn.b)*(1.-.65*red));
@@ -180,19 +247,34 @@ void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 a
  o=vec4(c,1); }`;
 // After the light: a glow around what is truly bright, before the interface is drawn. Two more were tried and thrown out: colours that come apart when the hero is hurt smeared every foe at the one moment they must be seen, and a ripple from heavy blows was either too weak to notice or bent the hero out of shape.
 const F_HOT = HEAD + `
-uniform sampler2D uT; uniform vec2 uStep; uniform ivec2 uSize; out vec4 o;
-void main(){ ivec2 q=ivec2(gl_FragCoord.xy); if(uStep==vec2(0)){ vec3 s=vec3(0); ivec2 m=uSize-1; for(int y=0;y<4;y++) for(int x=0;x<4;x++){ vec3 c=texelFetch(uT,min(q*4+ivec2(x,y),m),0).rgb; float t=max(c.r,max(c.g,c.b)), l=dot(c,vec3(.3,.59,.11)); s+=c*smoothstep(.55,.95,l*.6+t*.4); } o=vec4(s/16.,1); return; }
+uniform sampler2D uT; uniform float uThreshold; uniform vec2 uStep; uniform ivec2 uSize; out vec4 o;
+void main(){ ivec2 q=ivec2(gl_FragCoord.xy); if(uStep==vec2(0)){ vec3 s=vec3(0); ivec2 m=uSize-1; for(int y=0;y<4;y++) for(int x=0;x<4;x++){ vec3 c=texelFetch(uT,min(q*4+ivec2(x,y),m),0).rgb; float t=max(c.r,max(c.g,c.b)), l=dot(c,vec3(.3,.59,.11)); s+=c*smoothstep(uThreshold,min(1.,uThreshold+.4),l*.6+t*.4); } o=vec4(s/16.,1); return; }
  vec2 z=vec2(textureSize(uT,0)); vec3 s=vec3(0); float w[5]=float[5](.227,.1946,.1216,.0541,.0162); for(int i=-4;i<=4;i++) s+=texture(uT,clamp(gl_FragCoord.xy+uStep*float(i),vec2(.5),ceil(vec2(uSize)/4.)-.5)/z).rgb*w[abs(i)]; o=vec4(s,1); }`;
 const F_POST = HEAD + `
-uniform sampler2D uT,uG; uniform float uGlow; uniform vec2 uRes; uniform vec3 uAir; out vec4 o;
+uniform sampler2D uT,uG; uniform int uPass; uniform vec4 uGrade; uniform float uGlow; uniform vec2 uRes; uniform vec3 uAir; out vec4 o;
 // uAir.x: deeper colour. Shadows turn cold, light to amber, and what is red stays red, because red is danger.
 void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5),size-.5);
- vec3 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb, g=texture(uG,at/vec2(textureSize(uG,0))).rgb*uGlow*(1.+.5*uAir.x); c+=g*(1.-c);
+ vec3 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb;
+ if(uPass>0 && uPass!=6){ o=vec4(c,1); return; }
+ vec3 g=texture(uG,at/vec2(textureSize(uG,0))).rgb*uGlow*(1.+.5*uAir.x);
+ if(uPass==6){ o=vec4(g,1); return; }
+ vec3 base=c;
+ c+=g*(1.-c);
  if(uAir.x>0.){ float l=dot(c,vec3(.3,.59,.11)), warm=clamp((c.r-max(c.g,c.b))*4.,0.,1.); vec3 cold=vec3(.86,1.,.93), q=c*mix(cold,vec3(1.),smoothstep(.04,.42,l)); q=mix(q,q*vec3(1.2,1.03,.8),smoothstep(.16,.6,l)*(1.-clamp((c.b-c.r)*4.,0.,1.))); q=mix(q,q*q*(3.-2.*q),.5)*1.1; q=mix(vec3(dot(q,vec3(.3,.59,.11))),q,.8+.34*smoothstep(.12,.5,l)); c=mix(c,clamp(q,0.,1.),uAir.x*(1.-.7*warm)); }
+ // Pivot the contrast curve in the stone midtones. Keep black ink black
+ // and roll off highlights. Red warnings retain their original hue.
+ if(uGrade!=vec4(1.,1.,1.,0.)){
+   vec3 before=c;
+   c*=uGrade.x*vec3(1.+.25*uGrade.w,1.+.035*uGrade.w,1.-.32*uGrade.w);
+   float l=max(.0001,dot(c,vec3(.30,.59,.11)));
+   c=mix(vec3(l),c,uGrade.z)*pow(l/.22,uGrade.y-1.);
+   c/=1.+max(0.,max(c.r,max(c.g,c.b))-1.)*.74;
+   c=mix(c,before,.85*smoothstep(.15,.58,base.r-max(base.g,base.b)));
+ }
  o=vec4(c,1); }`;
 // uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX,uHud; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
+uniform sampler2D uT,uX,uHud; uniform ivec4 uPanel; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 void main(){
  // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
@@ -219,7 +301,10 @@ void main(){
   vec4 hud=texelFetch(uHud,q,0); c=c*(1.-hud.a)+hud.rgb;
  }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
- if(uFine>0){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
+ // Keep the tuning panel on top of the fine HUD.
+ ivec2 cell=ivec2(q.x,int(uRes.y)-1-q.y);
+ bool covered=all(greaterThanEqual(cell,uPanel.xy)) && all(lessThan(cell,uPanel.zw));
+ if(uFine>0 && !covered){ ivec2 e=abs(cell-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
  if(uBurn.w>.5){ vec2 p=vec2(q.x,uRes.y-1.-float(q.y)), d=p-uBurn.xy; float R=length(max(uBurn.xy,uRes-uBurn.xy)), n=vn(p*.03)*.55+vn(p*vec2(.09,.05)+vec2(0,uTime*2.2))*.3+vn(p*vec2(.24,.13)+vec2(0,uTime*5.))*.15;
   float f=uBurn.z*(R+150.)-30.-length(d)-(n-.5)*150.; bool eat=uBurn.w<1.5; float g=eat?f:-f; vec3 ink=vec3(.027,.024,.047); // g counts pixels from the fire line into the ink
   if(g<0.){ if(eat) c*=g>-5.?.3:g>-14.?.6:1.; else if(g>-7.) c=c*.6+vec3(.3,.1,.02); }
@@ -233,6 +318,14 @@ export class Renderer {
   onHud = false;
   private capacityW = 0;
   private capacityH = 0;
+  rig = { ...ORIGINAL };
+  pass = 0;
+  sky = 1;
+  lightCount = 0;
+  private projection = [0, 0];
+  private cast = 0;
+  clean = false;
+  panel: [number, number, number, number] = [0, 0, 0, 0];
   /** Apply the local light and contact shade to the knight. */ blendKnight = true;
   /** Ambiance: colour, mist and moonlight. All zero leaves the picture as it is painted. */ air: [number, number, number] = [0, 0, 0];
   gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; /** The size of a finer pixel on the screen, how many of them go into one pixel of the world, and how large the picture is in them. */ fine = 2; per = 1.5; FW = 0; FH = 0; /** Draws what stands in the corners in these finer pixels, if there is anything. */ trim: (() => void) | null = null; /** Where the cross is. */ over: [number, number] = [-99, -99]; private thin: any; private pg: any = {}; private fb: any; private lit: any; private scene: any; private glowA: any; private glowB: any; /** How strong the glow round bright things is. The game sets it, the early styles do without. */ glow = 0; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
@@ -276,9 +369,23 @@ export class Renderer {
     for (const q of [this.fb, this.lit, this.scene, this.kin, this.glowA, this.glowB, this.thin]) if (q) { gl.deleteFramebuffer(q.f); q.t.forEach((x: WebGLTexture) => gl.deleteTexture(x)); } this.fb = tgt(3); this.lit = tgt(1, W, H, true); this.scene = tgt(1); this.kin = tgt(1); this.thin = tgt(1, this.FW, this.FH); this.glowA = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true); this.glowB = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true);
   }
   /** What the hero looks like behind things: 0 a white outline, 1 a dark shape with that outline, 2 his own colours. */ hide = 0; /** Draws whoever is hidden, in red by what they are: .35 a foe, .65 the child, 1 a foe that strikes. */ hidden: (() => void) | null = null; private kin!: { f: WebGLFramebuffer; t: WebGLTexture[] };
-  push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (x + w < 0 || y + h < 0 || x > this.W || y > this.H) return;
+  push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (mode !== 12 && (x + w < 0 || y + h < 0 || x > this.W || y > this.H)) return;
     if (this.calm > 0 && !tall) { this.spent += (Math.min(x + w, this.W) - Math.max(x, 0)) * (Math.min(y + h, this.H) - Math.max(y, 0)) * Math.min(1, a); const [X, Y] = this.hub, d = Math.hypot(Math.max(x - X, 0, X - x - w), Math.max(y - Y, 0, Y - y - h) * 1.3); frost = Math.min(1, this.calm + this.clear * Math.max(0, Math.min(1, (84 - d) / 50))); }
     if (this.n >= MAX) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, who, bx, by, frost, cuts, tall, mid], this.n++ * STRIDE); }
+  // Keep the artist's footprint under the object. As daylight rises,
+  // transfer some of that density into the moving directional shadow.
+  shadow(f: number[], x: number, y: number, strength: number, scale = 1) {
+    if (!f[8] || !this.rig.shadow || !strength) return;
+    const px = (n: number) => Math.round(f[n] * scale);
+    const alpha = Math.min(1, this.rig.shadow * strength);
+    const mix = px(5) > 10 ? this.cast : 0;
+    this.push(x - px(10), y - px(11), px(8), px(9), f[6], f[7], .02, .02, .05,
+      alpha * (1 - .45 * mix), scale === 1 ? 1 : 7, 0, 0, 0, 0, 0, f[8], f[9]);
+    if (mix > 0) {
+      this.push(x - px(4), y - px(5), px(2), px(3), f[0], f[1],
+        .02, .02, .05, alpha * mix, 12, 0, y, 0, 0, 0, this.projection[0], this.projection[1], f[2], f[3]);
+    }
+  }
   /** A museum print uses the ordinary sheet, with nearest sampling at any zoom. */
   print(f: number[], x: number, y: number, w: number, h: number, shadow = false) {
     const n = shadow ? 6 : 0;
@@ -345,12 +452,26 @@ export class Renderer {
     const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones);
       this.n = 0; this.push(0, 0, W, H, -1, 0); this.paving(tex.g, tex.gn);
     }
+    const rig = this.rig, key = keyLight(rig);
+    this.projection = key.projection;
+    // At exactly side-on directions the silhouette is edge-on. Fade into
+    // the footprint instead of letting it flicker between single pixels.
+    this.cast = Math.min(1, rig.cast * rig.key * 1.8) * this.sky * Math.min(1, Math.abs(this.projection[1]) * 5);
     const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col, ui = tex.ui ?? tex.col; this.n = 0; sprites(); this.flush(tex.col, tex.nrm, sh, fx, ui);
     /* foes behind a structure, as flat shapes on a sheet of their own: the light pass draws an edge round what is hidden of them */ let some = false; if (this.hidden) { const was = this.calm; this.calm = 0; this.hidden(); this.calm = was; if (this.n) { some = true; gl.bindFramebuffer(gl.FRAMEBUFFER, this.kin.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.flush(tex.col, tex.nrm, sh, fx, ui); } }
     { const { p, u } = this.pg.mem, [old, now] = this.mem; this.mem = [now, old]; gl.bindFramebuffer(gl.FRAMEBUFFER, now.f); gl.viewport(0, 0, 1, 1); gl.useProgram(p); this.bind(u, 'uC', this.fb.t[2], 0); this.bind(u, 'uO', this.himself(tex.col), 1); this.bind(u, 'uM', old.t, 2); this.mine(u); gl.uniform2f(u.uOn, this.hide === 2 ? .4 : .1, this.hide === 2 ? .22 : .05); gl.uniform1i(u.uH, H); gl.uniform1f(u.uDt, Math.max(0, Math.min(.1, time - this.then))); this.then = time; gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, W, H); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f); { const { p, u } = this.pg.lit; gl.useProgram(p); this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); this.bind(u, 'uO', this.himself(tex.col), 3); this.bind(u, 'uM', this.mem[0].t, 4); this.bind(u, 'uG', this.kin.t[0], 5); gl.uniform1i(u.uKin, some ? 1 : 0); gl.uniform1i(u.uHide, this.hide); this.mine(u); gl.uniform3fv(u.uRim, this.own?.c ?? [0, 0, 0]); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); gl.uniform1f(u.uClear, this.clear / .3); gl.uniform1i(u.uBlend, this.blendKnight ? 1 : 0); gl.uniform3fv(u.uAir, this.air); const L = lights.slice(0, 32); gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    { const { p, u } = this.pg.hot; gl.useProgram(p); gl.uniform2i(u.uSize, W, H); gl.viewport(0, 0, Math.ceil(W / 4), Math.ceil(H / 4)); for (const [to, from, x, y] of [[this.glowA, this.scene, 0, 0], [this.glowB, this.glowA, 1, 0], [this.glowA, this.glowB, 0, 1]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); this.bind(u, 'uT', from.t[0], 0); gl.uniform2f(u.uStep, x, y); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.viewport(0, 0, W, H); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.post; gl.useProgram(p); this.bind(u, 'uT', this.scene.t[0], 0); this.bind(u, 'uG', this.glowA.t[0], 1); gl.uniform1f(u.uGlow, this.glow); gl.uniform3fv(u.uAir, this.air); gl.uniform2f(u.uRes, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f); { const { p, u } = this.pg.lit; gl.useProgram(p);
+      gl.uniform3fv(u.uKey, key.direction);
+      gl.uniform3fv(u.uKeyColor, key.color.map(c => c * this.sky));
+      gl.uniform4f(u.uSurface, rig.relief, rig.contact, rig.rim, rig.gloss);
+      gl.uniform3f(u.uModel, rig.soles, rig.shoulder, rig.key);
+      gl.uniform1i(u.uPass, this.pass);
+      this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); this.bind(u, 'uO', this.himself(tex.col), 3); this.bind(u, 'uM', this.mem[0].t, 4); this.bind(u, 'uG', this.kin.t[0], 5); gl.uniform1i(u.uKin, some ? 1 : 0); gl.uniform1i(u.uHide, this.hide); this.mine(u); gl.uniform3fv(u.uRim, this.own?.c ?? [0, 0, 0]); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time * rig.wind); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); gl.uniform1f(u.uClear, this.clear / .3); gl.uniform1i(u.uBlend, this.blendKnight ? 1 : 0); gl.uniform3fv(u.uAir, this.air); const L = lights.slice(0, 32); this.lightCount = L.length; gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    { const { p, u } = this.pg.hot; gl.useProgram(p); gl.uniform1f(u.uThreshold, rig.threshold); gl.uniform2i(u.uSize, W, H); gl.viewport(0, 0, Math.ceil(W / 4), Math.ceil(H / 4)); for (const [to, from, x, y] of [[this.glowA, this.scene, 0, 0], [this.glowB, this.glowA, 1, 0], [this.glowA, this.glowB, 0, 1]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); this.bind(u, 'uT', from.t[0], 0); gl.uniform2f(u.uStep, x * rig.radius, y * rig.radius); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.viewport(0, 0, W, H); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.post; gl.useProgram(p); this.bind(u, 'uT', this.scene.t[0], 0); this.bind(u, 'uG', this.glowA.t[0], 1); gl.uniform1f(u.uGlow, this.glow * rig.bloom);
+      gl.uniform1i(u.uPass, this.pass);
+      gl.uniform4f(u.uGrade, 2 ** rig.exposure, rig.contrast, rig.saturation, rig.temperature);
+      gl.uniform3fv(u.uAir, this.air); gl.uniform2f(u.uRes, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     effects?.();
     const { uiW, uiH, zoom } = this.view;
     if (zoom !== 1) {
@@ -365,6 +486,6 @@ export class Renderer {
     if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
     this.onHud = false;
     this.W = W; this.H = H;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4i(u.uPanel, ...this.panel); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }
