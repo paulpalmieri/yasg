@@ -69,34 +69,30 @@ function aisle(p: Brush) {
   }
 }
 
-function threshold(p: Brush, gate: boolean) {
+function crypt(p: Brush) {
   for (let j = -3; j <= 4; j++) {
     for (let i = -1; i <= 1; i++) {
-      if (Math.abs(j) >= 3 && i && p.n(4) !== 0 || gate && j === -3 && i === 0) continue;
+      if (Math.abs(j) >= 3 && i && p.n(4) !== 0) continue;
       const x = i*24 + (j%2 ? -4 : 3);
-      p.flag(x,12*j,12-p.n(Math.abs(j)>2 ? 5 : 2),6,2+p.n(2),j < 0 && !gate ? 3 : 1);
+      p.flag(x,12*j,12-p.n(Math.abs(j)>2 ? 5 : 2),6,2+p.n(2),j < 0 ? 3 : 1);
     }
   }
   p.scatter(0,0,53,43,38);
   for (const side of [-1,1]) {
     verge(p,side*39,20,10,7);
     verge(p,side*40,-18,14,6);
-    if (!gate) leaves(p,side*34,26,24,16,23);
+    leaves(p,side*34,26,24,16,23);
   }
-  if (!gate) {
-    p.flag(4,60,10,5,2); p.flag(-18,65,8,4);
-    // Two rusted strips from the doors, flush with the top step.
-    for (const x of [-21,18]) for (let y=-17; y<=8; y++) {
-      if (y === -7 || y === 6) continue;
-      p.dot(x,y,BRASS[0]); p.dot(x+1,y,BRASS[y%9 ? 1 : 2]);
-    }
+  p.flag(4,60,10,5,2); p.flag(-18,65,8,4);
+  // Two rusted strips from the doors, flush with the top step.
+  for (const x of [-21,18]) for (let y=-17; y<=8; y++) {
+    if (y === -7 || y === 6) continue;
+    p.dot(x,y,BRASS[0]); p.dot(x+1,y,BRASS[y%9 ? 1 : 2]);
   }
 }
 
 const studies = {
-  rose, aisle,
-  crypt: (p: Brush) => threshold(p,false),
-  crossing: (p: Brush) => threshold(p,true),
+  rose, aisle, crypt,
   altar: (p: Brush) => {
     p.roundel(0,0); p.scatter(0,0,48,31,34); verge(p,-34,-10,8,5);
     p.flag(7,33,12,5,2); p.flag(-16,31,10,5,3);
@@ -157,7 +153,7 @@ const studies = {
 export type Mark = keyof typeof studies;
 // Width, height and number of variations. The page is built once, never per map cell.
 const sizes: Record<Mark, [number,number,number]> = {
-  rose:[156,116,1], aisle:[224,154,1], crypt:[152,156,1], crossing:[144,124,3],
+  rose:[156,116,1], aisle:[224,154,1], crypt:[152,156,1],
   altar:[128,90,1], oak:[228,132,1], saint:[246,152,1],
   tree:[114,64,5], tomb:[66,46,6], pillar:[76,52,4], embers:[48,32,4], shards:[60,40,4], track:[64,50,5],
 };

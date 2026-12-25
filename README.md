@@ -17,15 +17,15 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 
 Choose **Play** or **Options** with the mouse, arrow keys or gamepad. The menu shows the church at the normal gameplay zoom. After choosing Play, press Enter again to skip the camera move.
 
-On your first visit, fight south, dash through an archer’s shot and cast Judgment to reach camp. Esc then G skips the tutorial. On later visits you start at the church. Click the altar or press R to toggle personal bests. Press E or click **Return to camp** to teleport to the courtyard.
+Play gives you control of the knight in the church. The class shrine is on the left. To start a run, click the portal on the right or walk up through it. The first visit shows movement controls and directions. Combat tips appear as you play.
 
-The lit gate in the northeast starts a run. Head north between the broken pillars to revisit the church and see your personal bests. Click **Church** for a shortcut.
+Click a station or walk up and press **E**. **N** cycles through the stations. Click the altar or press **R** at the church to see personal bests. Your inventory is by the tent, talents are at the lantern tree, and the book and difficulty altar are south of the portal.
 
 The knight runs automatically. Dashes recharge on the move. To compare the lighting on his armour, press Tab then B in camp or during a run.
 
 ## Tune the game
 
-Press **Tab** in camp, the intro or a fight to open the full-screen console. It freezes the game on that frame. **F** resumes or freezes it, **.** advances one frame and **Tab** closes the console and resumes play. Collapse the console with the backtick key to play with the controls along the top.
+Press **Tab** in camp or during a fight to open the full-screen console. It freezes the game on that frame. **F** resumes or freezes it, **.** advances one frame and **Tab** closes the console and resumes play. Collapse the console with the backtick key to play with the controls along the top.
 
 - Choose **A** or **B** and click a preset. Hold **V** to hide the console and HUD, then tap **C** to compare the same frame. **A → B** replaces B with a copy of A and switches to B.
 - Drag a slider to preview just that row, click a number to edit it or click a switch to cycle it. Arrow keys select and adjust rows. Right-click a setting to restore its default. **Undo** reverses an edit.
@@ -33,7 +33,7 @@ Press **Tab** in camp, the intro or a fight to open the full-screen console. It 
 - To try builds, click **grant all** under **TALENTS**: every class gets all its points and the talent tree all the ash it costs. Spend them in camp, at Class and Talents. Your own progress waits untouched and comes back with **reset** or when you reload.
 - Click **diff** to show only edits. **Copy setup** includes the selected look, shared FX and gameplay changes. Use **paste** to import a setup. Both lighting slots and FX save on this device. Play changes last until you reload or reset the group. Runs still award progress.
 
-Click **replay intro** or press **0** with the console open to replay the opening. During a run, repeat the action to confirm leaving it. Replay does not change your save.
+Click **replay camp hints** or press **0** with the console open to replay the camp hints. During a run, repeat the action to confirm leaving it. Replay does not change your save.
 
 ## Run it
 

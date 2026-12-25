@@ -138,7 +138,7 @@ export class Terminal {
     }
     const tools = el('div', this.grid.lastElementChild as HTMLElement, 'term-line term-tools');
     button(tools, 'museum', () => b.action('museum'));
-    button(tools, 'replay intro', () => b.action('intro'));
+    button(tools, 'replay camp hints', () => b.action('intro'));
     button(tools, 'early art', () => b.action('styles'));
 
     el('b', this.prompt, '', '>');

@@ -1,6 +1,8 @@
 // The knight while you play. He is not a row of finished pictures: each one is painted when it is needed, by the painter that bakes the sprites (`tools/bake/slice/knight.ts`), and kept for a while. So his legs can follow the ground he covers while his body follows the sword.
 import { BITES, GAITS, LANDS, RUN_GAIT, runningCut, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl.ts'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim.ts';
-const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100, LOW = 480;
+const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100;
+// Keep a permanent strip of scenery between the pose cache and its shadows.
+const STILL = Math.ceil(N / COLS) * CH, LOW = STILL + 160;
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, /* stepping out of a dash and staying */ SKID = .24, EASE = 2.6, LOOK = 1;
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
 /** The name a picture is kept under. */
@@ -9,7 +11,7 @@ export class Knight {
   /** Paint at once and wait for it: for tests and films, where no time passes between two pictures. */ sync = false; /** Tests that do not look at him leave him as he is. */ lazy = false; /** How many pictures were painted, and how long the last ones took, in milliseconds. */ made = 0; cost = 0;
   private R: Renderer; private a: Atlas; private base: number; private w: Worker | null = null; private at = new Map<string, number>(); private key: string[] = Array(N).fill(''); private used: number[] = Array(N).fill(-1); private tick = 0; private painting: string | null = null; private accept = false; private next: { key: string; ask: Ask } | null = null; private shown = -1; private sent = 0;
   constructor(R: Renderer, a: Atlas) {
-    this.R = R; this.a = a; this.base = a.frames.length; for (let i = 0; i < N; i++) a.frames.push([0, LIVE, 1, 1, 0, 0, 0, LIVE, 0, 0, 0, 0, 0, 0]); R.live = [R.blank(W, 1024), R.blank(W, 512)];
+    this.R = R; this.a = a; this.base = a.frames.length; for (let i = 0; i < N; i++) a.frames.push([0, LIVE, 1, 1, 0, 0, 0, LIVE, 0, 0, 0, 0, 0, 0]); R.live = [R.blank(W, LOW + Math.ceil(N / SCOLS) * SH), R.blank(W, LOW)];
     try {
       this.w = new Worker(new URL('./knight.worker.ts', import.meta.url), { type: 'module' });
       this.w.onmessage = (e: MessageEvent<{ key: string; p: Painted }>) => {
@@ -23,6 +25,19 @@ export class Knight {
       };
       this.w.onerror = () => { this.w = null; };
     } catch { /* he is painted here instead */ }
+  }
+  private pen = 0;
+  /** Install a permanent picture and shadow once, outside the rotating pose slots. */
+  install(p: Painted) {
+    const { w, h, ox, oy, sw, sh, sx, sy, hx, hy } = p;
+    const x = this.pen, shadow = x + w, y = LIVE + STILL;
+    if (shadow + sw > W || STILL + Math.max(h, sh) > LOW) throw Error('Scenery exceeds the live atlas');
+    const [colour, normals] = this.R.live!;
+    this.R.put(colour, x, STILL, w, h, p.col);
+    this.R.put(normals, x, STILL, w, h, p.nrm);
+    if (sw && sh) this.R.put(colour, shadow, STILL, sw, sh, p.shade);
+    this.pen = shadow + sw;
+    return this.a.frames.push([x, y, w, h, ox, oy, shadow, y, sw, sh, sx, sy, hx, hy]) - 1;
   }
   private send() {
     if (this.painting || !this.w) return;

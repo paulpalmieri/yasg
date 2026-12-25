@@ -1,7 +1,6 @@
-import { gaze, NAVE } from '../sim/camp.ts';
+import { gaze, NAVE, YARD } from '../sim/camp.ts';
 import { Grounds } from '../sim/road.ts';
 import type { Hud } from './hud';
-import { Intro } from './intro.ts';
 import type { Queue, View } from './view';
 import { DEFAULT_ZOOM } from './zoom.ts';
 
@@ -35,10 +34,9 @@ const METAL: Record<string, string> = {
 };
 
 // The world under the title is already the one the player will control.
-// Only the view clock runs here. Waiting never starts the first encounter.
+// Only the view clock runs here. Play releases the same knight in the church.
 export class Title {
-  readonly intro: Intro | null;
-  readonly world: Grounds;
+  readonly world = new Grounds();
   readonly calm: boolean;
   leaving = false;
   private time = 0;
@@ -46,27 +44,26 @@ export class Title {
   private readonly window = { x: -7, z: NAVE - 56, h: 78, r: 113, c: [.43, .64, 1.6] as [number, number, number], i: 1, l: 0, L: 1 };
   private readonly moon = { x: 28, z: NAVE - 148, h: 140, r: 306, c: [.43, .56, 1.05] as [number, number, number], i: .58, l: 0, L: 1 };
 
-  constructor(returning: boolean, calm: boolean) {
+  constructor(calm: boolean) {
     this.calm = calm;
-    this.intro = returning ? null : new Intro(false, calm);
-    this.world = this.intro?.road ?? new Grounds();
-    this.world.p.z = NAVE;
-    this.world.p.a = -Math.PI / 8;
+    const [x, z] = YARD.title;
+    Object.assign(this.world.p, { x, z, a: -Math.PI / 8 });
   }
 
   enter(v: View) {
-    v.aim = [-25, NAVE + 60];
+    v.aim = [this.world.p.x - 25, this.world.p.z + 60];
     v.knight.restSword(true);
     v.lights.push(this.window, this.moon);
-    if (this.world.camp) v.yard.tick(0, this.world, '');
+    v.yard.tick(0, this.world, '');
   }
   play(v: View) {
     this.leaving = true;
-    v.aim = [0, NAVE + 60];
+    this.world.p.a = YARD.title[2];
+    v.aim = [this.world.p.x, this.world.p.z + 60];
     v.knight.restSword(false);
   }
   skip() { this.quick = true; }
-  private get duration() { return this.calm ? .32 : this.intro ? 1.1 : 1.35; }
+  private get duration() { return this.calm ? .32 : 1.1; }
   private get move() { return this.calm ? Number(this.time >= .5) : ease(.03, 1, this.time); }
 
   tick(dt: number, v: View) {
@@ -77,9 +74,9 @@ export class Title {
     this.moon.i = .58 * (1 - k);
     const light = this.window;
     light.l = 0;
-    light.z = NAVE - 56 + 62 * k;
+    light.z = mix(NAVE - 56, this.world.p.z + 6, k);
     light.h = 78 - 40 * k;
-    light.i = (this.world.camp ? .56 : 1.45) * (1 - k) + 1.2 * Math.sin(Math.PI * k);
+    light.i = .56 * (1 - k) + 1.2 * Math.sin(Math.PI * k);
     if (this.time < 1) return false;
     light.l = light.L;
     this.moon.l = this.moon.L;
@@ -93,10 +90,10 @@ export class Title {
   camera(v: View) {
     const { R } = v, { W, H, view } = R, sp = v.mood.look.sp;
     const k = this.move;
-    const altar = gaze(0, NAVE, W, H, sp);
-    const dx = this.intro ? 0 : Math.round(altar.x);
-    const foot = Math.round(NAVE * sp);
-    const dy = (this.intro ? NAVE * sp + 14 : Math.round(altar.z * sp) - 14) - foot;
+    const altar = gaze(this.world.p.x, this.world.p.z, W, H, sp);
+    const dx = Math.round(altar.x);
+    const foot = Math.round(this.world.p.z * sp);
+    const dy = Math.round(altar.z * sp) - 14 - foot;
     // A small offset balances the menu. Cap it in world pixels so the
     // knight and the altar stay near the centre even on ultrawide screens.
     const right = Math.round(Math.min(56, view.uiW * .09 / DEFAULT_ZOOM) * ease(.6, 1.12, view.uiW / view.uiH));
@@ -109,7 +106,6 @@ export class Title {
 
   // Stray shafts through the broken panes, behind the altar and the knight.
   scenery(v: View, q: Queue) {
-    this.intro?.scenery(v, q);
     const strength = 1 - this.move;
     if (!strength) return;
     const x = v.sx(0), y = v.sy(NAVE, 106);

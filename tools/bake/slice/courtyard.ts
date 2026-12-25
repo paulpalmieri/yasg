@@ -2,7 +2,7 @@
 // Coordinates below are pixels on the ground, after foreshortening. Clear gaps leave
 // the actual cobbles and grass visible. The second sheet holds the tilt of each face.
 import { rng, hash2, TAU } from '../math.ts';
-import { spot, type SpotId } from '../../../src/sim/camp.ts';
+import { spot, FIRE, TENT, type SpotId } from '../../../src/sim/camp.ts';
 
 export const STONE = [0x11121b, 0x1b1e29, 0x292d3a, 0x393e4b, 0x505562, 0x686b72, 0x85848a];
 const MOSS = [0x141a18, 0x1f2922, 0x2e3b2a, 0x435032, 0x5f683f];
@@ -86,21 +86,78 @@ export function groundPaint(w: number, h: number, ox: number, oy: number, seed: 
 }
 
 export function courtyard() {
-  const { w, h, ox, oy, colour, normals, dot, flag, tuft, scatter, roundel, n } = groundPaint(680, 352, 340, 166, 119);
+  const { w, h, ox, oy, colour, normals, dot, flag, tuft, scatter, roundel, n } = groundPaint(808, 444, 404, 197, 119);
   const here = (id: SpotId) => { const p = spot(id); return [p.x, Math.round(p.z * FORESHORTEN)] as const; };
-  // Surviving pieces of the processional path, heaviest at the two thresholds.
-  for (const id of ['nave', 'gate'] as const) {
-    const [x,y] = here(id);
-    for (let j = -2; j <= 3; ++j) {
-      for (let i = -1; i <= 1; ++i) {
-        if (j === 3 && i || j === -2 && i === (id === 'gate' ? -1 : 1)) continue;
-        flag(x + i*25 + (j % 2 ? -4 : 3), y + j*12, 12 - (j > 1 || j < -1 ? n(4) : 0), 6, 2+n(2));
+  // The paths divide at the foot of the aisle. Most of the slabs have
+  // sunk into the soil. The survivors bend around tree roots and rubble.
+  const path = (points: number[][]) => {
+    for (const [x, y, a, b] of points) {
+      flag(x,y,a,b,2+n(2));
+      if (n(3)) tuft(x+a-n(4),y+b+1,n(4)+2);
+    }
+  };
+  path([
+    [-92,8,11,6], [-109,16,7,5], [-87,22,10,5], [-105,36,9,5], [-111,48,8,4],
+    [-163,67,13,5], [-184,74,7,4], [-188,82,12,4], [-200,94,6,3],
+    [-222,-3,8,4], [-239,-8,9,5], [-247,-20,12,5], [-265,-19,5,4],
+    [-9,61,11,5], [14,60,9,6], [3,72,12,5], [-13,81,6,3],
+    [20,85,11,6], [33,96,10,6], [52,112,12,6], [66,101,5,4], [75,117,6,4],
+    [87,20,11,6], [102,10,6,4], [124,20,15,7], [148,20,8,6], [164,10,12,5],
+    [189,15,10,6], [215,21,11,6], [237,8,8,4],
+    [240,57,9,5], [258,69,11,5], [253,83,7,4], [273,83,10,6],
+    [182,128,12,5], [201,138,9,6], [222,135,6,4],
+  ]);
+  // Encroaching moss and fallen copper leaves gather at the verges.
+  const bank = (x: number, y: number, rx: number, ry: number, count: number) => {
+    for (let j = 0; j < count; ++j) {
+      const X = x+n(rx)-n(rx), Y = y+n(ry)-n(ry);
+      if (j%3 === 0) tuft(X,Y,2+n(8));
+      else {
+        const d = n(3)-1;
+        dot(X,Y+1,STONE[0]); dot(X,Y,BRASS[1],112,155);
+        dot(X+1,Y+d,BRASS[n(3)+1],96,152); dot(X+2,Y+d,BRASS[1]);
       }
     }
-    scatter(x,y,48,36,32);
-    if (id === 'nave') {
-      flag(-15,y+50,13,6); flag(9,y+49,10,5,2); flag(8,y+62,9,5);
+  };
+  for (const [x,y,a,b,n] of [
+    [-246,23,61,20,67],[-238,49,48,23,39],[-160,-28,49,30,51],[-94,69,38,10,32],
+    [-65,162,28,15,20],[76,82,27,19,30],[142,67,72,30,60],[201,80,54,22,36],
+    [149,-9,24,16,24],[313,28,39,11,29],[326,111,25,25,19],[-253,172,46,16,18],
+    [-304,-109,53,21,42],[-41,-107,46,19,29],[193,-79,38,29,30],
+  ]) bank(x,y,a,b,n);
+
+  // The broad crown of the old causeway reaches right under the gate.
+  {
+    const [x,y] = here('gate');
+    for (let j=-1; j<=3; ++j) for (let i=-2; i<=2; ++i) {
+      if (j === 3 && Math.abs(i)>1 || j === 2 && i === 2) continue;
+      flag(x + i*23 + (j%2 ? -4 : 0),y+j*12,11-(j===3 ? n(4) : 0),6,2+n(2),2);
     }
+    scatter(x,y+12,62,36,45);
+    for (const m of [-1,1]) {
+      for (let i=0; i<25; ++i) {
+        const X = x+m*(22+Math.floor(i*.25));
+        if (n(10) === 0) continue;
+        dot(X,y+16+i,BRASS[1]); dot(X+m,y+16+i,BRASS[2+n(2)],106,172);
+      }
+    }
+  }
+
+  // Burn marks under the fire and two short trails of kicked-out coals.
+  {
+    const x = FIRE.x, y = Math.round(FIRE.z*FORESHORTEN);
+    for (let v=-16; v<=16; ++v) for (let u=-28; u<=28; ++u) {
+      const r = Math.hypot(u,v/FORESHORTEN), k = hash2(u>>2,v>>1,7);
+      if (r < 16 + k*9) dot(x+u,y+v,r<13 ? 0x120f16 : k<.6 ? 0x211c23 : 0x29232a);
+    }
+    scatter(x,y,31,16,38);
+    for (let i=0; i<45; i++) {
+      const X = x+n(49)-24, Y = y+n(14)+8;
+      dot(X,Y,0x141016); dot(X+1,Y,i%6 ? 0x291e24 : 0x7d3624);
+    }
+    const tx = TENT.x, ty = Math.round(TENT.z*FORESHORTEN);
+    bank(tx-24,ty-6,43,23,42); bank(tx+25,ty+28,28,11,19);
+    scatter(tx,ty,56,28,26);
   }
 
   // The reliquary stands on a broken circular step. A thin band of brass
@@ -170,17 +227,6 @@ export function courtyard() {
         dot(X,Y,BRASS[1]); dot(X+1,Y-1,BRASS[n(3)+1]); dot(X+2,Y-1,BRASS[1]);
       }
     }
-  }
-  // The missing stretches of path are bare earth. Only a few sunk flags
-  // remain between the centre roundel and the stations.
-  for (const [x, y, a, b] of [
-    [-34,54,10,5], [-49,67,13,6], [-67,72,6,4], [-59,80,7,4],
-    [52,46,8,4], [58,56,11,5], [75,66,8,4], [93,80,13,6],
-    [-181,43,9,4], [-173,33,6,4], [-189,55,8,4], [196,38,10,6],
-    [184,26,6,4], [183,-56,8,6], [199,-63,12,5],
-  ]) flag(x,y,a,b,2+n(2));
-  for (const [x, y] of [[-194,65], [-28,62], [-42,57], [58,71], [93,89], [157,137], [-159,-49], [164,38], [243,47], [269,62]]) {
-    for (let i = 0; i < 6; i++) tuft(x+n(18)-8, y+n(7), 2+n(4));
   }
   return { w, h, ox, oy, colour, normals };
 }

@@ -1,8 +1,12 @@
-// Both ways to the church stay open. Only the eastern gate leads into a run.
+// One walkable clearing, with safe approaches and one exit.
 import { away, Sim, type Input } from '../../src/sim/sim.ts';
-import { at, CAMP, confine, ENTRY, gaze, gone, NAVE, spot, SPOTS, YARD } from '../../src/sim/camp.ts';
-import { CROSSINGS, Grounds, Road } from '../../src/sim/road.ts';
+import { at, CAMP, confine, FIRE, gaze, gone, NAVE, spot, SPOTS, YARD } from '../../src/sim/camp.ts';
+import { Grounds } from '../../src/sim/road.ts';
 import { TYPES } from '../../src/slice/pads.ts';
+import { Knight } from '../../src/slice/knight.ts';
+import { drawPortal } from '../../src/slice/portal.ts';
+import { drawBivouac } from '../../src/slice/bivouac.ts';
+import { standard, register } from '../bake/slice/vestments.ts';
 import { courtyard } from '../bake/slice/courtyard.ts';
 import { churchyard } from '../bake/slice/churchyard.ts';
 import { readFileSync } from 'node:fs';
@@ -38,15 +42,39 @@ assert.deepEqual(patch, courtyard(), 'camp art must not change on re-entry');
 for (let i = 3; i < colour.length; i += 4) {
   if (colour[i] !== normals[i]) assert.fail('misaligned lighting at ' + i);
 }
-assert.equal(colour[pixel(0, 0) + 3], 0, 'keep the central roundel clear');
-for (const id of ['bag', 'tier', 'tome', 'nave', 'gate'] as const) {
+assert.equal(colour[pixel(0, 0) + 3], 0, 'keep the church aisle clear');
+assert.equal(colour[pixel(FIRE.x, Math.round(FIRE.z * .616)) + 3], 255, 'missing fire pit');
+for (const id of ['bag', 'tier', 'tome', 'gate'] as const) {
   const { x, z } = spot(id);
   assert.equal(colour[pixel(x, Math.round(z * .616)) + 3], 255, id + ' is missing its foundation');
 }
 for (const edge of [0, h - 1]) assert(!colour.subarray(4 * w * edge, 4 * w * (edge + 1)).some(Boolean));
 for (let y = 0; y < h; y++) assert(!(colour[y * w * 4 + 3] || colour[(y+1) * w * 4 - 1]));
 for (const o of CAMP.parts) if (!o.id.startsWith('camp_')) assert(art[o.id]?.idle, o.id + ' missing');
-for (const [c, a] of [['gate', 'open'], ['coffer', 'open'], ['altar', 'lit'], ['altar', 'bare'], ['taper', 'idle']]) assert(art[c]?.[a]);
+for (const [c, a] of [['nave_floor', 'idle'], ['coffer', 'open'], ['altar', 'lit'], ['altar', 'bare'], ['taper', 'idle']]) assert(art[c]?.[a]);
+// All permanent poses, including the ones that only appear after panning
+// a narrow screen, must fit in the reserved strip and never be painted twice.
+{
+  const frames: number[][] = [], sizes = new Map<object, number[]>();
+  const R = {
+    W: 900, H: 600,
+    blank(w: number, h: number) { const tex = {}; sizes.set(tex, [w,h]); return tex; },
+    put(tex: object, x: number, y: number, w: number, h: number, d: Uint8Array) {
+      const [width,height] = sizes.get(tex)!;
+      assert(x >= 0 && y >= 0 && x+w <= width && y+h <= height);
+      assert.equal(d.length, 4*w*h);
+    },
+  };
+  const knight = new Knight(R as never, {frames} as never);
+  const v = { knight, R, sx: (x: number) => x, sy: (z: number) => z, shad() {}, mass() {} } as never;
+  knight.install(register());
+  for (const sign of [-1, 1]) for (let i=0; i<12; ++i) knight.install(standard(sign,i*Math.PI/6));
+  const draw = () => { drawBivouac(v, [], 90,100,190,170); drawPortal(v, [], 680,100,0); };
+  draw();
+  const n = frames.length;
+  draw();
+  assert.equal(frames.length,n);
+}
 const idle: Input = { mx: 0, mz: 0, ax: 0, az: 99, atk: false, dash: false, cast: false, wrath: false };
 function yard(from: 'title' | 'run') {
   const s = new Grounds(), [x, z, a] = YARD[from];
@@ -63,7 +91,8 @@ for (const from of ['title', 'run'] as const) {
   assert(s.props(s.p.x, s.p.z, 60).every(o => away(o, s.p.x, s.p.z) > o.r + 4));
   for (const q of SPOTS) {
     const t = yard(from), p = t.p;
-    for (let k = 0; k < 60 * 7 && at(p.x, p.z)?.id !== q.id; k++) {
+    const seconds = from === 'run' ? 6 : q.id === 'way' ? 1 : 3.5;
+    for (let k = 0; k < 60 * seconds && at(p.x, p.z)?.id !== q.id; k++) {
       const a = Math.atan2(q.x - p.x, q.z - p.z);
       step(t, { mx: Math.sin(a), mz: Math.cos(a) });
       assert(!gone(p.x, p.z), 'station route unexpectedly started a run');
@@ -72,37 +101,49 @@ for (const from of ['title', 'run'] as const) {
   }
 }
 const s = yard('title');
-const opening = new Road();
-const route = (world: Grounds, z: number) => world.places(0, z, 40).filter(({s}) => s.k !== 'camp');
-for (const z of [NAVE, ...CROSSINGS.map(c => c.rail)]) {
-  const tiles = route(s, z);
-  assert.equal(tiles[0]?.s.k, z === NAVE ? 'nave' : 'crypt');
-  assert.deepEqual(route(opening, z), tiles);
-}
-assert(!s.places(0, 0, 355).some(({ s }) => s.k === 'crypt'), 'no square crypt paving inside camp');
+assert.deepEqual(s.places(0, 0, 355).map(q => q.s.k).sort(), ['camp', 'nave']);
+assert(s.props(0, NAVE, 150).some(p => p.id === 'nave_altar'));
+assert(s.props(0, 0, 500).filter(p => p.id === 'nave_wall').length === 1);
 for (let i = 0; i < 60 * 90; i++) step(s, {});
 assert(s.t === 0 && !s.en.length && !s.shrines.length && !s.haunts.list.length && s.state === 'play' && s.p.hp === s.p.max);
-for (let i = 0; i < 60 * 19; i++) {
+for (let i = 0; i < 180; i++) {
   step(s, { mz: -1 });
   assert(!gone(s.p.x, s.p.z));
 }
-assert(Math.abs(s.p.z - NAVE) < 32);
-assert(s.props(0, NAVE, 150).some(p => p.id === 'nave_altar'));
-for (let i = 0; i < 60 * 19 && s.p.z < 0; i++) step(s, { mz: 1 });
-assert(s.p.z >= 0 && s.t === 0 && !s.en.length);
+assert.equal(at(s.p.x, s.p.z)?.id, 'nave');
+for (let i = 0; i < 80; i++) step(s, { mz: 1 });
+assert(s.p.z > 45 && s.t === 0 && !s.en.length);
+
+// A single cardinal direction from Play reaches either main interaction.
+// Crossing the face of the gate or walking along the back never starts a run.
+for (const mx of [-1,1]) {
+  const t = yard('title');
+  for (let i = 0; i < (mx < 0 ? 60 : 165); i++) {
+    step(t,{mx});
+    assert(!gone(t.p.x,t.p.z));
+  }
+  assert.equal(at(t.p.x,t.p.z)?.id, mx < 0 ? 'way' : 'gate');
+  if (mx > 0) {
+    for (let i=0; i<90 && !gone(t.p.x,t.p.z); ++i) step(t, { mz: -1 });
+    assert(gone(t.p.x,t.p.z));
+  }
+}
+const gate = spot('gate');
+assert(!gone(gate.x, gate.z-45) && !gone(gate.x+29, gate.z) && gone(gate.x, gate.z));
 const east = yard('run');
 for (let i = 0; i < 90 && !gone(east.p.x, east.p.z); i++) step(east, { mz: -1 });
 assert(gone(east.p.x, east.p.z));
-assert(!gone(0, ENTRY) && gone(spot('gate').x, ENTRY));
 for (const a of SPOTS) for (const b of SPOTS) if (a !== b) {
   assert(Math.hypot(a.x - b.x, a.z - b.z) > a.r + b.r);
   assert(Math.abs(a.x - b.x) > (a.w + b.w) / 2 || Math.abs((a.z - b.z) * .616) > Math.min(a.h, b.h) * .5);
 }
 for (const [w, h] of [[756, 430], [640, 360], [960, 540], [480, 300]]) {
-  const sp = .616, W = w / .75, H = h / .75, eye = gaze(0, -8, W, H, sp);
+  const sp = .616, W = w / .75, H = h / .75, eye = gaze(0, YARD.title[1], W, H, sp);
   for (const p of SPOTS) {
     const y = H / 2 + 14 + (p.z - eye.z) * sp;
-    assert(Math.abs(p.x - eye.x) + p.w / 2 < W / 2 && y - p.h > 6 && y < H, p.id + ' clipped at ' + w);
+    assert(Math.abs(p.x-eye.x) < W/2 && y-p.h > 0 && y < H, p.id + ' inaccessible at ' + w);
+    const near = gaze(p.x, p.z, W, H, sp);
+    assert(Math.abs(p.x-near.x)+p.w/2 < W/2 && H/2+14+(p.z-near.z)*sp-p.h > 6, p.id + ' clipped on approach');
   }
   assert(Math.abs(gaze(0, NAVE, W, H, sp).z - NAVE) < 80);
 }
@@ -111,4 +152,4 @@ assert.equal(TYPES('camp')[1], ' ');
 assert.equal(TYPES('camp')[5], 'Escape');
 assert.equal(TYPES('title').filter(Boolean).join(), 'Enter,o');
 assert(new Sim(4).places(0, 0, 900).every(q => q.s.k !== 'camp'));
-console.log('Camp stations, camera, gate, safety and round trip to the church passed');
+console.log('Camp art, station routes, church, camera, portal and safety passed');
