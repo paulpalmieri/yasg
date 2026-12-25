@@ -1,6 +1,7 @@
 // The knight in motion. His legs follow the ground he covers and his body follows the sword, each on its own, so any step can go with any blow. The game paints him with this while you play (`src/slice/knight.ts`).
 import { type V3, add, sub, mul, mix, lerp, norm, rot, at, aim, mad, smooth, clamp, TAU, D } from '../math.ts';
-import { Model } from '../mesh.ts'; import { type Pose, solve, boot, cloak, az } from '../rig.ts'; import { styleA, HD, heroBase, sword } from '../styleA.ts'; import { render, type Style } from '../raster.ts';
+import { armour, hood, longsword, mantle } from './armour.ts';
+import { Model } from '../mesh.ts'; import { type Pose, solve, boot, az } from '../rig.ts'; import { styleA, HD, heroBase } from '../styleA.ts'; import { render, type Style } from '../raster.ts';
 
 /** How his feet move. C: ground covered in one cycle of two steps, duty: the share of it a foot stands, front: how far ahead of him it lands, off: how high the heel is when the toes leave, kick: how high it swings up behind him, knee: how high the foot is when the knee is in front. */
 export interface Gait { C: number; duty: number; front: number; off: number; kick: number; knee: number; drop: number; bob: number; low: number; width: number; yaw: number }
@@ -9,7 +10,7 @@ export const GAITS = {
   step: { C: 40, duty: .6, front: 11.5, off: 2.2, kick: 4.4, knee: 4.4, drop: 3.6, bob: .9, low: .02, width: 5, yaw: .14 },
   walk: { C: 46, duty: .6, front: 13, off: 2.8, kick: 5, knee: 4.6, drop: 1.8, bob: 1.1, low: .02, width: 3.4, yaw: .16 },
   run: { C: 72, duty: .35, front: 11, off: 4, kick: 14, knee: 10, drop: 2.6, bob: 3, low: .14, width: 2.5, yaw: .26 },
-  sprint: { C: 96, duty: .27, front: 11.5, off: 4.6, kick: 17, knee: 13, drop: 3.4, bob: 3.2, low: .12, width: 2.1, yaw: .34 },
+  sprint: { C: 96, duty: .27, front: 11.5, off: 4.6, kick: 15.6, knee: 11.2, drop: 3.05, bob: 2.55, low: .105, width: 2.45, yaw: .29 },
 } satisfies Record<string, Gait>;
 export type GaitId = keyof typeof GAITS;
 
@@ -33,8 +34,8 @@ const up = (o: Partial<Upper>): Upper => ({ lean: 0, yaw: 0, roll: 0, hp: 0, hy:
 
 /** A cut across: `ks` are time, azimuth and height of the blade, turn of the chest, lean, how far out and how high the hands are, how deep he goes, how far forward, and the cape. */
 function cut(t: number, ks: number[][], dt: number): Upper {
-  const [a, el, tw, le, r, h, ry, rz, cp, hp] = curve(t, ks), d = az(a, el), tr = tw, c: V3 = [Math.sin(tr) * 2.6, h, 2 + Math.cos(tr) * 1.2]; const hR = add(c, mul(norm([d[0], d[1] * .25, d[2]]), r)), w = curve(t - dt, ks);
-  return up({ lean: le, yaw: tw, hy: -tw * .72, hp: hp ?? 0, hR, hL: sub(hR, mul(d, 5.6)), eR: [-.6, -.9, -.3], eL: [.6, -.9, -.2], wdir: d, wup: [0, 1, 0], ry, rz, cape: cp, wave: .2, ph: t, side: -Math.sin(clamp((t - .2) / .55) * Math.PI) * .9 * Math.sign(ks[ks.length - 1][1] - ks[0][1]), st: [8.5, -8, 5.4], hips: .45, was: az(w[0], w[1]) });
+  const [a, el, tw, le, r, h, ry, rz, , hp] = curve(t, ks), d = az(a, el), tr = tw, c: V3 = [Math.sin(tr) * 2.6, h, 2 + Math.cos(tr) * 1.2]; const hR = add(c, mul(norm([d[0], d[1] * .25, d[2]]), r)), w = curve(t - dt, ks);
+  return up({ lean: le, yaw: tw, hy: -tw * .72, hp: hp ?? 0, hR, hL: sub(hR, mul(d, 5.6)), eR: [-.6, -.9, -.3], eL: [.6, -.9, -.2], wdir: d, wup: [0, 1, 0], ry, rz, cape: curve(t - .09, ks)[8], wave: .22, ph: t, side: -Math.sin(clamp((t - .29) / .56) * Math.PI) * .63 * Math.sign(ks[ks.length - 1][1] - ks[0][1]), st: [8.5, -8, 5.4], hips: .45, was: az(w[0], w[1]) });
 }
 const A1 = [[0, -112, 0, -.55, .08, 10.5, 30, -2, -.5, .3], [.12, -138, 20, -1, 0, 9.5, 35, -2.4, -1.6, .2], [.26, -152, 28, -1.22, -.06, 9, 37, -2, -2, .12], [.33, -78, 14, -.75, .14, 14, 35, -3.6, .6, .3], [.4, 34, -5, .35, .32, 16, 32, -4.8, 3.4, .75], [.5, 118, -12, 1.02, .34, 13, 31, -4.8, 3.6, .9], [.62, 142, -10, 1.14, .28, 11, 31, -4, 3, .6], [.78, 134, -10, 1, .2, 11, 31, -3, 2, .4], [1, 112, -16, .7, .12, 11, 31, -2.2, .6, .25]];
 const A2 = [[0, 112, -14, .7, .1, 11, 31, -2.2, .4, .3], [.12, 138, 14, 1, .02, 10.5, 35, -2.4, -.8, .2], [.26, 150, 26, 1.14, -.04, 10, 37.5, -2, -1.4, .12], [.33, 74, 16, .7, .12, 14, 36, -3.4, .8, .3], [.4, -34, 0, -.35, .28, 16, 34, -4.6, 3.4, .75], [.5, -112, -4, -.98, .3, 13.5, 33, -4.6, 3.6, .9], [.62, -134, 2, -1.1, .22, 12, 34, -3.8, 3, .6], [.78, -126, 8, -.95, .16, 11.5, 34, -3, 2, .4], [1, -100, 24, -.6, .1, 10.5, 33, -2.2, .6, .25]];
@@ -70,7 +71,7 @@ function reel(t: number, ks: number[][]): Upper { const [ry, rz, le, hp, yw, rx,
 const HALT = [[0, .06, -.04, -.1, -3.6, -2, -12, 26, -3, -.42, -.45, -.6, 10.6, 28.6, 9, .6, 12, -.4, 1, -5.4, .6], [.3, -.17, .1, -.26, -4.8, -3.2, -13.4, 28, 5, -.72, -.4, .3, 12, 31, 9, -.02, 10, -.16, 0, -6, .5], [.62, -.02, .06, -.36, -3.6, -1.4, -12.4, 27.4, 7, -.5, -.44, .9, 11, 29, 7.6, .02, 7, 0, 0, -5, .2], [1, .07, .04, -.36, -1.9, 0, -11.2, 26.8, 5, -.4, -.62, .78, 9.6, 27.6, 6.4, .14, 3.6, 0, 0, -3.5, 0]];
 function halt(t: number): Upper { const [le, hp, yw, ry, rz, rx, rh, rf, wx, wy, wz, lx, lh, lf, cp, fz, fp, by, bz, bp] = curve(t, HALT); return up({ lean: le, yaw: yw, hp, hy: -yw * .8, hR: [rx, rh, rf], hL: [lx, lh, lf], wdir: dir(wx, wy, wz), wup: [1, 0, .1], ry, rz, cape: cp, wave: .26 * (1 - t * .5), ph: t, side: Math.sin(t * Math.PI) * .3, legs: [5, 0, fz, fp, 4.8, Math.max(0, by), bz, bp], hips: .5 }); }
 /** The end: he staggers, goes down on one knee behind his sword, holds on to it for a moment, and falls. How deep, how far forward, lean, chin, chest, the hands (side, height, forward), the blade, cape, leading foot (forward, how steep), the other. */
-const DIE = [[0, -1.4, -3, -.34, -.7, .34, -15, 32, 0, -.7, -.1, .3, .06, 7, 0, -6, .2], [.09, -3, -1, .04, -.1, .1, -11, 28, 7, -.4, -.7, .5, .3, 9, 0, -7, .4], [.22, -10.5, 1, .24, .1, -.05, -2, 28.6, 12.5, -.06, -1, .05, .5, 9.5, 0, -11, 1.25], [.32, -12.4, 1.4, .34, .5, -.06, -1.6, 28, 13, -.02, -1, .02, .22, 9.5, 0, -12, 1.3], [.56, -12.8, 1.6, .4, .82, -.04, -1.6, 27, 13, 0, -1, .04, .16, 9.5, 0, -12, 1.3], [.68, -13.6, 3, .74, .8, -.12, -3.4, 24, 15, -.3, -.8, .5, .3, 6, .4, -12, 1.3], [.82, -17, 4, 1.26, .62, -.28, -9, 21, 17, -.5, -.1, .96, .7, -5, 1.2, -11.6, 1.3], [.9, -17.6, 4, 1.38, .5, -.3, -11, 24.4, 17.6, -.5, -.02, 1.08, .86, -9, 1.3, -11.4, 1.3], [1, -17.5, 4, 1.35, .55, -.3, -11, 24.5, 17.5, -.5, -.03, 1.1, .8, -9, 1.3, -11, 1.3]];
+const DIE = [[0, -1.4, -3, -.34, -.7, .34, -15, 32, 0, -.7, -.1, .3, .06, 7, 0, -6, .2], [.09, -3, -1, .04, -.1, .1, -11, 32, 7, -.4, -.7, .5, .3, 9, 0, -7, .4], [.22, -10.5, 1, .24, .1, -.05, -2, 42, 12.5, -.06, -1, .05, .5, 9.5, 0, -11, 1.25], [.32, -12.4, 1.4, .34, .5, -.06, -1.6, 43, 13, -.02, -1, .02, .22, 9.5, 0, -12, 1.3], [.56, -12.8, 1.6, .4, .82, -.04, -1.6, 43, 13, 0, -1, .04, .16, 9.5, 0, -12, 1.3], [.68, -13.6, 3, .74, .8, -.12, -3.4, 37, 15, -.3, -.8, .5, .3, 6, .4, -12, 1.3], [.82, -17, 4, 1.26, .62, -.28, -9, 21, 17, -.5, -.1, .96, .7, -5, 1.2, -11.6, 1.3], [.9, -17.6, 4, 1.38, .5, -.3, -11, 24.4, 17.6, -.5, -.02, 1.08, .86, -9, 1.3, -11.4, 1.3], [1, -17.5, 4, 1.35, .55, -.3, -11, 24.5, 17.5, -.5, -.03, 1.1, .8, -9, 1.3, -11, 1.3]];
 function die(t: number): Upper { const [ry, rz, le, hp, yw, x, h, z, wx, wy, wz, cp, ff, fp, bf, bp] = curve(t, DIE), k = smooth((t - .62) / .2), d = dir(wx, wy, wz), l: V3 = [x + 2.6, h + 1.6, z + .4], q = smooth((t - .06) / .12); return up({ lean: le, yaw: yw, hp, hR: [x, h, z], hL: mix(mix([15, 34, 0], l, q), [8, h - 1, 17], k), eR: [-1, .1, -.3], eL: [1, .1, -.3], wdir: d, wup: [1, 0, .2], ry, rz, cape: cp, wave: .16 * (1 - t), ph: t * .8, legs: [5, .2, ff, fp, 5.2, .3, bf, bp], hips: .3 }); }
 /** The Long Silence. `LIFT` runs with how far the blade is raised: up over his head at once, then slowly further back while he winds himself up. `FELL` is what comes of it, and is down at .3. Columns as in `A3`. */
 const LIFT = [[0, -30, 25, 12.5, .36, -4.6, 1, .35], [.1, 28, 36, 13.5, .12, -3.4, 0, .15], [.2, 104, 48.5, 6, -.16, -.4, -1.4, 0], [.28, 118, 49.8, 3.4, -.16, -.8, -1.4, .12], [1, 134, 48.4, .2, -.31, -3.6, -2.8, .04]];
@@ -81,19 +82,59 @@ const LUNGE = [[0, -2, -3, .1, -.5, -11, 33, -2, -.12, 8, 33, 12, .3, 0, 5, 0, 0
 function lunge(t: number): Upper { const [rz, ry, le, tw, rx, rh, rf, we, lx, lh, lf, cp, fy, fz, fp, by, bz, bp] = curve(t, LUNGE); return up({ lean: le, yaw: tw, hp: -le * .5, hy: -tw * .75, hR: [rx, rh, rf], hL: [lx, lh, lf], eR: [-1, -.1, -.6], eL: [1, .1, -.3], wdir: dir(.02, we, 1), wup: [0, 1, 0], ry, rz, cape: cp, wave: .2, ph: t, side: tw * .4, legs: [4, Math.max(0, fy), fz, fp, 4, Math.max(0, by), bz, bp], hips: .4 }); }
 /** Everything he does with his arms: how many pictures it has and how each looks. `ph` is where his legs are in their cycle. */
 export const UPPER: Record<string, { n: number; pose: (t: number, ph: number) => Upper }> = {
-  idle: { n: 12, pose: t => { const b = Math.sin(TAU * t), c = Math.sin(TAU * t - .9); return up({ lean: .07 + b * .012, yaw: -.36, roll: .02, hp: .04 - c * .02, hy: .3, hR: [-11.2, 26.8 + c * .7, 5], hL: [9.6, 27.6 + c * .7, 6.4], wdir: norm([-.4, -.62, .78]), ry: -1.7 + b * .5, cape: .15 + c * .03, wave: .12, ph: t, hips: .5 }); } },
-  /** Nobody near, and nothing to do: both hands on the pommel, the point on the ground. */ rest: { n: 16, pose: t => { const b = Math.sin(TAU * t), c = Math.sin(TAU * t - .9); return up({ lean: .04 + b * .014, yaw: 0, hp: .22 + c * .035, hR: [-1.7, 31.2 + c * .5, 9.6], hL: [1.9, 32.8 + c * .5, 9.4], eR: [-1, -.35, -.3], eL: [1, -.35, -.3], wdir: [0, -1, .03], wup: [.86, 0, -.5], ry: -.7 + b * .35, cape: .14 + c * .05, wave: .17, side: Math.sin(TAU * t + 1.4) * .14, ph: t, st: [2, -1.6, 6], hips: 0 }); } },
+  idle: { n: 24, pose: t => {
+    // A quick breath in and a longer release. The grip follows the
+    // shoulders, the point responds last, the feet stay in guard.
+    const a = TAU * t, b = Math.sin(a) + .17 * Math.sin(2 * a), c = Math.sin(a - .8);
+    return up({
+      lean: .105 - .025 * b, yaw: -.38 - .04 * c, roll: .025 + .018 * c,
+      hp: -.13 - .055 * c, hy: .31 + .025 * c,
+      hR: [-11.9 - .36 * c, 28.1 + .5 * c, 6.8 + .6 * c],
+      hL: [10.8, 29.8 + .64 * c, 8.5 - .45 * b], eL: [1, -.24, -.82],
+      wdir: dir(-.47, -.59 + .044 * Math.sin(a - 1.25), .81), wup: [.74, .6, .35],
+      ry: -2.35 + b * .7, cape: .23 + c * .055, wave: .17, side: .13 + .09 * c,
+      ph: t, st: [5, -4.5, 5.2], hips: .48,
+    });
+  } },
+  rest: { n: 36, pose: t => {
+    // With both hands on the hilt the elbows must take up the motion
+    // of breathing. Subtract the rise that pose() will add to the wrists.
+    const a = TAU * t, b = Math.sin(a) + .2 * Math.sin(2 * a), c = Math.sin(a - .8);
+    const ry = -1.32 + .67 * b;
+    return up({
+      lean: .086 - .022 * b, yaw: -.09, roll: .019 * c, hp: .015 - .065 * c, hy: .07,
+      hR: [-.85, 35 - ry, 13.3], hL: [1.1, 38.25 - ry, 13.1],
+      eR: [-1, -.62, -.32], eL: [1, -.68, -.3],
+      wdir: [0, -1, 0], wup: [-.26, 0, 1], ry, cape: .21 + c * .063, wave: .2,
+      side: .16 + .14 * Math.sin(a + 1.1), ph: t, st: [2, -1.6, 6], hips: 0,
+    });
+  } },
   walk: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .06)); return up({ lean: .12, yaw: c * .16, roll: Math.sin(TAU * ph) * .025, hp: -.06, hy: -c * .1, hR: [-11.4, 26 - b * .5, 1 + c * 2.4], hL: [10, 27.4 - b * .4, 4 - c * 5], wdir: norm([-.34, -.62 + b * .02, -.62 - c * .06]), wup: [.3, 1, 0], eR: [-1, 0, -.8], cape: .4 + b * .04, wave: .2, ph }); } },
   run: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .2)); return up({ lean: .36 + b * .025, yaw: c * .3 - .1, roll: Math.sin(TAU * ph) * .045, hp: -.24, hy: -c * .2 + .06, hR: [-11.5, 26.4 - b * 1.3, -3.6 + c * 3], hL: [10, 28.6 + c * 1.2 - b * .8, 8 - c * 8.6], wdir: norm([-.34, -.3 + b * .09, -1]), wup: [.3, 1, 0], eR: [-1, .1, -.8], eL: [.8, -.5, -1], cape: 1 + b * .09, wave: .3, ph: ph * 2 }); } },
-  sprint: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .2)); return up({ lean: .6 + b * .03, yaw: c * .34 - .16, roll: Math.sin(TAU * ph) * .05, hp: -.44, hy: -c * .22 + .1, hR: [-11.8, 25 - b * 1.4, -5.4 + c * 3], hL: [9.4, 28 + c * 2 - b, 12 - c * 10], wdir: norm([-.26, -.12 + b * .08, -1]), wup: [.3, 1, 0], eR: [-1, .3, -.8], eL: [.8, -.5, -1], cape: 1.34 + b * .07, wave: .26, ph: ph * 2 }); } },
-  atk1: { n: 13, pose: t => cut(t + .5 / 13, A1, .075) }, atk2: { n: 13, pose: t => cut(t + .5 / 13, A2, .075) }, atk3: { n: 19, pose: t => slam(t + .5 / 19, A3, .05) },
-  dash: { n: 9, pose: t => glide(t + .5 / 9, DASH, .2) }, skid: { n: 9, pose: t => glide(t + .5 / 9, SKID, .24) }, cast: { n: 12, pose: t => cast(t + .5 / 12) }, lunge: { n: 20, pose: t => lunge(t + .5 / 20) }, raise: { n: 18, pose: t => lift(t + .5 / 18) }, loft: { n: 8, pose: t => lift(1, Math.sin(TAU * t)) }, fell: { n: 20, pose: t => slam(t + .5 / 20, FELL, .035, .22, 16.5) }, halt: { n: 8, pose: t => halt(t + .5 / 8) }, hurt: { n: 7, pose: t => reel(t, HURT) }, lurch: { n: 7, pose: t => reel(t, LURCH) }, die: { n: 26, pose: t => die(t * 26 / 25) },
+  sprint: { n: 1, pose: (_, ph) => {
+    // The free arm drives forward opposite the lead knee. Keep the
+    // blade low and outside the trailing foot, lagging the wrist.
+    const a = TAU * ph, swing = Math.cos(a - .18), load = Math.cos(2 * (a - .66));
+    const forward = .5 - .5 * swing;
+    return up({
+      lean: .48 + .044 * load, yaw: .29 * swing - .105, roll: .058 * Math.sin(a + .1),
+      hp: -.325 - .043 * load, hy: .045 - .02 * swing,
+      hR: [-12 - .65 * swing, 27 + .84 * load + .9 * swing, -4.6 + 4.65 * swing],
+      hL: [10.6 - 3.2 * forward, 28.8 + 5.2 * forward * forward + .7 * load, 8.3 - 10.1 * swing],
+      eR: [-1, .06, -.9], eL: [.74, -.72, -1],
+      wdir: dir(-.32, -.21 + .088 * Math.cos(2 * a - 1.3) - .055 * swing, -1), wup: [.3, 1, 0],
+      cape: 1.2 - .09 * Math.cos(2 * a - 2), wave: .32, side: .14 * Math.sin(a - 1),
+      ph: ph * 2,
+    });
+  } },
+  atk1: { n: 24, pose: t => cut(t + .5 / 24, A1, .075) }, atk2: { n: 24, pose: t => cut(t + .5 / 24, A2, .075) }, atk3: { n: 19, pose: t => slam(t + .5 / 19, A3, .05) },
+  dash: { n: 9, pose: t => glide(t + .5 / 9, DASH, .2) }, skid: { n: 9, pose: t => glide(t + .5 / 9, SKID, .24) }, cast: { n: 18, pose: t => cast(t + .5 / 18) }, lunge: { n: 20, pose: t => lunge(t + .5 / 20) }, raise: { n: 18, pose: t => lift(t + .5 / 18) }, loft: { n: 8, pose: t => lift(1, Math.sin(TAU * t)) }, fell: { n: 20, pose: t => slam(t + .5 / 20, FELL, .035, .22, 16.5) }, halt: { n: 14, pose: t => halt(t + .5 / 14) }, hurt: { n: 7, pose: t => reel(t, HURT) }, lurch: { n: 7, pose: t => reel(t, LURCH) }, die: { n: 26, pose: t => die(t * 26 / 25) },
 };
 /** How far into each of its pictures a blow lands. Whatever the weapon and however fast, the blade is there when it hits. */ export const LANDS: Record<string, number> = { atk1: .352, atk2: .352, atk3: .425, fell: .3 }; /** The picture in which it holds for an instant if it met something. */ export const BITES: Record<string, number> = { atk1: .39, atk2: .39, atk3: .474, lunge: .3, fell: .33 };
 
 /** One picture of him, in whole numbers, so that it can be kept and shown again. */
-export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (sixteenths), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number }
-export const PH = 16;
+export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (in PH parts), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number }
+export const PH = 32;
 
 export function pose(s: Shot): Pose {
   const ph = s.ph / PH, U = UPPER[s.up].pose(s.f / UPPER[s.up].n, ph), g = GAITS[s.g], k = s.k / 3, p = heroBase();
@@ -106,12 +147,21 @@ export function pose(s: Shot): Pose {
   const bob = -g.drop - g.bob * Math.cos(TAU * 2 * (ph - g.low)), fight = UPPER[s.up].n > 1 && s.up !== 'idle' && s.up !== 'rest', ry = lerp(U.ry, fight ? Math.min(U.ry, bob) : bob, k);
   p.root = [Math.sin(TAU * ph) * .5 * k, ry, U.rz * (1 - k * .5)]; p.pyaw = ly - c * g.yaw * k + U.yaw * U.hips * (1 - k * .55); p.twist = U.yaw - p.pyaw; p.lean = U.lean; p.roll = U.roll; p.hp = U.hp; p.hy = U.hy + (s.look ?? 0) * .42;
   const lift: V3 = [0, ry, U.rz * (1 - k * .5) - U.rz]; p.hR = add(U.hR, lift); p.hL = add(U.hL, lift); p.eR = U.eR; p.eL = U.eL; p.wdir = U.wdir; p.wup = U.wup; p.cape = U.cape; p.wave = U.wave; p.ph = U.ph; p.x.capeSide = U.side; p.x.step = k; p.x.leg = ph; if (U.palm) p.x.palm = U.palm; if (U.was) { p.x.wx = U.was[0]; p.x.wy = U.was[1]; p.x.wz = U.was[2]; }
+  if (s.up === 'cast' || s.up === 'lurch' || s.up === 'walk') clearGround(p);
   return p;
+}
+// Keep the point above the ground even as the arm straightens. Use the
+// solved wrist here, since the requested hand position may be out of reach.
+function clearGround(p: Pose) {
+  const minY = (1 - solve(HD, p).ha[1][1]) / 35;
+  if (p.wdir[1] >= minY) return;
+  const yaw = Math.atan2(p.wdir[0], p.wdir[2]), reach = Math.sqrt(1 - minY * minY);
+  p.wdir = [Math.sin(yaw) * reach, minY, Math.cos(yaw) * reach];
 }
 const on = (f: ReturnType<typeof rot>, p: V3) => ({ ...f, o: at(f, p) });
 /** His body: the same knight, built so that each leg can be told from the other. */
 export function knight(p: Pose, yaw = 0): Model {
-  const m = new Model(), d = HD, J = solve(d, p), { pelvis: P, chest: C, head: H } = J, ph = p.x.leg ?? p.ph;
+  const m = new Model(), d = HD, J = solve(d, p), { pelvis: P, chest: C } = J, ph = p.x.leg ?? p.ph;
   /** The leg on your side of him is lighter than the one behind it. */ const near = (J.hip[0][2] - J.hip[1][2]) * Math.cos(yaw) - (J.hip[0][0] - J.hip[1][0]) * Math.sin(yaw), far = (i: number) => (i ? near : -near) > 2.2;
   for (const i of [0, 1]) {
     const F = far(i), G = F ? 'greave2' : 'greave'; m.limb(F ? 'hose2' : 'hose', J.hip[i], J.knee[i], 3.4, 2.6, { group: 10 + i }); m.limb(G, mix(J.knee[i], J.foot[i], .06), J.foot[i], 2.6, 1.8, { group: 12 + i, mid: 1.16 });
@@ -123,29 +173,36 @@ export function knight(p: Pose, yaw = 0): Model {
   for (const fr of [1, -1]) {
     const L = fr > 0 ? 11 : 13; m.grid('dark', 14, 6, (u, w) => { const s = u * 2 - 1, a = s * 1.36, side = s > 0 ? 0 : 1, kn = K[side], near = Math.min(1, Math.abs(s) * 1.6 + .12); const push = Math.max(0, fr * kn[2]) * near + Math.max(0, fr * K[1 - side][2]) * (1 - near) * .8, r = lerp(4.7, 6.6, w); const y = 1.6 - w * L * (1 - Math.min(.35, push * .018)); return at(P, [Math.sin(a) * (lerp(5.4, 7.4, w)) + kn[0] * .12 * w, y, fr * (Math.cos(a) * r + push * w * .92 + .3) - w * w * (p.x.step ?? 0) * 1.4]); }, { group: 20 + (fr > 0 ? 0 : 5), frag: (u, w) => { const e = Math.abs(((u * 6) % 1) - .5) * 2; if (w > .82 + .16 * e) return { cut: true }; if (Math.abs(((u * 6 + .5) % 1) - .5) < .07 && w > .25) return { tone: -.16 }; } });
   }
-  // the red cloth in front
-  const f0 = Math.max(0, K[0][2], K[1][2]); m.grid('cape', 4, 7, (u, w) => { const s = u * 2 - 1; return at(P, [s * lerp(2.5, 3.2, w) + Math.sin(TAU * ph) * w * 1.2, 1.5 - w * 16 * (1 - Math.min(.3, f0 * .014)), 5.4 + f0 * w * .82 - s * s * .6 + Math.sin(TAU * (ph * 2 - w)) * .7 * w * (.3 + (p.x.step ?? 0))]); }, { group: 21, frag: (u, w) => (w > .8 + .18 * (1 - Math.abs(u * 2 - 1)) ? { cut: true } : Math.abs(u * 2 - 1) > .72 && w < .8 ? { mat: 'gold' } : undefined) });
+  // Lay the tabard on the skirt, clear of the leading knee. Its lower
+  // point swings free on the return step instead of cutting through it.
+  const forward = Math.max(0, K[0][2], K[1][2]), stride = p.x.step ?? 0;
+  m.grid('cape', 6, 8, (u, w) => {
+    const s = 2 * u - 1, fall = 1 - Math.min(.38, forward * .021);
+    const swing = Math.sin(TAU * (ph - .22 * w)) * stride;
+    const z = 5.2 + 2.45 * w + forward * Math.min(.92, w * 1.33) - 2.2 * smooth((w - .65) / .35) - s * s * .72;
+    return at(P, [s * lerp(2.6, 3.8, w) + swing * w * 1.5, 1.1 - w * 16.4 * fall, z - w * w * stride * 3]);
+  }, { group: 21, frag: (u, w) => {
+    const x = Math.abs(u * 2 - 1);
+    if (w > 1 - .21 * x) return { cut: true };
+    if (x > .73 && w < .8 || w > .86 - .2 * x && w < .94 - .2 * x) return { mat: 'thread', tone: .12 };
+    return { tone: .1 - x * .2 };
+  } });
   m.loft('leather', P, [{ y: .6, rx: 5.7, rz: 4.7 }, { y: 3, rx: 5.6, rz: 4.5 }], { group: 22 }); m.ball('gold', on(P, [0, 1.8, 4.8]), [1.7, 1.6, .8], { group: 23 });
   m.loft('steel', C, [{ y: -4, rx: 4.9, rz: 3.8 }, { y: 0, rx: 5.2, rz: 4.3 }, { y: 4, rx: 6.4, rz: 5.2, z: .3 }, { y: 8, rx: 6.9, rz: 5.1, z: .3 }, { y: 11, rx: 5.6, rz: 4.1 }, { y: 13, rx: 3, rz: 2.8 }], { group: 24, shape: th => 1 + .05 * Math.pow(Math.max(0, Math.sin(th)), 6), frag: (_, w) => (Math.abs(w - .44) < .03 ? { tone: -.25 } : undefined) });
-  for (const i of [0, 1]) {
-    const s = i ? -1 : 1; m.limb('mail', J.sh[i], J.el[i], 2.5, 2.1, { group: 30 + i }); m.limb('steel', mix(J.el[i], J.ha[i], .12), J.ha[i], 2.35, 1.75, { group: 32 + i, mid: 1.1 }); m.ball('steel', { ...P, o: J.ha[i] }, 2.0, { group: 34 + i });
-    const pf = rot(on(C, [s * (d.shoulder + .6), d.spine * .6 + 1, 0]), 0, 0, -s * .42); m.ball('steel', pf, [4.5, 3.7, 4.5], { group: 36 + i, frag: (_, w) => (w > .27 && w < .33 ? { tone: -.28 } : w < .12 ? { tone: .06 } : undefined) }); m.loft('gold', pf, [{ y: -1.7, rx: 4.5, rz: 4.5 }, { y: -.7, rx: 4.75, rz: 4.75 }], { group: 36 + i, cap: false });
-  }
-  m.ball('hood', on(H, [0, 4.6, -.9]), [4.1, 4.9, 3.6], { group: 41 }); m.ball('void', on(H, [0, 3.6, .6]), [3.7, 4.4, 3.9], { group: 40 });
-  m.grid('hood', 28, 14, (u, w) => {
-    const th = -Math.PI / 2 + (u - .5) * TAU * .78, side = Math.abs(u - .5) * 2, y = lerp(9.2, -3.4, w), rr = Math.sin(Math.min(1, w * 1.55 + .06) * Math.PI / 2), r = lerp(4.5, 6.1, Math.max(0, w - .55) / .45) * rr * (1 + .05 * w * Math.sin(side * 15)), lip = Math.pow(side, 5), bk = Math.pow(1 - side, 1.5);
-    return at(H, [Math.cos(th) * r, y + lip * .8 * (1 - w) - bk * (1 - rr) * 1.5, Math.sin(th) * r * 1.08 + lip * 1.7 + .3 - bk * (1 - w) * 1.6]);
-  }, { group: 41, frag: (u, w) => { const e = Math.abs(u - .5) * 2; if (e > .9) return { tone: .1 }; if (e > .62 && e < .7 && w > .3) return { tone: -.2 }; if (e > .3 && e < .36 && w > .45) return { tone: -.15 }; } });
-  m.grid('hood', 10, 4, (u, w) => { const s = u * 2 - 1, a = s * 1.3; return at(H, [Math.sin(a) * lerp(4.2, 3.7, w), 3.4 + Math.cos(a) * lerp(5.6, 4.6, w), 3.0 + w * 1.7 - s * s * 1.2]); }, { group: 41, frag: () => ({ tone: .08 }) });
-  for (const s of [-1, 1]) m.mark(at(H, [s * 1.6, 4.0, 4.4]), '#ffd27a', 1, undefined, 3);
-  m.loft('cape', C, [{ y: 14.4, rx: 3.6, rz: 3.4 }, { y: 12.8, rx: 6.2, rz: 5.2 }, { y: 9.2, rx: 8.6, rz: 6.4, z: -.3 }], { group: 42, cap: false, shape: (th, t) => 1 + .06 * t * Math.sin(th * 9) }); m.ball('gold', on(C, [0, 10.2, 5.8]), 1.2, { group: 43 });
-  cloak(m, 'cape', on(C, [0, 11.6, -5]), { w0: 7.6, w1: 13, len: 35, drag: p.cape, wave: p.wave, ph: p.ph, tatter: .2, seed: 2, folds: 3.5, wrap: .7, group: 50, side: p.x.capeSide ?? 0, back: Math.atan2(C.y[2], C.y[1]) + .14 });
+  armour(m, J);
+  hood(m, J, yaw);
+  mantle(m, J);
   if (p.x.palm) { const q = add(J.ha[0], [0, 2.8, 0]), big = p.x.palm > 1; m.ball('holy', { ...P, o: q }, big ? 2.7 : 1.5, { group: 95 }); if (big) for (const [a, b] of [[1, 0], [-1, 0], [0, 1.25], [0, -1]]) m.limb('holy', q, add(q, [a * 5, b * 5, 0]), 1, .35, { group: 95 }); }
-  sword(m, J.ha[1], p.wdir, p.wup, 31, 2.8); return m;
+  longsword(m, J); return m;
 }
 const GREY = ['#12131c', '#262b3b', '#414b60', '#64728a', '#8d9baa', '#bcc6c9', '#f0eedf'];
 /** His own paint: what is on his legs is lighter than the rest of his steel, because they stand in the shadow of everything above them. */
-export const KNIGHT: { style: Style; size: number; anchor: number } = { size: 152, anchor: .72, style: { ...styleA, mats: { ...styleA.mats, holy: { ramp: ['#ffd76a', '#fff0b0', '#fffbe6'], glow: 1, bias: .25 },
+export const KNIGHT: { style: Style; size: number; anchor: number } = { size: 152, anchor: .72, style: { ...styleA, floor: true, mats: { ...styleA.mats, holy: { ramp: ['#ffd76a', '#fff0b0', '#fffbe6'], glow: 1, bias: .25 },
+  steel: { ...styleA.mats.steel, bias: -.105, gain: 1.01 },
+  hood: { ...styleA.mats.hood, ramp: ['#190d1a', '#391322', '#631827', '#8a202c', '#b33430', '#d65739'] },
+  cape: { ramp: ['#170d19', '#30121f', '#521424', '#781d29', '#9d2b30', '#bd4234'], gain: 1.05, bias: -.04 },
+  thread: { ramp: ['#36171d', '#602524', '#81402a', '#aa6433', '#cc8c46'], gain: .7, bias: .09, weight: 1.65 },
+  brass: { ramp: ['#371b1d', '#66321e', '#985025', '#c1863d', '#eca948', '#ffe29b'], spec: .36, gloss: 18, bias: .06, edge: 1, weight: 1.4 },
   greave: { ramp: GREY, spec: .3, gloss: 26, edge: 1, gain: .95, bias: .15 }, greave2: { ramp: GREY, spec: .1, gloss: 26, gain: .75, bias: .1 },
   hose: { ramp: ['#11111b', '#212434', '#363b50', '#525a72', '#747d92'], gain: .9, bias: .34 }, hose2: { ramp: ['#11111b', '#212434', '#363b50', '#525a72', '#747d92'], gain: .7, bias: .2 },
   /* his sword is the brightest thing he has: turned from the light it is steel, never black */ blade: { ...styleA.mats.blade, ramp: ['#444e60', '#606d80', '#7f8d9c', '#a6b3bb', '#d0dadb', '#f7f6ea'] },
@@ -165,30 +222,47 @@ export function runningCut(from: string, to: string) {
 }
 /** The room a picture has on his sheet, and the room his shadow has. */ export const SLOT = [96, 96, 112, 64] as const;
 /** What the game asks for: a picture, and while he changes from one thing to another also the picture he comes from and the fraction of the way to the new pose. */
-export interface Ask extends Shot { from?: Shot; b?: number }
+export interface Ask extends Shot { from?: Ask; b?: number }
 /** A painted picture: colour, normals and the shadow on the ground, each with where his feet are in it, and where the top of his head is. */
 export interface Painted { w: number; h: number; ox: number; oy: number; col: Uint8Array; nrm: Uint8Array; sw: number; sh: number; sx: number; sy: number; shade: Uint8Array; hx: number; hy: number }
 const CAP = 11.5, cp = Math.cos(styleA.pitch * D), sp = Math.sin(styleA.pitch * D);
 /** Keep the cape trailing behind the shoulders as he brakes and pushes off. */
-function blendedPose(a: Ask): Pose {
+export function blendedPose(a: Ask): Pose {
   const to = pose(a);
   if (!a.from || !a.b) return to;
-  const from = pose(a.from), t = a.b;
-  if (!runningCut(a.from.up, a.up)) return between(from, to, t);
-  const p = between(from, to, t);
+  const from = blendedPose(a.from), t = a.b, p = between(from, to, t);
+  const cross = runningCut(a.from.up, a.up);
+  const placing = a.up === 'rest' || a.from.up === 'rest';
+  const arc = Math.sin(Math.PI * t);
   // Coming out of the first cut, the sword is on the other side of the
   // torso. Carry the grip in front of the belt on its way back to the hip.
-  if (from.hR[0] * to.hR[0] < 0) {
-    const arc = Math.sin(Math.PI * t);
+  if ((cross || a.up === 'idle') && from.hR[0] * to.hR[0] < 0) {
     p.hR[2] += 14 * arc;
     p.hL[2] += 5 * arc;
     const yaw = lerp(Math.atan2(from.wdir[0], from.wdir[2]), Math.atan2(to.wdir[0], to.wdir[2]), t);
     const dip = lerp(Math.asin(from.wdir[1]), Math.asin(to.wdir[1]), t) - arc * .63;
     p.wdir = [Math.sin(yaw) * Math.cos(dip), Math.sin(dip), Math.cos(yaw) * Math.cos(dip)];
   }
+  // Lift the hilt before taking the point off the floor. When moving
+  // between guard and a run the blade passes outside the right knee.
+  if (placing) {
+    p.hR[1] += 3.6 * arc;
+    p.hR[2] += 2.4 * arc;
+    p.hL[1] += 1.8 * arc;
+  }
+  if (placing || a.up === RUN_GAIT || a.from.up === RUN_GAIT) {
+    p.hR[0] -= arc * 1.6;
+  }
+  if (a.up !== 'die') clearGround(p);
+  // Blend the travelling waves as vectors. A phase wrapping past half
+  // a cycle should quiet the fabric, never flip the hem across his legs.
   const lag = t * t * (2 - t);
+  const x = lerp(from.wave * Math.cos(TAU * from.ph), to.wave * Math.cos(TAU * to.ph), lag);
+  const y = lerp(from.wave * Math.sin(TAU * from.ph), to.wave * Math.sin(TAU * to.ph), lag);
+  p.wave = Math.hypot(x, y);
+  p.ph = Math.atan2(y, x) / TAU;
   p.cape = lerp(from.cape, to.cape, lag);
-  p.ph = from.ph + (to.ph - from.ph - Math.round(to.ph - from.ph)) * lag;
+  p.x.capeSide = lerp(from.x.capeSide, to.x.capeSide, lag);
   return p;
 }
 export function paint(a: Ask): Painted {
@@ -198,12 +272,12 @@ export function paint(a: Ask): Painted {
   return { w: r.col.w, h: r.col.h, ox: r.ox, oy: r.oy, col: r.col.d, nrm: n, sw: r.sh.w, sh: r.sh.h, sx: r.sx, sy: r.sy, shade: r.sh.d, hx: Math.round(x * Math.cos(yaw) + z * Math.sin(yaw)), hy: Math.round(y * cp - Z * sp) };
 }
 /** Where the point of his sword is in a picture, from where he stands: to the right, and up. */
-export function point(s: Shot): [number, number] { const p = pose(s), yaw = s.d * Math.PI / 8, [x, y, z] = add(solve(HD, p).ha[1], mul(norm(p.wdir), 35)); return [Math.round(x * Math.cos(yaw) + z * Math.sin(yaw)), Math.round(y * cp - (-x * Math.sin(yaw) + z * Math.cos(yaw)) * sp)]; }
+export function point(s: Ask): [number, number] { const p = blendedPose(s), yaw = s.d * Math.PI / 8, [x, y, z] = add(solve(HD, p).ha[1], mul(norm(p.wdir), 35)); return [Math.round(x * Math.cos(yaw) + z * Math.sin(yaw)), Math.round(y * cp - (-x * Math.sin(yaw) + z * Math.cos(yaw)) * sp)]; }
 /** The pictures that stay in the sheet, for his doubles and for the book. They are taken from the same poses. */
 const still = (n: number, fps: number, s: (i: number) => Omit<Shot, 'd'>) => ({ n, fps, pose: (t: number) => pose({ d: 0, ...s(Math.round(t * n) % n) }) }), stand = { g: 'step' as GaitId, ph: 0, rel: 0, k: 0 };
 export const BAKED: Record<string, { n: number; fps: number; pose: (t: number) => Pose }> = {
-  idle: still(8, 6, i => ({ up: 'idle', f: Math.round(i * 1.5), ...stand })), run: still(8, 11, i => ({ up: 'run', f: 0, g: 'run', ph: i * 2, rel: 0, k: 3 })),
-  atk1: still(8, 15, i => ({ up: 'atk1', f: [0, 2, 3, 4, 5, 6, 8, 11][i], ...stand })), atk2: still(8, 15, i => ({ up: 'atk2', f: [0, 2, 3, 4, 5, 6, 8, 11][i], ...stand, ph: 8 })), atk3: still(10, 12, i => ({ up: 'atk3', f: [0, 2, 4, 7, 8, 9, 11, 13, 15, 17][i], ...stand })),
-  dash: still(4, 18, i => ({ up: 'dash', f: [1, 3, 5, 8][i], ...stand })), cast: still(6, 18, i => ({ up: 'cast', f: i * 2 + 1, ...stand })), hurt: still(3, 14, i => ({ up: 'hurt', f: [0, 3, 5][i], ...stand })), lurch: still(3, 14, i => ({ up: 'lurch', f: [0, 3, 5][i], ...stand })), die: still(10, 11, i => ({ up: 'die', f: [0, 2, 5, 8, 13, 17, 19, 21, 23, 25][i], ...stand })),
-  lunge: still(8, 18, i => ({ up: 'lunge', f: [1, 3, 6, 8, 11, 13, 16, 18][i], ...stand, ph: 8 })), raise: still(6, 20, i => ({ up: 'raise', f: i, ...stand })), loft: still(8, 7, i => ({ up: 'loft', f: i, ...stand })), bear: still(8, 10, i => ({ up: 'loft', f: i, g: 'walk', ph: i * 2, rel: 0, k: 3 })), fell: still(9, 16, i => ({ up: 'fell', f: [1, 5, 7, 9, 11, 13, 15, 17, 19][i], ...stand })),
+  idle: still(8, 6, i => ({ up: 'idle', f: i * UPPER.idle.n / 8, ...stand })), run: still(8, 8, i => ({ up: RUN_GAIT, f: 0, g: RUN_GAIT, ph: i * PH / 8, rel: 0, k: 3 })),
+  atk1: still(8, 15, i => ({ up: 'atk1', f: [0, 4, 6, 8, 10, 12, 15, 21][i], ...stand })), atk2: still(8, 15, i => ({ up: 'atk2', f: [0, 4, 6, 8, 10, 12, 15, 21][i], ...stand, ph: PH / 2 })), atk3: still(10, 12, i => ({ up: 'atk3', f: [0, 2, 4, 7, 8, 9, 11, 13, 15, 17][i], ...stand })),
+  dash: still(4, 18, i => ({ up: 'dash', f: [1, 3, 5, 8][i], ...stand })), cast: still(6, 18, i => ({ up: 'cast', f: i * 3 + 1, ...stand })), hurt: still(3, 14, i => ({ up: 'hurt', f: [0, 3, 5][i], ...stand })), lurch: still(3, 14, i => ({ up: 'lurch', f: [0, 3, 5][i], ...stand })), die: still(10, 11, i => ({ up: 'die', f: [0, 2, 5, 8, 13, 17, 19, 21, 23, 25][i], ...stand })),
+  lunge: still(8, 18, i => ({ up: 'lunge', f: [1, 3, 6, 8, 11, 13, 16, 18][i], ...stand, ph: PH / 2 })), raise: still(6, 20, i => ({ up: 'raise', f: i, ...stand })), loft: still(8, 7, i => ({ up: 'loft', f: i, ...stand })), bear: still(8, 10, i => ({ up: 'loft', f: i, g: 'walk', ph: i * PH / 8, rel: 0, k: 3 })), fell: still(9, 16, i => ({ up: 'fell', f: [1, 5, 7, 9, 11, 13, 15, 17, 19][i], ...stand })),
 };

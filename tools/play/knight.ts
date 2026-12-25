@@ -1,10 +1,47 @@
 // Checks of the knight: his planted foot stays where it is, every picture has room, running and recovering a dash.
 // usage: node tools/play/knight.ts   (exits 1 on failure)
 import { Knight } from '../../src/slice/knight.ts';
-import { BAKED, foot, GAITS, LANDS, RUN_GAIT, paint, PH, pose, SLOT, UPPER, type GaitId, type Ask, type Painted } from '../bake/slice/knight.ts'; import { ATK, RUN_SPEED, Sim, type Input } from '../../src/sim/sim.ts';
+import { BAKED, blendedPose, foot, GAITS, LANDS, RUN_GAIT, paint, PH, pose, SLOT, UPPER, type GaitId, type Ask, type Painted } from '../bake/slice/knight.ts';
+import { solve } from '../bake/rig.ts';
+import { HD } from '../bake/styleA.ts';
+import { ATK, RUN_SPEED, Sim, type Input } from '../../src/sim/sim.ts';
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 20) bad.push(s); }, none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false };
 for (const [id, g] of Object.entries(GAITS)) for (let i = 0; i < PH; i++) if ((i + 1) / PH <= g.duty + 1e-9) ok(Math.abs(foot((i + 1) / PH, g)[0] - foot(i / PH, g)[0] + g.C / PH) < .05, `${id}: the planted foot slides at ${i}`);
 ok(RUN_GAIT === 'sprint' && GAITS[RUN_GAIT].C === 96, 'the knight must use his long running stride');
+// Test the solved joints. The target alone can be correct even if the arm or leg cannot reach it.
+{
+  const rest: Ask = { d: 0, up: 'rest', f: 0, g: 'step', ph: 0, k: 0, rel: 0 };
+  const tip = (q: Ask) => {
+    const p = blendedPose(q);
+    return solve(HD, p).ha[1].map((x, i) => x + 35 * p.wdir[i]);
+  };
+  const planted = tip(rest), breath: number[] = [];
+  ok(Math.abs(planted[1]) < .01, 'the resting blade must reach the ground');
+  for (let f = 0; f < UPPER.rest.n; f++) {
+    const q = { ...rest, f };
+    breath.push(solve(HD, pose(q)).head.o[1]);
+    ok(tip(q).every((x, i) => Math.abs(x - planted[i]) < .01), 'the point moves as he breathes at ' + f);
+  }
+  ok(Math.max(...breath) - Math.min(...breath) > 1, 'no visible breathing at rest');
+  for (const d of [0, 15, 8]) {
+    const { nrm } = paint({ ...rest, d });
+    let eyes = 0;
+    for (let i = 2; i < nrm.length; i += 4) if (nrm[i] > 200) eyes++;
+    ok(d === 8 ? !eyes : eyes >= 2, 'the hood shows the wrong number of eyes facing ' + d);
+  }
+  for (const up of ['cast', 'lurch']) for (let f = 0; f < UPPER[up].n; f++)
+    ok(tip({ ...rest, up, f })[1] >= 0, up + ' drives the sword into the ground at ' + f);
+  const g = GAITS[RUN_GAIT];
+  for (let ph = 0; ph < PH; ph++) {
+    const run: Ask = { ...rest, up: RUN_GAIT, g: RUN_GAIT, k: 3, ph };
+    const step = (ph % (PH / 2)) / PH;
+    if (step <= g.duty) {
+      const z = solve(HD, pose(run)).foot[ph < PH / 2 ? 0 : 1][2];
+      ok(Math.abs(z + step * g.C - g.front) < .05, 'the running boot slides at ' + ph);
+    }
+    for (let i = 1; i < 16; i++) ok(tip({ ...run, from: rest, b: i / 16 })[1] >= 0, 'the drawn sword went below the ground at ' + ph);
+  }
+}
 for (const up of Object.keys(UPPER)) { const N = UPPER[up].n; for (let q = 0; q < 14; q++) { const d = (q * 5) % 16, f = Math.floor(q / 14 * N), g: GaitId = up === 'run' || up === 'sprint' || up === 'walk' ? up : 'step', p = paint({ d, up, f, g, ph: (q * 3) % PH, rel: g === 'step' ? q % 8 : 0, k: q % 2 ? 3 : 0 }); ok(p.w <= SLOT[0] && p.h <= SLOT[1] && p.sw <= SLOT[2] && p.sh <= SLOT[3], `${up} ${f} from ${d} has no room: ${p.w}x${p.h}, shadow ${p.sw}x${p.sh}`); ok(p.w > 14 && p.h > 24, `${up} ${f} from ${d} is empty`); } }
 // the blade is where the blow is: in front of him, and on the ground when it comes from above. Just before, it is not there yet
 { const at = (up: string, q: number) => pose({ d: 0, up, f: Math.floor(q * UPPER[up].n + 1e-6), g: 'step', ph: 0, rel: 0, k: 0 }), low = (up: string, q: number) => { const p = at(up, q); return p.hR[1] + p.wdir[1] * 35; };
