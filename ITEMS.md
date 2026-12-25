@@ -51,10 +51,10 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 - Caskets with relics during a run stay as they are, for that run only. Relics no longer come home by themselves: a relic can be what is in a chest.
 
 ## The inventory
-- A button under Play on the title, where the Reliquary is now. The Reliquary becomes the relic slot and part of the bag. **Every relic somebody has saved moves in, none is lost.** The old save is read and left alone.
-- Left: the six slots. Right: a bag of 24. One card in the middle: name, quality, what it does, and the difference to what you wear.
-- Click to wear, click to take off. Burn what you do not want for ash, as today. A full bag burns nothing by itself: finds wait outside until there is room, and both pages say so.
-- Mouse, keys and pad. No sound on hover.
+- Open the chest at camp between runs. It holds every find, including items that used to wait outside and relics from the old Reliquary.
+- Six equipped slots stay above a tray of 24 items. There is no limit on pages. Browse with the wheel or page arrows, filter by slot and sort by recent finds, rarity or type.
+- Hover to compare a piece with what you wear. The card shows the bonuses gained and lost, each item's effects and any set bonus or Legendary you would give up.
+- Click an item to equip it or take it off. Right-click to sell for ash, then confirm. On a keyboard use arrows to move, Space to swap, B to sell and Esc to cancel. No sound on hover.
 - The same stone, metal and light as the rest of the interface. Every kind of item has its own 32 px icon, drawn like the blessings.
 
 ## The first items

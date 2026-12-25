@@ -1,90 +1,314 @@
-// The inventory: what you wear into the next night, and everything else you brought home. It is only open between runs.
-import { FRAMES } from './sizes.ts';
-import { called, charmed, FIRST, mainOf, marked, PATRONS, PIECE, QUALITY, real, SLOT, SLOTS, wearOf, worthAsh, type Item, type Patron, type Wear } from '../sim/data.ts'; import { COLS, ROOM, WARDS, type Ward } from './bagmap.ts'; import type { Hud } from './hud'; type RGB = [number, number, number];
-const DIM = '#8c97a3', HOT = '#fff0ae', TXT = '#ece9d8', UP = '#9fd08a', DOWN = '#ef6a62'; /** The colour of each quality, as in every game of this kind: grey, blue, purple, orange. */ export const QC = ['#b9bdc0', '#74acff', '#c98cff', '#ff9a52'], QM = FRAMES; const six = SLOTS.length;
+// The camp chest. A hover inspects, one click swaps. The pointer never owns
+// selection just because the tray has moved underneath it.
+import { SLOTS, wearOf, worthAsh, type Item } from '../sim/data.ts';
+import { COLS, ROWS, WARDS } from './bagmap.ts';
+import { Chest, DIM, filters, HOT, orders, QC, six, TXT, type Line } from './chest.ts';
+import { inspect } from './inspection.ts';
+import { cap } from './pads.ts';
+import type { Hud } from './hud';
+export { Store, QC, markC } from './chest.ts';
+type RGB = [number, number, number];
+const gold = '#eabd60', dark = '#09070f';
+const ghosts = ['g_sword', 'g_book', 'g_helm', 'g_mail', 'g_boots', 'chalice'];
 const ink = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
-/** The colour of a mark: the god it belongs to, or pale blue when it serves any. */
-export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';
-/** What a slot is for, told where nothing is worn. */
-const WHY: Record<Wear, string> = { weapon: 'Weapons add attack damage.', libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
-/** One line of a card. `b` is a gain or a loss against what you wear, `k` the small mark before it, `gap` the room above. */
-export interface Line { s: string; c: string; hi?: string; b?: [string, string]; k?: string; gap?: number }
-/** Everything that is not on the shelf of a thief: rules without drawing, so the checks can read them. */
-export class Store {
-  items: Item[] = []; worn = new Map<Wear, Item>(); /** Found last night and not looked at yet. */ fresh = new Set<Item>(); /** Finds the bag has no room for yet. */ wait: Item[] = [];
-  get any() { return this.items.length + this.worn.size + this.wait.length > 0; } get kit() { return SLOTS.map(s => this.worn.get(s.id)).filter(q => !!q); } get all() { return [...this.worn.values(), ...this.items, ...this.wait]; } get full() { return this.items.length >= ROOM; }
-  /** Reads the save. `old` is the reliquary from before there were items: all its relics move in, and its own save is left alone. */
-  load(s: string | null, old: string | null = null) {
-    this.items = []; this.wait = []; this.worn.clear();     const list = (q: unknown) => (Array.isArray(q) ? q : []).map(real).filter(it => !!it); try { if (s) { const q = JSON.parse(s); const B = list(q.bag); this.items = B.slice(0, ROOM); this.wait.push(...B.slice(ROOM)); for (const it of list(q.worn)) if (!this.worn.has(wearOf(it)) && !this.rival(it)) this.worn.set(wearOf(it), it); else this.wait.push(it); this.wait.push(...list(q.wait)); } else { const q = JSON.parse(old ?? '{}'), L = Array.isArray(q.items) ? q.items : [], up = real(L[q.worn]); this.items = L.filter((_: unknown, i: number) => i !== q.worn || !up).map(real).filter((it: Item | null) => !!it).slice(0, ROOM); if (up) this.worn.set('relic', up); } } catch { /* a broken save starts over */ } this.settle(); this.fresh.clear();
+
+export class Bag extends Chest {
+  H: Hud;
+  private at = new WeakMap<Item, [number, number]>();
+  private menu: 'filter' | 'sort' | null = null;
+  private counts: number[] = [];
+  private choice = 0;
+  private was = 0;
+  private seen: Item | null = null;
+  private since = 0;
+  constructor(H: Hud) { super(); this.H = H; }
+
+  override enter() { super.enter(); this.menu = null; this.seen = null; this.at = new WeakMap(); }
+  override browse(which: 'filter' | 'sort' | 'page', d = 1) {
+    this.menu = null;
+    super.browse(which, d);
+    this.at = new WeakMap();
   }
-  get save() { return JSON.stringify({ bag: this.items, worn: [...this.worn.values()], wait: this.wait }); }
-  /** By slot, the best first. */
-  protected sort() { const at = (it: Item) => SLOTS.findIndex(s => s.id === wearOf(it)); this.items.sort((a, b) => at(a) - at(b) || b.q - a.q || (b.v ?? 0) - (a.v ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); }
-  /** Finds go into the bag. What does not fit waits outside until there is room: nothing ever burns by itself. */
-  add(L: Item[]) { this.fresh.clear(); this.wait.push(...L); this.settle(); }
-  private settle() { while (!this.full && this.wait.length) { const it = this.wait.shift()!; this.items.push(it); this.fresh.add(it); } this.sort(); }
-  /** Puts a thing on, and what was there goes into the bag. A thing you wear is taken off, if the bag has room. */
-  wear(it: Item): boolean { const s = wearOf(it), was = this.worn.get(s); if (was === it) { if (this.full) return false; this.worn.delete(s); this.items.push(it); } else { const from = this.items.includes(it) ? this.items : this.wait, i = from.indexOf(it); if (i < 0) return false; from.splice(i, 1); const other = this.rival(it); this.worn.set(s, it); if (was) from.push(was); /* only one Hallowed thing at a time: the other goes back into the bag, or waits outside it */ if (other) { this.worn.delete(wearOf(other)); (this.full ? this.wait : this.items).push(other); } } this.fresh.delete(it); this.settle(); return true; }
-  drop(it: Item) { const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); else if (this.worn.get(wearOf(it)) === it) this.worn.delete(wearOf(it)); this.fresh.delete(it); this.settle(); }
-  /** The Hallowed thing you would have to take off for this one. */
-  rival(it: Item) { return PIECE.get(it.id)?.own ? [...this.worn.values()].find(q => q !== it && wearOf(q) !== wearOf(it) && PIECE.get(q.id)?.own) : undefined; }
-  /** How many pieces of the First Watch you would have on with this one. */
-  watch(it: Item) { return [...this.worn.values()].filter(q => wearOf(q) !== wearOf(it) && PIECE.get(q.id)?.set).length + 1; }
-  /** What a card says about a thing, line by line, against what you wear in its place. */
-  facts(it: Item): Line[] {
-    const w = this.worn.get(wearOf(it)), d = PIECE.has(it.id) ? it.v! - (w && w !== it ? w.v! : 0) : 0, L: Line[] = [{ s: mainOf(it), c: TXT, hi: '#ffffff', ...(w && w !== it && PIECE.has(it.id) ? { b: [d > 0 ? `+${d}` : d < 0 ? `-${-d}` : 'the same', d > 0 ? UP : d < 0 ? DOWN : DIM] as [string, string] } : {}) }];
-    /* what this one changes about how you fight comes before its numbers */ const rule = PIECE.get(it.id)?.rule; if (rule) L.push({ s: rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
-    it.m.forEach((m, i) => L.push({ s: marked(m), c: markC(m[0]), hi: '#ffffff', k: PATRONS[m[0].slice(2) as Patron] ? 'relic' : 'virtue', gap: i ? 0 : 4 })); if (it.c) L.push({ s: charmed(it.c), c: '#ffc35c', hi: HOT, gap: 5 });
-    { const o = this.rival(it); if (o && w !== it) L.push({ s: `You can equip only one Legendary. This replaces the ${called(o).replace(/^The /, '')}.`, c: DOWN, hi: DOWN, gap: 5 }); }
-    if (PIECE.get(it.id)?.set) { const n = this.watch(it), on = w === it; L.push({ s: `${FIRST.name}, ${n} of 3${on ? '' : ' with this'}`, c: QC[1], hi: QC[1], gap: 5 }, { s: n >= 3 ? FIRST.three.replace('{v}', String(FIRST.edge)) : FIRST.two.replace('{v}', String(FIRST.ward)), c: n > 1 ? TXT : DIM, hi: n > 1 ? '#ffffff' : DIM }); } return L;
+  get choosing() { return !!this.menu; }
+  private get options() { return this.menu === 'filter' ? filters : orders; }
+  private get active() { return this.menu === 'filter' ? this.filter : this.order; }
+  closeMenu() { this.menu = null; this.cancel(); }
+
+  /** Navigation stays in the inventory. Only use and sale reach the save code. */
+  navigate(id: string) {
+    if (id === 'filter' || id === 'sort') {
+      this.menu = this.menu === id ? null : id;
+      this.choice = this.active;
+      if (this.menu === 'filter') {
+        this.counts = filters.map(() => 0);
+        this.counts[0] = this.items.length;
+        for (const item of this.items) {
+          const slot = wearOf(item);
+          this.counts[1 + SLOTS.findIndex(s => s.id === slot)]++;
+        }
+      }
+    } else if (id.startsWith('choice') && this.menu) {
+      this.browse(this.menu, +id.slice(6) - this.active);
+    } else if (id === 'clearFilter') {
+      this.browse('filter', -this.filter);
+    } else if (id === 'page-' || id === 'page+') this.browse('page', id === 'page-' ? -1 : 1);
+    else if (id === 'dismiss') this.closeMenu();
+    else return false;
+    return true;
   }
-}
-/** The page. A place is 0 to 5 for the niches, then the bag. */
-export class Bag extends Store {
-  H: Hud; look = 0; /** Said under the card when a thing cannot be done. */ no = ''; private sure: Item | null = null; private at = new WeakMap<Item, [number, number, number]>(); constructor(H: Hud) { super(); this.H = H; }
-  get it(): Item | null { return this.look < six ? this.worn.get(SLOTS[this.look].id) ?? null : this.items[this.look - six] ?? null; }
-  private find(it: Item) { const i = this.items.indexOf(it); this.look = i >= 0 ? six + i : SLOTS.findIndex(s => s.id === wearOf(it)); }
-  enter() { this.sure = null; this.no = ''; this.at = new WeakMap(); const n = this.items.findIndex(q => this.fresh.has(q)); this.look = n >= 0 ? six + n : 0; }
-  /** Wear what you look at, or take it off. */
-  use() { const it = this.it; this.sure = null; this.no = ''; if (!it) return false; if (!this.wear(it)) { this.no = 'Your inventory is full.'; return false; } this.find(it); return true; }
-  /** Burn what you look at. The first call only asks. */
-  burn() { const it = this.it; this.no = ''; if (!it) return 0; if (this.sure !== it) { this.sure = it; return 0; } this.sure = null; this.drop(it); if (this.look >= six) this.look = Math.max(six, Math.min(this.look, six + this.items.length - 1)); return worthAsh(it); }
-  move(dx: number, dy: number) { this.sure = null; this.no = ''; const c = this.look % COLS + dx, r = Math.floor(this.look / COLS) + dy; if (c >= 0 && c < COLS && r >= 0 && r * COLS < six + ROOM) this.look = r * COLS + c; }
-  tell() { const it = this.it; return it ? `${called(it)}, ${this.kind(it)}. ${this.facts(it).map(l => l.s + (l.b ? ` (${l.b[0]})` : '')).join('. ')}${this.worn.get(wearOf(it)) === it ? '. Equipped.' : ''}` : this.look < six ? `${SLOTS[this.look].name}: empty. ${WHY[SLOTS[this.look].id]}` : 'Empty slot.'; }
-  kind(it: Item) { return `${QUALITY[it.q]} ${SLOT.get(wearOf(it))!.name.toLowerCase()}`; }
+  describe() {
+    if (this.menu === 'filter') return `${this.options[this.choice]}, ${this.counts[this.choice]} stored.`;
+    if (this.menu) return this.options[this.choice];
+    return `${this.filterName}, ${this.orderName}. Page ${this.page + 1} of ${this.pages}. ${this.tell()}`;
+  }
+  key(k: string) {
+    const dx = k === 'arrowright' || k === 'd' ? 1 : k === 'arrowleft' || k === 'a' ? -1 : 0;
+    const dy = k === 'arrowdown' || k === 's' ? 1 : k === 'arrowup' || k === 'w' ? -1 : 0;
+    const ok = k === 'enter' || k === ' ';
+    if (this.confirming) {
+      if (k === 'b' || k === 't') return 'burn';
+      if (k === 'escape' || dx || dy) this.cancel();
+      return '';
+    }
+    if (this.menu) {
+      if (dx || dy) this.choice = (this.choice + dx + dy + this.options.length) % this.options.length;
+      else if (ok) return 'choice' + this.choice;
+      else if (k === 'escape') this.closeMenu();
+      else if (k === 'q' || k === 'f') return k === 'q' ? 'sort' : 'filter';
+      return '';
+    }
+    if (dx || dy) this.move(dx, dy);
+    if (k === 'home' || k === 'end') this.browse('page', k === 'home' ? -this.pages : this.pages);
+    if (ok) return 'use';
+    if ((k === 'b' || k === 't') && this.it) return 'burn';
+    return ({ f: 'filter', q: 'sort', pageup: 'page-', pagedown: 'page+', e: 'way', r: 'again', escape: 'back' } as Record<string, string>)[k] ?? '';
+  }
+  pointer(id: string, button: number) {
+    if (this.confirming) return button === 0 && id === 'burn' ? 'burn' : 'dismiss';
+    if (this.menu && !id.startsWith('choice') && id !== 'filter' && id !== 'sort') return 'dismiss';
+    if (button === 2 && id.startsWith('place')) {
+      this.hover(id);
+      return this.it ? 'burn' : '';
+    }
+    return button === 0 && id !== 'burn' ? id : '';
+  }
+  hover(id: string) {
+    if (this.menu && id.startsWith('choice')) this.choice = +id.slice(6);
+    if (!this.confirming && !this.menu && id.startsWith('place')) this.look = +id.slice(5);
+  }
   /** An item's picture with a line of its quality round it, where the page draws in finer pixels. */
   icon(it: Item, x: number, y: number, pic = 'J_') { const { v } = this.H, n = this.H.fx(pic + it.id), r = pic === 'J_' ? 16 : 12; if (it.q) v.line(n, x - r, y - r, y, ink(QC[it.q])); v.spr(n, x - r, y - r); }
-  /** The lines of a card. Returns where the next would stand. Without `on` it only measures. */
-  lines(L: Line[], x: number, y: number, w: number, on = true) { const { H } = this, v = H.v; for (const l of L) { y += l.gap ?? 0; const ind = l.k ? 10 : 0, R = H.wrap(l.s, w - ind); if (on) { if (l.k) H.put('mark_' + l.k, x - 1, y); H.para(l.s, x + ind, y, w - ind, l.c, l.hi); if (l.b) { const s = R[R.length - 1], bx = x + ind + v.textW(s) + 8, k = bx + v.textW(l.b[0]) <= x + w; v.text(l.b[0], k ? bx : x + ind, y + (R.length - (k ? 1 : 0)) * 11, l.b[1]); if (!k) y += 11; } } else if (l.b && v.textW(R[R.length - 1]) + ind + 8 + v.textW(l.b[0]) > w) y += 11; y += R.length * 11; } return y; }
-  draw() {
-    const { H } = this, { v, W } = H, { per } = v.R, M = WARDS[per > 1.8 ? 0 : 1], q = (n: number) => n / per, BW = Math.ceil(q(M.w)), BH = Math.ceil(q(M.h)), low = H.H < 330, stack = W < 440, pw = stack ? Math.min(W - 16, 300) : 196, gap = low ? 10 : Math.min(22, W - 12 - BW - pw), X = Math.round(stack ? (W - BW) / 2 : (W - BW - gap - pw) / 2), room = H.H - 30, body = stack ? BH + 8 + 210 : Math.max(BH, 186), y0 = low ? 7 : Math.max(8, Math.round((room - body - 52) / 2)), Y = y0 + (low ? 34 : 50);
-    const k = 1 - Math.pow(1 - Math.min(1, H.in / .4), 3), top = Y + Math.round((1 - k) * 26); H.dim(.86 * Math.min(1, H.in / .25)); H.head('INVENTORY', y0); const n = this.wait.length; if (!low || n) v.text(n ? `Your inventory is full. ${n > 1 ? `${n} finds wait` : 'One find waits'} until you sell something.` : 'Equipped items are used in your next run.', W >> 1, low ? H.H - 40 : y0 + 34, n ? HOT : DIM, 1); if (k < .12) return;
-    if (H.hot.startsWith('place')) { const n = +H.hot.slice(5); if (n !== this.look) { this.look = n; this.sure = null; this.no = ''; } } const cur = this.it; if (cur && H.in > .5) this.fresh.delete(cur);
-    const mine = cur ? SLOTS.findIndex(s => s.id === wearOf(cur)) : this.look < six ? this.look : -1; [...M.worn, ...M.bag].forEach(([x, y], i) => H.btn('place' + i, X + q(x - M.pitch[0] / 2), top + q(y - (i < six ? M.pitch[0] : M.pitch[1]) / 2), q(M.pitch[0]), q(i < six ? M.pitch[0] : M.pitch[1])));
-    H.sharp.push(() => this.shelf(M, Math.round(X * per), Math.round(top * per), mine)); this.card(stack ? (W - pw) >> 1 : X + BW + gap, stack ? Y + BH + 8 : Y, pw, stack ? Math.min(210, room - Y - BH - 12) : room - Y - 2, stack ? 0 : Math.max(BH, 150));
+  /** Reward descriptions are measured before painting so every equip
+   * button can sit on the same baseline without hiding the final line. */
+  lines(lines: Line[], x: number, y: number, w: number, on = true, compact = false) {
+    const { H } = this, v = H.v, step = compact ? 10 : 11;
+    for (const l of lines) {
+      y += compact ? Math.min(l.gap ?? 0, 2) : l.gap ?? 0;
+      const indent = l.k ? 10 : 0, width = w - indent;
+      const rows = H.wrap(l.s, width);
+      if (on) {
+        if (l.k) H.put('mark_' + l.k, x - 1, y);
+        H.para(l.s, x + indent, y, width, l.c, l.hi, step);
+      }
+      y += rows.length * step;
+      if (l.b) {
+        const offset = v.textW(rows[rows.length - 1]) + 7;
+        const fits = offset + v.textW(l.b[0]) <= width;
+        if (!fits) y += step;
+        if (on) v.text(l.b[0], x + indent + (fits ? offset : 0), y - step, l.b[1]);
+      }
+    }
+    return y;
   }
-  /** The wardrobe and everything in it, in finer pixels, its corner at X,Y. */
-  private shelf(M: Ward, X: number, Y: number, mine: number) {
-    const { H } = this, v = H.v, cur = this.it, r = M.pic === 'J_' ? 16 : 12, [cw, ch] = M.cell, spot = (i: number): [number, number] => { const q = i < six ? M.worn[i] : M.bag[i - six]; return [X + q[0], Y + q[1]]; }; H.put(M.n, X, Y);
-    SLOTS.forEach((s, i) => { const [x, y] = spot(i); if (!this.worn.has(s.id)) { /* cut into the velvet: what belongs here */ const n = H.fx(M.pic + (s.id === 'relic' ? 'chalice' : 'g_' + { weapon: 'sword', libram: 'book', helm: 'helm', mail: 'mail', boots: 'boots' }[s.id])); v.line(n, x - r, y - r, y, [.46, .17, .24]); v.spr(n, x - r, y - r, 0, y, 1, 4, .1, .035, .06); } });
-    // the place you look at, and in the wardrobe above the one it would go to
-    const [sx, sy] = spot(this.look), box = (x: number, y: number, a: number, b: number, c: string) => { v.rect(x - a + 1, y - b, a * 2 - 2, 1, c); v.rect(x - a + 1, y + b - 1, a * 2 - 2, 1, c); v.rect(x - a, y - b + 1, 1, b * 2 - 2, c); v.rect(x + a - 1, y - b + 1, 1, b * 2 - 2, c); }; if (this.look >= six) { if (cur) this.arch(M, ...spot(mine), '#eabd4f'); box(sx, sy, cw, ch, '#ffffff'); box(sx, sy, cw - 1, ch - 1, '#ffffff'); } else this.arch(M, sx, sy, '#ffffff');
-    // everything slides to its place when something moves
-    const dt = Math.min(.05, v.t - this.was); this.was = v.t; const draw = (it: Item, i: number) => { const [x, y] = spot(i), a = this.at.get(it) ?? [x - X, y - Y, 0], e = 1 - Math.exp(-dt * 17); a[0] += (x - X - a[0]) * e; a[1] += (y - Y - a[1]) * e; if (Math.hypot(x - X - a[0], y - Y - a[1]) < 1) { a[0] = x - X; a[1] = y - Y; } this.at.set(it, a); this.icon(it, Math.round(X + a[0]), Math.round(Y + a[1]), M.pic); if (this.fresh.has(it) && Math.floor(v.t * 3) % 2 === 0) H.put('mark_relic', x + r - 5, y - r - 1); };
-    this.items.forEach((it, i) => draw(it, six + i)); SLOTS.forEach((s, i) => { const it = this.worn.get(s.id); if (it) draw(it, i); });
+
+  draw(ash = 0) {
+    const { H } = this, { v, W } = H;
+    const stack = W < 440, gap = W < 530 ? 7 : 12;
+    const width = Math.min(stack ? 340 : 570, W - (W < 510 ? 12 : 32));
+    const left = stack ? width : Math.min(232, Math.floor(width * .414));
+    // Reserve room for the longest comparison before adding the title and rule.
+    const extra = H.H - 36 - (stack ? 432 + gap : 221);
+    const heading = extra >= 40 ? 36 : extra >= 26 ? 22 : 0;
+    const space = H.H - heading - 40;
+    const height = stack ? Math.min(238, Math.floor((space - gap) / 2)) : Math.min(254, space);
+    const card = stack ? Math.min(248, space - height - gap) : height;
+    const x = (W - width) >> 1;
+    const start = Math.max(4, Math.floor((H.H - 36 - height - (stack ? gap + card : 0) - heading) / 2));
+    const k = Math.max(0, 1 - H.in / .28);
+    const y = start + heading + Math.round(8 * k ** 3);
+    H.dim(.84 * Math.min(1, H.in / .2));
+    if (heading === 22) v.big('INVENTORY', W >> 1, start);
+    if (heading === 36) H.head('INVENTORY', start);
+    if (H.in < .035) return;
+
+    const it = this.it;
+    if (this.seen !== it) { this.seen = it; this.since = v.t; }
+    if (it && v.t - this.since > .5) this.fresh.delete(it);
+    this.shelf(x, y, left, height, ash);
+    const X = stack ? x : x + left + gap, Y = stack ? y + height + gap : y;
+    const w = stack ? width : width - left - gap;
+    inspect(this, X, Y, w, card);
+    if (it && !this.menu) this.actions(it, X + 11, Y + card - 30, w - 22);
   }
-  private was = 0;
-  /** A bright line round a niche, two pixels wide. */
-  private arch(M: Ward, x: number, y: number, c: string) { const v = this.H.v, R = M.arch - 1, t = y - Math.round(4 * M.u), b = y + Math.round(15 * M.u) - 2; for (const r of [R, R - 1]) { for (const s of [-r, r - 1]) v.rect(x + s, t, 1, b - t, c); v.rect(x - r + 1, b + r - R, r * 2 - 2, 1, c); for (let i = -r; i < r; i++) { const q = i + .5, h = Math.sqrt(Math.max(0, r * r - q * q)), n = Math.sqrt(Math.max(0, r * r - (Math.abs(q) + 1) ** 2)); v.rect(x + i, t - Math.round(h), 1, Math.max(1, Math.round(h) - Math.round(n)), c); } } }
-  /** `h` is the most there is room for. A card is `least` tall, like the wardrobe beside it, and only grows when it has more to say. */
-  private card(x: number, y: number, w: number, h: number, least: number) {
-    const { H } = this, v = H.v, X = x + 13, iw = w - 26, it = this.it; if (least) { const names = it ? H.wrap(called(it), iw - H.size() - 7, true).length : 0; h = Math.min(h, Math.max(least, it ? this.lines(this.facts(it), X, Math.max(29 + names * 12, 18 + H.size()), iw, false) + 52 : 0)); } H.frame(x, y, w, h); if (!it) { const s = SLOTS[this.look]; v.name(s ? `No ${s.name.toLowerCase()}` : 'Empty slot', X, y + 15, '#ffffff'); const Y = H.para(s ? WHY[s.id] : 'You can win up to three items per run.', X, y + 32, iw, TXT) + 6; H.para('Win one for killing your first elite, one for reaching the Abbot, and one for beating him. The last is always Epic or Legendary.', X, Y, iw, DIM); return; }
-    const on = this.worn.get(wearOf(it)) === it; const tx = H.slot(QM[it.q], it.id, X, y + 12), tw0 = x + w - 13 - tx; let Y = y + 13; for (const l of H.wrap(called(it), tw0, true)) { v.name(l, tx, Y + 1, QC[it.q]); Y += 12; } v.text(this.kind(it), tx, Y + 1, DIM); Y = Math.max(Y + 16, y + 18 + H.size());
-    /* in a low window the two buttons share a row, and the set keeps only its name when there is no room for more */
-    let L = this.facts(it); const need = (q: Line[]) => this.lines(q, X, Y, iw, false), short = need(L) > y + h - 48, foot = short ? 28 : 47; if (need(L) > y + h - foot) L = L.filter((_, i) => i < L.length - 1 || !PIECE.get(it.id)?.set); Y = this.lines(L, X, Y, iw);
-    /* what you would be giving up, when there is room to say it */
-    const w0 = this.worn.get(wearOf(it)); if (w0 && !on) { const T: Line[] = [{ s: `Equipped: ${called(w0)}`, c: DIM, hi: DIM, gap: 9 }, ...w0.m.map(m => ({ s: marked(m), c: DIM, hi: DIM, k: PATRONS[m[0].slice(2) as Patron] ? 'relic' : 'virtue' })), ...(w0.c ? [{ s: charmed(w0.c), c: DIM, hi: DIM }] : [])]; if (!PIECE.has(it.id)) T.splice(1, 0, { s: mainOf(w0), c: DIM, hi: DIM }); if (this.lines(T, X, Y, iw, false) <= y + h - foot - 3) { v.rect(X, Y + 4, iw, 1, '#2c283b'); this.lines(T, X, Y, iw); } }
-    const s = this.sure === it ? `{b}Sure? ${worthAsh(it)}` : `{b}Burn: ${worthAsh(it)}`, long = this.sure === it ? `{b}Sure? Sell for ${worthAsh(it)}` : `{b}Sell for ${worthAsh(it)}`, wear = this.no || (on ? '{ok}Unequip' : '{ok}Equip'); if (short) { const a = Math.round(iw * .52); H.button('use', wear, X, y + h - 31, a, 21); const tw = H.richW(s) + 15, bx = X + a + Math.round((iw - a - tw) / 2) + 2, o = H.btn('burn', X + a + 3, y + h - 31, iw - a - 3, 21); H.rich(s, bx, y + h - 24, o || this.sure === it ? HOT : DIM); H.put('ash', bx + tw - 12, y + h - 27); return; }
-    const by = y + h - 45; H.button('use', wear, X, by, iw, 21); const tw = H.richW(long) + 17, o = H.btn('burn', x + (w - tw) / 2 - 5, by + 22, tw + 10, 15); H.rich(long, x + (w - tw) / 2, by + 26, o || this.sure === it ? HOT : DIM); H.put('ash', x + (w + tw) / 2 - 13, by + 23);
+
+  private shelf(x: number, y: number, w: number, h: number, ash: number) {
+    const { H } = this, { v } = H, { per } = v.R;
+    const low = h < 228, inset = low ? 8 : 11;
+    const cell = (w - inset * 2) / COLS, mid = (i: number) => x + inset + (i % COLS + .5) * cell;
+    const head = y + (low ? 13 : 16), row = head + (low ? 22 : 26);
+    const labels = cell >= v.textW('Weapon') + 1 && (h >= 222 || per > 1.2), band = row + (labels ? 29 : 19);
+    const grid = band + (low ? 22 : 26), base = y + h - (low ? 26 : 31), dy = (base - grid) / ROWS;
+    const X = x + inset + 3, right = x + w - inset - 3;
+    const items = this.tray, it = this.it;
+    const mine = it ? SLOTS.findIndex(s => s.id === wearOf(it)) : this.look;
+    H.frame(x, y, w, h, undefined, undefined, '#1b1015');
+    v.name('Equipped', X + 2, head, gold);
+    v.text(ash + ' ash', right - 16, head, TXT, 2);
+    H.put('ash', right - 13, head - 2);
+
+    v.rect(x + 5, band - 2, w - 10, grid - band, dark, .7);
+    v.rect(x + 7, band - 3, w - 14, 1, '#65452e');
+    const cy = Math.round((band + grid) / 2) - 5;
+    v.name('Chest', X, cy, gold);
+    v.text(String(this.results.length), X + v.nameW('Chest') + 6, cy, TXT);
+    const buttons = H.make === 'sony' ? ['R1', 'L2'] : H.make === 'nintendo' ? ['R', 'ZL'] : ['RB', 'LT'];
+    const control = (id: 'filter' | 'sort', label: string, end: number, size: number, key: string) => {
+      const o = H.btn(id, end - size, cy - 6, size, 19);
+      const hint = H.dev === 'mouse' ? '' : '{' + (H.dev === 'keys' ? cap(key) : buttons[id === 'filter' ? 0 : 1]) + '}';
+      const text = H.richW(hint + label) + 10 <= size ? hint + label : label;
+      if (o) v.rect(end - size, cy - 5, size, 17, '#493123', .6);
+      H.rich(text, end - 10, cy, o ? HOT : TXT, 2);
+      for (let i = 0; i < 3; i++) v.rect(end - 6 + i, cy + 2 + i, 5 - i * 2, 1, o ? HOT : gold);
+    };
+    const btn = Math.min(69, Math.floor((w - inset * 2 - 51 - v.textW(String(this.results.length))) / 2));
+    control('filter', this.filterName, right - btn - 3, btn, 'F');
+    v.rect(right - btn - 2, cy - 2, 1, 11, '#65452e');
+    control('sort', this.orderName, right, btn, 'Q');
+
+    const foot = base + (low ? 9 : 12);
+    const empty = !!this.filter && !items.length;
+    if (this.menu) {
+      const rowH = Math.min(22, Math.floor((base - grid) / this.options.length));
+      const selected = this.active;
+      this.options.forEach((s, i) => {
+        const Y = grid + i * rowH;
+        const ty = Y + Math.floor((rowH - 7) / 2);
+        H.btn('choice' + i, X, Y, right - X, rowH);
+        v.rect(X, Y, right - X, rowH - 1, i === this.choice ? '#573421' : dark, .85);
+        const count = this.menu === 'filter' ? this.counts[i] : undefined;
+        const color = i === this.choice ? HOT : count === 0 ? DIM : TXT;
+        if (selected === i) H.put('mark_relic', X + 5, ty);
+        v.text(s, X + 20, ty, color);
+        if (count !== undefined) v.text(String(count), right - 10, ty, color, 2);
+      });
+      const title = this.menu === 'filter' ? 'Filter by slot' : 'Sort by';
+      H.rich(H.dev === 'mouse' ? title : H.dev === 'pad' ? '{ok}Choose' : '{Space}Choose', X + 7, foot, TXT);
+      H.rich('{back}Cancel', right - 7, foot, H.btn('dismiss', right - 67, foot - 6, 60, 18) ? HOT : DIM, 2);
+    } else if (empty) {
+      const middle = Math.floor((base + grid) / 2);
+      v.text(`No ${this.filterName.toLowerCase()} in the chest.`, x + w / 2, middle - 17, TXT, 1);
+      H.button('clearFilter', 'Show all items', Math.round(x + w / 2) - 55, middle, 110);
+    } else {
+      v.text(`Page ${this.page + 1} / ${this.pages}`, x + w / 2, foot, this.pages > 1 ? TXT : DIM, 1);
+      for (const d of [-1, 1]) {
+        const px = x + w / 2 + d * Math.round(w * .32);
+        const enabled = this.page + d >= 0 && this.page + d < this.pages;
+        const hot = enabled && H.btn(d < 0 ? 'page-' : 'page+', px - 20, foot - 6, 40, 18);
+        for (let j = -4; j <= 4; j++) v.rect(px + d * (2 - Math.abs(j)), foot + j + 3, 2, 1, hot ? HOT : enabled ? gold : '#675044');
+      }
+    }
+    const spots: [number, number][] = [];
+    for (let i = 0; i < (this.menu || empty ? six : six + COLS * ROWS); i++) {
+      const X = mid(i), Y = i < six ? row : grid + (Math.floor((i - six) / COLS) + .5) * dy;
+      const a = i < six ? this.worn.get(SLOTS[i].id) : items[i - six];
+      const size = i < six ? 25 : dy;
+      if (a || i < six) H.btn('place' + i, X - cell / 2, Y - size / 2, Math.ceil(cell), Math.ceil(size));
+      if (i < six && labels) v.text(SLOTS[i].name, X, Y + 14, i === mine ? HOT : DIM, 1);
+      spots.push([Math.round(X * per), Math.round(Y * per)]);
+    }
+    H.sharp.push(() => this.drawSlots(spots, items, Math.floor(cell * per), Math.floor(dy * per), mine));
+  }
+
+  /** Reuse the gilded, velvet-lined arch from the existing cabinet. The
+   * drawers below it can now change pitch independently of the carving. */
+  private drawSlots(spots: [number, number][], items: Item[], dx: number, dy: number, mine: number) {
+    const { H } = this, v = H.v, M = WARDS[v.R.per > 1.8 ? 0 : 1];
+    const f = v.a.frames[H.fx(M.n)], [nx, ny] = M.worn[0];
+    const aw = M.arch + 3, ah = Math.floor(M.u * 19), r = M.pic === 'J_' ? 16 : 12;
+    const w = Math.floor((dx - 4) / 2), h = Math.floor((dy - 4) / 2);
+    const dt = Math.max(0, Math.min(.05, v.t - this.was)), ease = 1 - Math.exp(-dt * 20);
+    this.was = v.t;
+    const moving: (() => void)[] = [];
+    const next = new WeakMap<Item, [number, number]>();
+    const rival = this.it && this.rival(this.it);
+    spots.forEach(([x, y], i) => {
+      const on = this.look === i, worn = i < six;
+      const item = worn ? this.worn.get(SLOTS[i].id) : items[i - six];
+      const color = this.confirming ? '#ff8264' : HOT;
+      if (worn) {
+        v.R.push(x - aw, y - ah, aw * 2, ah + Math.round(17 * M.u), f[0] + nx - aw, f[1] + ny - ah - 2);
+        if (!item) {
+          const n = H.fx(M.pic + ghosts[i]);
+          v.line(n, x - r, y - r, y, [.48, .2, .26]);
+          v.spr(n, x - r, y - r, 0, y, 1, 4, .14, .045, .078);
+        }
+        if (on || i === mine || item && item === rival) this.corners(x, y, aw + 1, ah + 1, on ? color : item === rival ? '#ff8264' : gold);
+      } else {
+        const c = item ? QC[item.q] : '#574039';
+        v.rect(x - w, y - h, w * 2, h * 2, dark);
+        v.rect(x - w + 1, y - h + 1, w * 2 - 2, h * 2 - 2, c, on ? .23 : item ? .094 : .06);
+        v.rect(x - w + 1, y - h + 1, w * 2 - 2, 3, dark, .68);
+        v.rect(x - w, y + h - 1, w * 2, 1, c, item ? .8 : .58);
+        v.rect(x + w - 1, y - h + 1, 1, h * 2 - 2, c, .29);
+        if (on) this.corners(x, y, w, h, color);
+      }
+      if (!item) return;
+      const [a, b] = this.at.get(item) ?? [x, y];
+      const move = Math.hypot(a - x, b - y) > 1.4;
+      const pos: [number, number] = move ? [a + (x - a) * ease, b + (y - b) * ease] : [x, y];
+      next.set(item, pos);
+      moving.push(() => {
+        this.icon(item, Math.round(pos[0]), Math.round(pos[1]), M.pic);
+        if (!move && this.fresh.has(item)) H.put('mark_relic', x + w - 9, y - h + 2);
+      });
+    });
+    this.at = next;
+    for (const put of moving) put();
+  }
+
+  private corners(x: number, y: number, w: number, h: number, c: string) {
+    const v = this.H.v;
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      const X = x + a * w, Y = y + b * h;
+      v.rect(X - (a > 0 ? 9 : 0), Y - (b > 0 ? 2 : 0), 9, 2, c);
+      v.rect(X - (a > 0 ? 2 : 0), Y - (b > 0 ? 9 : 0), 2, 9, c);
+    }
+  }
+
+  private actions(it: Item, x: number, y: number, w: number) {
+    const H = this.H, v = H.v, price = worthAsh(it);
+    v.rect(x, y - 3, w, 1, '#674833');
+    if (this.confirming) {
+      const half = Math.floor((w - 5) / 2);
+      H.button('dismiss', '{back}Cancel', x, y, half, 20);
+      H.button('burn', `{b}Sell for ${price} ash`, x + half + 5, y, half, 20, true, false);
+      return;
+    }
+    const verb = this.look < six ? 'Unequip' : 'Equip';
+    const sell = `Sell for ${price} ash`;
+    if (H.dev === 'mouse') {
+      // Draw the two mouse buttons at native pixel scale.
+      for (const [label, right] of [[verb, false], [sell, true]] as const) {
+        const mx = right ? x + w - v.textW(label) - 15 : x + 3;
+        v.rect(mx + 1, y + 3, 7, 13, DIM);
+        v.rect(mx, y + 4, 9, 11, DIM);
+        v.rect(mx + 1, y + 4, 7, 11, dark);
+        v.rect(mx + (right ? 5 : 1), y + 4, 3, 5, HOT);
+        v.text(label, mx + 15, y + 6, TXT);
+      }
+    } else {
+      H.rich(H.dev === 'pad' ? '{ok}' + verb : '{Space}' + verb, x + 2, y + 6, TXT);
+      H.rich('{b}' + sell, x + w - 2, y + 6, TXT, 2);
+    }
   }
 }
