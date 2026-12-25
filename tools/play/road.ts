@@ -72,14 +72,17 @@ for (const calm of [false, true]) {
   const v = { lights: [], pace: () => 1, light() {}, burst() {}, add() {}, update() { r.ev.length = 0; },
     yard: { tick() {} }, sound: { update() {} } } as unknown as View;
   const zoom = () => intro.zoom(640, 360);
-  const initial = zoom();
+  assert.equal(zoom(), DEFAULT_ZOOM, 'open at the run and camp zoom');
   intro.paused = true;
   intro.step(8, idle, v);
-  assert.equal(zoom(), initial);
+  assert.equal(zoom(), DEFAULT_ZOOM);
   intro.paused = false;
+  let peak = DEFAULT_ZOOM;
   const seen = new Set<string>();
   for (let i = 0; i < 60 * 55 && !intro.finished; ++i) {
     if (intro.opening) assert.equal(p.z, NAVE);
+    if (calm || !intro.opening) assert.equal(zoom(), DEFAULT_ZOOM, 'keep the default throughout play');
+    peak = Math.max(peak, zoom());
     const dist = (e: { x: number; z: number }) => Math.hypot(e.x - p.x, e.z - p.z);
     const e = r.en.filter(a => a.dead < 0).sort((a, b) => dist(a) - dist(b))[0];
     const d = e ? dist(e) : Infinity;
@@ -88,6 +91,7 @@ for (const calm of [false, true]) {
       atk: d < 60 && r.lesson === 'strike', dash: r.lesson === 'dash' && r.shots.some(s => Math.hypot(s.x - p.x, s.z - p.z) < 60),
       cast: r.lesson === 'cast' && d < 140 && e.st !== 'rise' }, v);
   }
+  assert.equal(peak > DEFAULT_ZOOM, !calm, 'only move in during the cinematic');
   assert.deepEqual([...seen], ['move', 'strike', 'dash', 'cast']);
   assert(intro.finished && r.rails.every(g => g.open === 1), 'reached camp through all three gates');
   assert(p.z > ENTRY && !gone(p.x, p.z) && !at(p.x, p.z), 'arrived inside camp with no station selected');

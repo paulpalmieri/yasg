@@ -39,16 +39,15 @@ export class Intro {
   constructor(replay: boolean, calm: boolean) { this.replay = replay; this.calm = calm; }
   skipShot() { this.fast = true; }
 
-  // Pull away from the glass, hold the altar in frame, then look down the aisle.
+  // Establish the wide view, move in on the altar, then look down the aisle.
   private get reveal() { return this.calm ? 1 : ease(0, 3.95, this.time); }
   private get release() { return this.calm ? 1 : ease(4.05, OPEN, this.time); }
   private get settle() { return this.calm ? ease(0, 2.35, this.arrival) : ease(0, 2.45, this.arrival); }
   zoom(w: number, h: number) {
-    const walk = Math.min(1.16, h / 292, w / 290);
-    const detail = Math.min(3.8, h / 100, w / 136);
-    const church = Math.min(h / 278, w / 240);
-    const plate = mix(detail, church, this.reveal);
-    return mix(mix(plate, walk, this.release), DEFAULT_ZOOM, this.settle);
+    if (!this.opening || this.calm) return DEFAULT_ZOOM;
+    // Let the fade clear before moving. Finish the pullback before control passes to the player.
+    const church = Math.max(DEFAULT_ZOOM, Math.min(1.4, h / 278, w / 240));
+    return mix(DEFAULT_ZOOM, church, ease(.95, 3.8, this.time) * (1 - this.release));
   }
 
   camera(v: View) {
