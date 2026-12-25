@@ -9,6 +9,8 @@ export const QC = ['#c5c6cb', '#80b7ff', '#d39bff', '#ffa354'];
 export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';
 export const WHY: Record<Wear, string> = { weapon: 'Weapons add strike damage.', libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
 export const six = SLOTS.length;
+// Rows either side of the knight in visual order.
+export const equipment = [[2,5], [3,0], [4,1]];
 const slot = (it: Item) => SLOTS.findIndex(s => s.id === wearOf(it));
 export const filters = ['All', 'Weapons', 'Librams', 'Helms', 'Armor', 'Boots', 'Relics'];
 export const orders = ['Recent', 'Rarity', 'Type'];
@@ -39,7 +41,7 @@ export function compare(it: Item, worn?: Item) {
   }));
 }
 
-// Short descriptions for the narrow columns where both effects are visible.
+// Short descriptions for reward cards in a small window.
 export const short: Record<string, string> = {
   g_hush: 'Hold for up to double slam width. Release on flash for +35% damage.',
   g_even: '40% faster, narrower strikes. Every third strike lunges through enemies.',
@@ -122,7 +124,7 @@ export class Store {
   /** How many pieces of the First Watch you would have on with this one. */
   watch(it: Item) { return [...this.worn.values()].filter(q => wearOf(q) !== wearOf(it) && PIECE.get(q.id)?.set).length + 1; }
   /** What a card says about a thing, line by line, against what you wear in its place. */
-  facts(it: Item, brief = false): Line[] {
+  facts(it: Item, brief = false, compareRoll = true): Line[] {
     const slot = wearOf(it), p = PIECE.get(it.id), equipped = this.worn.get(slot);
     const worn = equipped === it ? undefined : equipped;
     const rows = compare(it, worn);
@@ -131,7 +133,7 @@ export class Store {
     else {
       const row = rows[0], d = row.value - row.old;
       const line: Line = { s: SLOT.get(slot)!.text.replace('{v}', String(row.value)), c: TXT, hi: '#ffffff' };
-      if (worn) line.b = [d > 0 ? '+' + d : d < 0 ? String(d) : 'same', d > 0 ? UP : d < 0 ? DOWN : DIM];
+      if (compareRoll && worn) line.b = [d > 0 ? '+' + d : d < 0 ? String(d) : 'same', d > 0 ? UP : d < 0 ? DOWN : DIM];
       lines.push(line);
       if (p.rule) lines.push({ s: (brief && short[it.id]) || p.rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
     }
@@ -248,15 +250,28 @@ export class Chest extends Store {
     }
     return worthAsh(it);
   }
-  move(dx: number, dy: number) {
+  move(dx: number, dy: number, stacked = false) {
     this.cancel();
-    if (this.look < six) {
-      if (dy > 0 && this.results.length) this.look = six + Math.min(this.look, this.tray.length - 1);
-      else this.look = (this.look + dx + six) % six;
+    const index = this.look - six;
+    if (index < 0) {
+      const row = equipment.findIndex(r => r.includes(this.look)), col = equipment[row].indexOf(this.look);
+      const into = stacked ? dy > 0 && row === 2 : dx > 0 && col === 1;
+      if (into && this.results.length) {
+        this.look = six + Math.min(stacked ? col * (COLS - 1) : row * COLS, this.tray.length - 1);
+      } else {
+        this.look = equipment[(row + dy + 3) % 3][(col + dx + 2) % 2];
+      }
       return;
     }
-    const i = this.page * ROOM + this.look - six;
-    if (dy < 0 && this.look < six + COLS) { this.look -= six; return; }
+    const i = this.page * ROOM + index;
+    if (dy < 0 && index < COLS) {
+      this.look = equipment[stacked ? 2 : 0][index < COLS / 2 ? 0 : 1];
+      return;
+    }
+    if (!stacked && dx < 0 && index % COLS === 0 && (!this.page || index !== 0)) {
+      this.look = equipment[Math.min(2, Math.floor(index / COLS))][1];
+      return;
+    }
     let next = i + dx + dy * COLS;
     if (next >= this.results.length && dy && Math.floor(i / COLS) === Math.floor((this.results.length - 1) / COLS)) return;
     next = Math.max(0, Math.min(this.results.length - 1, next));
@@ -268,7 +283,7 @@ export class Chest extends Store {
     const it = this.it;
     if (!it) return this.look < six ? `${SLOTS[this.look].name} empty. ${WHY[SLOTS[this.look].id]}` : 'Empty slot.';
     const worn = this.worn.get(wearOf(it));
-    const status = worn === it ? 'Equipped.' : worn ? `Replaces ${called(worn)}.` : '';
-    return [called(it), this.kind(it), ...this.facts(it).map(l => l.s + (l.b ? ' (' + l.b[0] + ')' : '')), status].filter(Boolean).join('. ').replaceAll('..', '.');
+    const status = worn === it ? 'Equipped.' : '';
+    return [called(it), this.kind(it), ...this.facts(it, false, false).map(l => l.s), status].filter(Boolean).join('. ').replaceAll('..', '.');
   }
 }

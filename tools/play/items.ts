@@ -79,6 +79,45 @@ ok(QUALITY.every((_, q) => !!METAL[FRAMES[q]]), 'a quality has no frame: every p
   ok(rows[0].value === 5 && rows[0].old === 3 && rows[1].old === 0 && rows[2].value === 0 && rows[2].unit === '', 'stat totals or lost bonuses');
 }
 const piece = (s: Wear, v: number, c?: string, id = PIECES.find(p => p.slot === s && !p.set)?.id ?? ''): Item => ({ id, q: 2, m: [], v, ...(c ? { c } : {}) });
+{ // The sheet reflects the next run. Inspecting gear never changes it.
+  const L = new Bag(null!), talents = { m_hardy: 1, m_edge: 1 }, walk = { way: 'inquisitor', got: [] };
+  const boots = { ...piece('boots', 4), m: [['k_fleet', 2]] as Item['m'] };
+  const armor = { ...piece('mail', 11), m: [['k_ox', 6]] as Item['m'] };
+  L.add([boots, armor, piece('weapon', 10), piece('libram', 15), piece('helm', 8)]);
+  L.enter(talents, walk);
+  const number = (name: string) => L.hero.rows.find(r => r.label === name)?.value;
+  const start = L.hero;
+  ok(start.name === 'The Inquisitor' && number('Max health') === '108', 'missing talents or class');
+  ok(number('Cast cooldown') === new Sim(1, 0, talents, [], walk).castCd + 's', 'class cooldown');
+  L.hover('place7');
+  ok(L.it === armor && L.hero === start && !L.facts(armor, true, false).some(q => q.b), 'hover equipped an item');
+  L.use();
+  ok(number('Max health') === '125' && L.look === 3, 'armor and its health mark');
+  L.use();
+  ok(number('Max health') === '108', 'taking armor off left stats behind');
+  L.hover('place7'); L.use();
+  ok(number('Move speed') === '106%' && L.it === boots, 'movement with boots and mark');
+  L.burn(); L.burn();
+  ok(number('Move speed') === '100%', 'selling worn boots left stats behind');
+  for (const it of [...L.items]) L.wear(it);
+  ok(number('Strike damage') === '114%' && number('Judgment dmg') === '120%' && number('Wrath charge') === '108%', 'weapon, libram and helm stats');
+  const second = piece('weapon', 4);
+  L.add([second]); L.enter({}, null);
+  ok(L.hero.name === 'Knight' && number('Strike damage') === '110%', 'sheet carried over the previous class or talents');
+  ok(!L.facts(second, true, false).some(q => q.b) && !L.tell().includes('Replaces'), 'chest tooltip compares items');
+  L.key('arrowleft'); ok(L.look === 5, 'cannot move from chest to equipment');
+  L.key('arrowdown'); ok(L.look === 0, 'wrong slot under relic');
+  L.key('arrowleft'); ok(L.look === 3, 'wrong slot beside weapon');
+  L.key('arrowup'); ok(L.look === 2, 'wrong slot above armor');
+  L.move(0, 1, true); L.move(0, 1, true); L.move(0, 1, true);
+  ok(L.it === second, 'cannot reach items from stacked equipment');
+  const fast = piece('weapon', 7, undefined, 'g_even');
+  L.add([fast]); L.enter(); L.use();
+  ok(number('Attack speed') === Math.round(100 * ATK.atk1.T / EVEN.atk1.T) + '%', 'weapon swing speed');
+  const tune = { ...new Sim().tuning, castTime: .5, attackRate: 1.5 };
+  L.enter({}, null, 0, tune);
+  ok(number('Cast cooldown') === '2.5s' && number('Attack speed') === Math.round(150 * ATK.atk1.T / EVEN.atk1.T) + '%', 'gameplay tuning missing from sheet');
+}
 /** A quiet field: nothing rises, nothing is random, and foes hold still. */
 const field = (kit: Item[] = []) => { const S = new Sim(21, 0, {}, kit) as any; S.quiet = true; S.pc.clear(); S.propAt = () => null; S.t = 60; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; /* the first rolls are all even, so that blows can be compared; later ones are real, because some searches only end by chance */ const roll = S.rnd.bind(S); let k = 0; S.rnd = () => (k++ < 300 ? .5 : roll()); S.spawnT = 1e9; return S; }, foe = (S: any, x: number, z: number, id = 'skel', hp = 1e6): En => { const e = S.spawn(id, '', true); e.x = S.p.x + x; e.z = S.p.z + z; e.st = 'chase'; e.hp = e.max = hp; return e; };
 { // every number does what its card says, once

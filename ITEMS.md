@@ -52,8 +52,9 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 
 ## The inventory
 - Open the chest at camp between runs. It holds every find, including items that used to wait outside and relics from the old Reliquary.
-- Six equipped slots stay above a tray of 24 items. There is no limit on pages. Browse with the wheel or page arrows, filter by slot and sort by recent finds, rarity or type.
-- Hover to compare a piece with what you wear. The card shows the bonuses gained and lost, each item's effects and any set bonus or Legendary you would give up.
+- Six equipped slots surround the knight. Click an empty slot to filter the chest. Each page holds 24 items. There is no limit on pages. Browse with the wheel or page arrows, filter by slot and sort by recent finds, rarity or type.
+- Hover over one piece to read its bonuses, effects and ash value. A warning tells you if you would break a set or take off another Legendary.
+- The stats below the knight and chest use your equipped gear, talents and chosen class at the start of the next run. Changing gear updates them immediately.
 - Click an item to equip it or take it off. Right-click to sell for ash, then confirm. On a keyboard use arrows to move, Space to swap, B to sell and Esc to cancel. No sound on hover.
 - The same stone, metal and light as the rest of the interface. Every kind of item has its own 32 px icon, drawn like the blessings.
 

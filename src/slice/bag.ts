@@ -1,9 +1,13 @@
 // The camp chest. A hover inspects, one click swaps. The pointer never owns
 // selection just because the tray has moved underneath it.
-import { SLOTS, wearOf, worthAsh, type Item } from '../sim/data.ts';
-import { COLS, ROWS, WARDS } from './bagmap.ts';
-import { Chest, DIM, filters, HOT, orders, QC, six, TXT, type Line } from './chest.ts';
-import { inspect } from './inspection.ts';
+import { SLOTS, wearOf, type Item, type Lit } from '../sim/data.ts';
+import { COLS, ROWS } from './bagmap.ts';
+import { Chest, DIM, equipment, filters, HOT, orders, QC, six, TXT, type Line } from './chest.ts';
+import { inspect, statTip, type Place } from './inspection.ts';
+import { character, sheet } from './character.ts';
+import { effigy } from './effigy.ts';
+import type { Sim } from '../sim/sim.ts';
+import type { Walk } from '../sim/ways.ts';
 import { cap } from './pads.ts';
 import type { Hud } from './hud';
 export { Store, QC, markC } from './chest.ts';
@@ -14,20 +18,61 @@ const ink = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 1
 
 export class Bag extends Chest {
   H: Hud;
-  private at = new WeakMap<Item, [number, number]>();
+  private hovering = -1;
+  private stacked = false;
+  private stats?: ReturnType<typeof character>;
+  private measured = -1;
+  private talents: Lit = {};
+  private walk: Walk | null = null;
+  private tier = 0;
+  private tuning?: Sim['tuning'];
+  private flashed: Item | null = null;
   private menu: 'filter' | 'sort' | null = null;
   private counts: number[] = [];
   private choice = 0;
-  private was = 0;
+  private flashAt = 0;
   private seen: Item | null = null;
   private since = 0;
   constructor(H: Hud) { super(); this.H = H; }
 
-  override enter() { super.enter(); this.menu = null; this.seen = null; this.at = new WeakMap(); }
+  override enter(talents: Lit = {}, walk: Walk | null = null, tier = 0, tuning?: Sim['tuning']) {
+    super.enter();
+    this.menu = null;
+    this.seen = this.flashed = null;
+    this.hovering = this.measured = -1;
+    this.talents = talents;
+    this.walk = walk;
+    this.tier = tier;
+    this.tuning = tuning;
+  }
+  get hero() {
+    if (!this.stats || this.measured !== this.revision) {
+      this.stats = character(this.kit, this.talents, this.walk, this.tier, this.tuning);
+      this.measured = this.revision;
+    }
+    return this.stats;
+  }
+  override use() {
+    if (this.look < six && !this.it) {
+      const filter = this.look + 1;
+      this.browse('filter', filter === this.filter ? -filter : filter - this.filter);
+      return false;
+    }
+    this.hovering = -1;
+    if (!super.use()) return false;
+    this.flashed = this.it;
+    this.flashAt = this.H?.v.t ?? 0;
+    return true;
+  }
+  override burn() {
+    const ash = super.burn();
+    if (ash) this.hovering = -1;
+    return ash;
+  }
   override browse(which: 'filter' | 'sort' | 'page', d = 1) {
     this.menu = null;
     super.browse(which, d);
-    this.at = new WeakMap();
+    this.hovering = -1;
   }
   get choosing() { return !!this.menu; }
   private get options() { return this.menu === 'filter' ? filters : orders; }
@@ -62,6 +107,7 @@ export class Bag extends Chest {
     return `${this.filterName}, ${this.orderName}. Page ${this.page + 1} of ${this.pages}. ${this.tell()}`;
   }
   key(k: string) {
+    this.hovering = -1;
     const dx = k === 'arrowright' || k === 'd' ? 1 : k === 'arrowleft' || k === 'a' ? -1 : 0;
     const dy = k === 'arrowdown' || k === 's' ? 1 : k === 'arrowup' || k === 'w' ? -1 : 0;
     const ok = k === 'enter' || k === ' ';
@@ -77,7 +123,7 @@ export class Bag extends Chest {
       else if (k === 'q' || k === 'f') return k === 'q' ? 'sort' : 'filter';
       return '';
     }
-    if (dx || dy) this.move(dx, dy);
+    if (dx || dy) this.move(dx, dy, this.stacked);
     if (k === 'home' || k === 'end') this.browse('page', k === 'home' ? -this.pages : this.pages);
     if (ok) return 'use';
     if ((k === 'b' || k === 't') && this.it) return 'burn';
@@ -94,7 +140,8 @@ export class Bag extends Chest {
   }
   hover(id: string) {
     if (this.menu && id.startsWith('choice')) this.choice = +id.slice(6);
-    if (!this.confirming && !this.menu && id.startsWith('place')) this.look = +id.slice(5);
+    this.hovering = -1;
+    if (!this.confirming && !this.menu && id.startsWith('place')) this.hovering = this.look = +id.slice(5);
   }
   /** An item's picture with a line of its quality round it, where the page draws in finer pixels. */
   icon(it: Item, x: number, y: number, pic = 'J_') { const { v } = this.H, n = this.H.fx(pic + it.id), r = pic === 'J_' ? 16 : 12; if (it.q) v.line(n, x - r, y - r, y, ink(QC[it.q])); v.spr(n, x - r, y - r); }
@@ -123,54 +170,100 @@ export class Bag extends Chest {
 
   draw(ash = 0) {
     const { H } = this, { v, W } = H;
-    const stack = W < 440, gap = W < 530 ? 7 : 12;
-    const width = Math.min(stack ? 340 : 570, W - (W < 510 ? 12 : 32));
-    const left = stack ? width : Math.min(232, Math.floor(width * .414));
-    // Reserve room for the longest comparison before adding the title and rule.
-    const extra = H.H - 36 - (stack ? 432 + gap : 221);
-    const heading = extra >= 40 ? 36 : extra >= 26 ? 22 : 0;
-    const space = H.H - heading - 40;
-    const height = stack ? Math.min(238, Math.floor((space - gap) / 2)) : Math.min(254, space);
-    const card = stack ? Math.min(248, space - height - gap) : height;
-    const x = (W - width) >> 1;
-    const start = Math.max(4, Math.floor((H.H - 36 - height - (stack ? gap + card : 0) - heading) / 2));
-    const k = Math.max(0, 1 - H.in / .28);
-    const y = start + heading + Math.round(8 * k ** 3);
-    H.dim(.84 * Math.min(1, H.in / .2));
+    const stack = this.stacked = W < 440, columns = stack ? 2 : 4;
+    const extra = H.H - (stack ? 495 : 270);
+    const heading = extra >= 40 ? 36 : extra >= 24 ? 22 : 0;
+    const w = Math.min(stack ? 310 : 524, W - 16);
+    const h = Math.min(stack ? 504 : 276, H.H - 44 - heading);
+    const x = (W-w) >> 1;
+    const start = Math.max(4, Math.floor((H.H - 36 - h - heading) / 2));
+    const y = start + heading + Math.round(6 * Math.max(0, 1 - H.in / .23) ** 3);
+    const stats = stack ? 73 : h > 235 ? 51 : 43;
+    const body = Math.floor((h - stats) / (stack ? 2 : 1));
+    const left = stack ? w : Math.floor(w * .454);
+    const X = stack ? x : x + left, Y = stack ? y + body : y;
+    const width = stack ? w : w - left;
+
+    H.dim(.81 * Math.min(1, H.in / .2));
     if (heading === 22) v.big('INVENTORY', W >> 1, start);
     if (heading === 36) H.head('INVENTORY', start);
     if (H.in < .035) return;
 
+    H.frame(x,y,w,h);
+    v.rect(x+5,y+5,left-(stack ? 10 : 6),body-6,'#0e0912',.61);
+    if (stack) this.rule(x+6,Y,w-12);
+    else {
+      v.rect(X-2,y+5,4,body-5,dark);
+      v.rect(X-1,y+5,1,body-5,'#805534');
+      v.rect(X,y+5,1,body-5,'#422a25');
+      for (const cy of [y+13,y+body-10]) H.put('mark_relic',X-4,cy-4);
+    }
+    const foot = y + h - stats;
+    v.rect(x+5,foot+1,w-10,stats-6,'#0c0910',.7);
+    this.rule(x+6,foot,w-12);
+    const stat = sheet(H,this.hero.rows,x+10,foot+4,w-20,stats-12,columns);
+
+    // Keep a tooltip only while its square owns the pointer. Neither the
+    // blank page nor an item that slid under a resting mouse is inspected.
+    const places: Place[] = [];
     const it = this.it;
-    if (this.seen !== it) { this.seen = it; this.since = v.t; }
-    if (it && v.t - this.since > .5) this.fresh.delete(it);
-    this.shelf(x, y, left, height, ash);
-    const X = stack ? x : x + left + gap, Y = stack ? y + height + gap : y;
-    const w = stack ? width : width - left - gap;
-    inspect(this, X, Y, w, card);
-    if (it && !this.menu) this.actions(it, X + 11, Y + card - 30, w - 22);
+    const over = v.R.over;
+    const selected = !this.menu && (this.confirming || H.dev !== 'mouse' ||
+      (this.hovering === this.look && over[0] >= 0 && over[1] >= 0));
+    const mine = selected ? it ? SLOTS.findIndex(s => s.id === wearOf(it)) : this.look : -1;
+    const center = x + (left >> 1);
+    const size = Math.min(192, body-34, Math.floor((left - 89) * 1.65));
+    effigy(v, center, y+10, size, this.worn, SLOTS[mine]?.id);
+    const r = Math.min(21, Math.floor((body-60)/6), Math.floor(left / 10));
+    const title = this.hero.name, nameY = y + body - 19, end = Math.round(v.nameW(title)/2) + 10;
+    v.name(title, center, nameY, gold, 1);
+    if (end + 17 < left/2 - r - 33) for (const d of [-1,1]) {
+      const px = center + end*d;
+      v.rect(px - (d < 0 ? 13 : 0), nameY+4, 13, 1, '#7b5034');
+      v.rect(px-1,nameY+3,3,3,gold);
+    }
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) {
+      const i = equipment[row][col], slot = SLOTS[i];
+      const px = x + (col ? left - r - 14 : r + 14);
+      const py = y + Math.round(7 + (row+.5)*(body-17)/3) - 4;
+      places[i] = { x: px, y: py, r };
+      this.square(i, places[i], this.worn.get(slot.id), selected, i === mine);
+      v.text(slot.name, px, py+r+3, i === mine ? HOT : '#beaa92', 1);
+    }
+
+    const hints = H.H - (y+h) >= 55 && !this.menu && !this.confirming && this.any;
+    this.trayPanel(X,Y,width,body,ash,places,selected,hints);
+    const anchor = places[this.look];
+    const visible = selected && anchor && (this.confirming || H.dev !== 'mouse' || H.hit(...over) === 'place'+this.look);
+    if (this.seen !== (visible ? it : null)) { this.seen = visible ? it : null; this.since = v.t; }
+    if (visible && it && v.t - this.since > .5) this.fresh.delete(it);
+    if (visible) inspect(this, anchor, foot-4);
+    else if (!this.menu && stat) statTip(this, stat.i, stat.x, foot-4);
+
+    if (hints) {
+      const verb = this.look < six && selected ? it ? 'Unequip' : 'Filter' : 'Equip';
+      const text = H.dev === 'mouse' ? '{Left click}' + verb + '     {Right click}Sell'
+        : (H.dev === 'pad' ? '{ok}' : '{Space}') + verb + '     {b}Sell';
+      H.rich(text, W/2, y+h+7, DIM, 1);
+    }
   }
 
-  private shelf(x: number, y: number, w: number, h: number, ash: number) {
-    const { H } = this, { v } = H, { per } = v.R;
-    const low = h < 228, inset = low ? 8 : 11;
-    const cell = (w - inset * 2) / COLS, mid = (i: number) => x + inset + (i % COLS + .5) * cell;
-    const head = y + (low ? 13 : 16), row = head + (low ? 22 : 26);
-    const labels = cell >= v.textW('Weapon') + 1 && (h >= 222 || per > 1.2), band = row + (labels ? 29 : 19);
-    const grid = band + (low ? 22 : 26), base = y + h - (low ? 26 : 31), dy = (base - grid) / ROWS;
-    const X = x + inset + 3, right = x + w - inset - 3;
-    const items = this.tray, it = this.it;
-    const mine = it ? SLOTS.findIndex(s => s.id === wearOf(it)) : this.look;
-    H.frame(x, y, w, h, undefined, undefined, '#1b1015');
-    v.name('Equipped', X + 2, head, gold);
-    v.text(ash + ' ash', right - 16, head, TXT, 2);
-    H.put('ash', right - 13, head - 2);
+  private rule(x: number, y: number, w: number) {
+    const v = this.H.v;
+    v.rect(x,y-2,w,4,dark);
+    v.rect(x,y-1,w,1,'#755134');
+    v.rect(x,y,w,1,'#382423');
+    this.H.put('mark_relic', x + (w >> 1) - 4,y-4);
+  }
 
-    v.rect(x + 5, band - 2, w - 10, grid - band, dark, .7);
-    v.rect(x + 7, band - 3, w - 14, 1, '#65452e');
-    const cy = Math.round((band + grid) / 2) - 5;
-    v.name('Chest', X, cy, gold);
-    v.text(String(this.results.length), X + v.nameW('Chest') + 6, cy, TXT);
+  private trayPanel(x: number, y: number, w: number, h: number, ash: number, places: Place[], selected: boolean, hints: boolean) {
+    const { H } = this, { v } = H;
+    const inset = w > 248 ? 15 : 10;
+    const X = x+inset, right = x+w-inset, cy = y+15;
+    const base = y + h - 26, grid = y + 34;
+    const items = this.tray;
+    v.name('Chest', X+1, cy, gold);
+    v.text(String(this.results.length), X+v.nameW('Chest')+7, cy, TXT);
     const buttons = H.make === 'sony' ? ['R1', 'L2'] : H.make === 'nintendo' ? ['R', 'ZL'] : ['RB', 'LT'];
     const control = (id: 'filter' | 'sort', label: string, end: number, size: number, key: string) => {
       const o = H.btn(id, end - size, cy - 6, size, 19);
@@ -181,15 +274,15 @@ export class Bag extends Chest {
       for (let i = 0; i < 3; i++) v.rect(end - 6 + i, cy + 2 + i, 5 - i * 2, 1, o ? HOT : gold);
     };
     const btn = Math.min(69, Math.floor((w - inset * 2 - 51 - v.textW(String(this.results.length))) / 2));
-    control('filter', this.filterName, right - btn - 3, btn, 'F');
+    control('filter', this.filter || btn < 62 ? this.filterName : 'All items', right - btn - 3, btn, 'F');
     v.rect(right - btn - 2, cy - 2, 1, 11, '#65452e');
     control('sort', this.orderName, right, btn, 'Q');
 
-    const foot = base + (low ? 9 : 12);
+    const foot = base + 9;
     const empty = !!this.filter && !items.length;
     if (this.menu) {
       const rowH = Math.min(22, Math.floor((base - grid) / this.options.length));
-      const selected = this.active;
+      const active = this.active;
       this.options.forEach((s, i) => {
         const Y = grid + i * rowH;
         const ty = Y + Math.floor((rowH - 7) / 2);
@@ -197,8 +290,8 @@ export class Bag extends Chest {
         v.rect(X, Y, right - X, rowH - 1, i === this.choice ? '#573421' : dark, .85);
         const count = this.menu === 'filter' ? this.counts[i] : undefined;
         const color = i === this.choice ? HOT : count === 0 ? DIM : TXT;
-        if (selected === i) H.put('mark_relic', X + 5, ty);
-        v.text(s, X + 20, ty, color);
+        if (active === i) H.put('mark_relic', X + 5, ty);
+        v.text(i === 0 && this.menu === 'filter' ? 'All items' : s, X + 20, ty, color);
         if (count !== undefined) v.text(String(count), right - 10, ty, color, 2);
       });
       const title = this.menu === 'filter' ? 'Filter by slot' : 'Sort by';
@@ -209,106 +302,84 @@ export class Bag extends Chest {
       v.text(`No ${this.filterName.toLowerCase()} in the chest.`, x + w / 2, middle - 17, TXT, 1);
       H.button('clearFilter', 'Show all items', Math.round(x + w / 2) - 55, middle, 110);
     } else {
-      v.text(`Page ${this.page + 1} / ${this.pages}`, x + w / 2, foot, this.pages > 1 ? TXT : DIM, 1);
-      for (const d of [-1, 1]) {
-        const px = x + w / 2 + d * Math.round(w * .32);
-        const enabled = this.page + d >= 0 && this.page + d < this.pages;
-        const hot = enabled && H.btn(d < 0 ? 'page-' : 'page+', px - 20, foot - 6, 40, 18);
-        for (let j = -4; j <= 4; j++) v.rect(px + d * (2 - Math.abs(j)), foot + j + 3, 2, 1, hot ? HOT : enabled ? gold : '#675044');
+      const dx = (right-X)/COLS, dy = (base-grid)/ROWS;
+      const r = Math.min(21,Math.floor((Math.min(dx,dy)-2)/2));
+      for (let k=0; k<COLS*ROWS; k++) {
+        const px = Math.round(X + (k%COLS+.5)*dx);
+        const py = Math.round(grid + (Math.floor(k/COLS)+.5)*dy);
+        const i = six+k;
+        places[i] = { x:px, y:py, r };
+        this.square(i, places[i], items[k], selected, false);
       }
-    }
-    const spots: [number, number][] = [];
-    for (let i = 0; i < (this.menu || empty ? six : six + COLS * ROWS); i++) {
-      const X = mid(i), Y = i < six ? row : grid + (Math.floor((i - six) / COLS) + .5) * dy;
-      const a = i < six ? this.worn.get(SLOTS[i].id) : items[i - six];
-      const size = i < six ? 25 : dy;
-      if (a || i < six) H.btn('place' + i, X - cell / 2, Y - size / 2, Math.ceil(cell), Math.ceil(size));
-      if (i < six && labels) v.text(SLOTS[i].name, X, Y + 14, i === mine ? HOT : DIM, 1);
-      spots.push([Math.round(X * per), Math.round(Y * per)]);
-    }
-    H.sharp.push(() => this.drawSlots(spots, items, Math.floor(cell * per), Math.floor(dy * per), mine));
-  }
-
-  /** Reuse the gilded, velvet-lined arch from the existing cabinet. The
-   * drawers below it can now change pitch independently of the carving. */
-  private drawSlots(spots: [number, number][], items: Item[], dx: number, dy: number, mine: number) {
-    const { H } = this, v = H.v, M = WARDS[v.R.per > 1.8 ? 0 : 1];
-    const f = v.a.frames[H.fx(M.n)], [nx, ny] = M.worn[0];
-    const aw = M.arch + 3, ah = Math.floor(M.u * 19), r = M.pic === 'J_' ? 16 : 12;
-    const w = Math.floor((dx - 4) / 2), h = Math.floor((dy - 4) / 2);
-    const dt = Math.max(0, Math.min(.05, v.t - this.was)), ease = 1 - Math.exp(-dt * 20);
-    this.was = v.t;
-    const moving: (() => void)[] = [];
-    const next = new WeakMap<Item, [number, number]>();
-    const rival = this.it && this.rival(this.it);
-    spots.forEach(([x, y], i) => {
-      const on = this.look === i, worn = i < six;
-      const item = worn ? this.worn.get(SLOTS[i].id) : items[i - six];
-      const color = this.confirming ? '#ff8264' : HOT;
-      if (worn) {
-        v.R.push(x - aw, y - ah, aw * 2, ah + Math.round(17 * M.u), f[0] + nx - aw, f[1] + ny - ah - 2);
-        if (!item) {
-          const n = H.fx(M.pic + ghosts[i]);
-          v.line(n, x - r, y - r, y, [.48, .2, .26]);
-          v.spr(n, x - r, y - r, 0, y, 1, 4, .14, .045, .078);
+      H.put('ash', X + 2, foot-2);
+      v.text(ash + ' ash', X+19, foot, '#d6c9ac');
+      if (this.pages > 1) {
+        const s = `${this.page+1} / ${this.pages}`, end = right - 23;
+        v.text(s, end, foot, TXT, 2);
+        for (const d of [-1, 1]) {
+          const px = d === 1 ? right - 9 : end - v.textW(s) - 15;
+          const enabled = this.page + d >= 0 && this.page + d < this.pages;
+          const hot = enabled && H.btn(d < 0 ? 'page-' : 'page+', px - 11, foot - 6, 22, 18);
+          for (let j = -4; j <= 4; j++) v.rect(px + d * (2 - Math.abs(j)), foot + j + 3, 2, 1, hot ? HOT : enabled ? gold : '#675044');
         }
-        if (on || i === mine || item && item === rival) this.corners(x, y, aw + 1, ah + 1, on ? color : item === rival ? '#ff8264' : gold);
-      } else {
-        const c = item ? QC[item.q] : '#574039';
-        v.rect(x - w, y - h, w * 2, h * 2, dark);
-        v.rect(x - w + 1, y - h + 1, w * 2 - 2, h * 2 - 2, c, on ? .23 : item ? .094 : .06);
-        v.rect(x - w + 1, y - h + 1, w * 2 - 2, 3, dark, .68);
-        v.rect(x - w, y + h - 1, w * 2, 1, c, item ? .8 : .58);
-        v.rect(x + w - 1, y - h + 1, 1, h * 2 - 2, c, .29);
-        if (on) this.corners(x, y, w, h, color);
+      } else if (!this.any) {
+        v.text('Defeat an elite to earn gear', right-2, foot, DIM, 2);
+      } else if (!hints && !this.confirming) {
+        const key = H.dev === 'mouse' ? 'Right click' : H.say('b');
+        v.text(key + ' to sell', right - 2, foot, DIM, 2);
       }
-      if (!item) return;
-      const [a, b] = this.at.get(item) ?? [x, y];
-      const move = Math.hypot(a - x, b - y) > 1.4;
-      const pos: [number, number] = move ? [a + (x - a) * ease, b + (y - b) * ease] : [x, y];
-      next.set(item, pos);
-      moving.push(() => {
-        this.icon(item, Math.round(pos[0]), Math.round(pos[1]), M.pic);
-        if (!move && this.fresh.has(item)) H.put('mark_relic', x + w - 9, y - h + 2);
-      });
-    });
-    this.at = next;
-    for (const put of moving) put();
-  }
-
-  private corners(x: number, y: number, w: number, h: number, c: string) {
-    const v = this.H.v;
-    for (const a of [-1, 1]) for (const b of [-1, 1]) {
-      const X = x + a * w, Y = y + b * h;
-      v.rect(X - (a > 0 ? 9 : 0), Y - (b > 0 ? 2 : 0), 9, 2, c);
-      v.rect(X - (a > 0 ? 2 : 0), Y - (b > 0 ? 9 : 0), 2, 9, c);
     }
   }
 
-  private actions(it: Item, x: number, y: number, w: number) {
-    const H = this.H, v = H.v, price = worthAsh(it);
-    v.rect(x, y - 3, w, 1, '#674833');
-    if (this.confirming) {
-      const half = Math.floor((w - 5) / 2);
-      H.button('dismiss', '{back}Cancel', x, y, half, 20);
-      H.button('burn', `{b}Sell for ${price} ash`, x + half + 5, y, half, 20, true, false);
+  private square(i: number, at: Place, item: Item | undefined, selected: boolean, match: boolean) {
+    const H = this.H, v = H.v, worn = i < six;
+    const { x, y, r } = at, X=x-r, Y=y-r, n=r*2+1;
+    const on = selected && i === this.look;
+    if (item || worn) H.btn('place'+i,X,Y,n,n);
+    const q = item ? QC[item.q] : worn ? '#bb9056' : '#65504a';
+    const flash = item && this.flashed === item ? Math.max(0,1-(v.t-this.flashAt)/.32) : 0;
+    const rim = on ? this.confirming ? '#ff8264' : HOT : match ? gold : q;
+    v.rect(X-1,Y-1,n+2,n+2,'#07060b');
+    v.rect(X,Y,n,n,worn ? '#503123' : '#34262a');
+    v.rect(X+1,Y+1,n-2,n-2,'#0b0810');
+    v.rect(X+2,Y+2,n-4,n-4,worn ? '#23151b' : '#16121b');
+    v.rect(X+2,Y+2,n-4,n-4,q, on ? .23 : flash*.3 + (item ? .085 : .016));
+    v.rect(X+2,Y+2,n-4,2,dark,.7);
+    v.rect(X+1,Y,n-2,1,rim,on || match ? 1 : item || worn ? .77 : .38);
+    v.rect(X+1,Y+n-1,n-2,1,rim,on || match ? 1 : .45);
+    for (const a of [-1,1]) {
+      v.rect(x+a*r,Y+1,1,n-2,rim,on || match ? 1 : worn ? .55 : item ? .31 : .12);
+      if (worn || on || match || flash) for (const b of [-1,1]) {
+        const u=x+a*r,t=y+b*r;
+        v.rect(u-(a>0?5:0),t,6,1,rim);
+        v.rect(u,t-(b>0?5:0),1,6,rim);
+        v.rect(u-a,t-b,1,1,rim);
+        if (worn) {
+          v.rect(u-(a>0?6:1),t-1,8,2,'#674329');
+          v.rect(u-1,t-(b>0?6:1),2,8,'#674329');
+          v.rect(u-(a>0?5:0),t,6,1,match || on ? HOT : '#c69052');
+          v.rect(u,t-(b>0?5:0),1,6,match || on ? HOT : '#c69052');
+          v.rect(u-2*a,t-2*b,2,2,'#8e5c38');
+          v.rect(u-2*a,t-2*b,1,1,'#edc07e');
+        }
+      }
+    }
+    const big = r >= 19, pic = big ? 'J_' : 'j_', offset = big ? 16 : 12;
+    if (!item) {
+      if (worn) {
+        const f = H.fx(pic+ghosts[i]);
+        v.line(f,x-offset,y-offset,y,[.08,.04,.07]);
+        v.spr(f,x-offset,y-offset,0,y,1,4,.28,.19,.15);
+        v.spr(f,x-offset,y-offset,0,y,.31,0,.68,.5,.4);
+      }
       return;
     }
-    const verb = this.look < six ? 'Unequip' : 'Equip';
-    const sell = `Sell for ${price} ash`;
-    if (H.dev === 'mouse') {
-      // Draw the two mouse buttons at native pixel scale.
-      for (const [label, right] of [[verb, false], [sell, true]] as const) {
-        const mx = right ? x + w - v.textW(label) - 15 : x + 3;
-        v.rect(mx + 1, y + 3, 7, 13, DIM);
-        v.rect(mx, y + 4, 9, 11, DIM);
-        v.rect(mx + 1, y + 4, 7, 11, dark);
-        v.rect(mx + (right ? 5 : 1), y + 4, 3, 5, HOT);
-        v.text(label, mx + 15, y + 6, TXT);
-      }
-    } else {
-      H.rich(H.dev === 'pad' ? '{ok}' + verb : '{Space}' + verb, x + 2, y + 6, TXT);
-      H.rich('{b}' + sell, x + w - 2, y + 6, TXT, 2);
+    this.icon(item,x,y,pic);
+    if (flash > 0) v.spr(H.fx(pic+item.id),x-offset,y-offset,0,y,flash*.72,4,1,.92,.75);
+    if (this.fresh.has(item)) {
+      const u=x+r-4, t=y-r+4, k=.7+.3*Math.sin(v.t*4+i);
+      v.rect(u-3,t,7,1,gold,k); v.rect(u,t-3,1,7,gold,k);
+      v.rect(u-1,t-1,3,3,HOT,k);
     }
   }
 }
