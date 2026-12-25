@@ -1,7 +1,7 @@
 # Improvement loop: Judgment
 
 ## The game now
-- **Running** is automatic in the church, camp and combat. The knight uses his former Shift speed (133.48 units/s) and long stride, and dashes recharge as he runs. Tab then B switches the knight’s lighting on and off.
+- **Running** is automatic in the church, camp and combat. The knight runs at 100 units/s with the long stride, and dashes recharge as he runs. Tab then B switches the knight’s lighting on and off.
 - **Camp and runs** share a default zoom of 75%, three steps in from the widest view. During a run, scroll down or press `-` to pull back, scroll up or press `+` to move closer, and press `0` to return to 75%. The courtyard stays at 75% and the museum has its own zoom.
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. Choose a path in camp or take one with your first blessing.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
@@ -297,6 +297,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the music of pass 94 feels, first of all the title, the camp and the first minutes. The old tracks are in the history before pass 94 if they want one back.
 
 ## Log
+
+**Running into a sword strike**
+- Lowered the base run from 133.48 to 100 units/s. The long stride still follows distance.
+- While the knight turns, show each finished pose even when the next one has already been requested. An exact cached frame still wins. The sword hand clears the belt on recovery, and a running wind-up completes before the hit.
+- The knight checks now include a one-frame delay in painting, forward and reverse strikes, and a faster weapon at 30 fps.
 
 **Longer-lasting bodies and debris**
 - The last frame of a physical fall stays under living foes and pickups after the enemy leaves the simulation. Scattered pieces lose their shine quickly and stop jumping after three seconds on the ground.

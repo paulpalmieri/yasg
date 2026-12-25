@@ -81,8 +81,8 @@ export const STRIDE = { near: 95, over: 60, more: 1.4 };
 export const ALONE: ReadonlySet<string> = new Set(['axe', 'moth', 'phoenix', 'halo', 'breath', 'hound', 'hunt', 'wheel', 'spark', 'fist', 'splinter', 'star', 'hands', 'spirit', 'zap', 'ice', 'steam', 'curse']);
 export const OWN: ReadonlySet<string> = new Set(['strike', 'cast', 'dash', 'wrath', 'likeness', 'pilgrim', 'head']), BRITTLE = 2;
 /** Normal movement in the yard, on the road and in a fight, in world units per second. */
-/** The former full Shift pace, in world units per second. */
-export const RUN_SPEED = 133.48;
+/** Base running speed, in world units per second. */
+export const RUN_SPEED = 100;
 /** How fast he walks under a blow, as a share of his pace: before it lands, until the next may start, and after. While the third strike lies in the ground he goes nowhere. */
 export const TREAD = { wind: .42, land: .34, slam: .06, rest: .6 } as const;
 export const ATK = { atk1: { T: .54, hit: .19, out: .36, dmg: 19, r: 64, half: 1.3, fwd: 0, stag: 1, push: 90, step: 15 }, atk2: { T: .54, hit: .19, out: .36, dmg: 19, r: 64, half: 1.3, fwd: 0, stag: 1, push: 90, step: 15 }, atk3: { T: .8, hit: .34, out: .56, dmg: 62, r: 44, half: 9, fwd: 36, stag: 5, push: 190, step: 24 } } as const;

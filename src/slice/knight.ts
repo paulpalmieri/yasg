@@ -1,33 +1,60 @@
 // The knight while you play. He is not a row of finished pictures: each one is painted when it is needed, by the painter that bakes the sprites (`tools/bake/slice/knight.ts`), and kept for a while. So his legs can follow the ground he covers while his body follows the sword.
-import { BITES, GAITS, LANDS, RUN_GAIT, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim';
+import { BITES, GAITS, LANDS, RUN_GAIT, runningCut, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl.ts'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim.ts';
 const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100, LOW = 480;
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, EASE = 2.6, LOOK = 1;
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
 export class Knight {
   /** Paint at once and wait for it: for tests and films, where no time passes between two pictures. */ sync = false; /** Tests that do not look at him leave him as he is. */ lazy = false; /** How many pictures were painted, and how long the last ones took, in milliseconds. */ made = 0; cost = 0;
-  private R: Renderer; private a: Atlas; private base: number; private w: Worker | null = null; private at = new Map<string, number>(); private key: string[] = Array(N).fill(''); private used: number[] = Array(N).fill(-1); private tick = 0; private busy = 0; private next: { key: string; ask: Ask } | null = null; private shown = -1; private sent = 0;
+  private R: Renderer; private a: Atlas; private base: number; private w: Worker | null = null; private at = new Map<string, number>(); private key: string[] = Array(N).fill(''); private used: number[] = Array(N).fill(-1); private tick = 0; private painting: string | null = null; private accept = false; private next: { key: string; ask: Ask } | null = null; private shown = -1; private sent = 0;
   constructor(R: Renderer, a: Atlas) {
     this.R = R; this.a = a; this.base = a.frames.length; for (let i = 0; i < N; i++) a.frames.push([0, LIVE, 1, 1, 0, 0, 0, LIVE, 0, 0, 0, 0, 0, 0]); R.live = [R.blank(W, 1024), R.blank(W, 512)];
-    try { this.w = new Worker(new URL('./knight.worker.ts', import.meta.url), { type: 'module' }); this.w.onmessage = (e: MessageEvent<{ key: string; p: Painted }>) => { this.busy = 0; this.cost += (performance.now() - this.sent - this.cost) * .1; this.store(e.data.key, e.data.p); this.send(); }; this.w.onerror = () => { this.w = null; }; } catch { /* he is painted here instead */ }
+    try {
+      this.w = new Worker(new URL('./knight.worker.ts', import.meta.url), { type: 'module' });
+      this.w.onmessage = (e: MessageEvent<{ key: string; p: Painted }>) => {
+        this.painting = null;
+        this.cost += (performance.now() - this.sent - this.cost) * .1;
+        const slot = this.store(e.data.key, e.data.p);
+        // A stride or swing can change every frame. Show the latest finished pose
+        // while the next is painting, unless an exact cache hit already overtook it.
+        if (this.accept) this.shown = slot;
+        this.send();
+      };
+      this.w.onerror = () => { this.w = null; };
+    } catch { /* he is painted here instead */ }
   }
-  private send() { const q = this.next; if (!q || this.busy || !this.w) return; this.next = null; this.busy = 1; this.sent = performance.now(); this.w.postMessage(q); }
+  private send() {
+    const q = this.next;
+    if (!q || this.painting || !this.w) return;
+    this.next = null; this.painting = q.key; this.accept = true;
+    this.sent = performance.now(); this.w.postMessage(q);
+  }
   /** Puts a picture into the oldest place and says which one that is. */
   private store(key: string, p: Painted) {
-    const had = this.at.get(key); if (had !== undefined) return had; let s = 0; for (let i = 1; i < N; i++) if (this.used[i] < this.used[s] && i !== this.shown) s = i; if (this.key[s]) this.at.delete(this.key[s]); this.key[s] = key; this.at.set(key, s); this.used[s] = this.tick; this.made++;
+    const had = this.at.get(key); if (had !== undefined) return had; let s = this.shown === 0 ? 1 : 0; for (let i = 1; i < N; i++) if (this.used[i] < this.used[s] && i !== this.shown) s = i; if (this.key[s]) this.at.delete(this.key[s]); this.key[s] = key; this.at.set(key, s); this.used[s] = this.tick; this.made++;
     const x = s % COLS * CW, y = Math.floor(s / COLS) * CH, X = s % SCOLS * SW, Y = LOW + Math.floor(s / SCOLS) * SH, w = Math.min(CW, p.w), h = Math.min(CH, p.h), sw = Math.min(SW, p.sw), sh = Math.min(SH, p.sh); const [L, M] = this.R.live!; this.R.put(L, x, y, w, h, p.col, p.w); this.R.put(M, x, y, w, h, p.nrm, p.w); this.R.put(L, X, Y, sw, sh, p.shade, p.sw);
     this.a.frames[this.base + s] = [x, y + LIVE, w, h, p.ox, p.oy, X, Y + LIVE, sw, sh, p.sx, p.sy, p.hx, p.hy]; return s;
   }
   /** The number of the picture for this moment. If it is not painted yet, the last one stays. */
   private get(ask: Ask): number {
     const k = (s: Shot) => `${s.d} ${s.up} ${s.f} ${s.k ? `${s.g} ${s.ph} ${s.rel}` : s.ph === 0 ? 0 : 8} ${s.k} ${s.look ?? 0}`, key = k(ask) + (ask.from && ask.b ? ` < ${k(ask.from)} ${ask.b}` : ''); this.tick++; let s = this.at.get(key);
-    if (s === undefined) { if (this.sync || !this.w || this.shown < 0) s = this.store(key, paint(ask)); else { this.next = { key, ask }; this.send(); s = this.shown; } } else this.next = null; this.used[s] = this.tick; this.shown = s; return this.base + s;
+    if (s === undefined && this.w && !this.sync && this.shown >= 0) {
+      this.next = key === this.painting ? null : { key, ask };
+      if (!this.next) this.accept = true;
+      this.send();
+      s = this.shown;
+    } else {
+      this.next = null;
+      this.accept = false;
+      if (s === undefined) s = this.store(key, paint(ask));
+    }
+    this.used[s] = this.tick; this.shown = s; return this.base + s;
   }
 
   // ---- what he does
   /** Which way he is turned, how far his legs are through a cycle, how much of it is step (0 to 1), and the way he goes from where he faces. */ face = 0; ph = 0; k = 0; /** Counts his footfalls, and says where the last one was. */ steps = 0; foot = { x: 0, z: 0 }; private rel = 0; private g: GaitId = 'run'; private x = 0; private z = 0; private t = -1; private up = 'idle'; private act = ''; private from: Shot | null = null; private b = 1; private bT = .1; private last: Shot | null = null; private rate = 0; private left = 0; private pace = 0; private calm = 0; private turning = false; private look = 0; /** Seconds since he stopped out of a run. */ halt = 9; private went = false;
   /** Whether anybody is close enough to keep his sword up for. */ private near(S: Sim) { const p = S.p; for (const e of S.en) if (e.dead < 0 && Math.abs(e.x - p.x) < 230 && Math.abs(e.z - p.z) < 170) return true; return false; }
   /** He is somewhere else, or somebody else: nothing carries over. */
-  reset() { this.t = -1; this.from = null; this.last = null; this.k = 0; this.ph = 0; this.calm = 0; this.look = 0; this.turning = false; this.halt = 9; this.went = false; }
+  reset() { this.next = null; this.accept = false; this.shown = -1; this.t = -1; this.from = null; this.last = null; this.k = 0; this.ph = 0; this.calm = 0; this.look = 0; this.turning = false; this.halt = 9; this.went = false; }
   /** His blade bites: the swing holds for `s` seconds, then makes up for it. */ stick(s: number) { this.stuck = Math.max(this.stuck, s); } private stuck = 0; /** How far his swing is behind the rules. */ private lag = 0;
   /** Where the point of his sword is now, from where he stands: to the right, and up. */ tip(): [number, number] { return this.last ? point(this.last) : [0, 0]; }
   /** `t` is the clock of the view, `aim` where he looks, `hurt` the blow he reels from. */
@@ -38,11 +65,16 @@ export class Knight {
     this.halt += dt; if (p.act !== 'move' || p.moving || hurt) this.halt = 9; else if (this.act === 'dash' || this.went && this.pace > 52) { this.halt = 0; this.steps++; this.foot.x = p.x + Math.sin(this.face) * 11; this.foot.z = p.z + Math.cos(this.face) * 11; } this.went = p.moving && p.act === 'move';
     if (this.act !== p.act || p.act !== 'atk1' && p.act !== 'atk2' && p.act !== 'atk3') this.lag = this.stuck = 0; else if (!(this.stuck > 0)) this.lag = Math.max(0, this.lag - dt);
     // his body
-    let up = 'idle', f = 0, way = p.a, turn = 16, still = false; const pick = (id: string, q: number) => { up = id; const n = UPPER[id].n; f = Math.max(0, Math.min(n - 1, Math.floor(q * n + 1e-6))); }, blow = p.act === 'atk1' || p.act === 'atk2' || p.act === 'atk3';
+    let up = 'idle', f = 0, way = p.a, turn = 16, still = false, brace = .1; const pick = (id: string, q: number) => { up = id; const n = UPPER[id].n; f = Math.max(0, Math.min(n - 1, Math.floor(q * n + 1e-6))); }, blow = p.act === 'atk1' || p.act === 'atk2' || p.act === 'atk3';
     if (hurt) { pick(hurt.pose ? 'lurch' : 'hurt', hurt.t / (hurt.T * .62)); way = hurt.a; turn = 99; }
     else if (p.act === 'dead') { pick('die', Math.min(.999, p.at / DYING)); way = this.face; } else if (p.act === 'dash') { pick('dash', p.at / .22); turn = 99; } else if (p.act === 'cast') { pick('cast', p.at / S.castLen); turn = 34; }
     else if (p.act === 'raise') { if (p.load < RAISE.full) pick('raise', p.load / RAISE.full); else { up = 'loft'; f = Math.floor(t * 7) % UPPER.loft.n; } }
-    else if (blow) { const id = p.act === 'atk3' && S.arm === 'g_even' ? 'lunge' : p.act === 'atk3' && S.arm === 'g_hush' ? 'fell' : p.act, A = S.atk(p.act as 'atk1'), L = LANDS[id], at = () => { const u = Math.max(0, p.at - this.lag) * as; return L === undefined ? u / A.T : u < A.hit ? u / A.hit * L : L + (u - A.hit) / (A.T - A.hit) * (1 - L); }; /* it holds in what it struck, not on the way there */ if (this.stuck > 0 && at() >= BITES[id]) { const s = Math.min(dt, this.stuck); this.stuck -= s; this.lag += s; } pick(id, at()); turn = 40; }
+    else if (blow) { const id = p.act === 'atk3' && S.arm === 'g_even' ? 'lunge' : p.act === 'atk3' && S.arm === 'g_hush' ? 'fell' : p.act, A = S.atk(p.act as 'atk1'), L = LANDS[id], at = () => { const u = Math.max(0, p.at - this.lag) * as; return L === undefined ? u / A.T : u < A.hit ? u / A.hit * L : L + (u - A.hit) / (A.T - A.hit) * (1 - L); }; /* it holds in what it struck, not on the way there */ if (this.stuck > 0 && at() >= BITES[id]) { const s = Math.min(dt, this.stuck); this.stuck -= s; this.lag += s; } pick(id, at());
+      // Come up out of the run and turn before the final third of the wind-up.
+      brace = Math.min(.125, A.hit * .66 / as);
+      const running = this.up === RUN_GAIT || this.up === id && this.from?.up === RUN_GAIT;
+      turn = running ? Math.PI / brace : 40;
+    }
     else if (this.halt < HALT) { pick('halt', this.halt / HALT); way = this.face; }
     else if (going && p.moving) up = RUN_GAIT;
     else {
@@ -58,8 +90,21 @@ export class Knight {
     if (Math.floor(this.ph * 2) !== Math.floor(was * 2) && dist > .2) { const q = Math.atan2(dx, dz), side = Math.floor(this.ph * 2) % 2 ? 3 : -3; this.steps++; this.foot.x = p.x + Math.sin(q) * 7 + Math.cos(q) * side; this.foot.z = p.z + Math.cos(q) * 7 - Math.sin(q) * side; }
     this.ph = ((this.ph % 1) + 1) % 1; this.k = body ? 0 : Math.max(0, Math.min(1, this.k + (legs ? dt / .07 : this.turning && still && this.k < .5 ? Math.min(dt / .07, .5 - this.k) : -dt / .15))); if (legs && dist > .05) { const r = this.g === 'step' ? wrap(Math.atan2(dx, dz) - d * TAU / 16) / (TAU / 8) : 0; if (Math.abs(((r - this.rel + 12) % 8) - 4) > .62) this.rel = ((Math.round(r) % 8) + 8) % 8; }
     const shot: Shot = { d, up, f, g: this.g, ph: Math.floor(this.ph * PH + 1e-6) % PH, rel: this.rel, k: Math.round(this.k * 3), look: this.look }; if (!shot.k) shot.ph = this.ph > .25 && this.ph < .75 ? PH / 2 : 0;
-    // from one thing to the next: not a jump, unless it must be one
-    if (up !== this.up) { const quick = up === 'dash' || hurt; this.from = this.last && !quick ? { ...this.last } : null; this.b = 0; this.bT = up === 'fell' ? .035 : blow ? .055 : p.act === 'cast' || p.act === 'raise' ? .07 : this.up === 'dash' ? .09 : up === 'halt' ? .07 : up === 'rest' ? .36 : this.up === 'rest' && up === 'idle' ? .24 : .13; this.up = up; } if (this.from) { this.b += dt / this.bT; if (this.b >= 1) this.from = null; }
-    this.last = shot; const b = this.from ? Math.min(3, Math.floor(this.b * 4)) : 0; return this.get(this.from ? { ...shot, from: { ...this.from, d }, b: Math.max(1, b) } : shot);
+    if (up !== this.up) {
+      this.from = up === 'dash' || hurt ? null : this.last;
+      this.b = 0;
+      if (runningCut(this.up, up)) this.bT = up === RUN_GAIT ? .165 : brace;
+      else this.bT = up === 'fell' ? .035 : blow ? .055 : p.act === 'cast' || p.act === 'raise' ? .07 : this.up === 'dash' ? .09 : up === 'halt' ? .07 : up === 'rest' ? .36 : this.up === 'rest' && up === 'idle' ? .24 : .13;
+      this.up = up;
+    }
+    this.last = shot;
+    if (this.from) {
+      this.b += dt / this.bT;
+      if (this.b >= 1 || blow && p.hit) this.from = null;
+    }
+    if (!this.from) return this.get(shot);
+    const stride = runningCut(this.from.up, up);
+    const b = stride ? Math.max(1, Math.min(7, Math.round(this.b * 8))) / 8 : Math.max(1, Math.floor(this.b * 4)) / 4;
+    return this.get({ ...shot, from: { ...this.from, d }, b });
   }
 }

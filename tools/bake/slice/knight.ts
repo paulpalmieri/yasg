@@ -148,14 +148,40 @@ function between(a: Pose, b: Pose, q: number): Pose {
 }
 /** The playable knight uses the long stride from his first step. */
 export const RUN_GAIT = 'sprint' as const;
+export function runningCut(from: string, to: string) {
+  return from === RUN_GAIT && (to === 'raise' || BITES[to] !== undefined)
+    || to === RUN_GAIT && BITES[from] !== undefined;
+}
 /** The room a picture has on his sheet, and the room his shadow has. */ export const SLOT = [96, 96, 112, 64] as const;
-/** What the game asks for: a picture, and while he changes from one thing to another also the picture he comes from and how far he is, in quarters. */
+/** What the game asks for: a picture, and while he changes from one thing to another also the picture he comes from and the fraction of the way to the new pose. */
 export interface Ask extends Shot { from?: Shot; b?: number }
 /** A painted picture: colour, normals and the shadow on the ground, each with where his feet are in it, and where the top of his head is. */
 export interface Painted { w: number; h: number; ox: number; oy: number; col: Uint8Array; nrm: Uint8Array; sw: number; sh: number; sx: number; sy: number; shade: Uint8Array; hx: number; hy: number }
 const CAP = 11.5, cp = Math.cos(styleA.pitch * D), sp = Math.sin(styleA.pitch * D);
+/** Keep the cape trailing behind the shoulders as he brakes and pushes off. */
+function blendedPose(a: Ask): Pose {
+  const to = pose(a);
+  if (!a.from || !a.b) return to;
+  const from = pose(a.from), t = a.b;
+  if (!runningCut(a.from.up, a.up)) return between(from, to, t);
+  const p = between(from, to, t);
+  // Coming out of the first cut, the sword is on the other side of the
+  // torso. Carry the grip in front of the belt on its way back to the hip.
+  if (from.hR[0] * to.hR[0] < 0) {
+    const arc = Math.sin(Math.PI * t);
+    p.hR[2] += 14 * arc;
+    p.hL[2] += 5 * arc;
+    const yaw = lerp(Math.atan2(from.wdir[0], from.wdir[2]), Math.atan2(to.wdir[0], to.wdir[2]), t);
+    const dip = lerp(Math.asin(from.wdir[1]), Math.asin(to.wdir[1]), t) - arc * .63;
+    p.wdir = [Math.sin(yaw) * Math.cos(dip), Math.sin(dip), Math.cos(yaw) * Math.cos(dip)];
+  }
+  const lag = t * t * (2 - t);
+  p.cape = lerp(from.cape, to.cape, lag);
+  p.ph = from.ph + (to.ph - from.ph - Math.round(to.ph - from.ph)) * lag;
+  return p;
+}
 export function paint(a: Ask): Painted {
-  const to = pose(a), p = a.from && a.b ? between(pose(a.from), to, a.b / 4) : to, yaw = a.d * Math.PI / 8, r = render(knight(p, yaw), yaw, KNIGHT.style, KNIGHT.size, KNIGHT.anchor), n = r.nrm.d;
+  const p = blendedPose(a), yaw = a.d * Math.PI / 8, r = render(knight(p, yaw), yaw, KNIGHT.style, KNIGHT.size, KNIGHT.anchor), n = r.nrm.d;
   for (let i = 0; i < n.length; i += 4) if (n[i + 3]) { n[i] = Math.min(255, Math.round(n[i] / 16) * 16); n[i + 1] = Math.min(255, Math.round(n[i + 1] / 16) * 16); n[i + 2] = Math.min(255, Math.round(n[i + 2] / 32) * 32); }
   const [x, y, z] = at(solve(HD, p).head, [0, CAP, 0]), Z = -x * Math.sin(yaw) + z * Math.cos(yaw);
   return { w: r.col.w, h: r.col.h, ox: r.ox, oy: r.oy, col: r.col.d, nrm: n, sw: r.sh.w, sh: r.sh.h, sx: r.sx, sy: r.sy, shade: r.sh.d, hx: Math.round(x * Math.cos(yaw) + z * Math.sin(yaw)), hy: Math.round(y * cp - Z * sp) };
