@@ -1,0 +1,177 @@
+// Stonework and textiles laid over the graveyard, painted once like the live knight.
+// Coordinates below are pixels on the ground, after foreshortening. Clear gaps leave
+// the actual cobbles and grass visible. The second sheet holds the tilt of each face.
+import { rng, hash2, TAU } from '../math.ts';
+import { spot, type SpotId } from '../../../src/sim/camp.ts';
+
+const STONE = [0x11121b, 0x1b1e29, 0x292d3a, 0x393e4b, 0x505562, 0x686b72, 0x85848a];
+const MOSS = [0x141a18, 0x1f2922, 0x2e3b2a, 0x435032, 0x5f683f];
+const BRASS = [0x362322, 0x67452b, 0x976633, 0xbe9051, 0xe7be77];
+const WOOL = [0x180f1a, 0x2e1726, 0x471c2a, 0x62242e, 0x802f35, 0x9b4240];
+const S = .616;
+export const ALTAR_STEP = 6;
+
+export function courtyard() {
+  const w = 680, h = 352, ox = 340, oy = 166, random = rng(119);
+  const colour = new Uint8Array(w * h * 4), normals = new Uint8Array(colour.length);
+  const dot = (x: number, y: number, c: number, nx = 128, nz = 128) => {
+    const i = ((y + oy) * w + x + ox) * 4;
+    colour[i] = c >> 16; colour[i+1] = c >> 8; colour[i+2] = c; colour[i+3] = 255;
+    normals[i] = nx; normals[i+1] = nz; normals[i+3] = 255;
+  };
+  const n = (a: number) => Math.floor(random() * a);
+  const here = (id: SpotId) => { const p = spot(id); return [p.x, Math.round(p.z * S)] as const; };
+  const tuft = (x: number, y: number, width: number) => {
+    for (let i = 0; i < width; ++i) {
+      const px = x + i, len = n(5) + 1, lean = n(3) - 1;
+      dot(px, y + 1, MOSS[0]);
+      for (let j = 0; j < len; ++j) dot(px + Math.round(lean * j * .4), y-j, MOSS[1 + n(2) + (j > 1 ? 1 : 0)], 116, 179);
+      if (len >= 4) dot(px + Math.round(lean * len * .4), y-len, MOSS[4]);
+    }
+  };
+  // Each flag has its own broken corners, a dark joint and a chipped lit edge.
+  const flag = (x: number, y: number, a: number, b: number, tone = 3, lift = 1) => {
+    const cut = [n(5)+1, n(5)+1, n(4)+1, n(4)+1], seed = n(2000);
+    for (let u = -a; u <= a; u++) {
+      const dx = a - Math.abs(u), i = u < 0 ? 0 : 1;
+      const back = -b + Math.max(0, cut[i] - dx) + (hash2(u, 1, seed) < .14 ? 1 : 0);
+      const front = b - Math.max(0, cut[i+2] - dx) - (hash2(u, 2, seed) < .1 ? 1 : 0);
+      for (let v = back; v <= front + lift; v++) {
+        const d = Math.min(v-back, front-v, dx);
+        const flake = hash2(Math.floor(u/4), Math.floor(v/3), seed);
+        const nick = flake < .11 || dx < 3 && flake < .25;
+        const bevel = d === 1 && (u === 1-a || v === back+1 || v === front-1 && flake > .52);
+        const k = d === -lift || d === 0 && (u > 0 || v < 0) ? 0 : d < 0 ? 1 : d === 0 ? 1 :
+          tone + (bevel && !nick ? 2 : nick ? -1 : flake > .88 ? 1 : 0);
+        dot(x+u, y+v, STONE[k], dx < 2 ? u < 0 ? 70 : 181 : 128, d < 0 ? 232 : d < 2 ? v < 0 ? 66 : 179 : 128);
+      }
+    }
+  };
+  const scatter = (x: number, y: number, a: number, b: number, count: number) => {
+    for (let i = 0; i < count; ++i) {
+      const angle = random() * TAU, r = .82 + random() * .28;
+      const X = x + Math.round(Math.cos(angle)*a*r), Y = y + Math.round(Math.sin(angle)*b*r);
+      if (i % 5 === 0) tuft(X, Y, 3+n(5));
+      else {
+        const len = n(4) + 1;
+        for (let j = 0; j < len; j++) {
+          dot(X+j, Y+1, STONE[0]); dot(X+j, Y, STONE[j ? 2 : 4], 87, 130);
+          if (len === 4 && j === 1) dot(X+j, Y-1, STONE[4]);
+        }
+      }
+    }
+  };
+  // Surviving pieces of the processional path, heaviest at the two thresholds.
+  for (const id of ['nave', 'gate'] as const) {
+    const [x,y] = here(id);
+    for (let j = -2; j <= 3; ++j) {
+      for (let i = -1; i <= 1; ++i) {
+        if (j === 3 && i || j === -2 && i === (id === 'gate' ? -1 : 1)) continue;
+        flag(x + i*25 + (j % 2 ? -4 : 3), y + j*12, 12 - (j > 1 || j < -1 ? n(4) : 0), 6, 2+n(2));
+      }
+    }
+    scatter(x,y,48,36,32);
+    if (id === 'nave') {
+      flag(-15,y+50,13,6); flag(9,y+49,10,5,2); flag(8,y+62,9,5);
+    }
+  }
+
+  // The reliquary stands on a broken circular step. A thin band of brass
+  // disappears under worn stone, with four surviving diamond settings.
+  {
+    const [x,y] = here('tier');
+    const waste = [0,1,1,2,7,0,1,4,0,14,2,1,0,2,0,4];
+    for (let v = -31; v <= 31; v++) for (let u = -50; u <= 50; u++) {
+      const r = Math.hypot(u, v/S), t = (Math.atan2(v/S,u)/TAU+1)*16;
+      const j = Math.floor(t)%16, edge = Math.min(t%1, 1-t%1)*14;
+      const flake = hash2(u>>2,v>>1,52);
+      const rim = 44 - waste[j] - (flake < .12 ? 2 : 0) - (edge < 1 ? 2 : 0);
+      if (r > rim) continue;
+      const seam = r > 32 && edge < .6;
+      const bright = r > rim-2 && (u < 0 || v > 0);
+      let c = STONE[seam || r > rim-1 || Math.abs(r-32)<1 ? 0 : bright ? 5 : r > 32 ? 3 + (j%3 === 1 ? 1 : 0) : 2];
+      if (!seam && Math.abs(r-35) < .78 && flake > .15) c = BRASS[2];
+      dot(x+u,y+v,c,bright ? 128+u : 128,bright ? 128+v*2 : 128);
+    }
+    for (const [a,b] of [[0,22],[0,-22],[35,0],[-35,0]]) {
+      for (let j = -3; j <= 3; j++) for (let i = -4; i <= 4; i++) {
+        const d = Math.abs(i)+Math.abs(j)*1.5;
+        if (d <= 4) dot(x+a+i,y+b+j,d > 3 ? BRASS[0] : d < 1 ? BRASS[4] : BRASS[j<0 ? 3 : 2]);
+      }
+    }
+    // Front lip and two courses of stone. The iron cramps straddle the join.
+    flag(x,y+3,24,11,3,3);
+    flag(x,y-ALTAR_STEP,22,12,4,ALTAR_STEP);
+    for (let u = -20; u <= 20; u++) {
+      const t = Math.abs(u);
+      const strap = t === 12 || t === 17;
+      dot(x+u,y+7,STONE[t < 19 ? 4 : 2], 128, 172);
+      dot(x+u,y+8,strap ? BRASS[2] : STONE[2], 128, 210);
+      dot(x+u,y+9,strap ? BRASS[3] : STONE[1], 128, 212);
+      dot(x+u,y+10,strap ? BRASS[1] : STONE[2], 128, 202);
+      if (t <= 8) {
+        const hem = 15 + Math.floor((8-t)*.65);
+        for (let v = 5; v <= hem; v++) {
+          const k = v === hem ? BRASS[0] : v === hem-1 || t === 7 ? BRASS[3] :
+            Math.abs(t*1.3 + Math.abs(v-12) - 4) < .7 ? BRASS[2] : WOOL[t === 8 ? 0 : t % 4 === 1 ? 2 : 3];
+          dot(x+u,y+v,k,113+t*3,v < 15 ? 207 : 142);
+        }
+      }
+    }
+    flag(x-9,y+34,12,5,2); flag(x+14,y+35,9,5);
+    scatter(x,y,50,32,40);
+  }
+
+  // A wine-red runner at the same angle as the chest. The fringe is threadbare
+  // at the front. Foot traffic has rubbed a dark hollow into the pile.
+  {
+    const [x,y] = here('bag');
+    flag(x-20,y-5,16,10); flag(x+13,y-8,17,11,2); flag(x+7,y+11,16,8);
+    for (let u = -35; u <= 35; ++u) {
+      const a = Math.abs(u), split = u > 11 && u < 17 ? 5 - Math.abs(u-14) : 0;
+      const hem = 25 - split - n(2), fringe = u%3 !== 0 && !split ? 1+n(4) : 0;
+      for (let v = -19+n(2); v <= hem+fringe+1; v++) {
+        const X = x + u + Math.round(.23*v), Y = y + v - Math.round(.115*(X-x));
+        const d = Math.min(35-a, v+20, hem-v), f = hash2(u>>2,v>>1,4);
+        const braid = a === 31 || a === 33 || v === 20 || v === 22;
+        const diamond = Math.abs((u+84)%8 - 4) + Math.abs(v-17)*1.5;
+        const shadow = Math.hypot((u-1)/27,(v-2)/14);
+        let c = WOOL[shadow < 1 ? 0 : shadow < 1.15 ? 1 : f < .2 ? 2 : f > .85 ? 4 : 3];
+        if (d === 0 || v > hem+fringe) c = WOOL[0];
+        else if (d < 0) c = BRASS[u%2 ? 1 : 2];
+        else if (braid && f > .09 || diamond >= 2 && diamond <= 3 && a < 30) c = BRASS[f < .56 ? 1 : 2];
+        dot(X,Y,c,123,136);
+      }
+    }
+    scatter(x,y,49,32,36);
+  }
+  {
+    const [x,y] = here('tome');
+    flag(x-30,y-4,15,12,3,2); flag(x+29,y+2,14,10,2,2);
+    flag(x-17,y+14,16,6,3,2); flag(x+10,y+17,11,7,3,2); flag(x+32,y+16,10,5,2);
+    flag(x,y,34,13,2,3);
+    scatter(x,y,50,26,34);
+  }
+  for (const id of ['tree','way'] as const) {
+    const [x,y] = here(id);
+    scatter(x,y,48,22,44);
+    if (id === 'tree') {
+      for (let i = 0; i < 38; ++i) {
+        const X = x + n(142)-71, Y = y + n(47)-12;
+        dot(X,Y,BRASS[1]); dot(X+1,Y-1,BRASS[n(3)+1]); dot(X+2,Y-1,BRASS[1]);
+      }
+    }
+  }
+  // The missing stretches of path are bare earth. Only a few sunk flags
+  // remain between the centre roundel and the stations.
+  for (const [x, y, a, b] of [
+    [-34,54,10,5], [-49,67,13,6], [-67,72,6,4], [-59,80,7,4],
+    [52,46,8,4], [58,56,11,5], [75,66,8,4], [93,80,13,6],
+    [-181,43,9,4], [-173,33,6,4], [-189,55,8,4], [196,38,10,6],
+    [184,26,6,4], [183,-56,8,6], [199,-63,12,5],
+  ]) flag(x,y,a,b,2+n(2));
+  for (const [x, y] of [[-194,65], [-28,62], [-42,57], [58,71], [93,89], [157,137], [-159,-49], [164,38], [243,47], [269,62]]) {
+    for (let i = 0; i < 6; i++) tuft(x+n(18)-8, y+n(7), 2+n(4));
+  }
+  return { w, h, ox, oy, colour, normals };
+}

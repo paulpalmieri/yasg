@@ -3,7 +3,7 @@
 // the gate without cutting to another map or changing the ground underfoot.
 import { Sim, type Input, type Prop, type Site } from './sim.ts';
 import { PLACES, type Part } from './places.ts';
-import { CAMP, ENTRY, NAVE, spot } from './camp.ts';
+import { CAMP, ENTRY, NAVE } from './camp.ts';
 export const CROSSINGS = [
   { start: -1500, rail: -1230, lesson: 'strike' },
   { start: -1120, rail: -840, lesson: 'dash' },
@@ -23,8 +23,6 @@ export class Grounds extends Sim {
     super(11);
     this.camp = true;
     this.hold = 0;
-    this.paving.push(site('crypt', 0, ENTRY), site('crypt', spot('gate').x, ENTRY),
-      site('crypt', spot('tome').x, spot('tome').z), site('crypt', spot('tier').x, spot('tier').z));
     const put = (id: string, x: number, z: number, r: number, h = 0, w = 0) =>
       this.stones.push(stone({ id, x, z, r, h, w }));
     // A broken aisle, three small enclosures, then the lanterns outside camp.

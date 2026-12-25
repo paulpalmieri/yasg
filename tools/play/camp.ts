@@ -3,10 +3,27 @@ import { away, Sim, type Input } from '../../src/sim/sim.ts';
 import { at, CAMP, confine, ENTRY, gaze, gone, NAVE, spot, SPOTS, YARD } from '../../src/sim/camp.ts';
 import { Grounds } from '../../src/sim/road.ts';
 import { TYPES } from '../../src/slice/pads.ts';
+import { courtyard } from '../bake/slice/courtyard.ts';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const art = JSON.parse(readFileSync(new URL('../../public/art/S.json', import.meta.url), 'utf8')).chars;
+// Paving stays registered to the stations as the layout changes. It is
+// transparent between them, with a matching normal for every lit pixel.
+const patch = courtyard();
+const { w, h, ox, oy, colour, normals } = patch;
+const pixel = (x: number, y: number) => 4 * (x + ox + (y + oy) * w);
+assert.deepEqual(patch, courtyard(), 'camp art must not change on re-entry');
+for (let i = 3; i < colour.length; i += 4) {
+  if (colour[i] !== normals[i]) assert.fail('misaligned lighting at ' + i);
+}
+assert.equal(colour[pixel(0, 0) + 3], 0, 'keep the central roundel clear');
+for (const id of ['bag', 'tier', 'tome', 'nave', 'gate'] as const) {
+  const { x, z } = spot(id);
+  assert.equal(colour[pixel(x, Math.round(z * .616)) + 3], 255, id + ' is missing its foundation');
+}
+for (const edge of [0, h - 1]) assert(!colour.subarray(4 * w * edge, 4 * w * (edge + 1)).some(Boolean));
+for (let y = 0; y < h; y++) assert(!(colour[y * w * 4 + 3] || colour[(y+1) * w * 4 - 1]));
 for (const o of CAMP.parts) if (!o.id.startsWith('camp_')) assert(art[o.id]?.idle, o.id + ' missing');
 for (const [c, a] of [['gate', 'open'], ['coffer', 'open'], ['altar', 'lit'], ['altar', 'bare'], ['taper', 'idle']]) assert(art[c]?.[a]);
 const idle: Input = { mx: 0, mz: 0, ax: 0, az: 99, atk: false, dash: false, cast: false, wrath: false };
@@ -34,6 +51,7 @@ for (const from of ['title', 'run'] as const) {
   }
 }
 const s = yard('title');
+assert(!s.places(0, 0, 355).some(({ s }) => s.k === 'crypt'), 'no square crypt paving inside camp');
 for (let i = 0; i < 60 * 90; i++) step(s, {});
 assert(s.t === 0 && !s.en.length && !s.shrines.length && !s.haunts.list.length && s.state === 'play' && s.p.hp === s.p.max);
 for (let i = 0; i < 60 * 19; i++) {

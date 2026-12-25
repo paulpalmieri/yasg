@@ -288,6 +288,17 @@ export class Renderer {
     gl.blitFramebuffer(0,0,W,H,l,b,l+Math.round(W*k),b+Math.round(H*k),gl.COLOR_BUFFER_BIT,gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f);
   }
+  /** One world-space layer over the repeating terrain. Draw first, before any sprite shadows.
+   * Its normals take the same moving light as the ground, with no emission or occlusion. */
+  groundLayer(w: number, h: number, colour: Uint8Array, normals: Uint8Array) {
+    const col = this.blank(w, h), nrm = this.blank(w, h);
+    this.put(col, 0, 0, w, h, colour);
+    this.put(nrm, 0, 0, w, h, normals);
+    return (x: number, y: number) => {
+      this.push(x, y, w, h, 0, 0, 1, 1, 1, 1, 0, 0, y, 1);
+      this.flush(col, nrm, col, col, col);
+    };
+  }
   private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
   private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
   /** The sheet his picture is on. */ private himself(col: WebGLTexture) { return this.live && (this.own?.f[1] ?? 0) >= LIVE ? this.live[0] : col; }
