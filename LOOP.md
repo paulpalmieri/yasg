@@ -305,6 +305,7 @@ Each one is its own pass, finished and polished before the next starts.
 - The user wanted cards without the portraits of the gods: old pixel art, highly detailed, sober, a worn knight in a ruined world. Plain, ornate and bright ones were turned down. Of four styles in old materials they chose three (cloth, window, grave), mixed by the kind of power, side by side, with a little light for the rarity and an entrance for each kind. The fourth (steel plates, one above the other) is saved.
 - The page can now write over what is drawn in finer pixels (`Renderer.under`): the art is fine, the words stay in the game's own type.
 - The cards used to stand one above the other in any window less than 330 units high, which is a 1080p screen with the browser's bars. They stand side by side everywhere now. In a narrow window they are drawn in finer pixels, words and all.
+- The icon of Rolling Thunder was two bolts side by side, which read as the runes of the SS. It is one bolt that strikes its ring now. Never put two bolts next to each other in one picture.
 - New check, `deck.ts` (cards): every piece at every size, five lines of words at most, and 17 sizes of window. Relics keep the older card.
 
 **Church camp**
