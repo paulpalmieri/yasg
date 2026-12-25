@@ -7,9 +7,10 @@ const thing = (id: string, charm?: string): Item => { const p = PIECE.get(id); r
 export class Stage {
   readonly e: Entry; readonly s: Show; S!: Sim; /** Seconds into the scene, how light it is, and what the picture looks at. */ t = 0; k = 0; eye = { x: 0, z: 0 }; /** Counts the scenes, so that the view knows when a new one begins. */ take = 0;
   private bot: Bot | null = null; private wait = 0; private act = 0; private n = 0; private side = 1; private done = 0; private fresh = 0; private want = { x: 0, z: 0 };
-  constructor(e: Entry) { this.e = e; this.s = e.show; this.begin(); }
+  private readonly tier: number;
+  constructor(e: Entry, tier = 0) { this.tier = tier; this.e = e; this.s = e.show; this.begin(); }
   private begin() {
-    const s = this.s, S = this.S = new Sim(11 + this.take, 0, {}, s.kit ? s.kit.map(id => thing(id, wearOf(thing(id)) === wearOf(thing(s.kit![0])) ? s.charm : undefined)) : null, s.walk ?? null), q = S as any, p = S.p; this.take++; this.t = this.done = this.n = this.act = 0; this.side = 1; this.wait = .1; this.fresh = 0; this.want = { x: 0, z: 0 };
+    const s = this.s, S = this.S = new Sim(11 + this.take, this.tier, {}, s.kit ? s.kit.map(id => thing(id, wearOf(thing(id)) === wearOf(thing(s.kit![0])) ? s.charm : undefined)) : null, s.walk ?? null), q = S as any, p = S.p; this.take++; this.t = this.done = this.n = this.act = 0; this.side = 1; this.wait = .1; this.fresh = 0; this.want = { x: 0, z: 0 };
     /* nothing comes by itself */ S.wild = true; q.pc.clear(); S.propAt = () => null; S.hold = 1e9; S.t = 100; p.xp = -1e9; p.candle = false; S.hearse.came = true; Object.assign(S.haunts, { late: true, next: 9 }); q.shrineN = q.eliteN = q.waveN = 99; this.hush();
     for (const [id, r, lv] of s.hold ?? []) S.build.set(id, { r, lv }); for (const v of s.virtues ?? []) S.gain(v); if (s.kit?.includes('candle')) p.candle = true; if (s.low) p.hp = p.max * s.low; if (s.do === 'die') p.hp = 9;
     p.a = 0; if (s.do === 'duel') { this.bot = new Bot(SKILLS.expert, 3 + this.take); p.z = 34; } else this.bot = null;

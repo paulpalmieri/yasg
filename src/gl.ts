@@ -87,7 +87,11 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(u
 const V_SPR = `#version 300 es
 layout(location=0) in vec4 dst; layout(location=1) in vec2 src; layout(location=2) in vec4 tint; layout(location=3) in vec4 misc; layout(location=4) in vec2 bend; layout(location=5) in vec4 mark; uniform vec2 uRes; out vec2 vP; flat out vec2 vS; flat out vec4 vT; flat out vec4 vM; flat out vec4 vD; flat out vec2 vB; flat out vec4 vE; out float vY;
 // A bent sprite needs room to lean into, so its card is wider and taller than its picture.
-void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-dst.y), side=ceil(abs(bend.x)*pow(up/48.,1.5)), over=ceil(max(0.,-bend.y)*up/48.*1.2); vP=vec2(mix(-side,dst.z+side,q.x),mix(-over,dst.w,q.y)); vec2 p=dst.xy+vP; vS=src; vT=tint; vM=misc; vD=dst; vB=bend; vE=mark; vY=p.y; gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
+void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-dst.y), side=ceil(abs(bend.x)*pow(up/48.,1.5)), over=ceil(max(0.,-bend.y)*up/48.*1.2); vP=vec2(mix(-side,dst.z+side,q.x),mix(-over,dst.w,q.y)); vec2 p=dst.xy+vP; vS=src; vT=tint; vM=misc; vD=dst; vB=bend; vE=mark; vY=p.y;
+ // Enlarged museum prints. Geometry is in screen pixels, sampling stays in
+ // original texels. The mark channels carry the unscaled width and height.
+ if(misc.x>=6.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=vec4(0.); }
+ gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
 // misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The blue of the third target says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
 // mark: what a foe carries, painted on its own body so that it fits every pose. x: how many pixels of frost have climbed up from the feet, y: how many cuts it has, and 8 more if it is cursed, z: how tall it stands, w: the column its feet are on.
 const F_SPR = HEAD + `
@@ -202,6 +206,37 @@ export class Renderer {
   push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (x + w < 0 || y + h < 0 || x > this.W || y > this.H) return;
     if (this.calm > 0 && !tall) { this.spent += (Math.min(x + w, this.W) - Math.max(x, 0)) * (Math.min(y + h, this.H) - Math.max(y, 0)) * Math.min(1, a); const [X, Y] = this.hub, d = Math.hypot(Math.max(x - X, 0, X - x - w), Math.max(y - Y, 0, Y - y - h) * 1.3); frost = Math.min(1, this.calm + this.clear * Math.max(0, Math.min(1, (84 - d) / 50))); }
     if (this.n >= MAX) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, who, bx, by, frost, cuts, tall, mid], this.n++ * STRIDE); }
+  /** A museum print uses the ordinary sheet, with nearest sampling at any zoom. */
+  print(f: number[], x: number, y: number, w: number, h: number, shadow = false) {
+    const n = shadow ? 6 : 0;
+    if (w < 1 || h < 1 || !f[n+2]) return;
+    this.push(x, y, w, h, f[n], f[n+1], shadow ? .02 : 1, shadow ? .02 : 1, shadow ? .05 : 1,
+      shadow ? .6 : 1, shadow ? 7 : 6, 0, 0, 0, 0, 0, f[n+2], f[n+3]);
+  }
+  /** One full ground repeat, drawn as a picture on the World floor. */
+  tile(tex: { col: WebGLTexture; nrm: WebGLTexture; sh: WebGLTexture; fx: WebGLTexture; ui: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, x: number, y: number, scale: number) {
+    this.flush(tex.col, tex.nrm, tex.sh, tex.fx, tex.ui);
+    const size = Math.round(1024 * scale);
+    this.print([0,0,1024,1024], x - (size >> 1), y - (size >> 1), size, size);
+    this.flush(tex.g, tex.gn, tex.sh, tex.fx, tex.ui);
+  }
+  /** Finish a live exhibit before its inscription. Reuse the pre-bloom target
+   * as a scratch copy, so even extreme zoom never grows a framebuffer. */
+  inspect(tex: { col: WebGLTexture; nrm: WebGLTexture; sh: WebGLTexture; fx: WebGLTexture; ui: WebGLTexture },
+    x: number, y: number, k: number) {
+    this.flush(tex.col, tex.nrm, tex.sh, tex.fx, tex.ui);
+    if (k === 1 && x === 0 && y === 0) return;
+    const { gl, W, H } = this;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.lit.f);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.scene.f);
+    gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.scene.f);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.lit.f);
+    gl.clearColor(.03,.025,.05,1); gl.clear(gl.COLOR_BUFFER_BIT);
+    const l = Math.round(W*(1-k)/2 - x*k), b = Math.round(H*(1-k)/2 + y*k);
+    gl.blitFramebuffer(0,0,W,H,l,b,l+Math.round(W*k),b+Math.round(H*k),gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f);
+  }
   private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
   private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
   private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, w?.f[1] ?? 0, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
