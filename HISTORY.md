@@ -1,4 +1,4 @@
-# History: passes 1 to 72
+# History: passes 1 to 73
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -675,3 +675,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - `paths.ts` checks his heart, the ten gifts, the texts, the Abbot's ring, and 30 against 144 Hz. Seventeen rules broken on purpose, all seventeen noticed. `soak.ts` walks all three paths, `warnings.ts flock` listens to him: 83% or more of each foe heard, most of them 94 to 100.
 - Sounds from recordings we had, no credits used. Dots .4 to .8%.
 - **Still weak:** in The Fold's ring stakes also rise round the Abbot, whom they do not hold. In average hands a Headsman with The Long Shadow wins more than the other two paths.
+
+**Pass 73: Three Librams**
+- **Judgement was the one button that felt the same in every run.** Each Libram asks one thing of the hands (I4): the Pillar, keep it on them; Swords, line them up; Mercy, let them come close. Gods, charms and paths add to each of them, once for each Judgement, where you aimed. The Psalter is what it was: 12 old nights are the same in every number.
+- Rounds, the rules: aimed close, five swords fell on one heap (the row is at least 95 long). Mercy promised to throw foes back and moved them 13 steps: it now sets them down at the edge of its light. A second Pillar moves the first instead of standing beside it. Mercy's healing comes from a well that fills in five seconds, or Blood Price paid for itself.
+- Rounds, the art: the pillar is turning fluted light you can see through, not a block. Swords left in the ground hid what they had struck, so they go after a third of a second. Paid for in blood, the ring was red on the floor, where red means danger: pale blue now, rose only in the air.
+- Measured, 40 nights each: expert Psalter 80, Pillar 80, Swords 83, Mercy 83%. Average 28, 25, 25, 38. Inquisitor (32 each): expert 91, 97, 78, 94, average 59, 41, 59, 59. Shepherd (32): expert 81, 88, 78, 97, average 44, 56, 50, 56.
+- **Two things with one name, twice.** The Pillar and Trinity's beams both told the view of a `beam`: every beam would have fallen as thunder. Looking for more of the kind found one that was live since pass 67: when the Abbot's great swing ended, the vault sent a soul flying to nowhere. Both have names of their own, and `librams.ts` now fails if two rule files ever share an event, or a screen hears one twice.
+- The baker counted an empty row as content and could make a sheet 64 rows too tall. Mended.
+- New check, `librams.ts` (271). Seventeen rules broken on purpose: one slipped through and got a better check. `soak.ts` carries all four books. Every foe is still heard: 85% or more, most 94 to 100.
+- 990 older sprites unchanged. All sounds from recordings we had, no credits used. Dots .5 to .9%.
+- **Still weak:** in average hands the Pillar is worth less to an Inquisitor than the other books (41% against 59): leading the light and setting a window at the same time is a lot. In The Fold's ring stakes still rise round the Abbot.

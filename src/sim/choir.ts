@@ -11,7 +11,7 @@ export const CHOIR = {
   /** The wave at the end: how far and how hard with nothing in it, what each thing you fed it adds, and how many it can hold. */ r: 80, more: 3.6, d: 60, each: 20, most: 40, /** Units a second the wave runs. */ v: 420, push: 260,
 } as const;
 /** Done by you: your blade, your dash, Judgement, Wrath, and whatever only happens because one of them landed. */
-const HAND: ReadonlySet<string> = new Set(['strike', 'cast', 'beam', 'dash', 'wrath', 'zap', 'burst', 'likeness', 'head', 'skull', 'twin', 'glass', 'gavel', 'stake', 'tally', 'cord', 'tongue', 'tide']);
+const HAND: ReadonlySet<string> = new Set(['strike', 'cast', 'beam', 'dash', 'wrath', 'zap', 'burst', 'likeness', 'pilgrim', 'head', 'skull', 'twin', 'glass', 'gavel', 'stake', 'tally', 'cord', 'tongue', 'tide']);
 export const great = (e: En) => !!e.elite || e.f.id === 'boss' || GREAT.has(e.f.id);
 export interface Wave { x: number; z: number; t: number; R: number; d: number; n: number; hit: Set<En> }
 

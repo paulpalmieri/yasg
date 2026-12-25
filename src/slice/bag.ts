@@ -1,6 +1,7 @@
 // The inventory: what you wear into the next night, and everything else you brought home. It is only open between runs.
+import { FRAMES } from './sizes.ts';
 import { called, charmed, FIRST, mainOf, marked, PATRONS, PIECE, QUALITY, real, SLOT, SLOTS, wearOf, worthAsh, type Item, type Patron, type Wear } from '../sim/data.ts'; import { BAG, BH, BW, CELL, COLS, NAMES, ROOM, WORN } from './bagmap.ts'; import type { Hud } from './hud'; type RGB = [number, number, number];
-const DIM = '#8c97a3', HOT = '#fff0ae', TXT = '#ece9d8', UP = '#9fd08a', DOWN = '#ef6a62'; export const QC = ['#b9bdc0', '#8fb0f4', '#ffd566', '#ff9a52'], QM = ['iron', 'steel', 'gold', 'blood']; const six = SLOTS.length;
+const DIM = '#8c97a3', HOT = '#fff0ae', TXT = '#ece9d8', UP = '#9fd08a', DOWN = '#ef6a62'; export const QC = ['#b9bdc0', '#8fb0f4', '#ffd566', '#ff9a52'], QM = FRAMES; const six = SLOTS.length;
 const ink = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
 /** The colour of a mark: the god it belongs to, or pale blue when it serves any. */
 export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';

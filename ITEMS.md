@@ -43,7 +43,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 - Relics keep their rules, qualities and marks as they are.
 
 ## What a run brings home
-- **One** chest when your first elite falls. **A second** when you reach the Abbot. **A third**, always Hallowed, when you defeat him. So you always know what the next minute is worth. Carry off his candle (the Abbot's Tithe, `src/sim/tithe.ts`) and beat him, and the second chest is Holy as well: never a fourth chest.
+- **One** chest when your first elite falls. **A second** when you reach the Abbot. **A third** when you defeat him: Hallowed for as long as you lack one, Holy at least after that. So you always know what the next minute is worth. Carry off his candle (the Abbot's Tithe, `src/sim/tithe.ts`) and beat him, and the second chest is Holy as well: never a fourth chest.
 - A run that ends before its first elite brings nothing, or starting and dying would be the fastest way to items.
 - A chest does not stop the fight. It flies to you, and a small mark under the kill count shows it. They open one after another before the end page: that is the moment of the reward. You may put the item on there, because the run is over.
 - Drops lean towards slots you have nothing good in.
@@ -77,7 +77,7 @@ Each asks one thing of the hands, and what a god or a path adds happens once, wh
 **First Hallowed items**
 - *Helm*, **Crown of the Drowned Choir** (done in pass 74, `src/sim/choir.ts`): Wrath lasts as long as you feed it with your own hands, and grows thirstier every second. When it ends, all you fed it breaks over them as a wave.
 - *Mail*, **Coat of Nails** (done in pass 75, `src/sim/coat.ts`): every third strike that lands drives a nail into it. A blow tears them out, but with twelve in it that blow does nothing to you and they all fly: harder, the harder it was, and twice as hard into whoever dealt it. The plan was "once every 12 seconds", but a clock asks nothing of your hands, and a second kind of thorns was already there as a charm (`c_spite`).
-- *Boots*, **The Pilgrim's Last Steps**: a dash leaves your likeness behind, and it strikes when you strike.
+- *Boots*, **The Pilgrim's Last Steps** (done in pass 76, `src/sim/pilgrim.ts`): a dash leaves your likeness where you stood, for six seconds. It strikes when you strike, towards you, and takes a step back to you each time. Whoever stands between the two of you is struck from both sides, by the likeness three times as hard, and loses his balance. That is the whole point: the Blood Mirror and the Second Headsman stand beside you and add a blow, this one is a place, and you have to bring them between.
 - *Weapon*, **Vesper and Matins**: every third strike is also thrown, and comes back.
 - *Libram*, **The Unwritten Book**: Judgement has no recovery of its own. Each cast costs 6 health.
 
@@ -92,6 +92,6 @@ Each asks one thing of the hands, and what a god or a path adds happens once, wh
 | I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | done in pass 61 |
 | I-2 | Evensong and The Long Silence | done in pass 62 |
 | I-3 | The three Librams | done in pass 73 |
-| I-4 | The Hallowed items, one at a time. The Abbot guards one for as long as you lack one, after that something Holy | the Crown in pass 74, the Coat of Nails in pass 75, The Pilgrim's Last Steps is next |
+| I-4 | The Hallowed items, one at a time. The Abbot guards one for as long as you lack one, after that something Holy, and one time in three a Hallowed one again | the Crown in pass 74, the Coat of Nails in pass 75, The Pilgrim's Last Steps in pass 76, Vesper and Matins is next |
 
 Sources: [Diablo III, itemization update](https://news.blizzard.com/en-gb/article/10056636/developer-journal-itemization-update), [BlizzCon 2013 panel](https://blizzplanet.substack.com/p/blizzcon-2013-diablo-iii-gameplay-systems-crusader-panel-transcript), [Diablo IV, system design part II](https://news.blizzard.com/en-us/article/23230076/system-design-in-diablo-iv-part-ii), [Death Must Die loot guide](https://gamesfuze.com/guides/death-must-die-complete-loot-guide/), [Halls of Torment item stash](https://www.gamepressure.com/newsroom/item-stash-in-halls-of-torment-explained/z95aba)

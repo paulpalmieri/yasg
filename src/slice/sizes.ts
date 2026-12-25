@@ -26,6 +26,7 @@ export const TOP: Record<string, string[]> = { blood: ['#8a1c24', '#b23029', '#e
 /** A niche for one skill, and the ring round Wrath: their sizes, and how many steps the ring fills in. */
 export const NICHE = 34; /** The setting on a card, for the larger pictures. */ export const SEAT = 50, BIG = 32; /** How far down the card its middle sits. */ export const SEATY = 104; export const SEAL = { n: 46, in: 12.6, w: 3.4, steps: 40 } as const;
 /** Worn metals, as they look by torchlight. Bare is iron that nobody has touched for a long time. */
+/** The metal round a thing of each quality: Worn, Blessed, Holy and Hallowed. Blessings use the first three. */ export const FRAMES = ['iron', 'steel', 'gold', 'blood'];
 export const METAL: Record<string, string[]> = {
   bare: ['#100e16', '#201e27', '#35333d', '#4c4b54', '#6c6d74'], iron: ['#1b1921', '#34323b', '#57575f', '#898c92', '#c9cdca'], steel: ['#141a30', '#2a3b68', '#4d6cac', '#86a6dd', '#d8e6f9'],
   gold: ['#2a160d', '#5c3512', '#9d6a22', '#d6a444', '#f8e2a0'], blood: ['#33100f', '#7f2a18', '#d25f28', '#ffab48', '#fff2c4'], bronze: ['#1f1412', '#432a1e', '#7a5030', '#b58550', '#ecd09a'],
