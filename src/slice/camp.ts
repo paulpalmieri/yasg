@@ -1,4 +1,4 @@
-// What the camp looks like: the gate that opens as you come near, the chest that lifts its lid, the altar whose candle burns when the next run is a hard one, and a name over each. Layout in src/sim/camp.ts.
+// What the camp looks like: the gate that opens as you come near, the chest that lifts its lid, the altar whose candle burns when the next run is a hard one, the book that opens and turns its own leaves, and a name over each. Layout in src/sim/camp.ts.
 import { at, gone, type Spot, type SpotId, SPOTS } from '../sim/camp.ts'; import type { Sim } from '../sim/sim'; import type { Queue, View } from './view'; import type { Hud } from './hud'; import { GREAT_WICK, WICKS } from './wicks.ts';
 type RGB = [number, number, number]; const SUN: RGB = [1.9, 1.45, .8], WARM: RGB = [1.6, .9, .4], RED: RGB = [1.7, .5, .3];
 /** What is written over each: its name, one line about it for when you stand there, and whether something waits to be spent or put on. */
@@ -7,6 +7,7 @@ export type Told = Record<SpotId, { name: string; line: string; news?: boolean }
 const LEFT: [number, number][] = [[-34, 20], [-24, 27], [-12, 30], [30, 25], [40, 17]];
 export class Yard {
   private v: View; /** How far each has answered to you, 0 to 1. */ private k = new Map<SpotId, number>(SPOTS.map(s => [s.id, 0])); /** Chosen with Tab, until you walk on. */ private pick = -1; near: Spot | null = null; hard = false; /** Nothing here has been used yet. */ green = true; constructor(v: View) { this.v = v; }
+  /** You stand at it already: nothing has to open again. */ shown(id: SpotId) { this.k.set(id, 1); }
   reset() { this.pick = -1; this.near = null; for (const s of SPOTS) this.k.set(s.id, 0); }
   /** What a press of the key would use: what you chose with Tab, or else what you stand at. */ get on(): Spot | null { return this.pick >= 0 ? SPOTS[this.pick] : this.near; }
   next() { this.pick = (this.pick + 1) % SPOTS.length; return SPOTS[this.pick]; }
@@ -15,13 +16,16 @@ export class Yard {
   draw(S: Sim, q: Queue) {
     const v = this.v, A = v.a.chars, F = v.a.fx.wick, flame = (n: number, x: number, y: number, foot: number) => v.spr(F.f[n % F.f.length][Math.floor(v.t * F.fps + n * 3) % F.n], x, y, 0, foot, 1, 3, ...v.mood.flame), edge = (s: Spot, i: number, x: number, y: number) => { const k = this.k.get(s.id)!; if (k > 0) v.line(i, x, y, y, [1, .94, .7], k); };
     for (const s of SPOTS) {
-      const x = v.sx(s.x), y = v.sy(s.z), k = this.k.get(s.id)!, e = k * k * (3 - 2 * k); if (s.id === 'tree' || s.id === 'way') { const i = A[s.id === 'tree' ? 'oak' : 'saint_head'].idle.f[0][0]; q.push([s.z - .1, () => edge(s, i, x, y)]); if (s.id === 'way') { const c = A.taper.idle.f[0][0]; LEFT.forEach(([a, b], n) => { const X = v.sx(s.x + a), Y = v.sy(s.z + b); v.shad(c, X, Y); q.push([s.z + b, () => { v.spr(c, X, Y, 0, Y); flame(n, X, Y - 7, Y); }]); }); } continue; }
+      const x = v.sx(s.x), y = v.sy(s.z), k = this.k.get(s.id)!, e = k * k * (3 - 2 * k); if (s.id === 'tome') { this.tome(s, x, y, e, q, edge); continue; } if (s.id === 'tree' || s.id === 'way') { const i = A[s.id === 'tree' ? 'oak' : 'saint_head'].idle.f[0][0]; q.push([s.z - .1, () => edge(s, i, x, y)]); if (s.id === 'way') { const c = A.taper.idle.f[0][0]; LEFT.forEach(([a, b], n) => { const X = v.sx(s.x + a), Y = v.sy(s.z + b); v.shad(c, X, Y); q.push([s.z + b, () => { v.spr(c, X, Y, 0, Y); flame(n, X, Y - 7, Y); }]); }); } continue; }
       const an = s.id === 'gate' ? A.gate.open : s.id === 'bag' ? A.coffer.open : this.hard ? A.altar.lit : A.altar.bare, i = an.f[0][s.id === 'gate' ? Math.round((.4 + .6 * e) * (an.n - 1)) : s.id === 'bag' ? Math.round(e * (an.n - 1)) : 0], wicks = s.id === 'gate' ? WICKS.gate : s.id === 'tier' ? WICKS.tithe : []; v.shad(i, x, y);
       q.push([s.z + (s.id === 'gate' ? -1 : 3), () => { edge(s, i, x, y); v.spr(i, x, y, 0, y); wicks.forEach(([cx, cy, cz, t], j) => flame(j, x + Math.round(cx), v.sy(s.z + cz, (cy + t) * .79) + 1, y)); if (s.id === 'tier' && this.hard) { const B = v.a.fx.fireS; v.spr(B.f[1][Math.floor(v.t * B.fps) % B.n], x, v.sy(s.z, GREAT_WICK.altar * .79) + 1, 0, y, 1, 3, ...v.mood.flame); } }]);
     }
   }
+  /** The book opens as you come near. Then its leaves turn by themselves from time to time, and signs rise out of it. */
+  private tome(s: Spot, x: number, y: number, e: number, q: Queue, edge: (s: Spot, i: number, x: number, y: number) => void) { const v = this.v, A = v.a.chars.tome, turn = v.t % 3.4 * A.leaf.fps, i = e >= 1 && turn < A.leaf.n ? A.leaf.f[0][Math.floor(turn)] : A.open.f[0][Math.round(e * (A.open.n - 1))]; v.shad(i, x, y);
+    q.push([s.z + 3, () => { edge(s, i, x, y); v.spr(i, x, y, 0, y); if (e < .6) return; const R = v.a.fx.rune; for (let n = 0; n < 5; n++) { const T = 3.2, t = (v.t + n * T / 5) % T / T, a = Math.min(1, t * 5, (1 - t) * 2.5) * (e - .6) / .4; if (a > .02) v.spr(R.f[0][(n * 2 + Math.floor(v.t / T + n / 5)) % R.n], x + Math.round([-19, 11, -6, 21, 2][n] + Math.sin(t * 5 + n) * 2), y - 38 - Math.round(t * 34), 0, y, a, 3, .95, .72, 1.25); } }]); }
   lamps(put: (x: number, z: number, h: number, r: number, c: RGB, i: number) => void) {
-    const n = this.v.t * 9; for (const s of SPOTS) { const k = this.k.get(s.id)!; if (s.id === 'gate') put(s.x, s.z + 30 + k * 10, 34, 150 + k * 60, SUN, .8 + k * .4 + .03 * Math.sin(n)); else if (s.id === 'way') put(s.x, s.z + 34, 30, 130, WARM, .75 + k * .3 + .04 * Math.sin(n + 2)); else if (s.id === 'bag') put(s.x, s.z + 20, 30, 90, WARM, .45 + k * .7); else if (s.id === 'tier') put(s.x, s.z + 16, this.hard ? 44 : 20, 110, this.hard ? RED : WARM, .6 + k * .3 + .05 * Math.sin(n + 4)); }
+    const n = this.v.t * 9; for (const s of SPOTS) { const k = this.k.get(s.id)!; if (s.id === 'gate') put(s.x, s.z + 30 + k * 10, 34, 150 + k * 60, SUN, .8 + k * .4 + .03 * Math.sin(n)); else if (s.id === 'way') put(s.x, s.z + 34, 30, 130, WARM, .75 + k * .3 + .04 * Math.sin(n + 2)); else if (s.id === 'bag') put(s.x, s.z + 20, 30, 90, WARM, .45 + k * .7); else if (s.id === 'tome') put(s.x, s.z + 14, 46, 96 + k * 30, [1.05, .8, 1.5], .5 + k * .55); else if (s.id === 'tier') put(s.x, s.z + 16, this.hard ? 44 : 20, 110, this.hard ? RED : WARM, .6 + k * .3 + .05 * Math.sin(n + 4)); }
   }
   /** The names. The one you stand at, or point at, says which key uses it and one line more. */
   words(H: Hud, T: Told) {

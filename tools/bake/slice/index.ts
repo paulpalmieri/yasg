@@ -2,7 +2,7 @@
 import type { Char } from '../registry.ts'; import { S as SA, priest, priestAnims, brute, bruteAnims, abbot, abbotAnims, flungBell, ringerAnims } from './foes.ts';
 import { heroAnims, heroBuild } from './hero.ts'; import { skelAnims, archerAnims, archerBuild, wraithAnims, wraithBuild } from './bones.ts'; import { skeletonA } from '../styleA.ts';
 const S = 'tools/bake/', st = S + 'styleA.ts';
-import { mourners } from './mourners.ts'; import { items } from './items.ts'; import { bits } from './bits.ts'; import { scenery } from './scenery.ts'; import { places } from './places.ts'; import { miracles } from './miracles.ts'; import { engines } from './engines.ts'; import { haunts } from './haunts.ts'; import { souls } from './soul.ts'; import { tithes } from './tithe.ts'; import { hearse } from './hearse.ts'; import { tolls } from './tolls.ts';
+import { mourners } from './mourners.ts'; import { items } from './items.ts'; import { bits } from './bits.ts'; import { scenery } from './scenery.ts'; import { places } from './places.ts'; import { miracles } from './miracles.ts'; import { engines } from './engines.ts'; import { haunts } from './haunts.ts'; import { souls } from './soul.ts'; import { tithes } from './tithe.ts'; import { tomes } from './tome.ts'; import { hearse } from './hearse.ts'; import { tolls } from './tolls.ts';
 export const slice: Record<string, Char & { src: string[] }> = {
   S_blade: { style: SA, build: heroBuild, anims: heroAnims, size: 144, src: [st, S + 'slice/hero.ts'] },
   S_skel: { style: SA, build: p => skeletonA(p), anims: skelAnims, src: [st, S + 'slice/bones.ts'] },
@@ -15,4 +15,4 @@ export const slice: Record<string, Char & { src: string[] }> = {
   S_bigbell: { style: SA, build: p => flungBell(p.k), anims: { fly: { n: 1, fps: 1, pose: () => ({ k: 0 }) }, down: { n: 1, fps: 1, pose: () => ({ k: 1 }) } }, size: 110, dirs: 24, src: [st, S + 'slice/foes.ts'] },
   S_wraith: { style: SA, build: wraithBuild, anims: wraithAnims, src: [st, S + 'slice/bones.ts'] },
 };
-Object.assign(slice, items, bits, scenery, places, mourners, miracles, engines, haunts, souls, tithes, hearse, tolls);
+Object.assign(slice, items, bits, scenery, places, mourners, miracles, engines, haunts, souls, tithes, tomes, hearse, tolls);

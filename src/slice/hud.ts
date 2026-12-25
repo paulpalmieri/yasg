@@ -28,10 +28,10 @@ export class Hud {
   /** How large a framed icon stands on a page, in the page's own pixels. The large one is for the cards you choose from. */
   size(big = false) { const { per } = this.v.R, D = trimFor(per); return Math.ceil((D.id === 'c' ? big ? NICHE : 30 : big ? 42 : D.niche) / per); }
   /** A framed icon, its middle at x,y of the page. `k` how bright, `hot` a bright line round it, `n` how many you have of it. */
-  pip(m: string, id: string, x: number, y: number, o: { k?: number; hot?: string; white?: number; n?: number; big?: boolean } = {}) {
+  pip(m: string, id: string, x: number, y: number, o: { k?: number; hot?: string; white?: number; n?: number; big?: boolean; /** Paints the inside itself: the middle of the frame, and how much room there is. */ art?: (x: number, y: number, n: number) => void } = {}) {
     this.sharp.push(() => { const v = this.v, { per } = v.R, D = trimFor(per), tiny = D.id === 'c', L = !tiny && (o.big || D.id === 'a'), N = L ? 42 : tiny && !o.big ? 30 : NICHE, f = this.fx((L ? 'mould_' : N === NICHE ? 'niche_' : 'slot_') + m), X = Math.round(x * per - N / 2), Y = Math.round(y * per - N / 2);
       if (o.big) v.spr(f, X + 2, Y + 3, 0, Y, .5, 4, .02, .015, .03); if (o.hot) { const c = rgb(o.hot); if (!tiny) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) v.line(f, X + a, Y + b, Y, c); v.line(f, X, Y, Y, c); }
-      v.icon((L ? 'I_' : 'i_') + id, X + N / 2, Y + N / 2, o.k ?? 1); v.spr(f, X, Y, o.white ?? 0); for (let i = 0; i < (o.n ?? 0); i++) { v.rect(X + N - 9 - i * 7, Y + N - 8, 6, 6, INK); v.rect(X + N - 8 - i * 7, Y + N - 7, 4, 4, '#eabd4f'); } }); }
+      if (o.art) o.art(X + N / 2, Y + N / 2, L ? 32 : 24); else v.icon((L ? 'I_' : 'i_') + id, X + N / 2, Y + N / 2, o.k ?? 1); v.spr(f, X, Y, o.white ?? 0); for (let i = 0; i < (o.n ?? 0); i++) { v.rect(X + N - 9 - i * 7, Y + N - 8, 6, 6, INK); v.rect(X + N - 8 - i * 7, Y + N - 7, 4, 4, '#eabd4f'); } }); }
   /** A thing without a frame, its middle at x,y of the page. */
   gem(id: string, x: number, y: number, o: { white?: number; a?: number } = {}) { this.sharp.push(() => { const v = this.v, { per } = v.R; v.spr(this.fx('J_' + id), Math.round(x * per) - 16, Math.round(y * per) - 16, o.white ?? 0, y * per, o.a ?? 1); }); }
   /** A framed icon beside the words about it, its corner at x,y. Returns where the words begin. */

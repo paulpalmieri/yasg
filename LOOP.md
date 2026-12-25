@@ -78,7 +78,7 @@
 
 - ~~J1. **Calmer fire, remains that fade, less text, Show FPS.**~~ Done in pass 80.
 - ~~J2. **Ambiance looks**~~, in Options, off at first (pass 81). **Off stays the default until the user picks one.**
-- J3. **The book**: "Also add a new element in the base. A place to see all entities in game (all powers, monsters, combos, duos, etc.) A very nice, big, magical book would be cool. This way we can see all effects that are possible."
+- ~~J3. **The book**~~, in the camp (pass 83): "Also add a new element in the base. A place to see all entities in game (all powers, monsters, combos, duos, etc.) A very nice, big, magical book would be cool. This way we can see all effects that are possible."
 - ~~J4. **Purple Epic, no god names on cards, small icons**~~: "Also make Epic quality purple. Follow the standards. Let's also remove the god names from power cards (saint cinder, the judge, etc.). The portrait already carries this information. Also make the icon smaller in the power choice cards. Overall, these kind of icons should be displayed in small size in the game so that the pixel art appears precise. Right now these icons are often too big." Done in pass 82. **A rule from now on:** an icon on a page is always drawn through `Hud.pip`, `Hud.slot` or `Hud.gem`, never in the pixels of the world.
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
@@ -286,6 +286,16 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 83: The book in the camp**
+- **Everything there is, in one place** (J3). A sixth thing in the camp, between the chest and the altar: a great blue book on a stone stand. It opens as you come near and turns its own leaves. Inside are 11 chapters and 186 entries: basics and effects, the five gods, combos (duos and evolved powers), classes, items, enemies, world.
+- **You see it, not only read it.** Every entry plays a small scene in its picture window, with the real rules and the real art (`src/sim/stage.ts`: the hero, what the entry needs, and someone to use it on). So a scene can never show something the game does not do, and new powers only need a line that says what to do with them. Scenes are silent.
+- What goes together is linked: a power names its partner, and a click takes you there. The words come from the same data as the cards, so they cannot drift apart. Enemy times and rules were checked against the code by hand.
+- Leaves come in three sizes (`tomemap.ts`). Lists with names, icons small and in finer pixels, a leaf that turns over, coloured tongues for the chapters.
+- New check, `tome.ts` (4,218): everything in the game's data is in the book, every picture exists, every leaf fits, every scene plays for 20 s without a crash and shows what it is about. It found relics that ran off the page.
+- **Anything new in the game has to be in the book.** The check fails until it is.
+- Rules unchanged, so no win rates run. Two new sounds (`book`, `leaf`) from recordings we had.
+- **Still weak:** nothing is hidden, so the book also shows what a new player has not met yet. Marking what you have already found would be the next step, if the user wants it.
 
 **Pass 82: Purple Epic, and icons small enough to be precise**
 - **Quality has one set of colours** (`QC` in `bag.ts`, `FRAMES` in `sizes.ts`): grey, blue, purple, orange, for blessings and items alike. The purple metal is new (`violet`). Gold belongs to no quality any more: it means a button or something lit. Bonuses from shrines wear bronze, because blue would say Rare.
