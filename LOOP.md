@@ -298,6 +298,13 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 97: Music that builds with the night, a mix with room in it, one great level-up**
+- The user: "the main music starts … really intense … we need kind of build up over time, not over the number of enemies around, except when it's a mini boss", "the music is buried … not equalized great … maybe you can put this as options", "the level up sounds is not it … a more grandiose sound … a few seconds so that it carries both the level up time plus the power choices".
+- Why it was buried: the limiter worked all the time and pushed the music down with every blow. Now it does nothing 9 tenths of the time. The crowd leaves 3 kHz to the blade. Warnings are heard 89 to 100% of the time, the best so far.
+- A run opens with the camp's lute, then a heartbeat, violins at 1:24, drums that grow, big drums in the last two minutes. About 6 dB from start to end.
+- Debug panel: Sound mix (key M). No ElevenLabs credits were used.
+- Next: a dash drawn for the dash.
+
 **Running into a sword strike**
 - Lowered the base run from 133.48 to 100 units/s. The long stride still follows distance.
 - While the knight turns, show each finished pose even when the next one has already been requested. An exact cached frame still wins. The sword hand clears the belt on recovery, and a running wind-up completes before the hit.
