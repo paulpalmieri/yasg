@@ -41,7 +41,7 @@ export class Stage {
       case 'charge': if (b) { aim(b); if (this.fresh > 0) this.fresh -= dt; else if (p.load >= RAISE.full + .03) this.fresh = .75; else i.atk = true; } if (d > 70 && b) go(b.x, b.z, 44); break;
       case 'nails': { const c = T % 4.4, m = this.want; if (c < dt || !m.x && b) { const q = b ? mid() : { x: 70, z: 0 }; m.x = q.x; m.z = q.z; p.casts = Math.max(p.casts, 3); } const R = [[-44, -24], [44, -24], [0, 46]], j = Math.floor((c - .2) / .4); if (c > .2 && j < 3) { aim({ x: m.x + R[j][0], z: m.z + R[j][1] }); if (Math.floor((c - .2) / .4) !== Math.floor((c - dt - .2) / .4)) i.cast = true; } else if (c > 2) fight(); break; }
       case 'herd': { const c = S.flock.crook; if (!c) { this.fresh = 0; if (b && T > .7) { const m = mid(), q = Math.hypot(m.x - p.x, m.z - p.z) || 1, k = Math.min(1, 95 / q); aim({ x: p.x + (m.x - p.x) * k, z: p.z + (m.z - p.z) * k }); p.casts = Math.max(p.casts, 1); i.cast = true; this.act = 0; } else fight(); } else { this.fresh += dt; if (this.fresh > 4) { const q = Math.hypot(c.x - p.x, c.z - p.z); go(c.x, c.z, 1); if (q < 52) { p.dashes = 2; i.dash = true; } } else fight(); } break; }
-      case 'sprint': { const a = this.t * 1.5; i.mx = Math.cos(a); i.mz = Math.sin(a) * .8; i.run = this.t % 5 > 1.6; break; }
+      case 'run': { const a = this.t * 1.5; i.mx = Math.cos(a); i.mz = Math.sin(a); break; }
       case 'walk': { if (s.shrine || s.site) { go(0, s.site ? -4 : 6, 5); break; } const a = this.t * 1.15, x = Math.sin(a) * 74, z = Math.sin(a * 2) * 26; go(x, z, 3); if (b && d < 46) { aim(b); i.atk = true; } if (Math.floor(this.t / 2.6) !== Math.floor((this.t - dt) / 2.6)) i.dash = true; break; }
       case 'die': if (!p.candle) fight(); break;
     } return i;

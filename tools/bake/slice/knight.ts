@@ -146,8 +146,8 @@ function between(a: Pose, b: Pose, q: number): Pose {
   for (const k of ['toe', 'capeSide', 'step', 'palm']) if (a.x[k] !== undefined || b.x[k] !== undefined) x[k] = n(a.x[k] ?? 0, b.x[k] ?? 0);
   return { root: v(a.root, b.root), pyaw: n(a.pyaw, b.pyaw), lean: n(a.lean, b.lean), twist: n(a.twist, b.twist), roll: n(a.roll, b.roll), hp: n(a.hp, b.hp), hy: n(a.hy, b.hy), hr: n(a.hr, b.hr), fL: v(a.fL, b.fL), fR: v(a.fR, b.fR), pL: n(a.pL, b.pL), pR: n(a.pR, b.pR), hL: v(a.hL, b.hL), hR: v(a.hR, b.hR), eL: v(a.eL, b.eL), eR: v(a.eR, b.eR), wdir: u(a.wdir, b.wdir), wup: u(a.wup, b.wup), cape: n(a.cape, b.cape), wave: n(a.wave, b.wave), sway: n(a.sway, b.sway), ph: b.ph, x };
 }
-/** From which speed he runs and sprints, in units a second. There is a little room between up and down, or he would stumble from one into the other. */
-export const PACE = { run: 58, sprint: 122, slack: 6 } as const;
+/** The playable knight uses the long stride from his first step. */
+export const RUN_GAIT = 'sprint' as const;
 /** The room a picture has on his sheet, and the room his shadow has. */ export const SLOT = [96, 96, 112, 64] as const;
 /** What the game asks for: a picture, and while he changes from one thing to another also the picture he comes from and how far he is, in quarters. */
 export interface Ask extends Shot { from?: Shot; b?: number }

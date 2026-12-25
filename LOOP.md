@@ -1,6 +1,7 @@
 # Improvement loop: Judgment
 
 ## The game now
+- **Running** is automatic in the Nave, camp and combat. The knight uses his former Shift speed (133.48 units/s) and long stride, and dashes recharge as he runs. Tab then B switches the knight’s lighting on and off.
 - **Camp and runs** share a default zoom of 75%, three steps in from the widest view. During a run, scroll down or press `-` to pull back, scroll up or press `+` to move closer, and press `0` to return to 75%. The courtyard stays at 75% and the museum has its own zoom.
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. Choose a path in camp or take one with your first blessing.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
@@ -295,6 +296,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the music of pass 94 feels, first of all the title, the camp and the first minutes. The old tracks are in the history before pass 94 if they want one back.
 
 ## Log
+
+**Automatic running and softer light on the knight**
+- The first step, turns and dash landings all use the long stride. Keyboard and left stick give the same speed beyond the dead zone. The sprint control and lesson are retired. The slower poses remain in the art source.
+- The lighting pass softens the brightest reflections and darkens the boots near the floor. The red cloth keeps its color. The debug choice persists across visits.
+- All checks passed. In 84 nights each, average won 13%, expert 81%, and expert without dash 0%. The first power arrived in 11–12 seconds.
 
 **Pass 95: The sword can be heard, and the music is simple**
 - The user on pass 94: "we barely hear sword or power sounds, it doesn't feel good", "this cello is not it", "maybe a single or two tracks", "Do basic mixing, don't overdo it", "don't delete sounds", "Don't spend too much eleven labs credit".
