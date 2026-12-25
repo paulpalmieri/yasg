@@ -40,7 +40,7 @@ export class Bench {
     catch { this.feedback('Settings unavailable. Using defaults.'); }
     this.apply(false);
   }
-  // Whether every class has all its talent points, for trying builds.
+  // Which points are lent for trying builds: class points, ash or both.
   private lent = 0;
   private apply(save = true) {
     this.ui?.invalidate();
@@ -63,8 +63,9 @@ export class Bench {
       v.sound.tune = fx.tune;
       if (save) this.onAction('music');
     }
-    if (this.lent !== this.settings.play.points) {
-      this.lent = this.settings.play.points;
+    const lent = this.settings.play.points + this.settings.play.ash * 2;
+    if (this.lent !== lent) {
+      this.lent = lent;
       this.onAction('points');
     }
     if (!fx.parts && v.parts) v.gibs = [];
@@ -115,6 +116,12 @@ export class Bench {
     }
     this.apply();
     this.feedback(tab === 'Looks' ? 'Restored Candlelit.' : tab + ' reset.');
+  }
+  grant() {
+    this.remember();
+    this.settings.set('points', 1); this.settings.set('ash', 1);
+    this.apply();
+    this.feedback('All points granted. Spend them in camp, at Class and Talents.');
   }
   feedback(s: string) { this.note = s; this.until = performance.now() + 2100; this.say(s); }
   choose(i: number) {
@@ -275,6 +282,7 @@ export class Bench {
       case 'compare': this.compare(1 - s.at); break;
       case 'clone': this.clone(); break;
       case 'undo': this.undo(); break;
+      case 'grant': this.grant(); break;
       case 'freeze': this.frozen = true; break;
       case 'live': this.frozen = this.next = false; break;
       case 'step': this.frame(); break;

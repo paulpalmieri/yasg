@@ -3,12 +3,18 @@ import { CANDLE, price, prune, reached, spent, TREE, type Lit } from '../sim/dat
 const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', LINE = '#3a2c22', HOT = '#fff0ae', EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a'], COLD = [.62, .72, 1.02]; const has = (t: Lit, id: string) => t[id] ?? 0;
 /** The effect of a candle at a rank. Dark candles show their first rank. */
 const says = (i: number, n: number) => TREE[i].text.replace('{v}', String(TREE[i].v * Math.max(1, n)));
+/** What the whole tree costs. */ export const FULL = TREE.reduce((a, q) => a + q.cost.reduce((x, y) => x + y, 0), 0);
 export class AshTree {
   H: Hud; ash = 0; got: Lit = {}; /** The candle the panel describes. */ look = 0; /** Taking everything back asks once more. */ sure = 0; private hit = { i: -1, t: -9 };
   constructor(H: Hud) { this.H = H; }
   /** Nothing to show before the first ash. */ get any() { return this.ash > 0 || spent(this.got) > 0; }
   load(s: string | null) { try { const q = JSON.parse(s ?? '{}'); this.ash = Math.max(0, Math.min(1e6, Math.floor(Number(q.ash)) || 0)); this.got = prune(q.got); } catch { /* a broken save starts over */ } }
-  get save() { return JSON.stringify({ ash: this.ash, got: this.got }); }
+  get save(): string { const q = this.saved ?? { ash: this.ash, got: this.got }; return JSON.stringify(q); }
+  /** For trying builds: ash for the whole tree. What the player had waits here and comes back untouched. */ private saved: { ash: number; got: Lit } | null = null; private tried: Lit | null = null;
+  get all() { return !!this.saved; }
+  set all(on: boolean) { if (on === this.all) return; if (on) { this.saved = { ash: this.ash, got: this.got }; this.got = this.tried ?? { ...this.got }; this.ash = FULL - spent(this.got); } else { this.tried = this.got; this.ash = this.saved!.ash; this.got = this.saved!.got; this.saved = null; } this.sure = 0; this.hit.t = -9; }
+  /** Ash from a run or a sold item. It is yours, also while other ash is lent. */
+  gain(n: number) { if (this.saved) this.saved.ash += n; else this.ash += n; }
   can(i: number) { const id = TREE[i].id, p = price(this.got, id); return p > 0 && p <= this.ash && reached(this.got, id); }
   /** Is there a candle you could light right now? */ get ready() { return TREE.some((_, i) => this.can(i)); }
   light(i: number) { if (!this.can(i)) return false; const id = TREE[i].id; this.ash -= price(this.got, id); this.got[id] = has(this.got, id) + 1; this.hit = { i, t: this.H.v.t }; this.sure = 0; return true; }
@@ -36,7 +42,7 @@ export class AshTree {
   }
   private panel(x: number, y: number, w: number, h: number) {
     const { H } = this, v = H.v, q = TREE[this.look], n = has(this.got, q.id), N = q.cost.length, p = price(this.got, q.id), X = x + 13, iw = w - 26; H.frame(x, y, w, h);
-    H.put('ash', X, y + 12); v.big(String(this.ash), X + 19, y + 10, 0); v.text('ash', X + 23 + v.bigW(String(this.ash)), y + 15, DIM); const back = spent(this.got); if (back) { const s = this.sure ? '{t}Sure?' : '{t}Reset', tw = H.richW(s), o = H.btn('undo', x + w - 17 - tw, y + 10, tw + 8, 15); H.rich(s, x + w - 13, y + 15, o || this.sure ? HOT : DIM, 2); }
+    H.put('ash', X, y + 12); v.big(String(this.ash), X + 19, y + 10, 0); v.text(this.saved ? 'debug ash' : 'ash', X + 23 + v.bigW(String(this.ash)), y + 15, DIM); const back = spent(this.got); if (back) { const s = this.sure ? '{t}Sure?' : '{t}Reset', tw = H.richW(s), o = H.btn('undo', x + w - 17 - tw, y + 10, tw + 8, 15); H.rich(s, x + w - 13, y + 15, o || this.sure ? HOT : DIM, 2); }
     let Y = y + 31; v.rect(X, Y, iw, 1, LINE); Y += 6; const tx = H.slot(n ? N === 1 ? 'blood' : 'gold' : 'iron', q.id, X, Y), th = Math.max(24, H.size()), ty = Y + (th - 22 >> 1); v.name(q.name, tx, ty + 2, '#ffffff'); v.text(n === N ? 'Maxed' : n ? `${n} of ${N} lit` : 'Locked', tx, ty + 14, n ? LT : DIM); Y = H.para(says(this.look, n), X, Y + th + 8, iw);
     if (n && n < N) { const u = q.text.includes('{v}%') ? '%' : ''; v.text(`Next level: ${q.v * (n + 1)}${u}`, X, Y + 3, DIM); }
     const by = y + h - 33; if (!p) { v.text('Maxed out', x + w / 2, by + 7, LT, 1); return; } if (!reached(this.got, q.id)) { v.text(`Unlock ${CANDLE.get(q.need)!.name} first`, x + w / 2, by + 7, DIM, 1); return; }

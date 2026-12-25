@@ -5,7 +5,7 @@ import { AIRS, LOOKS, PASSES } from '../lighting.ts';
 import { display, PAGES, type Page, type Row } from './tuning.ts';
 import { assignment, limits, normalize, parseValue } from './commands.ts';
 
-const columns: Page[][] = [['Light', 'Play'], ['Shade', 'Air'], ['FX', 'Color']];
+const columns: Page[][] = [['Talents', 'Light', 'Play'], ['Shade', 'Air'], ['FX', 'Color']];
 const helpText = [
   'Enter or /   focus command line     ↑ ↓   history     Esc   cancel',
   'bloom 120%   set a percentage        angle -45        set a number',
@@ -13,6 +13,7 @@ const helpText = [
   'preset vespers   slot b   compare   clone   pass normals   pass final',
   'freeze   live   step   hud   diff   undo   copy   paste   close',
   'opacity 65%     dim the console     [ ]    jump between groups',
+  'grant        all class points and all ash, for trying builds',
   'Click a value to edit. Right-click a row to reset. Shift takes larger steps.',
 ].join('\n');
 
@@ -61,6 +62,7 @@ export class Terminal {
   private looks: HTMLElement[];
   private passes: HTMLElement[];
   private delta: HTMLElement;
+  private grant?: HTMLElement;
   private ambient: HTMLElement;
   private entries: Entry[] = [];
   private groups = new Map<Page, HTMLElement>();
@@ -127,8 +129,10 @@ export class Terminal {
         this.groups.set(name, group);
         const header = el('div', group, 'term-line term-head');
         el('b', header, '', name.toUpperCase());
-        el('span', header, '', name === 'Play' ? 'session' : name === 'FX' ? 'shared' : '');
-        button(header, 'reset', () => b.reset(name)).className = 'term-push';
+        el('span', header, '', name === 'Play' || name === 'Talents' ? 'session' : name === 'FX' ? 'shared' : '');
+        if (name === 'Talents') { this.grant = button(header, 'grant all', () => b.grant(), 'All class points and all the ash, until you reset or reload'); this.grant.className = 'term-push term-grant'; }
+        const undo = button(header, 'reset', () => b.reset(name));
+        if (name !== 'Talents') undo.className = 'term-push';
         for (const r of PAGES[name]) this.addRow(group, name, r);
       }
     }
@@ -156,7 +160,7 @@ export class Terminal {
     button(this.prompt, 'help', () => this.help());
     this.prompt.onpointerdown = e => { if (e.target === this.prompt) cmd.focus(); };
     this.grid.onwheel = e => this.wheel(e);
-    this.select(this.entries[0].row);
+    this.select(PAGES.Light[0]); // not the first row: an arrow key must not grant anything
   }
 
   private addRow(group: HTMLElement, name: Page, r: Row) {
@@ -282,6 +286,7 @@ export class Terminal {
     for (const [name, group] of this.groups) group.hidden = !groups.has(name);
     label(this.delta, this.changedOnly ? 'show all' : 'diff ' + changes);
     pressed(this.delta, this.changedOnly);
+    if (this.grant) pressed(this.grant, !!values.points && !!values.ash);
     this.dirty = false;
   }
   select(row: Row, scroll = false) {

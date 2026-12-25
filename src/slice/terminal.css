@@ -5,7 +5,7 @@
   --key: #8debb7;
   --line: #39433f;
   --pad: clamp(10px, 1.4vw, 28px);
-  --row: clamp(19px, calc((100dvh - 13.8em - 8px) / 22), 34px);
+  --row: clamp(19px, calc((100dvh - 13.8em - 8px) / 25.6), 34px);
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -83,6 +83,7 @@
 }
 .term-head b { margin-right: .4em; }
 .term-head button, .term-tools button { color: var(--dim); }
+.term-head .term-grant { color: var(--key); }
 .term-row {
   height: var(--row);
   display: grid;

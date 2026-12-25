@@ -30,6 +30,7 @@ Press **Tab** in camp, the intro or a fight to open the full-screen console. It 
 - Choose **A** or **B** and click a preset. Hold **V** to hide the console and HUD, then tap **C** to compare the same frame. **A → B** replaces B with a copy of A and switches to B.
 - Drag a slider to preview just that row, click a number to edit it or click a switch to cycle it. Arrow keys select and adjust rows. Right-click a setting to restore its default. **Undo** reverses an edit.
 - Press **Enter** or **/** to filter by name or enter a command. Try `preset vespers`, `angle -55`, `bloom 120%`, `runSpeed 115`, `pass normals`, `pass final`, `reset shade` or `opacity 65%`. Percentages also accept a multiplier in the command line, so `bloom 1.2` means 120%. Use **↑** and **↓** for history, **Esc** to leave the prompt and `help` for more commands.
+- To try builds, click **grant all** under **TALENTS**: every class gets all its points and the talent tree all the ash it costs. Spend them in camp, at Class and Talents. Your own progress waits untouched and comes back with **reset** or when you reload.
 - Click **diff** to show only edits. **Copy setup** includes the selected look, shared FX and gameplay changes. Use **paste** to import a setup. Both lighting slots and FX save on this device. Play changes last until you reload or reset the group. Runs still award progress.
 
 Click **replay intro** or press **0** with the console open to replay the opening. During a run, repeat the action to confirm leaving it. Replay does not change your save.

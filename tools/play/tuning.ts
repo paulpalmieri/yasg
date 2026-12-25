@@ -114,5 +114,13 @@ assert(bench.execute('undo'));
 assert.equal(bench.settings.recipe(), edited);
 assert(bench.execute('reset run speed'));
 assert.equal(bench.settings.play.runSpeed, PLAY.runSpeed);
+{ // one press lends all points, reset takes them back, undo and an arrow key on the first screen do nothing unasked
+  assert(bench.execute('undo')); const before = bench.settings.recipe();
+  assert(bench.execute('grant')); assert.deepEqual([bench.settings.play.points, bench.settings.play.ash], [1, 1]);
+  assert(!bench.settings.save().includes('points'), 'lent points must not be saved');
+  assert(bench.execute('undo')); assert.equal(bench.settings.recipe(), before, 'one undo takes the whole grant back');
+  assert(bench.execute('ash all')); assert.deepEqual([bench.settings.play.points, bench.settings.play.ash], [0, 1]);
+  assert(bench.execute('reset talents')); assert.equal(bench.settings.play.ash, 0);
+}
 bench.toggle();
 console.log(ROWS.size, 'controls,', LOOKS.length, 'looks, save and import, simulation isolation and stepping passed');
