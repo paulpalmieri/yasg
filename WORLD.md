@@ -109,7 +109,7 @@ Each stands on the ground as a real place, built and lit like the rest of the wo
 
 - Built together with the first two places, not before: a map with nothing on it is only noise.
 - A round of dark slate in the top right corner, about 56 art pixels wide, in the same iron as the globe. No ornament that does nothing.
-- It shows five things and no others: you (an arrow), places not yet used, shrines that stand and caskets, elites, and the large places, dim. **Never the crowd**: you see that on the ground already.
+- It shows what is worth a walk or a fight and nothing else: you (an arrow), places not yet used, shrines that stand, chests, elites, the Hearse. No ground, no fires, no souls, no crowd. In pass 77 those were added as small drawings and the user threw them out at once.
 - What is out of range sits on the rim, so it is also a compass. What is used up is gone from it.
 - The ground says it too: a place far away sends a thin light up that you can see at the edge of the screen.
 

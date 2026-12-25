@@ -343,7 +343,7 @@ export class View {
     for (let i = 0; i * 13 < W + 13; i++) { put(0, i, i * 13, 0); put(2, i, i * 13, H); } for (let i = 0; i * 13 < H + 13; i++) { put(3, i, 0, i * 13); put(1, i, W, i * 13); }
   }
   private signs(S: Sim) {
-    const { R } = this; for (const [h, x, y] of this.haunted.near(S)) this.marker(x, y, this.a.fx['sign_' + h].f[0][0], ['#eabd4f', '#5a3f22'], 8); for (const [x, y, gold] of this.rider.near(S)) this.marker(x, y, this.a.fx[gold ? 'sign_casket' : 'sign_hearse'].f[0][0], gold ? ['#eabd4f', '#5a3f22'] : ['#ef6a4c', '#6b1420'], 8); for (const s of S.shrines) if (s.out < 0 && s.t > .9) { const x = this.sx(s.x), y = this.sy(s.z); if (x > -6 && x < R.W + 6 && y > 8 && y < R.H - 34) continue; this.marker(x, y - 24, this.a.fx['i_' + s.v].f[0][0]); }
+    const { R } = this; for (const [h, x, y] of this.haunted.near(S)) this.marker(x, y, this.a.fx[`sign_${h}_c`].f[0][0], ['#eabd4f', '#5a3f22'], 8); for (const [x, y, gold] of this.rider.near(S)) this.marker(x, y, this.a.fx[gold ? 'sign_casket_c' : 'sign_hearse_c'].f[0][0], gold ? ['#eabd4f', '#5a3f22'] : ['#ef6a4c', '#6b1420'], 8); for (const s of S.shrines) if (s.out < 0 && s.t > .9) { const x = this.sx(s.x), y = this.sy(s.z); if (x > -6 && x < R.W + 6 && y > 8 && y < R.H - 34) continue; this.marker(x, y - 24, this.a.fx['i_' + s.v].f[0][0]); }
     for (const e of S.en) if (e.elite && e.dead < 0 && e.st !== 'rise') { const x = this.sx(e.x), y = this.sy(e.z, 20); if (x < -10 || x > R.W + 10 || y < -14 || y > R.H + 14) this.marker(x, y, this.a.fx.skull.f[0][0], KIND[e.elite as Affix], 8); }
     for (const c of S.chest) { const x = this.sx(c.x), y = this.sy(c.z); if (x < -8 || x > R.W + 8 || y < -8 || y > R.H + 8) this.marker(x, y, this.a.fx.i_relic.f[0][0]); }
   }

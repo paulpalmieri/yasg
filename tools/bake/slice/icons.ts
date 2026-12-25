@@ -4,8 +4,8 @@ import type { P } from '../cel.ts'; import type { Img } from '../png.ts'; import
 export const IW = 24; const TAU = Math.PI * 2;
 const ST: string[] = ['#262b3a', '#535d73', '#97a4b8', '#e6eef4'], BO = ['#5a4636', '#9c845f', '#d9c797', '#fff6dc'], WD = ['#2e1a12', '#5a3420', '#8d5c35', '#c48f58'], GO = ['#6b3f14', '#b57622', '#f0bf48', '#fff2b0']; const t3 = (r: string[], k = 0): R3 => [r[k], r[k + 1], r[k + 2]];
 const pt = (s: string, soft: boolean): P[] => s.trim().split(/\s+/).map(q => { const c = q.endsWith('!'), [x, y] = q.replace('!', '').split(',').map(Number); return (soft && !c ? [x, y] : [x, y, 1]) as P; });
-/** The words the pictures below are written in. */
-class Ic {
+/** The words the pictures below, and the signs of the map, are written in. */
+export class Ic {
   c: Relief; R: string[]; constructor(R: string[], W: number) { this.R = R; this.c = new Relief(IW, W); }
   /** Cut: a chiselled edge and a flat face. */
   s(r: R3 | string, p: string) { this.c.body(r, poly(pt(p, false), false), 'cut'); return this; }

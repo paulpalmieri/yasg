@@ -20,11 +20,11 @@ export const SOUL = { w: 4, n: 48, gap: .28 } as const;
 /** The iron round the glass: its size, where the middle of the glass is, and where the stud with your level sits. */
 export const HOLD = { w: 72, h: 81, x: 36, y: 36, stud: 69.5 };
 /** What stands in the corners while you play is drawn in finer pixels than the world, so that small things can be small and still carry detail. `u` is how large the globe is painted, `icon` the picture of a skill, `niche` the metal round it, `chart` the map and the slate in it. Which size is used depends on how many finer pixels go into one of the world's: two (a), one and a half (b), or one (c, in a very small window). */
-export interface Trim { id: 'a' | 'b' | 'c'; u: number; glass: number; hold: { w: number; h: number; x: number; y: number; stud: number }; icon: number; niche: number; seal: { u: number; n: number }; chart: { n: number; r: number } }
-const trim = (id: Trim['id'], glass: number, icon: number, niche: number, n: number, r: number): Trim => { const u = glass / GLASS, w = Math.round(HOLD.w * u / 2) * 2; return { id, u, glass, hold: { w, h: Math.round(HOLD.h * u), x: w / 2, y: w / 2, stud: HOLD.stud * u }, icon, niche, seal: { u: icon / 24, n: Math.round(46 * icon / 48) * 2 }, chart: { n, r } }; };
-export const TRIMS: Record<Trim['id'], Trim> = { a: trim('a', 44, 32, 42, 124, 52), b: trim('b', 34, 24, 34, 96, 40), c: trim('c', 24, 24, 34, 62, 25) }; export const trimFor = (per: number) => TRIMS[per > 1.8 ? 'a' : per > 1.2 ? 'b' : 'c'];
-/** How far the map reaches, in units: a good deal further than you can see. */
-export const REACH = 520;
+export interface Trim { id: 'a' | 'b' | 'c'; u: number; glass: number; hold: { w: number; h: number; x: number; y: number; stud: number }; icon: number; niche: number; seal: { u: number; n: number }; chart: { n: number; r: number; /** How large the signs are. */ sign: number } }
+const trim = (id: Trim['id'], glass: number, icon: number, niche: number, n: number, r: number, sign: number): Trim => { const u = glass / GLASS, w = Math.round(HOLD.w * u / 2) * 2; return { id, u, glass, hold: { w, h: Math.round(HOLD.h * u), x: w / 2, y: w / 2, stud: HOLD.stud * u }, icon, niche, seal: { u: icon / 24, n: Math.round(46 * icon / 48) * 2 }, chart: { n, r, sign } }; };
+export const TRIMS: Record<Trim['id'], Trim> = { a: trim('a', 44, 32, 42, 124, 52, 21), b: trim('b', 34, 24, 34, 96, 40, 17), c: trim('c', 24, 24, 34, 62, 25, 13) }; export const trimFor = (per: number) => TRIMS[per > 1.8 ? 'a' : per > 1.2 ? 'b' : 'c'];
+/** How far the map reaches, in units: a little further than where a place comes up, so that you see it come closer. */
+export const REACH = 620;
 /** The surface of what the globe holds: far edge, middle, near edge. */
 export const TOP: Record<string, string[]> = { blood: ['#8a1c24', '#b23029', '#ef8a5e'], beat: ['#c22f30', '#ea5a45', '#ffc39a'], pale: ['#e39a80', '#ffd8c0', '#ffffff'], ward: ['#4f7f3f', '#7fae52', '#dcf0a0'] };
 /** A niche for one skill, and the ring round Wrath: their sizes, and how many steps the ring fills in. */

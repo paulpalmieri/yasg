@@ -80,7 +80,7 @@
 
 - ~~H1. **Plain words**~~ everywhere on the screen. Done in pass 77. **A rule from now on:** see "Words on the screen" below.
 - ~~H2. **The keyboard**~~ is found by itself, AZERTY too, and can be set in Options. Done in pass 77.
-- ~~H3. **The map and the skills**~~ in finer pixels. Done in pass 77.
+- ~~H3. **The map and the skills**~~ in finer pixels. Done in pass 77. Then, on the map: "you should only show core POI on the minimap, not all those small dots. Be careful and think twice before you do these kind of stupid choices". **A rule from now on:** nothing small and nothing in numbers on the map. Before adding anything to the screen, ask what the player will do with it.
 - H4. **A hub**: a small place you walk through, with your talents, your items, your class, the difficulty and the gate that starts a run. The title keeps Play and Options.
 - **Few simulations** for all of this: the fighting does not change.
 
@@ -279,7 +279,7 @@ Each one is its own pass, finished and polished before the next starts.
 - **Words** (H1): about 300 texts rewritten. "What you bring home" is Rewards, "What you held" is Your powers, "Dodge the red" is Dodge enemy attacks, the tolls are Difficulty 1 to 9, the Ash Tree is Talents, a path is a Class. The preview link says "Play the alpha now!". The checks that compare cards with the rules now look for the new words.
 - **Keyboards** (H2): keys are read by their place, and every label shows the letter printed on the player's own key (`src/slice/pads.ts`). The layout comes from the browser if it tells, else from the language, else from the first keys pressed. Two real faults on AZERTY are gone: walking left also set off Wrath, and 1 to 3 did not choose a card without Shift. New check, `keys.ts`.
 - **Finer pixels in the corners** (H3): `Renderer.trim` draws the map, the globe and the skills on a layer of its own whose pixels are half as large as the world's (two thirds on some screens, `TRIMS` in `src/slice/sizes.ts`). The skills take about 40% less room and show more. The cross you aim with stays on top.
-- **The map** is as large as before with 40% more slate in it: ruins with their walls, graves, pillars, bare trees, urns, fires with their light, souls left behind, flasks, and enemies as red points. Signs are redrawn at 13 pixels. What lies further off has an arrowhead in the rim. First try had plain dots: noise. Each thing now has its own tiny drawing.
+- **The map** is as large as before and shows only what is worth a walk or a fight: the vault, the font, the child and her gate, the Abbot's altar, shrines, chests, elites and the Hearse. Nine signs painted like the skill icons, half as large again, a larger arrow for you, and solid arrowheads in the rim for what is further off. Signs that would cover each other step aside. It reaches 620 units, just past where a place comes up, so you see it come closer. **Thrown out:** walls, graves, trees, fires, souls and every enemy as small drawings. That was more detail and less use, and the user said so.
 - The rules did not change: no win rates were run, as the user asked.
 
 **Pass 76: The Pilgrim's Last Steps**
