@@ -83,6 +83,7 @@
 - ~~J5. **Depth, solid shapes, elite kills**~~ (pass 84): "if I have many things in front of me, I should not see my whole character all the time. And maybe what we can add instead is like kind of a white outline that stays on top", "look at perspective and kind of bounding boxes", "make elite kills feel a little better", "you can feel free to put things behind options".
 - ~~J6. **Body parts off**~~, a row in Options (pass 84): "there are too many things happening in the game sometimes. I'd like an option to be able to hide dismemberment of monsters, I want to see what the game feels like with it." On stays the default until the user picks.
 - ~~J7. **Slim Options, a debug panel in the run**~~ (pass 85): "Keep normal, slim options for things a player would tweak, and all other behind a debug UI accessible in game." Anything new that is only there to be compared goes into the panel (`looks` in `main.ts`), never into Options.
+- ~~J8. **Solid enemies**~~ (pass 86): "perspective/collision may still need some work i don't want to be able to go through enemies. It should collide."
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
 > "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
@@ -289,6 +290,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 86: Solid enemies**
+- **You stop at an enemy and slide round it** (J8; `src/sim/bodies.ts`). Until now only the Abbot was solid. Whoever walks into the other gives way, so a crowd never pushes you about and nobody trembles.
+- **Small ones can be shoved aside, slowly** (`BODY.shove`). Giants, the Hearse, frozen ones and one that is about to strike stand firm. A closed ring holds you.
+- **A dash still goes through**, and so does Evensong's lunge: that is the way out. A wraith's rush and the Hearse's charge still go through you, because their warning on the floor says so.
+- Two Pallbearers could hold up the first Thurifer. The second one now waits for him.
+- Measured on 8 nights: inside an enemy 2.27% of the time before, about 0.03% after. On the same 120 nights the expert wins 69% (68% before), so nothing else was changed.
 
 **Pass 85: Slim Options and a debug panel**
 - **Options has five rows** (J7): sound effects, music, screen shake, full screen, keyboard.

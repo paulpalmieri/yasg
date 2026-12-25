@@ -110,6 +110,7 @@ Each stands on the ground as a real place, built and lit like the rest of the wo
 - Its solid shape is its foot at knee height, measured from the model, not guessed: `r` rounds it, `w` is half its length, `d` half its depth, `oz` how far in front of its middle that box lies. Walk him into the front, both sides and the back, and look.
 - It is drawn with `who` 4 and told to `View.mass`, so it hides whoever is behind it and their outline shows.
 - Leave a giant's width between two solid things of one place (`check.ts` holds this).
+- Every enemy is solid too (`src/sim/bodies.ts`, pass 86). A new one is so by itself, by its `r`. One that is much longer than it is wide needs a shape of its own there, like the Hearse. One that rushes through you has to be let through (`open`) while it does.
 
 ## The map in the corner (W3, built in pass 67)
 
