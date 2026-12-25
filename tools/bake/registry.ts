@@ -5,7 +5,7 @@ import { styleB, heroB, heroBAnims, houndB, houndBAnims, lampB, lampBAnims } fro
 import { styleC, heroC, heroCAnims, jackC, jackCAnims, shroomC, shroomCAnims } from './styleC.ts';
 import * as PR from './props.ts';
 export interface Anim { n: number; fps: number; pose: (t: number) => any }
-export interface Char { style: Style; build: (p: any) => Model; src?: string[]; anims: Record<string, Anim>; size?: number; dirs?: number }
+export interface Char { style: Style; /** `yaw` is the way it will be seen from. */ build: (p: any, yaw?: number) => Model; src?: string[]; anims: Record<string, Anim>; size?: number; dirs?: number }
 export const chars: Record<string, Char> = {
   A_hero: { style: styleA, build: heroA, anims: heroAAnims },
   A_skel: { style: styleA, build: skeletonA, anims: skeletonAAnims },

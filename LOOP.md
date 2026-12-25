@@ -85,7 +85,7 @@
 - ~~J7. **Slim Options, a debug panel in the run**~~ (pass 85): "Keep normal, slim options for things a player would tweak, and all other behind a debug UI accessible in game." Anything new that is only there to be compared goes into the panel (`looks` in `main.ts`), never into Options.
 - ~~J8. **Solid enemies**~~ (pass 86): "perspective/collision may still need some work i don't want to be able to go through enemies. It should collide."
 - ~~J9. **Candlelit is the default light**~~: "also the default light should be candle lit. including the main welcome screen." It was the default already, but a light once tried in the debug panel stayed. Every browser is put back to Candlelit once (`ashen.candle`), what is picked after that is kept.
-- J10. **The knight's animation** (in progress, passes 87 and on): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
+- J10. **The knight's animation** (pass 87 done: attacks, run, sprint, slower blows. Next: dash, cast, wounds, idle, the other weapons): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
 > "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
@@ -292,6 +292,15 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 87: The knight has legs**
+- He is no longer a row of finished pictures. The painter that bakes the sprites also runs in the game, in a thread beside it (`src/slice/knight.ts`, `knight.worker.ts`; his poses in `tools/bake/slice/knight.ts`), and paints each picture when it is needed. So any step goes with any stroke, in 16 directions instead of 8. A picture takes about 10 ms there; the last 100 are kept on a sheet of their own (`LIVE` in `gl.ts`), so the full sheet of bodies did not grow.
+- The ground he covers moves his legs. A planted foot does not slide (it is measured in `npm run check`). Under a blow he steps, also sideways and backwards, and the foot comes down as the blow lands. On the third strike he drops into a lunge and stands still until the blade is free.
+- Three gaits by speed (`PACE`): he walks below 58, runs from there (his own pace is 94) and sprints from 122. Stopping, turning and going from one thing to another are drawn, not skipped.
+- Hold Shift (left stick pressed in on a gamepad) to sprint: 42% faster after .3 s. Dashes do not come back meanwhile, a strike or a wound ends it (`SPRINT`). Shift no longer dashes, Space does. In the keys under Options, in the book, and once as a hint.
+- Slower blows: the first two take .36 s instead of .25 s until the next may start, the third .56 s instead of .42 s, and hit harder for it (19 and 62 instead of 13 and 42). Evensong and The Long Silence the same way. The light and the sound of the blade come with the blade.
+- 100 nights each: average 14%, expert 72% (22% and 75% before). Bots do not sprint.
+- Still to do: the dash is one pose, the cast, the wounds, the fall and the poses of the other two weapons are the old ones on the new body.
 
 **Pass 86: Solid enemies**
 - **You stop at an enemy and slide round it** (J8; `src/sim/bodies.ts`). Until now only the Abbot was solid. Whoever walks into the other gives way, so a crowd never pushes you about and nobody trembles.

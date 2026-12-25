@@ -8,6 +8,7 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 |---|---|---|
 | Move | W A S D | W A S D or arrows |
 | Attack | Left click | J |
+| Sprint | Hold Shift | Hold Shift |
 | Dash | Space | Space |
 | Judgment | Right click | K |
 | Wrath | Q | L |

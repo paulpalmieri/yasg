@@ -3,7 +3,7 @@ import { AFFIX, BOON, BOONS, type Boon, CHARMS, FIRST, MARCHES, type March, type
 import { WAYS, type Walk, settle } from './ways.ts'; import type { HauntKind } from './haunts.ts';
 
 /** What the hands do in a scene: strike, dash through the crowd, call Judgment or Wrath, leave it to the auto powers, a little of everything, dodge at the last moment, take blows, hold a heavy one, work with a crook, walk about, stand and wait, or truly fight. */
-export type Doing = 'strike' | 'dash' | 'cast' | 'wrath' | 'auto' | 'mix' | 'perfect' | 'hurt' | 'charge' | 'herd' | 'nails' | 'walk' | 'stand' | 'die' | 'duel';
+export type Doing = 'strike' | 'dash' | 'cast' | 'wrath' | 'auto' | 'mix' | 'perfect' | 'hurt' | 'charge' | 'herd' | 'nails' | 'walk' | 'sprint' | 'stand' | 'die' | 'duel';
 /** One scene: what you carry, what you do, and who is there to feel it. */
 export interface Show { do: Doing; /** Blessings with their rarity and level. */ hold?: [string, number, number][]; kit?: string[]; charm?: string; virtues?: string[]; walk?: Walk; foe?: string; n?: number; /** How many times harder to kill than usual. */ hp?: number; /** They fight back. */ bold?: boolean; /** Harmless ones standing around. */ crowd?: number; elite?: Affix; march?: March; site?: HauntKind; shrine?: string; /** The share of your health you are left with. */ low?: number }
 export interface Entry { id: string; name: string; /** What it is, in two or three words. */ kind: string; /** Its picture: an icon, a foe, or something that stands on the map. */ pic: { icon?: string; metal?: string; foe?: string; site?: string }; text: string[]; /** What it goes with: a word before, then the names. */ ties?: [string, string[]][]; /** Orange, for what is rare. */ rare?: boolean; show: Show }
@@ -36,6 +36,7 @@ const e = (id: string, name: string, kind: string, icon: string, text: string, s
 const BASICS: Chapter = { id: 'basics', name: 'Basics', says: 'What you do, and what it does', groups: [
   { name: 'You', of: [
     e('b_strike', 'Attack', 'Your sword', 'b_strike', 'Three strikes in a row. The third is wider, hits much harder and stuns.', { do: 'strike', hp: 3 }),
+    e('b_sprint', 'Sprint', 'Movement', 'm_stride', 'Hold it to run much faster. Attacking or getting hit stops it. You do not get dashes back while you sprint.', { do: 'sprint', hp: 3 }),
     e('b_dash', 'Dash', 'Your dodge', 'b_dash', 'Nothing can hurt you during a dash. You have two, and they come back by themselves.', { do: 'dash', hp: 3 }),
     e('b_perfect', 'Perfect dash', 'Your dodge', 'm_mercy', 'Dash just as an attack would hit you. Time slows down, you deal more damage for a moment, and you get the dash back.', { do: 'perfect', hp: 4 }),
     e('b_cast', 'Judgment', 'Your ability', 'b_cast', 'A pillar of light falls where you aim. It hits everyone around it.', { do: 'cast', hp: 3, n: 7 }),
