@@ -1,11 +1,11 @@
 // Slice 1 cast. `src` lists the files a character depends on, so the baker only redraws what changed.
 import type { Char } from '../registry.ts'; import { S as SA, priest, priestAnims, brute, bruteAnims, abbot, abbotAnims, flungBell, ringerAnims } from './foes.ts';
-import { heroAnims } from './hero.ts'; import { heroBuild, heroStyle } from './penitent.ts'; import { skelAnims, archerAnims, archerBuild, wraithAnims, wraithBuild } from './bones.ts'; import { skeletonBuild, skeletonStyle } from './skeleton.ts';
+import { heroAnims, heroBuild } from './hero.ts'; import { skelAnims, archerAnims, archerBuild, wraithAnims, wraithBuild } from './bones.ts'; import { skeletonA } from '../styleA.ts';
 const S = 'tools/bake/', st = S + 'styleA.ts';
 import { mourners } from './mourners.ts'; import { items } from './items.ts'; import { bits } from './bits.ts'; import { scenery } from './scenery.ts'; import { places } from './places.ts'; import { miracles } from './miracles.ts'; import { engines } from './engines.ts'; import { haunts } from './haunts.ts'; import { souls } from './soul.ts'; import { tithes } from './tithe.ts'; import { tomes } from './tome.ts'; import { hearse } from './hearse.ts'; import { tolls } from './tolls.ts';
 export const slice: Record<string, Char & { src: string[] }> = {
-  S_blade: { style: heroStyle, build: heroBuild, anims: heroAnims, size: 144, src: [st, S + 'slice/hero.ts', S + 'slice/penitent.ts'] },
-  S_skel: { style: skeletonStyle, build: skeletonBuild, anims: skelAnims, src: [st, S + 'slice/bones.ts', S + 'slice/skeleton.ts'] },
+  S_blade: { style: SA, build: heroBuild, anims: heroAnims, size: 144, src: [st, S + 'slice/hero.ts'] },
+  S_skel: { style: SA, build: p => skeletonA(p), anims: skelAnims, src: [st, S + 'slice/bones.ts'] },
   S_archer: { style: SA, build: archerBuild, anims: archerAnims, src: [st, S + 'slice/bones.ts'] },
   S_priest: { style: SA, build: priest, anims: priestAnims, src: [st, S + 'slice/foes.ts', S + 'slice/bones.ts'] },
   S_brute: { style: SA, build: brute, anims: bruteAnims, size: 230, src: [st, S + 'slice/foes.ts', S + 'slice/bones.ts'] },
