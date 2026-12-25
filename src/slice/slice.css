@@ -1,7 +1,9 @@
-html, body { margin: 0; height: 100%; background: #07060c; overflow: hidden; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
 #game { display: block; width: 100vw; height: 100vh; height: 100dvh; image-rendering: pixelated; cursor: none; touch-action: none; }
+#game:not(.ready) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #game.ready { transition: opacity 850ms cubic-bezier(.32, 0, .22, 1); }
+}
 #status { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; color: #ece9d8; font: 16px/1.5 Georgia, serif; padding: 24px; text-align: center; }
-#status[hidden] { display: none; }
+#status:empty { display: none; }
 #live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#bar { display: block; width: 180px; height: 6px; margin: 14px auto 0; border: 2px solid #3a2c22; padding: 2px; }
-#bar i { display: block; width: 0; height: 100%; background: #eabd4f; }

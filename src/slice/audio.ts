@@ -23,8 +23,11 @@ export class Audio2 {
   /** Must be called from a user gesture. */
   start() { if (this.c) { if (this.c instanceof AudioContext && this.c.state === 'suspended') this.c.resume(); return; } this.wire(new AudioContext({ latencyHint: 'interactive' })); this.load(); if (this.cur) { const m = this.cur; this.cur = ''; this.music(m); } }
   /** Files fetched while the page loads. A browser only lets us decode them after the first click. */
-  early = new Map<string, Promise<ArrayBuffer>>(); private bytes(f: string) { const e = this.early.get(f); this.early.delete(f); return e ?? fetch('sfx/' + f).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))); }
-  prefetch(q: Exclude<Cue, ''>) { for (const [n] of STEMS[q]) { const p = this.bytes(`m_${n}.mp3`); p.catch(() => {}); this.early.set(`m_${n}.mp3`, p); } }
+  private early = new Map<string, Promise<ArrayBuffer>>(); private bytes(f: string) { const e = this.early.get(f); this.early.delete(f); return e ?? fetch('sfx/' + f).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(f)))); }
+  prefetch(q: Exclude<Cue, ''> | 'fx') {
+    const files = q === 'fx' ? ['fx.flac'] : STEMS[q].map(([n]) => `m_${n}.mp3`);
+    for (const file of files) { const p = this.bytes(file); p.catch(() => {}); this.early.set(file, p); }
+  }
   async load() { try { this.sheet = await this.c!.decodeAudioData(await this.bytes('fx.flac')); this.crypt(); } catch { /* the game stays playable without sound */ } await Promise.all(GRAND.map(([, n]) => this.bytes(`s_${n}.flac`).then(b => this.c!.decodeAudioData(b)).then(b => { this.stings.set(n, b); }).catch(() => {}))); }
   /** You have chosen: the great moment bows out and the night's music comes back. */
   settle() { const r = this.rung; if (!r || !this.c || this.now - r.t > 4) return; const t = this.now, d = this.n.duck.gain; r.g.gain.setTargetAtTime(0, t + .1, .55); d.cancelScheduledValues(t); d.setTargetAtTime(1, t + .1, .5); }

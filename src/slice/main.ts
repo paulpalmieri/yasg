@@ -11,13 +11,23 @@ import { Grounds } from '../sim/road.ts';
 import { YARD, confine } from '../sim/camp.ts'; import type { Told } from './camp'; import { Tome } from './tome'; import { TOME } from '../sim/tome.ts'; import { Renderer } from '../gl'; import type { Atlas } from '../game'; import { Sim, type Input } from '../sim/sim'; import { Bot, SKILLS } from '../sim/bot'; import { View } from './view'; import { Hud } from './hud'; import { called, marked, unpack, wearOf, type Item } from '../sim/data'; import { better, earned, NONE, Recap, verdict, type Best, type End } from './recap'; import { AshTree } from './ashtree'; import { PathPage } from './path'; import { merit, WAY, WAYS } from '../sim/ways'; import { Lesson } from './lesson'; import { Bag } from './bag'; import { Spoils } from './spoils'; import { Audio2 } from './audio'; import { grain } from './grain'; import { board, boardName, cap, findBoard, learn, makeOf, TYPES, typed, type Board, type Dev } from './pads'; import './slice.css';
 const cv = document.querySelector<HTMLCanvasElement>('#game')!, live = document.querySelector<HTMLElement>('#live')!, stat = document.querySelector<HTMLElement>('#status')!; const say = (s: string) => { if (live.textContent !== s) live.textContent = s; };
 type Mode = 'title' | 'options' | 'tree' | 'bag' | 'way' | 'camp' | 'tome' | 'run' | 'pause' | 'loot' | 'over';
-/** Fetch with progress, so the first visit shows how far along it is. */
-const FILES = ['art/S.json', 'art/S.webp', 'art/S_n.webp', 'art/S_ground.webp', 'art/S_ground_n.webp', 'art/S_sh.webp', 'art/S_fx.webp', 'art/S_ui.webp', 'sfx/fx.flac'];
-async function load(): Promise<Blob[]> { const bar = document.querySelector<HTMLElement>('#bar i'), got = FILES.map(() => 0), all = FILES.map(() => 0), show = () => { if (bar && all.every(Boolean)) bar.style.width = `${Math.min(100, Math.round(got.reduce((a, b) => a + b, 0) / all.reduce((a, b) => a + b, 0) * 100))}%`; };
-  return Promise.all(FILES.map(async (f, i) => { const q = await fetch(f); if (!q.ok || !q.body) throw new Error(`${f} (${q.status})`); all[i] = Number(q.headers.get('content-length')) || 1; const rd = q.body.getReader(), parts: BlobPart[] = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value as BlobPart); got[i] = Math.min(all[i], got[i] + value.length); show(); } got[i] = all[i]; show(); return new Blob(parts); })); }
+async function loadAtlas(R: Renderer): Promise<Atlas> {
+  const [m, col, nrm, g, gn, sh, fx, ui] = await Promise.all([
+    fetch('art/S.json').then(r => {
+      if (!r.ok) throw new Error(`art/S.json (${r.status})`);
+      return r.json();
+    }),
+    R.texture('art/S.webp'), R.texture('art/S_n.webp'),
+    R.texture('art/S_ground.webp'), R.texture('art/S_ground_n.webp'),
+    R.texture('art/S_sh.webp'), R.texture('art/S_fx.webp'), R.texture('art/S_ui.webp'),
+  ]);
+  return { ...m, tex: { col, nrm, g, gn, sh, fx, ui }, T: 0 };
+}
 async function boot() {
   if (!matchMedia('(any-pointer: fine)').matches && !navigator.getGamepads?.().some(Boolean)) { stat.textContent = 'Judgment needs a keyboard and mouse. Please open this link on a computer.'; return; }
-  const R = new Renderer(cv), snd = new Audio2(), files = await load(), m = JSON.parse(await files[0].text()), [col, nrm, g, gn, sh, fx, ui] = await Promise.all(files.slice(1, 8).map(b => R.texture(b))); snd.early.set('fx.flac', files[8].arrayBuffer()); const a = { ...m, tex: { col, nrm, g, gn, sh, fx, ui }, T: 0 } as Atlas;
+  const R = new Renderer(cv), snd = new Audio2(), atlas = loadAtlas(R);
+  snd.prefetch('fx');
+  const a = await atlas;
   const v = new View(R, a, snd), H = new Hud(v), Z = new Recap(H), T = new AshTree(H), P = new PathPage(H), L = new Bag(H), O = new Spoils(H, L), K = new Tome(H); const save = (k: string, s: string) => { try { localStorage.setItem(k, s); } catch { /* storage may be blocked */ } }; let S = new Sim(7), mode: Mode = 'title', from: Mode = 'title', bot: Bot | null = null, best = 0, tier = 0, over = 0, end: End | null = null, bests: Best = { ...NONE }, rec = false, dev: Dev = 'mouse'; try { best = Math.min(9, Number(localStorage.getItem('ashen.toll') ?? 0) || 0); /* Candlelit is the light of this game. Whoever once tried another one is put back to it a single time; what they pick after that is kept */ if (!localStorage.getItem('ashen.candle')) { localStorage.removeItem('ashen.mood'); localStorage.setItem('ashen.candle', '1'); } bests = { ...NONE, ...JSON.parse(localStorage.getItem('ashen.best') ?? '{}') }; T.load(localStorage.getItem('ashen.tree')); P.load(localStorage.getItem('ashen.path')); L.load(localStorage.getItem('ashen.bag'), localStorage.getItem('ashen.relics')); } catch { /* storage may be blocked */ }
   /** For whoever listens instead of looking: the keys as they are printed here. */ const named = () => cv.setAttribute('aria-label', `Judgment. Move with ${['W', 'A', 'S', 'D'].map(cap).join(' ')}, attack with J, dash with Space, Judgment with K, Wrath with L. Zoom with the wheel or plus and minus. Press 0 to reset the view.`); try { const kb = localStorage.getItem('ashen.keys'); if (kb === 'qwerty' || kb === 'azerty') board.pick = kb; } catch { /* storage may be blocked */ } void findBoard().then(named);
   const keys = new Set<string>(); let mx = innerWidth / 2, my = innerHeight / 3, mb = 0, dashQ = false, castQ = false, wrathQ = false, atkQ = false, inside = true, /** A blade that was raised when a card came up stays raised this long afterwards, until your hand is back on the button. */ aloft = 0;
@@ -348,7 +358,16 @@ async function boot() {
     const camera = title ? title.zoom() : S.camp ? DEFAULT_ZOOM : inRun ? zoom.value : 1;
     R.resize(360, 0, page, museum ? 1 : camera);
   };
-  let last = 0, held = 0; const loop = (n: number) => { requestAnimationFrame(loop); const gone = n - last, dt = Math.min(.05, gone / 1000) || .016; last = n; H.fps.tick(gone); step(dt); draw(); }; scene(); snd.music('camp'); snd.prefetch('camp'); snd.prefetch(TUNES[v.sound.tune][1]); stat.hidden = true; requestAnimationFrame(loop);
+  let last = 0, held = 0;
+  const loop = (n: number) => {
+    const gone = n - last, dt = Math.min(.05, gone / 1000) || .016;
+    last = n; H.fps.tick(gone); step(dt); draw();
+    requestAnimationFrame(loop);
+  };
+  scene(); snd.music('camp'); snd.prefetch('camp'); snd.prefetch(TUNES[v.sound.tune][1]);
+  // Reveal the whole menu together, once its first frame has been drawn.
+  loop(await new Promise<number>(resolve => requestAnimationFrame(resolve)));
+  cv.classList.add('ready');
   if (import.meta.env.DEV) Object.assign(window, { dbg: { bench, intro: replayIntro, get prologue() { return intro; }, get museum() { return museum; }, get held() { return held; }, Z, T, L, O, P, K, camp, set best(q: number) { best = q; }, set tier(q: number) { tier = q; }, homeward, get end() { return end; }, set end(q: End | null) { end = q; }, set over(q: number) { over = q; }, get S() { return S; }, set S(q: Sim) { S = q; }, v, H, R, Q, snd, act, /** Straight into the night. `teach()` starts one as a new player gets it. */ start: () => { start(); Q.on = false; S.hold = 1e9; }, teach: () => { Q.known.clear(); start(); }, press: (c: string, on = true) => { if (c === 'lmb' || c === 'rmb') mb = on ? mb | (c === 'lmb' ? 1 : 4) : 0; else if (on) keys.add(c); else keys.delete(c); }, get mode() { return mode; }, set mode(q: Mode) { mode = q; }, bot: (n: string, patron?: import('../sim/data').Patron) => { bot = n ? new Bot({ ...SKILLS[n], patron }, 5) : null; }, sim: (s: number) => { for (let i = 0; i < s * 60; i++) step(1 / 60); v.knight.sync = !v.knight.lazy; draw(); v.knight.sync = false; }, tick: step, draw, grain: () => grain(R), hear: () => { rec = true; v.quiet = false; }, strip: async (o: any) => (await import('./strip')).strip(R, cv, (window as any).dbg.sim, o), ship: async (o: any, n: string, port?: number) => (await import('./record')).ship(o, n, port) } });
 }
-boot().catch(e => { stat.hidden = false; stat.textContent = `The game did not load: ${e.message}. Reload the page to try again.`; console.error(e); });
+boot().catch(e => { stat.textContent = `The game did not load: ${e.message}. Reload the page to try again.`; console.error(e); });
