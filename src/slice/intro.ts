@@ -45,12 +45,7 @@ export class Intro {
   private get reveal() { return this.calm ? 1 : ease(0, 3.95, this.time); }
   private get release() { return this.calm ? 1 : ease(4.05, OPEN, this.time); }
   private get settle() { return this.calm ? ease(0, 2.35, this.arrival) : ease(0, 2.45, this.arrival); }
-  zoom(w: number, h: number) {
-    if (!this.opening || this.calm) return DEFAULT_ZOOM;
-    // Let the fade clear before moving. Finish the pullback before control passes to the player.
-    const church = Math.max(DEFAULT_ZOOM, Math.min(1.4, h / 278, w / 240));
-    return mix(DEFAULT_ZOOM, church, ease(.95, 3.8, this.time) * (1 - this.release));
-  }
+  zoom() { return DEFAULT_ZOOM; }
 
   camera(v: View) {
     const { R, mood } = v, { W, H } = R, sp = mood.look.sp;

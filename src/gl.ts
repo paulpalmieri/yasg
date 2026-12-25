@@ -2,6 +2,7 @@
 // bands, then enlarged at an integer scale by default. Only the world can zoom.
 import { keyLight, ORIGINAL } from './lighting.ts';
 import { Viewport } from './slice/zoom.ts';
+import { paintDoor, LEAF_W, LEAF_H } from './slice/doors.ts';
 import { zoomFor } from './slice/sizes.ts';
 export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
 export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
@@ -272,10 +273,57 @@ void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5
    c=mix(c,before,.85*smoothstep(.15,.58,base.r-max(base.g,base.b)));
  }
  o=vec4(c,1); }`;
-// uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
-float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uDoor; uniform vec2 uRes,uScreen; uniform sampler2D uLeaf; out vec4 o;
+// The latch shakes loose small flakes. Their paths stay in screen space
+// as the doors pull away. One fragment per row, with no particle loop.
+vec3 grit(vec2 p,float t){
+ if(t<=0.||t>=.43||abs(p.x)>110.) return vec3(0);
+ p.y-=245.*t*t;
+ float row=floor(p.y/12.);
+ vec3 seed=fract(sin((row+sign(p.x)*31.)*vec3(4.31,7.23,1.58))*951.21);
+ float dx=abs(p.x)-(6.+seed.x*48.+(48.+112.*seed.z)*t);
+ float dy=mod(p.y,12.)-(2.+seed.y*7.-t*16.*seed.z);
+ float shine=1.-smoothstep(.055,.18+.25*seed.x,t);
+ return vec3(1.,.69,.36)*shine*(.5+.45*seed.z)*step(abs(dx),.55+seed.y*.29)*step(abs(dy),.68);
+}
+// Centre the doors on their own pixel grid. Dense menu pages can use a
+// different scale from the world revealed beneath them.
+vec3 closeDoors(vec3 scene){
+ float f=uDoor.x, t=uDoor.y, glow=uDoor.z;
+ if(uDoor.w>1.5) return mix(scene,vec3(.018,.014,.032),f);
+ float s=max(1.,floor(uScreen.y/340.+.30));
+ vec2 p=floor((gl_FragCoord.xy-uScreen*.5)*vec2(1.,-1.)/s)+.5;
+ float gap=floor((uScreen.x*.5/s+2.)*(1.-f)+.5);
+ float edge=abs(p.x)-gap;
+ vec3 dust=grit(p,t);
+ if(edge<0.){
+   float shade=smoothstep(-54.,0.,edge)*smoothstep(0.,.16,f);
+   return scene*(1.-.52*shade-.27*f)+dust;
+ }
+ float knock=t<0.?0.:exp(-t*29.)*sin(t*92.);
+ float x=floor(edge), y=floor(p.y+knock*2.7);
+ // Tile the outer lancets only. Never duplicate the lock or the centre stile.
+ float u=x<${LEAF_W}.?x:${LEAF_W-96}.+mod(x-${LEAF_W-96}.,96.);
+ vec4 leaf=texelFetch(uLeaf,ivec2(u,clamp(${LEAF_H/2}.+y,0.,${LEAF_H-1}.)),0);
+ float r=length(vec2(x,y));
+ float pool=1.-smoothstep(0.,230.,r);
+ float height=1.-smoothstep(110.,226.,abs(y));
+ float rim=1.-smoothstep(0.,12.,x);
+ vec3 colour=leaf.rgb*(vec3(.56,.59,.72)+pool*.52)*(.48+.52*height);
+ // Moonlight crosses the raised bands as the two leaves meet. Candlelight
+ // catches the worn edges below them, strongest just after impact.
+ float gleam=1.-smoothstep(0.,48.,abs(x+.36*y-128.+175.*f));
+ colour+=vec3(.28,.39,.69)*leaf.a*gleam*height;
+ colour+=vec3(.95,.43,.12)*leaf.a*smoothstep(56.,210.,y)*.38;
+ colour+=vec3(1.,.53,.14)*glow*(.19*exp(-r*.027)+leaf.a*pool*.69);
+ colour+=vec3(.92,.57,.17)*rim*height*(glow*.23+.065);
+ // A slender line of light between the iron-bound edges, then a short
+ // glint racing down the blade as the latch releases.
+ if(x<1. && r>55.) colour+=vec3(1.,.68,.3)*smoothstep(.72,1.,f)*(.18+.58*glow)*height;
+ if(r<42. && leaf.a>.75) colour+=vec3(1.,.86,.52)*glow*(1.-smoothstep(0.,13.,abs(y+24.-t*350.)));
+ return colour+dust;
+}
 void main(){
  // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
  vec2 ui=gl_FragCoord.xy*uTo.x+vec2(0.,uTo.y);
@@ -302,18 +350,14 @@ void main(){
  }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
  if(uFine>0){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
- if(uBurn.w>.5){ vec2 p=vec2(q.x,uRes.y-1.-float(q.y)), d=p-uBurn.xy; float R=length(max(uBurn.xy,uRes-uBurn.xy)), n=vn(p*.03)*.55+vn(p*vec2(.09,.05)+vec2(0,uTime*2.2))*.3+vn(p*vec2(.24,.13)+vec2(0,uTime*5.))*.15;
-  float f=uBurn.z*(R+150.)-30.-length(d)-(n-.5)*150.; bool eat=uBurn.w<1.5; float g=eat?f:-f; vec3 ink=vec3(.027,.024,.047); // g counts pixels from the fire line into the ink
-  if(g<0.){ if(eat) c*=g>-5.?.3:g>-14.?.6:1.; else if(g>-7.) c=c*.6+vec3(.3,.1,.02); }
-  else { c=g<3.?vec3(1.,.95,.77):g<8.?vec3(1.,.76,.36):g<16.?vec3(.94,.46,.16):g<28.?vec3(.7,.22,.1):g<40.?vec3(.29,.08,.09):ink;
-   if(g>44.&&g<150.){ vec2 e=p+vec2(sin(uTime*3.+p.y*.05)*3.,uTime*70.), k=floor(e/11.); if(h2(k)>.86&&all(equal(floor(e-k*11.),floor(vec2(h2(k+7.),h2(k+3.))*10.)))) c=g<90.?vec3(1.,.76,.36):vec3(.94,.46,.16); } } }
+ if(uDoor.w>.5) c=closeDoors(c);
  o=vec4(c,1); }`;
 
 const STRIDE = 20, MAX = 16000;
 export class Renderer {
   readonly view = new Viewport();
   onHud = false;
-  /** Fade the composited interface in as the title camera comes to rest. */
+  /** Fade the interface during the title pan and travel. */
   hudOpacity = 1;
   private capacityW = 0;
   private capacityH = 0;
@@ -327,14 +371,17 @@ export class Renderer {
   /** Apply the local light and contact shade to the knight. */ blendKnight = true;
   /** Ambiance: colour, mist and moonlight. All zero leaves the picture as it is painted. */ air: [number, number, number] = [0, 0, 0];
   gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; /** The size of a finer pixel on the screen, how many of them go into one pixel of the world, and how large the picture is in them. */ fine = 2; per = 1.5; FW = 0; FH = 0; /** Draws what stands in the corners in these finer pixels, if there is anything. */ trim: (() => void) | null = null; /** Where the cross is. */ over: [number, number] = [-99, -99]; private thin: any; private pg: any = {}; private fb: any; private lit: any; private scene: any; private glowA: any; private glowB: any; /** How strong the glow round bright things is. The game sets it, the early styles do without. */ glow = 0; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
-  /** How far what is drawn now steps back, 0 to 1. Around `hub` (the hero on the screen) it steps back by up to `clear` more. `spent` adds up how much of the screen such things take. */ calm = 0; hub: [number, number] = [-999, -999]; clear = 0; spent = 0; burn: [number, number, number, number] = [0, 0, 0, 0]; /** The hero, so that he can be shown through a crowd: his frame (x, y, w, h in the sheet of bodies), where it stands on the screen, and the colour of the edge. */ own: { f: number[]; x: number; y: number; c: [number, number, number]; /** How he is bent, and the row his feet are on. */ lean?: [number, number, number] } | null = null;
+  /** How far what is drawn now steps back, 0 to 1. Around `hub` (the hero on the screen) it steps back by up to `clear` more. `spent` adds up how much of the screen such things take. */ calm = 0; hub: [number, number] = [-999, -999]; clear = 0; spent = 0; door: [number, number, number, number] = [0, 0, 0, 0]; /** The hero, so that he can be shown through a crowd: his frame (x, y, w, h in the sheet of bodies), where it stands on the screen, and the colour of the edge. */ own: { f: number[]; x: number; y: number; c: [number, number, number]; /** How he is bent, and the row his feet are on. */ lean?: [number, number, number] } | null = null;
   /** Fractional part of a cinematic pan, applied after the pixel grid is lit. */
   travel: [number, number] = [0, 0];
+  private readonly leaf: WebGLTexture;
   /** `dither` is only for the first art-direction demos, which stay as they were. */
   constructor(cv: HTMLCanvasElement, dither = false) {
     this.cv = cv; const gl = cv.getContext('webgl2', { antialias: false, alpha: false, /* the tools read the picture back. In the game that would be one more copy of the whole screen for every frame */ preserveDrawingBuffer: !!import.meta.env?.DEV }); if (!gl) throw new Error('This game needs WebGL2.'); this.gl = gl;
     const mk = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s.replace('//DITHER', `#define DITHER ${dither ? 1 : 0}`)); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + s); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)!); const u: any = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i)!; u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
     this.pg = { ground: mk(V_SPR, F_GROUND), spr: mk(V_SPR, F_SPR), mem: mk(V_FULL, F_MEM), lit: mk(V_FULL, F_LIT), hot: mk(V_FULL, F_HOT), post: mk(V_FULL, F_POST), out: mk(V_FULL, F_OUT) };
+    this.leaf = this.blank(LEAF_W, LEAF_H);
+    this.put(this.leaf, 0, 0, LEAF_W, LEAF_H, paintDoor());
     for (let i = 0; i < 2; i++) { const f = gl.createFramebuffer()!, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); this.near(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this.mem.push({ f, t }); }
     this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao); this.vb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.buf.byteLength, gl.DYNAMIC_DRAW); let o = 0; [4, 2, 4, 4, 2, 4].forEach((c, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, STRIDE * 4, o * 4); gl.vertexAttribDivisor(i, 1); o += c; }); gl.bindVertexArray(null);
   }
@@ -484,6 +531,10 @@ export class Renderer {
     if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
     this.onHud = false;
     this.W = W; this.H = H;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); if (this.door[3]) {
+      this.bind(u, 'uLeaf', this.leaf, 3);
+      gl.uniform2f(u.uScreen, this.cv.width, this.cv.height);
+    }
+    gl.uniform4fv(u.uDoor, this.door); gl.uniform2f(u.uRes, uiW, uiH); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }

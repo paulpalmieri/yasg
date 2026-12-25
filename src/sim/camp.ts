@@ -67,8 +67,5 @@ export function gaze(x: number, z: number, W: number, H: number, sp: number) {
   const follow = Math.max(0, Math.min(1, (-z - 64) / 202));
   const t = follow * follow * (3 - 2 * follow);
   const mid = 23 + bound(z - 23, dz);
-  // Give the records their own space beside the stained glass.
-  const approach = Math.min(1, Math.max(0, (NAVE + 355 - z) / 250));
-  const shift = Math.min(92, Math.max(0, 316 - W / 2)) * approach * approach * (3 - 2 * approach);
-  return { x: bound(x, dx) * (1 - t) + shift, z: mid + (Math.max(NAVE - 54, z - 54) - mid) * t };
+  return { x: bound(x, dx) * (1 - t), z: mid + (Math.max(NAVE - 54, z - 54) - mid) * t };
 }

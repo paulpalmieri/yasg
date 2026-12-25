@@ -3,6 +3,7 @@ import './terminal.css';
 import { TUNES } from './sound';
 import { Intro } from './intro';
 import { Title } from './title';
+import { Doors } from './doors.ts';
 import { Museum } from './museum';
 import { DEFAULT_ZOOM, RunZoom } from './zoom.ts';
 import { TOLLS } from '../sim/data';
@@ -36,18 +37,31 @@ async function boot() {
   /** Older saves already know the way to camp. */ const been = () => arrived || T.any || L.any || bests.time > 0 || best > 0 || !!P.on;
   /** What is written in the camp. */
   const told = (): Told => { const n = L.fresh.size, q = tier ? TOLLS[tier - 1] : null, way = P.on ? WAY.get(P.on)!.name : ''; return {
-    nave: { name: 'Church', line: 'View personal bests' }, gate: { name: 'Start run', line: '' }, tome: { name: 'Book', line: 'Powers, items and enemies' }, tree: { name: 'Talents', line: `${T.ash} ash to spend`, news: T.ready }, bag: { name: 'Inventory', line: n ? `${n} new ${n > 1 ? 'items' : 'item'}` : 'Change your gear', news: n > 0 },
+    nave: { name: 'Church', line: 'Travel to the altar' }, gate: { name: 'Start run', line: '' }, tome: { name: 'Book', line: 'Powers, items and enemies' }, tree: { name: 'Talents', line: `${T.ash} ash to spend`, news: T.ready }, bag: { name: 'Inventory', line: n ? `${n} new ${n > 1 ? 'items' : 'item'}` : 'Change your gear', news: n > 0 },
     way: { name: way ? `Class: ${way}` : 'Class', line: P.ready ? 'Points to spend' : way ? 'Change class or talents' : 'Choose a class', news: P.ready },
     tier: { name: tier ? `Difficulty ${tier}` : 'Difficulty', line: !best ? 'Beat the Abbot to unlock' : q ? q.text : `Normal. You can go up to ${best}` } }; };
   /** The book lies open over the camp, which waits behind it exactly as you left it. */ let yard: Sim | null = null;
   const read = () => { yard = S; open('tome'); K.enter(); S = K.S; v.reset(); v.quiet = true; v.aiming = false; dashQ = castQ = wrathQ = atkQ = false; snd.play('book', { bus: 'ui' }); say(`Book. ${K.tell()}`); };
   const shut = () => { if (yard) S = yard; yard = null; v.reset(); v.look = null; v.quiet = false; v.yard.shown('tome'); open('camp'); snd.play('book', { bus: 'ui', rate: .86 }); };
   const leaf = (f: () => void) => { const c = K.ch, p = K.pg; f(); if (c === K.ch && p === K.pg) snd.play('press', { bus: 'ui', db: -5 }); else snd.play('leaf', { bus: 'ui' }); say(K.tell()); };
-  /** Fire crosses the screen, `f` swaps what is behind it, and fire uncovers the result. */
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; /** Input waits while fire covers the screen, and until a new run is fully uncovered. */
-  const busy = () => !!title?.leaving || !!tr && (!tr.done || mode === 'run'); let tr: { t: number; a: number; h: number; b: number; f: () => void; x: number; y: number; done: boolean } | null = null;
-  const go = (f: () => void, a = .4, h = .06, b = .55) => { if (busy()) return; const k = calm ? .25 : 1; tr = { t: 0, a: a * k, h, b: b * k, f, x: R.view.uiW / 2, y: R.view.uiH / 2, done: false }; snd.play('fire', { bus: 'ui', rate: .62, vary: 0, db: 3 }); };
-  const burn = (dt: number) => { if (!tr) return; tr.t += dt; if (!tr.done && tr.t >= tr.a) { tr.done = true; tr.f(); } const q = tr.t - tr.a - tr.h; R.burn = !tr.done ? [tr.x, tr.y, (tr.t / tr.a) ** 1.5, 1] : q < 0 ? [tr.x, tr.y, 1, 1] : [tr.x, tr.y, 1 - (1 - Math.min(1, q / tr.b)) ** 1.6, 2]; if (q >= tr.b) { tr = null; R.burn = [0, 0, 0, 0]; if (mode === 'run') { H.in = 0; H.sel = -1; } } };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tr: Doors | null = null;
+  const busy = () => !!title?.leaving || !!tr;
+  const go = (change: () => void) => {
+    if (busy()) return;
+    clearInput();
+    tr = new Doors(calm, () => { clearInput(); change(); });
+    snd.play('open', { bus: 'ui', rate: .82, vary: 0, db: -5 });
+  };
+  const transition = (dt: number) => {
+    if (!tr) return;
+    if (tr.step(dt)) snd.play('seal', { bus: 'ui', rate: .83, vary: 0, db: -2 });
+    R.door = tr.frame;
+    if (tr.finished) {
+      tr = null;
+      if (mode === 'run') { H.in = 0; H.sel = -1; }
+    }
+  };
   const open = (q: Mode) => { mode = q; H.in = 0; H.sel = -1; }, home = () => { open('title'); scene(); snd.muffle(0); snd.music('camp'); }; /** What the first runs have taught you so far. */
   /* what you were told in play, and how often */ try { Object.assign(v.known, JSON.parse(localStorage.getItem('ashen.met') ?? '{}')); } catch { /* start again */ } v.onKnown = () => save('ashen.met', JSON.stringify(v.known));
   const Q = H.taught = new Lesson(s => save('ashen.known', s), (() => { try { return localStorage.getItem('ashen.known') ?? ''; } catch { return ''; } })());
@@ -78,18 +92,18 @@ async function boot() {
     } else {
       open('camp');
       try { v.yard.green = !localStorage.getItem('ashen.camp'); } catch { /* keep the hint */ }
-      say('The church. Personal bests. Press ' + H.say('use') + ' to return to camp.');
+      say(churchHint());
     }
   };
+  const churchHint = () => 'The church. Press ' + H.say('r') + ' for personal bests, ' + H.say('use') + ' to return to camp.';
   const travel = (north: boolean) => {
     go(() => {
-      clearInput();
       const p = S.p;
       Object.assign(p, { x: 0, z: north ? NAVE : YARD.title[1], a: 0, at: 0, act: 'move', vx: 0, vz: 0, speed: 0, moving: false, dbuf: 0 });
-      v.reset(); v.aim = [0, p.z + 60];
+      v.reset(); v.aim = [0, p.z + 60]; pointerMoved = false;
       v.yard.tick(0, S, '');
-      say(north ? 'The church. Personal bests. Press ' + H.say('use') + ' to return to camp.' : 'Back in camp.');
-    }, .35, .08, .55);
+      say(north ? churchHint() : 'Back in camp.');
+    });
   };
   const beginRoad = (replay: boolean) => {
     leaveRoad(); clearInput(); if (bench.open) bench.toggle(); bot = null; end = null; aloft = 0;
@@ -140,11 +154,14 @@ async function boot() {
   });
   /** One option changes: to a step 1 to 10, one step up or down, or on to its next value. */
   const set = (id: string, k: string) => { if (id === 'snd' || id === 'mus') { const q = id === 'snd' ? 'sfx' : 'music', o = snd.vol[q]; snd.vol[q] = k === 'm' ? (o ? 0 : .7) : k === '+' || k === '-' ? Math.max(0, Math.min(1, Math.round(o * 10 + (k === '+' ? 1 : -1)) / 10)) : +k / 10; snd.apply(); if (id === 'snd') snd.play('press', { bus: 'ui' }); say(`${id === 'snd' ? 'Sound effects' : 'Music'} ${Math.round(snd.vol[q] * 100)} percent`); return; } snd.play('press', { bus: 'ui' }); if (id === 'shake') { bench.set('shake', v.shakeOn > .7 ? .5 : v.shakeOn ? 0 : 1); } else if (id === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); } else if (id === 'keys') { const L: Board[] = ['auto', 'qwerty', 'azerty']; board.pick = L[(L.indexOf(board.pick) + 1) % 3]; save('ashen.keys', board.pick); named(); } };
-  const act = (id: string) => { if (!id || busy()) return; if (intro) { roadAction(id); return; } if (mode === 'camp' && id !== 'options' && v.yard.green) { v.yard.green = false; save('ashen.camp', '1'); } if (id !== 'quit') H.sure = false; if (id === 'nave' || id === 'returnCamp') { travel(id === 'nave'); return; } if (id === 'begin' && title) {
+  const act = (id: string) => { if (!id || busy()) return; if (intro) { roadAction(id); return; } if (mode === 'camp' && id !== 'options' && v.yard.green) { v.yard.green = false; save('ashen.camp', '1'); } if (id !== 'quit') H.sure = false; if (id === 'bests' && mode === 'camp') {
+      say(v.yard.toggleBests() ? 'Personal bests. Press Escape to close.' : churchHint());
+      return;
+    } if (id === 'nave' || id === 'returnCamp') { travel(id === 'nave'); return; } if (id === 'begin' && title) {
       clearInput(); title.play(v); snd.play('seal', { bus: 'ui' });
-    } else if (id === 'gate') { snd.play('seal', { bus: 'ui' }); go(start, .5, .2, .8); } else if (id === 'options') { from = mode; open('options'); snd.play('press', { bus: 'ui' }); say('Options. Up and down to choose, left and right to change, ' + H.say('back') + ' to go back.'); } else if (id === 'tome') read(); else if (mode === 'tome') { if (id === 'back') shut(); else if (id.startsWith('tab')) leaf(() => K.open(+id.slice(3))); else if (id.startsWith('leaf')) leaf(() => K.over(id === 'leaf+' ? 1 : -1)); else if (id.startsWith('e_')) leaf(() => K.show(id.slice(2))); } else if (id === 'bag') { if (mode !== 'tree' && mode !== 'way') from = mode; open('bag'); L.enter(); snd.play('press', { bus: 'ui' }); say(`Inventory. ${L.tell()}`); } else if (id === 'way') { if (mode !== 'tree' && mode !== 'bag') from = mode; open('way'); P.enter(); save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && (id === 'use' || id.startsWith('way'))) { if (id !== 'use') P.look = +id.slice(3); /* only the button chooses a path: a click on its stone is a question */ const done = id !== 'use' && !P.here ? '' : P.use(); if (done) { save('ashen.path', P.save); snd.play('seal', { bus: 'ui', db: done === 'walk' ? 0 : -4, rate: done === 'walk' ? .8 : 1 }); } say(P.tell()); } else if (mode === 'way' && id.startsWith('turn')) { P.turn(+id.slice(4)); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && id === 'undo') { if (P.undo()) save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'bag' && L.navigate(id)) {
+    } else if (id === 'gate') { go(start); } else if (id === 'options') { from = mode; open('options'); snd.play('press', { bus: 'ui' }); say('Options. Up and down to choose, left and right to change, ' + H.say('back') + ' to go back.'); } else if (id === 'tome') read(); else if (mode === 'tome') { if (id === 'back') shut(); else if (id.startsWith('tab')) leaf(() => K.open(+id.slice(3))); else if (id.startsWith('leaf')) leaf(() => K.over(id === 'leaf+' ? 1 : -1)); else if (id.startsWith('e_')) leaf(() => K.show(id.slice(2))); } else if (id === 'bag') { if (mode !== 'tree' && mode !== 'way') from = mode; open('bag'); L.enter(); snd.play('press', { bus: 'ui' }); say(`Inventory. ${L.tell()}`); } else if (id === 'way') { if (mode !== 'tree' && mode !== 'bag') from = mode; open('way'); P.enter(); save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && (id === 'use' || id.startsWith('way'))) { if (id !== 'use') P.look = +id.slice(3); /* only the button chooses a path: a click on its stone is a question */ const done = id !== 'use' && !P.here ? '' : P.use(); if (done) { save('ashen.path', P.save); snd.play('seal', { bus: 'ui', db: done === 'walk' ? 0 : -4, rate: done === 'walk' ? .8 : 1 }); } say(P.tell()); } else if (mode === 'way' && id.startsWith('turn')) { P.turn(+id.slice(4)); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && id === 'undo') { if (P.undo()) save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'bag' && L.navigate(id)) {
       say(L.describe());
-    } else if (id.startsWith('place') || id === 'use') { if (id !== 'use') L.look = +id.slice(5); if (L.use()) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(L.tell()); } else say(L.tell()); } else if (id === 'next') { if (!lift() && O.done && H.in > .5) { snd.play('press', { bus: 'ui' }); recap(); } } else if (id.startsWith('lid')) lift(+id.slice(3)); else if (mode === 'loot' && id.startsWith('see')) { O.sel = +id.slice(3); say(O.tell()); } else if (id.startsWith('don')) { if (id !== 'don') O.sel = +id.slice(3); const it = O.it; if (it && L.worn.get(wearOf(it)) !== it && L.wear(it)) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(`${called(it)} equipped.`); } } else if (id === 'burn') { const n = L.burn(); if (n) { T.ash += n; save('ashen.tree', T.save); save('ashen.bag', L.save); snd.play('fire', { bus: 'ui', rate: 1.1, vary: 0, db: -3 }); say(`Sold for ${n} ash. ${L.tell()}`); } else { snd.play('press', { bus: 'ui' }); if (L.it) say(`Sell ${called(L.it)}? Press ${H.say('b')} to sell or ${H.say('back')} to cancel.`); } } else if (id === 'tree') { if (mode !== 'bag' && mode !== 'way') from = mode; open('tree'); T.enter(); snd.play('press', { bus: 'ui' }); say(`Talents. ${T.ash} ash. ${T.tell()}`); } else if (id.startsWith('lit') || id === 'light') { if (id !== 'light') T.look = +id.slice(3); if (T.light(T.look)) { save('ashen.tree', T.save); snd.play('seal', { bus: 'ui', db: -5 }); snd.play('fire', { bus: 'ui', rate: 1.25, vary: 0, db: -3 }); } say(T.tell()); } else if (id === 'undo') { snd.play('press', { bus: 'ui' }); if (T.undo()) { save('ashen.tree', T.save); say(`Talents reset. ${T.ash} ash.`); } else if (T.sure) say(`Press ${H.say('t')} again to reset all talents and get the ash back.`); } else if (id === 'back') { open(from); if (from === 'title') announceTitle(); if (from === 'over') H.in = 9; snd.play('press', { bus: 'ui' }); } else if (id.includes(':')) set(...(id.split(':') as [string, string])); else if (id === 'tier') { snd.play('press', { bus: 'ui' }); if (best) { tier = (tier + 1) % (best + 1); snd.play('fire', { bus: 'ui', rate: tier ? 1.25 : .8, vary: 0, db: -4 }); } const q = told().tier; say(`${q.name}. ${q.line}`); } else if (id.startsWith('card')) pick(+id[4]); else if (id === 'reroll') { if (H.ready && S.reroll()) { H.in = .3; H.again = true; snd.play('press', { bus: 'ui' }); snd.play('open', { bus: 'ui', db: -5, rate: 1.12, at: .03 }); say(offers()); } } else if (id === 'resume') { mode = 'run'; } else if (id === 'again') { if (H.in > .5) go(start, .3, .05, .5); } else if (id === 'quit') { if (mode === 'pause' && S.t > 20) { if (!H.sure) { H.sure = true; snd.play('press', { bus: 'ui' }); say(`Press ${H.say('g')} again to give up this run.`); return; } H.sure = false; close('left'); v.left = true; homeward(); snd.play('press', { bus: 'ui' }); } else if (mode !== 'over' || H.in > .5) go(() => (been() ? camp('run') : home())); } };
+    } else if (id.startsWith('place') || id === 'use') { if (id !== 'use') L.look = +id.slice(5); if (L.use()) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(L.tell()); } else say(L.tell()); } else if (id === 'next') { if (!lift() && O.done && H.in > .5) { snd.play('press', { bus: 'ui' }); recap(); } } else if (id.startsWith('lid')) lift(+id.slice(3)); else if (mode === 'loot' && id.startsWith('see')) { O.sel = +id.slice(3); say(O.tell()); } else if (id.startsWith('don')) { if (id !== 'don') O.sel = +id.slice(3); const it = O.it; if (it && L.worn.get(wearOf(it)) !== it && L.wear(it)) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(`${called(it)} equipped.`); } } else if (id === 'burn') { const n = L.burn(); if (n) { T.ash += n; save('ashen.tree', T.save); save('ashen.bag', L.save); snd.play('fire', { bus: 'ui', rate: 1.1, vary: 0, db: -3 }); say(`Sold for ${n} ash. ${L.tell()}`); } else { snd.play('press', { bus: 'ui' }); if (L.it) say(`Sell ${called(L.it)}? Press ${H.say('b')} to sell or ${H.say('back')} to cancel.`); } } else if (id === 'tree') { if (mode !== 'bag' && mode !== 'way') from = mode; open('tree'); T.enter(); snd.play('press', { bus: 'ui' }); say(`Talents. ${T.ash} ash. ${T.tell()}`); } else if (id.startsWith('lit') || id === 'light') { if (id !== 'light') T.look = +id.slice(3); if (T.light(T.look)) { save('ashen.tree', T.save); snd.play('seal', { bus: 'ui', db: -5 }); snd.play('fire', { bus: 'ui', rate: 1.25, vary: 0, db: -3 }); } say(T.tell()); } else if (id === 'undo') { snd.play('press', { bus: 'ui' }); if (T.undo()) { save('ashen.tree', T.save); say(`Talents reset. ${T.ash} ash.`); } else if (T.sure) say(`Press ${H.say('t')} again to reset all talents and get the ash back.`); } else if (id === 'back') { open(from); if (from === 'title') announceTitle(); if (from === 'over') H.in = 9; snd.play('press', { bus: 'ui' }); } else if (id.includes(':')) set(...(id.split(':') as [string, string])); else if (id === 'tier') { snd.play('press', { bus: 'ui' }); if (best) { tier = (tier + 1) % (best + 1); snd.play('fire', { bus: 'ui', rate: tier ? 1.25 : .8, vary: 0, db: -4 }); } const q = told().tier; say(`${q.name}. ${q.line}`); } else if (id.startsWith('card')) pick(+id[4]); else if (id === 'reroll') { if (H.ready && S.reroll()) { H.in = .3; H.again = true; snd.play('press', { bus: 'ui' }); snd.play('open', { bus: 'ui', db: -5, rate: 1.12, at: .03 }); say(offers()); } } else if (id === 'resume') { mode = 'run'; } else if (id === 'again') { if (H.in > .5) go(start); } else if (id === 'quit') { if (mode === 'pause' && S.t > 20) { if (!H.sure) { H.sure = true; snd.play('press', { bus: 'ui' }); say(`Press ${H.say('g')} again to give up this run.`); return; } H.sure = false; close('left'); v.left = true; homeward(); snd.play('press', { bus: 'ui' }); } else if (mode !== 'over' || H.in > .5) go(() => (been() ? camp('run') : home())); } };
   const offers = () => S.offers.map((o, i) => `${i + 1}: ${o.gild ? 'Make Epic: ' : ''}${(o.calling ? WAY.get(o.calling)!.name + ' with ' + o.boon!.name : o.boon?.name) ?? (o.item ? `${called(o.item)}: ${o.relic!.text} ${o.item.m.map(marked).join(', ')}` : '')}`).join('. '); const pick = (i: number) => { if ((S.state === 'level' || S.state === 'relic') && S.offers[i] && H.ready) {
     const path = S.offers[i].calling;
     S.choose(i);
@@ -207,7 +224,9 @@ async function boot() {
       else if (k === 'o') act('options');
       return;
     }
-    if (mode === 'camp') { const on = v.yard.on; if (k === 'escape' || k === 'o') act('options'); else if (v.yard.onRoad && (k === 'e' || k === 'enter')) act('returnCamp'); else if (!v.yard.onRoad && k === 'n') { const q = told()[v.yard.next().id]; say(`${q.name}. ${q.line}`); } else if (on && (k === 'e' || k === 'enter')) act(on.id); else if (k === ' ') dashQ = true; return; } if (mode === 'over') { if (k === 'enter') act('again'); else if (k === 'escape') act('quit'); else if (!Z.done && H.in > .5) H.in = 9; return; } if (mode !== 'run') return;
+    if (mode === 'camp') {
+      if ((k === 'r' && v.yard.atAltar) || (k === 'escape' && v.yard.showingBests)) { act('bests'); return; }
+      const on = v.yard.on; if (k === 'escape' || k === 'o') act('options'); else if (v.yard.onRoad && (k === 'e' || k === 'enter')) act('returnCamp'); else if (!v.yard.onRoad && k === 'n') { const q = told()[v.yard.next().id]; say(`${q.name}. ${q.line}`); } else if (on && (k === 'e' || k === 'enter')) act(on.id); else if (k === ' ') dashQ = true; return; } if (mode === 'over') { if (k === 'enter') act('again'); else if (k === 'escape') act('quit'); else if (!Z.done && H.in > .5) H.in = 9; return; } if (mode !== 'run') return;
     if (canZoom() && !e.metaKey && !e.ctrlKey && !e.altKey) {
       if (k === '-' || e.code === 'NumpadSubtract') zoom.change(-1);
       else if (k === '=' || k === '+' || e.code === 'NumpadAdd') zoom.change(1);
@@ -243,6 +262,8 @@ async function boot() {
     pointerMoved = true;
     const p = px(), id = H.hit(p[0], p[1]);
     if (mode === 'bag') { act(L.pointer(id, e.button)); return; }
+    if (mode === 'camp' && (id === 'recordsPanel' || id === 'bests' && e.button !== 0)) return;
+    if (mode === 'camp' && !id && v.yard.showingBests) { act('bests'); return; }
     if (showing() && (bench.capturesInput || bench.frozen)) return;
     if (intro && !intro.playing && !id) return; if (id && !(mode === 'run' && S.state === 'play')) { act(id); return; } if (mode === 'over') { if (H.in > .5) H.in = 9; return; } mb |= 1 << e.button; if (e.button === 0) atkQ = true; if (e.button === 2) castQ = true; }); addEventListener('pointerup', e => { bench.release(); if (museum && e.button === 0) { mx = e.clientX; my = e.clientY; museum.up(...px()); return; } mb &= ~(1 << e.button); }); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', () => { inside = false; });
   const px = (): [number, number] => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; return [Math.floor((mx - r.left) * d / R.scale), Math.floor((my - r.top) * d / R.scale)]; }; const pads: Record<string, boolean> = {};
@@ -254,7 +275,7 @@ async function boot() {
     if (atk) aloft = 0; else if (S.t < aloft && S.p.load >= 0) atk = true;
     let auto = false; if (dev !== 'mouse') { const gx = gp && Math.hypot(gp.axes[2] ?? 0, gp.axes[3] ?? 0) > .3; if (!gx) { let b = 1e9, e0 = null; for (const e of S.en) { if (e.dead >= 0 || e.st === 'rise') continue; const d = Math.hypot(e.x - p.x, e.z - p.z); if (d < b) { b = d; e0 = e; } } auto = !!e0 && b < 230; aim = e0 && b < 230 ? [e0.x, e0.z] : [p.x + Math.sin(p.a) * 60, p.z + Math.cos(p.a) * 60]; } } v.aim = S.law.on && auto ? S.law.spread(aim[0], aim[1]) : aim; const o: Input = { auto, mx: x, mz: z, ax: aim[0], az: aim[1], atk, dash: dashQ, cast: castQ, wrath: wrathQ }; dashQ = castQ = wrathQ = atkQ = false; return o; };
   /** In menus a gamepad types the keys a keyboard would (`TYPES`). The buttons are watched all the time, so one that is held does nothing on the next screen, and none does anything in the fight until it is let go. */
-  const was: boolean[] = []; const padMenu = () => { const gp = gamepad(); if (!gp) return; H.make = makeOf(gp.id); const play = intro ? intro.playing : mode === 'run' && S.state === 'play', b = (i: number) => !!gp.buttons[i]?.pressed, [ax, ay] = gp.axes, K = [...TYPES(intro?.paused ? 'pause' : mode), 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp']; [b(0), b(1), b(2), b(3), b(4) || b(8), b(9), b(12) || ay < -.6, b(13) || ay > .6, b(14) || ax < -.6, b(15) || ax > .6, mode === 'bag' && b(5), mode === 'bag' && b(6)].forEach((on, i) => { const old = was[i]; was[i] = on; if (!on || old) return; dev = 'pad'; if (K[i] && (!play || i === 5)) dispatchEvent(new KeyboardEvent('keydown', { key: K[i] })); }); if (!play) for (let i = 0; i < 8; i++) pads[i] = b(i); };
+  const was: boolean[] = []; const padMenu = () => { const gp = gamepad(); if (!gp) return; H.make = makeOf(gp.id); const play = intro ? intro.playing : mode === 'run' && S.state === 'play', b = (i: number) => !!gp.buttons[i]?.pressed, [ax, ay] = gp.axes, K = [...TYPES(intro?.paused ? 'pause' : mode), 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp']; [b(0), b(1), b(2), b(3), b(4) || b(8), b(9), b(12) || ay < -.6, b(13) || ay > .6, b(14) || ax < -.6, b(15) || ax > .6, mode === 'bag' && b(5), mode === 'bag' && b(6)].forEach((on, i) => { const old = was[i]; was[i] = on; if (!on || old) return; dev = 'pad'; if (K[i] && (!play || i === 5)) dispatchEvent(new KeyboardEvent('keydown', { key: K[i] })); }); if (!play || tr) for (let i = 0; i < 8; i++) pads[i] = b(i); };
   addEventListener('gamepaddisconnected', () => { if (museum || dev !== 'pad' || gamepad()) return; dev = 'mouse'; if (intro) roadAction('rest'); else if (mode === 'run' && S.state === 'play') toggle(); });
   const step = (dt: number) => {
     if (museum) { museum.tick(dt,keys); return; }
@@ -262,7 +283,9 @@ async function boot() {
     if (!dt) return;
     if (canZoom()) zoom.tick(dt, calm);
     if (reveal < 1) reveal = Math.min(1, reveal + dt / .26);
-    padMenu(); burn(dt); H.tick(dt, S);
+    padMenu(); transition(dt); H.tick(dt, S);
+    // Let the new scene breathe without spending any of the player's run time.
+    if (tr && mode === 'run') { v.aiming = false; v.update(dt, S); return; }
     if (title) {
       if (title.tick(dt, v)) enterChurch(title);
       v.sound.rest(dt, false);
@@ -285,6 +308,7 @@ async function boot() {
     bench.prepare(panel, mode === 'run', S);
     const pointer = () => !(panel && bench.capturesInput) && inside && dev === 'mouse';
     R.hudOpacity = !panel && !museum && (mode === 'intro' && intro?.playing || mode === 'camp') ? reveal : 1;
+    if (tr && (mode === 'camp' || mode === 'run')) R.hudOpacity *= tr.hudOpacity;
     size(); if (museum) { museum.draw(...px()); return; } const p = px(); H.btns = H.btns.slice(0, 0); H.sharp = []; H.dev = dev; R.trim = () => { if (!R.clean && mode === 'run' && S.state === 'play') H.trim(S); for (const f of H.sharp) f(); }; R.over = inside && dev === 'mouse' ? p : [-99, -99]; if (mode === 'tome') { K.aim(); v.look = K.look; }
     if (title) {
       const shot = title;
@@ -314,14 +338,7 @@ async function boot() {
   const size = () => {
     const page = !!museum || mode === 'pause' || mode === 'tree' || mode === 'bag' || mode === 'way' || mode === 'loot' || mode === 'tome';
     const inRun = mode === 'run' || mode === 'pause' || (mode === 'options' && from === 'pause');
-    if (title) {
-      const { uiW, uiH } = R.view;
-      R.resize(360, 0, false, uiW ? title.zoom(uiW, uiH) : 1);
-      if (uiW !== R.view.uiW || uiH !== R.view.uiH)
-        R.resize(360, 0, false, title.zoom(R.view.uiW, R.view.uiH));
-      return;
-    }
-    const camera = intro ? intro.zoom(R.view.uiW, R.view.uiH) : S.camp ? DEFAULT_ZOOM + .4 * Math.max(0, Math.min(1, (NAVE + 440 - S.p.z) / 340)) : inRun ? zoom.value : 1;
+    const camera = title ? title.zoom() : intro ? intro.zoom() : S.camp ? DEFAULT_ZOOM : inRun ? zoom.value : 1;
     R.resize(360, 0, page, museum ? 1 : camera);
   };
   let last = 0, held = 0; const loop = (n: number) => { requestAnimationFrame(loop); const gone = n - last, dt = Math.min(.05, gone / 1000) || .016; last = n; H.fps.tick(gone); step(dt); draw(); }; scene(); snd.music('camp'); snd.prefetch('camp'); snd.prefetch(TUNES[v.sound.tune][1]); stat.hidden = true; requestAnimationFrame(loop);

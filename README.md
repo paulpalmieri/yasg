@@ -17,7 +17,7 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 
 Choose **Play** or **Options** with the mouse, arrow keys or gamepad. The menu shows the church at the normal gameplay zoom. After choosing Play, press Enter again to skip the camera move.
 
-On your first visit, fight south, dash through an archer’s shot and cast Judgment to reach camp. Esc then G skips the tutorial. On later visits you start in the camp church with your personal bests. Press E or click **Return to camp** to go straight to the courtyard.
+On your first visit, fight south, dash through an archer’s shot and cast Judgment to reach camp. Esc then G skips the tutorial. On later visits you start at the church. Click the altar or press R to toggle personal bests. Press E or click **Return to camp** to teleport to the courtyard.
 
 The lit gate in the northeast starts a run. Head north between the broken pillars to revisit the church and see your personal bests. Click **Church** for a shortcut.
 

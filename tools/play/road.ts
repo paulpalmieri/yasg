@@ -7,6 +7,7 @@ import { Intro } from '../../src/slice/intro.ts';
 import { Lesson } from '../../src/slice/lesson.ts';
 import { DEFAULT_ZOOM, Viewport } from '../../src/slice/zoom.ts';
 import { Title } from '../../src/slice/title.ts';
+import { Doors } from '../../src/slice/doors.ts';
 import type { View } from '../../src/slice/view.ts';
 
 const idle: Input = { mx: 0, mz: 0, ax: 0, az: 0, atk: false, cast: false, dash: false, wrath: false };
@@ -68,8 +69,29 @@ for (const x of [-55, 55]) {
   assert(r.p.z > CROSSINGS[1].rail, 'can slide past an open rail after a sideways dash');
 }
 
+// The cut must be surrounded by opaque frames, even at the frame time cap.
+for (const calm of [false, true]) for (const steps of [[dt], [1 / 30], [.05], [.012, .043, .021, .049]]) {
+  let cuts = 0, impacts = 0, previous = 0, frames = 0;
+  const doors = new Doors(calm, () => {
+    assert.equal(previous, 1, 'fully shut before the cut');
+    assert.equal(doors.closed, 1, 'fully shut on the cut');
+    cuts++;
+  });
+  while (!doors.finished) {
+    assert(frames < 90);
+    if (doors.step(steps[frames++ % steps.length])) impacts++;
+    const [closed] = doors.frame;
+    assert(closed >= 0 && closed <= 1);
+    assert(cuts ? closed <= previous : closed >= previous, 'no bounce exposing either world');
+    previous = closed;
+  }
+  assert.equal(impacts, calm ? 0 : 1);
+  assert.equal(cuts, 1);
+  assert.deepEqual(doors.frame, [0, 0, 0, 0]);
+}
+
 // A long wait at the menu never advances the lesson. Follow the actual
-// projection from the menu into the aisle or the personal records view.
+// projection from the menu into the aisle or the church.
 for (const returning of [false, true]) for (const calm of [false, true]) {
   for (const [w, h] of [[480, 300], [641, 361], [870, 360], [480, 800], [1240, 360]]) {
     const title = new Title(returning, calm), world = title.world;
@@ -89,7 +111,7 @@ for (const returning of [false, true]) for (const calm of [false, true]) {
     let x = w, zoom = DEFAULT_ZOOM, frames = 0;
     while (!title.tick(dt, v)) {
       assert(++frames < 120, 'control returns within two seconds');
-      view.fit(w, h, title.zoom(w, h));
+      view.fit(w, h, title.zoom());
       R.W = view.w; R.H = view.h;
       title.camera(v);
       const next = view.hudX((R.W >> 1) - v.look!.x);
@@ -98,12 +120,12 @@ for (const returning of [false, true]) for (const calm of [false, true]) {
         assert.equal(view.zoom, DEFAULT_ZOOM, 'title uses the same scale as a run');
         assert(next >= w * .5 && next <= w * .6, 'the knight stays close to centre');
       }
-      if (!returning) assert.equal(view.zoom, DEFAULT_ZOOM, 'pan into the lesson at a constant scale');
+      assert.equal(view.zoom, DEFAULT_ZOOM, 'pan to either destination at gameplay scale');
       x = next; zoom = view.zoom;
     }
     assert.equal(v.look, null);
     assert.deepEqual(R.travel, [0, 0]);
-    assert(Math.abs(zoom - (returning ? DEFAULT_ZOOM + .4 : DEFAULT_ZOOM)) < .002);
+    assert.equal(zoom, DEFAULT_ZOOM);
     if (!returning) {
       assert.equal(title.intro!.road, world);
       title.intro!.fromTitle();
@@ -116,7 +138,7 @@ for (const calm of [false, true]) {
   const intro = new Intro(false, calm), r = intro.road, p = r.p;
   const v = { lights: [], pace: () => 1, light() {}, burst() {}, add() {}, update() { r.ev.length = 0; },
     yard: { tick() {} }, sound: { update() {} } } as unknown as View;
-  const zoom = () => intro.zoom(640, 360);
+  const zoom = () => intro.zoom();
   assert.equal(zoom(), DEFAULT_ZOOM, 'open at the run and camp zoom');
   intro.paused = true;
   intro.step(8, idle, v);
@@ -136,7 +158,7 @@ for (const calm of [false, true]) {
       atk: d < 60 && r.lesson === 'strike', dash: r.lesson === 'dash' && r.shots.some(s => Math.hypot(s.x - p.x, s.z - p.z) < 60),
       cast: r.lesson === 'cast' && d < 140 && e.st !== 'rise' }, v);
   }
-  assert.equal(peak > DEFAULT_ZOOM, !calm, 'only move in during the cinematic');
+  assert.equal(peak, DEFAULT_ZOOM, 'the church never changes zoom');
   assert.deepEqual([...seen], ['move', 'strike', 'dash', 'cast']);
   assert(intro.finished && r.rails.every(g => g.open === 1), 'reached camp through all three gates');
   assert(p.z > ENTRY && !gone(p.x, p.z) && !at(p.x, p.z), 'arrived inside camp with no station selected');

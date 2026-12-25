@@ -3,7 +3,7 @@ import { Grounds } from '../sim/road.ts';
 import type { Hud } from './hud';
 import { Intro } from './intro.ts';
 import type { Queue, View } from './view';
-import { DEFAULT_ZOOM, Viewport } from './zoom.ts';
+import { DEFAULT_ZOOM } from './zoom.ts';
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 function ease(a: number, b: number, t: number) {
@@ -41,7 +41,6 @@ export class Title {
   readonly world: Grounds;
   readonly calm: boolean;
   leaving = false;
-  private readonly destination = new Viewport();
   private time = 0;
   private quick = false;
   private readonly window = { x: -7, z: NAVE - 56, h: 78, r: 113, c: [.43, .64, 1.6] as [number, number, number], i: 1, l: 0, L: 1 };
@@ -89,18 +88,12 @@ export class Title {
     return true;
   }
 
-  zoom(w: number, h: number) {
-    // Start at the run's scale. Only the records view needs a closer lens.
-    this.destination.fit(w, h, this.intro ? DEFAULT_ZOOM : DEFAULT_ZOOM + .4);
-    return DEFAULT_ZOOM * (this.destination.zoom / DEFAULT_ZOOM) ** this.move;
-  }
+  zoom() { return DEFAULT_ZOOM; }
 
   camera(v: View) {
     const { R } = v, { W, H, view } = R, sp = v.mood.look.sp;
-    // Interpolate the position of the knight on screen. Using the changing
-    // world width for gaze() would pan too far, then double back at the end.
-    const end = this.destination, k = this.move;
-    const altar = gaze(0, NAVE, end.w, end.h, sp);
+    const k = this.move;
+    const altar = gaze(0, NAVE, W, H, sp);
     const dx = this.intro ? 0 : Math.round(altar.x);
     const foot = Math.round(NAVE * sp);
     const dy = (this.intro ? NAVE * sp + 14 : Math.round(altar.z * sp) - 14) - foot;
@@ -108,8 +101,8 @@ export class Title {
     // knight and the altar stay near the centre even on ultrawide screens.
     const right = Math.round(Math.min(56, view.uiW * .09 / DEFAULT_ZOOM) * ease(.6, 1.12, view.uiW / view.uiH));
     const down = Math.round(Math.min(56, view.uiH * .09 / DEFAULT_ZOOM));
-    const x = mix(-right * DEFAULT_ZOOM, dx * end.zoom, k) / view.zoom;
-    const y = foot + mix(-down * DEFAULT_ZOOM, dy * end.zoom, k) / view.zoom;
+    const x = mix(-right, dx, k);
+    const y = foot + mix(-down, dy, k);
     v.look = { x, z: y / sp, hx: W >> 1, hy: H >> 1 };
     R.travel = [x - Math.round(x), y - Math.round(y)];
   }

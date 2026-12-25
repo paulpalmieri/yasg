@@ -16,7 +16,12 @@ const VOTIVES: Partial<Record<SpotId, [number, number][]>> = {
 export class Yard {
   private v: View; /** How far each has answered to you, 0 to 1. */ private k = new Map<SpotId, number>(SPOTS.map(s => [s.id, 0])); /** Chosen with N, until you walk on. */ private pick = -1; near: Spot | null = null; hard = false; /** Nothing here has been used yet. */ green = true; constructor(v: View) { this.v = v; }
   onRoad = false;
-  private altar = false;
+  atAltar = false;
+  showingBests = false;
+  toggleBests() {
+    this.showingBests = this.atAltar && !this.showingBests;
+    return this.showingBests;
+  }
   private records: [string, string][] = [];
   private stones?: (x: number, y: number) => void;
   pave() {
@@ -36,11 +41,11 @@ export class Yard {
     ];
   }
   /** You stand at it already: nothing has to open again. */ shown(id: SpotId) { this.k.set(id, 1); }
-  reset() { this.onRoad = this.altar = false; this.pick = -1; this.near = null; for (const s of SPOTS) this.k.set(s.id, 0); }
+  reset() { this.showingBests = this.onRoad = this.atAltar = false; this.pick = -1; this.near = null; for (const s of SPOTS) this.k.set(s.id, 0); }
   /** What a press of the key would use: what you chose with N, or else what you stand at. */ get on(): Spot | null { return this.pick >= 0 ? SPOTS[this.pick] : this.near; }
   next() { this.pick = (this.pick + 1) % SPOTS.length; return SPOTS[this.pick]; }
   /** True once you have walked out through the gate. */
-  tick(dt: number, S: Sim, hot: string): boolean { const p = S.p; this.onRoad = p.z < ENTRY - 56; this.altar = Math.hypot(p.x, p.z - NAVE) < 104; if (p.moving || this.onRoad) this.pick = -1; this.near = at(p.x, p.z); for (const s of SPOTS) { const up = this.on === s || hot === s.id, k = this.k.get(s.id)!; this.k.set(s.id, Math.max(0, Math.min(1, k + (up ? dt : -dt) / .32))); } return gone(p.x, p.z); }
+  tick(dt: number, S: Sim, hot: string): boolean { const p = S.p; this.onRoad = p.z < ENTRY - 56; this.atAltar = Math.hypot(p.x, p.z - NAVE) < 104; if (!this.atAltar) this.showingBests = false; if (p.moving || this.onRoad) this.pick = -1; this.near = at(p.x, p.z); for (const s of SPOTS) { const up = this.on === s || hot === s.id, k = this.k.get(s.id)!; this.k.set(s.id, Math.max(0, Math.min(1, k + (up ? dt : -dt) / .32))); } return gone(p.x, p.z); }
   draw(S: Sim, q: Queue) {
     const v = this.v, A = v.a.chars, F = v.a.fx.wick, flame = (n: number, x: number, y: number, foot: number) => v.spr(F.f[n % F.f.length][Math.floor(v.t * F.fps + n * 3) % F.n], x, y, 0, foot, 1, 3, ...v.mood.flame), edge = (s: Spot, i: number, x: number, y: number) => { const k = this.k.get(s.id)!; if (k > 0) v.line(i, x, y, y, [1, .94, .7], k); };
     if (S.p.z < NAVE + 500) {
@@ -125,6 +130,9 @@ export class Yard {
     const v = this.v, w = 166, h = 156;
     const x = H.W - w - 12, y = Math.max(6, Math.round((H.H - h) / 2));
     H.frame(x, y, w, h);
+    H.btn('recordsPanel', x, y, w, h);
+    const close = H.btn('bests', x + w - 24, y + 4, 20, 20);
+    v.text('x', x + w - 14, y + 9, close ? '#fff0ae' : '#baae93', 1);
     v.big('CHURCH', x + w / 2, y + 10);
     v.text('Personal bests', x + w / 2, y + 35, '#baae93', 1);
     v.rect(x + 13, y + 49, w - 26, 1, '#634121');
@@ -138,7 +146,16 @@ export class Yard {
   words(H: Hud, T: Told, debug = false) {
     const v = this.v;
     if (this.onRoad) {
-      if (this.altar) this.vigil(H);
+      if (this.atAltar) {
+        const x = v.sx(0), top = v.sy(NAVE - 72, 120), floor = v.sy(NAVE, -12);
+        const half = Math.round(68 * v.R.view.zoom);
+        H.btn('bests', x - half, top, half * 2, floor - top);
+        const label = this.showingBests ? '{r}Close records' : '{r}Personal bests';
+        const w = H.richW(label) + 12, y = H.H - (H.W < 2 * w + 138 ? 54 : 24);
+        const hot = H.btn('bests', 4, y, w, 20);
+        H.rich(label, 10, y + 7, hot ? '#fff0ae' : '#c9c4b4');
+        if (this.showingBests) this.vigil(H);
+      }
       else H.rich('Church', H.W >> 1, 13, '#ffe4a0', 1, true);
       H.button('returnCamp', '{use}Return to camp', (H.W >> 1) - 61, H.H - 32, 122, 22);
     }
