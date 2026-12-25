@@ -1,7 +1,7 @@
 // The two places you walk to yourself: a sealed vault in chains, and a font that asks for blood. Rules in src/sim/haunts.ts, light and movement in src/slice/haunts.ts.
 import { type V3, type Frame, add, at, clamp, fbm, frame, lerp, moved, noise, rng, rot, smooth, TAU } from '../math.ts';
 import { Model } from '../mesh.ts'; import type { Style } from '../raster.ts'; import type { Char } from '../registry.ts'; import { S } from './foes.ts'; import { Z } from './places.ts'; import { WICKS } from '../../../src/slice/wicks.ts';
-const V: Style = { ...Z, mats: { ...Z.mats,
+export const V: Style = { ...Z, mats: { ...Z.mats,
   /** Wax over the seal, and the gold under it. */ wax: { ramp: ['#1f060e', '#430c19', '#6b1420', '#912027', '#b93a2c'], edge: 1 },
   /** What shines out of an open vault. */ hoard: { ramp: ['#80501b', '#bd842a', '#eabd4f', '#fff0ae'], glow: .95, gain: 1.2 },
   /** Cold light through a crack, while the dead are out. */ chill: { ramp: ['#1f5f66', '#3c9a94', '#8fe0cc', '#e6fff2'], glow: .95 },
@@ -10,7 +10,7 @@ const V: Style = { ...Z, mats: { ...Z.mats,
 const F0 = frame([0, 0, 0]), off = (p: V3, a = 0, b = 0, c = 0) => rot(frame(p), a, b, c), src = ['tools/bake/slice/haunts.ts', 'src/slice/wicks.ts', 'tools/bake/slice/places.ts', 'tools/bake/slice/foes.ts', 'tools/bake/styleA.ts'];
 const h = (a: number, b: number, s: number) => { const q = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return q - Math.floor(q); };
 /** Weather on plain stone: a worn light edge, a little moss low down. */
-const worn = (s: number, w: number, tall: number, moss = .78) => (u: number, v: number) => { const n = noise(u * w * .24 + s, v * tall * .3, s); return n > moss && v < .8 ? { mat: 'moss', tone: (n - moss) * .8 } : { tone: (n - .5) * .24 + (v > .9 ? .1 : 0) }; };
+export const worn = (s: number, w: number, tall: number, moss = .78) => (u: number, v: number) => { const n = noise(u * w * .24 + s, v * tall * .3, s); return n > moss && v < .8 ? { mat: 'moss', tone: (n - moss) * .8 } : { tone: (n - .5) * .24 + (v > .9 ? .1 : 0) }; };
 /** A chain along a line: one link flat, the next on its edge. */
 const chain = (m: Model, L: V3[], g: number, r = .78) => {
   const D = [0]; for (let i = 1; i < L.length; i++) D.push(D[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1], L[i][2] - L[i - 1][2]));

@@ -18,6 +18,8 @@ function plate(): Img {
 const SIGN: Record<string, [string[], string]> = {
   /* a tomb of grey stone, gold chains crossed over it, a red seal where they meet */ vault: [['#565a65', '#a9aaa4', '#eabd4f', '#d23a33'], '.#######.|#ccbbbcc#|#bccbccb#|#bbcdcbb#|#bccbccb#|#########|#a#a#a#a#|#aaaaaaa#|.#######.'],
   /* a bowl on a foot */ font: [['#6b1420', '#b93a2c', '#7b7f86', '#d8dcd6'], '.#######.|#dbbbbbd#|#cbbabbc#|.#cbabc#.|..#ccc#..|...#c#...|..#ccc#..|.#######.'],
+  /* a child with a light */ soul: [['#46548a', '#a9bae4', '#ffd98a', '#ffffff'], '..####..|.#bbbb#.|.#dddd#.|.#adda#.|..#bb##.|.#ddd#c#|.#dddbc#|#dddda#.|#bbbba#.|.#####..'], /* her gate: an arch with day in it */ gate: [['#4e5663', '#9a9ea0', '#ffd98a', '#ffffff'], '...###...|..#bbb#..|.#bbabb#.|#bb#c#bb#|#b#cdc#a#|#b#cdc#a#|#b#cdc#a#|#b#cdc#a#|#bbbbbaa#|.#######.'],
+  /* the Abbot's red candle on its gilt foot */ tithe: [['#8a1c28', '#d2483a', '#eabd4f', '#fff3c4'], '...#...|..#d#..|..#c#..|..###..|.#bba#.|.#bba#.|.#bba#.|#######|#ccccc#|.#####.'],
   /* a gabled house for a virtue */ shrine: [['#1b2452', '#4a5fc0', '#9fb4ee', '#edf6ff'], '....#....|...#d#...|..#ddd#..|.#dc#cd#.|.#d#b#d#.|.#c#b#c#.|.#c#a#c#.|.#######.'],
   /* a small casket */ casket: [['#80501b', '#bd842a', '#eabd4f', '#fff0ae'], '.......|.#####.|#ddddd#|#cbdbc#|#######|#ab#ba#|#aaaaa#|.#####.'],
   /* a black coach on two wheels, a cross on its roof */ hearse: [['#2e3047', '#6d6b88', '#eabd4f', '#ef6a4c'], '....c....|.#######.|#bbbbbbb#|#b#d#d#b#|#aaaaaaa#|###aaa###|#c#c#c#c#|.#c#.#c#.|..#...#..'],

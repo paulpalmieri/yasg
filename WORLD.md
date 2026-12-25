@@ -96,10 +96,14 @@ Four new ones, two in a night, never the same twice, at least 420 steps from the
 
 1. ~~**The Sealed Vault.**~~ Built in pass 67. Two heavy blows wake it. Three ranks of bound dead climb out, the last with a big one. Kill all of them in 24 seconds and it opens: a casket with nothing Worn in it. Too slow and it sinks. *Risk: you choose when, so it is on top of whatever is already here.*
 2. ~~**The Blood Font.**~~ Built in pass 67. Stand at it for 2.4 seconds: a quarter of your health, as it is now, for a blessing that is Rare or better. Or break it with two heavy blows and it spills: you heal for a third, and get back what it took. *Two answers that both cost something.*
-3. **The Abbot's Tithe.** Take his candle and he fights with one more trick, and brings one more chest. Leave it and nothing happens. *The bargain you pay for later, and what you bring home is worth it.*
-4. **The Lost Soul.** A pale child of light who is afraid of the dark. Walk beside her to the gate she points at. Foes turn on her. Bring her home and every spirit and soul on the map comes to you. *A short arc with a way out.*
+3. ~~**The Abbot's Tithe.**~~ Built in pass 71. His altar rises at 3:44 and stands until the silence. Stand at it for 1.8 seconds with your blade at rest and his candle is yours. Then he wants it back: he plants great red candles in the ring, and each bursts after four and a half seconds and leaves the floor burning. Any blow of your own puts one out. Beat him and the chest from his gate is Holy too. *The bargain you pay for later. It comes late, when you know how strong you are. Not one more chest, as first planned: a run brings home one to three (the user's rule), so the second one gets better instead.*
+4. ~~**The Lost Soul.**~~ Built in pass 71. A child sits in the dark with the stub of a candle. Take her hand and her gate rises some 600 steps up the map. She knows the way and walks while you are beside her. The dead go for her, and hands on her put her light out. Three times the ground opens before her. Home, the light of the gate runs out over the field: the lesser dead lie down, the great ones reel, every soul flies to you and it is never less than one level. *A short arc with a way out: lose her and you lose nothing but the reward.*
 
-Each stands on the ground as a real place, built and lit like the rest of the world. Each has one line of text when you come near and one key. Never a menu.
+The first three share the two times (0:46 and 2:40), so each night has two of them. The Tithe comes in every night.
+
+**What makes walking with somebody fun** (researched for pass 71, because most players hate it): she never needs to be led, she goes at your pace, no blow ever hits her, you always see why you are losing her (her light, and the hands on her), and failing costs nothing. She draws foes to one place, so walking with her is also the best crowd you can get for a slam.
+
+Each stands on the ground as a real place, built and lit like the rest of the world. Each has one or two short lines when you come near, and no key of its own: you strike it, stand at it or walk with it. Never a menu.
 
 ## The map in the corner (W3, built in pass 67)
 
@@ -114,4 +118,4 @@ Each stands on the ground as a real place, built and lit like the rest of the wo
 2. Pass 67: the Sealed Vault and the Blood Font, with the map in the corner.
 3. **Mini bosses** (the user's wish of 24 December, LOOP.md, B1). ~~Pass 69: the Hearse.~~ Done. A second one later, so that nights differ.
 4. ~~Tolls 5 to 9, using the new foes and the mini bosses.~~ Done in pass 70.
-5. Then the Tithe and the Lost Soul, and the third path.
+5. ~~The Tithe and the Lost Soul.~~ Done in pass 71. Then the third path.

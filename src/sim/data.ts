@@ -191,7 +191,7 @@ export function rollPiece(rnd: () => number, slot: Wear, q: 0 | 1 | 2, id?: stri
   const it: Item = { id: p.id, q, m: (q === 2 || q === 1 && !with_ ? [true, false] : [front]).map(f => some(rnd, f, q)), v: Math.round((lo + rnd() * (hi - lo)) * (p.more ?? 1)) }; if (with_) it.c = C[Math.floor(rnd() * C.length)].id; return it;
 }
 /** The three chests of a run: your first elite carries one, one stands where the Abbot rises, and he guards the last. */
-export type Haul = 'elite' | 'gate' | 'abbot'; export const HAULS: Record<Haul, { name: string; holy: number; toll: number; blessed: number }> = { elite: { name: 'From your first elite', holy: .06, toll: .02, blessed: .4 }, gate: { name: 'From the Abbot\'s gate', holy: .16, toll: .03, blessed: .6 }, abbot: { name: 'From the Hollow Abbot', holy: 1, toll: 0, blessed: 0 } };
+export type Haul = 'elite' | 'gate' | 'abbot' | /** The chest from his gate, once you have beaten him with his own candle. */ 'tithe'; export const HAULS: Record<Haul, { name: string; holy: number; toll: number; blessed: number }> = { elite: { name: 'From your first elite', holy: .06, toll: .02, blessed: .4 }, gate: { name: 'From the Abbot\'s gate', holy: .16, toll: .03, blessed: .6 }, abbot: { name: 'From the Hollow Abbot', holy: 1, toll: 0, blessed: 0 }, tithe: { name: 'The Abbot\'s Tithe', holy: 1, toll: 0, blessed: 0 } };
 /** What is in a chest. It leans towards slots where you have nothing good, and one run never brings two things for the same slot. */
 export function unpack(rnd: () => number, from: Haul, tier: number, have: Item[], out: Item[] = []): Item {
   /* the two weapons that change how you fight are worth meeting early: your first chest holds one of them, and the other waits at the Abbot's gate */

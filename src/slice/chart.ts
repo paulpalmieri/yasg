@@ -1,13 +1,13 @@
 // The round map in the corner. It shows only what is worth a walk and what hunts you: never the crowd. North is up, and you are always in the middle.
-import { CHART } from './sizes.ts'; import type { View } from './view'; import type { Sim } from '../sim/sim'; import { waits } from '../sim/haunts.ts'; import { APART } from '../sim/places.ts';
+import { CHART } from './sizes.ts'; import type { View } from './view'; import type { Sim } from '../sim/sim'; import { waits } from '../sim/haunts.ts'; import { walks } from '../sim/soul.ts'; import { APART } from '../sim/places.ts';
 /** Colours of the light in the rim, by sign: it points at what lies off the slate. */
-const HUE: Record<string, string> = { vault: '#eabd4f', font: '#ef6a4c', shrine: '#9fb4ee', casket: '#eabd4f', hearse: '#ef6a4c' };
+const HUE: Record<string, string> = { vault: '#eabd4f', font: '#ef6a4c', shrine: '#9fb4ee', casket: '#eabd4f', hearse: '#ef6a4c', soul: '#c9d6f2', gate: '#ffd98a', tithe: '#e07a4a' };
 export interface Mark { n: string; x: number; z: number; /** The light in the rim. None for what only helps you find your way. */ hue: string; /** Seconds since it came up: a new one rings once. */ t: number }
 /** Everything the map shows, the least important first. */
 export function marks(S: Sim, kind: (a: string) => string): Mark[] {
   const L: Mark[] = []; for (const q of S.places(S.p.x, S.p.z, CHART.r * CHART.step + APART / 2)) L.push({ n: q.s.k, x: q.s.x, z: q.s.z, hue: '', t: 9 });
   for (const c of S.chest) L.push({ n: 'casket', x: c.x, z: c.z, hue: HUE.casket, t: c.t }); for (const s of S.shrines) if (s.out < 0) L.push({ n: 'shrine', x: s.x, z: s.z, hue: HUE.shrine, t: s.t });
-  for (const h of S.haunts.list) if (waits(h)) L.push({ n: h.k, x: h.x, z: h.z, hue: HUE[h.k], t: h.t }); for (const e of S.en) if (e.elite && e.dead < 0) L.push({ n: 'elite', x: e.x, z: e.z, hue: kind(e.elite), t: e.st === 'rise' ? e.t : 9 });
+  for (const h of S.haunts.list) if (walks(h)) L.push({ n: 'soul', x: h.x, z: h.z, hue: HUE.soul, t: 9 }, { n: 'gate', x: h.gx, z: h.gz, hue: HUE.gate, t: h.walk / 60 }); else if (waits(h)) L.push({ n: h.k, x: h.x, z: h.z, hue: HUE[h.k], t: h.t }); for (const e of S.en) if (e.elite && e.dead < 0) L.push({ n: 'elite', x: e.x, z: e.z, hue: kind(e.elite), t: e.st === 'rise' ? e.t : 9 });
   const h = S.hearse; if (h.gold) L.push({ n: 'casket', x: h.gold.x, z: h.gold.z, hue: HUE.casket, t: h.gold.t }); if (h.e && h.e.dead < 0) L.push({ n: 'hearse', x: h.e.x, z: h.e.z, hue: HUE.hearse, t: h.took });
   return L;
 }

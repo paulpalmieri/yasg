@@ -1,6 +1,6 @@
 // The Hearse, the first mini boss (plan in WORLD.md). Rules only: what it looks like is in src/slice/hearse.ts.
 // Two dead horses and a coach. It drives round you, draws a lane, and gallops down it. It cannot turn, so whatever solid stands in the lane overturns it.
-import { away, type En, type Prop, type Sim, type Zone } from './sim.ts'; import { BOON } from './data.ts';
+import { away, type En, type Prop, type Sim, type Zone } from './sim.ts'; import { BOON } from './data.ts'; import { stones } from './haunts.ts';
 const TAU = Math.PI * 2, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const HEARSE = {
   /** The hour it comes, how far off it starts, and how fast it drives while it is far from you. */ at: 205, from: 430, haste: 235,
@@ -56,7 +56,7 @@ export class Hearse {
   /** Everything solid near a line of this length. */
   private solids(x: number, z: number, a: number, len: number): Prop[] {
     const S = this.S, L = S.props(x + Math.sin(a) * len / 2, z + Math.cos(a) * len / 2, len / 2 + 30).filter(o => !GIVES(o)); const stand = (q: { x: number; z: number }, r: number) => L.push({ x: q.x, z: q.z, id: 'place', r, h: 40, at: -1, a: 0 });
-    for (const h of S.haunts.list) if (h.out < 3) stand(h, h.k === 'vault' ? 25 : 13); for (const s of S.shrines) if (s.out < 0) stand(s, 10); return L;
+    for (const h of S.haunts.list) if (h.out < 3) for (const [x, z, r] of stones(h)) stand({ x, z }, r); for (const s of S.shrines) if (s.out < 0) stand(s, 10); return L;
   }
   /** How far it would get from here in this direction, and what would stop it. */
   halts(x: number, z: number, a: number, len: number): Halt {

@@ -43,7 +43,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 - Relics keep their rules, qualities and marks as they are.
 
 ## What a run brings home
-- **One** chest when your first elite falls. **A second** when you reach the Abbot. **A third**, always Hallowed, when you defeat him. So you always know what the next minute is worth.
+- **One** chest when your first elite falls. **A second** when you reach the Abbot. **A third**, always Hallowed, when you defeat him. So you always know what the next minute is worth. Carry off his candle (the Abbot's Tithe, `src/sim/tithe.ts`) and beat him, and the second chest is Holy as well: never a fourth chest.
 - A run that ends before its first elite brings nothing, or starting and dying would be the fastest way to items.
 - A chest does not stop the fight. It flies to you, and a small mark under the kill count shows it. They open one after another before the end page: that is the moment of the reward. You may put the item on there, because the run is over.
 - Drops lean towards slots you have nothing good in.

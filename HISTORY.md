@@ -1,4 +1,4 @@
-# History: passes 1 to 67
+# History: passes 1 to 68
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -616,3 +616,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - Measured: expert 78%, average 18 and 28% (370 nights), novice 0%; gods 73 to 95%; tolls 1/2/3/5/9: 80/68/59/52/14%. Warnings heard 82% or more (the lowest is the Pallbearer's, 17 heard). All 902 older sprites unchanged. Dots .1 to .6%.
 - Two sounds from recordings we had (`chains`, `tomb`), no credits used.
 - **Still weak:** a late fight as Saint Cinder is mostly flames (B2 above). Sister Rime wins 95%, 18% of it by hand, and the expert is near the top of the range, so the mini bosses should add danger before they add rewards. The vault's fight is still a crowd, not an opponent.
+
+**Pass 68: What fights by itself steps back**
+- **The order of what you see** (B2). Measured first: in a late fight as Saint Cinder 6.7% of the screen was loud (bright and strongly coloured), and foes owned a thirtieth of that. The knight was orange on orange.
+- Now your automatic powers cool down as the screen fills, the floor round the knight darkens, white flashes on foes are kept for your own blows, and foes killed together die as dark shapes edged with fire (eight at once used to be one yellow patch). Lights can no longer bleach a body, so the knight stays red.
+- Rounds: the first version sank white to a dirty beige, and the darkened floor darkened the knight with it. Both mended.
+- Measured on the same nights, before and after: loud share 6.7 to 3.2% and 4.6 to 2.9% as Saint Cinder, worst moments 9.2 to 4.4%; the knight stands out a tenth to a quarter more there. As The Judge and Sister Rime it is about the same, and no foe or hero is covered more than before.
+- Films found two things stills did not: the dimming breathed ten times a minute (now it goes back at once and returns slowly, 2 a minute), and Old Sexton's spirits buried the knight (now they step back, and one that hangs in front of him is glass).
+- **Post processing** (B3): the glow stayed, the ripple and the split colours went.
+- The rules are untouched, so every night plays as before and no win rates were run. No new art or sounds. Dots .1 to .4%.
+- `soak.ts` now fails when the hero, a striking foe or the sword's swing steps back. My first version of that check missed the ordinary swing, and a break on purpose showed it.
+- **Still weak:** the ring of Immolation and the wheels are still bright round the Abbot. The Heavy Hand is calmer but still very large. A knight in the middle of ten foes is hard to find for a moment.
