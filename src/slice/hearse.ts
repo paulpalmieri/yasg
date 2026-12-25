@@ -1,5 +1,6 @@
 // What the Hearse looks like in play. Rules in src/sim/hearse.ts, art in tools/bake/slice/hearse.ts.
 // The horses and the coach are two pictures that meet at the hitch, each with its own heading, so the coach swings out behind the team the way a real one does.
+import { BODY as LIE, FADE } from './gibs.ts';
 import { HEARSE } from '../sim/hearse.ts'; import type { En, Ev, Sim } from '../sim/sim.ts'; import type { View } from './view';
 type Queue = import('./view').Queue; type RGB = [number, number, number];
 const TAU = Math.PI * 2, turnTo = (a: number, n: number) => ((Math.round(a / TAU * n) % n) + n) % n;
@@ -8,8 +9,6 @@ const WOOD = ['#8a6a4c', '#5a4432', '#33261f'], STONE = ['#a9aaa4', '#7b7f86', '
 const LAMP: RGB = [1.7, 1, .42], SUN: RGB = [1.9, 1.35, .55], BLAZE: RGB = [1.9, .8, .3];
 /** The four wheels, from the hitch: along the coach and to the side. */
 const WHEELS: [number, number][] = [[-14, -12], [-14, 12], [-38, -13], [-38, 13]];
-/** How long the wreck lies there before the ground takes it. */
-const LIE = 2.6, FADE = 1.1;
 interface Wreck { x: number; z: number; a: number; cab: number; t: number }
 export class Rider {
   private v: View; private legs = 0; private spin = 0; private dust = 0; private wreck: Wreck | null = null; private hit = -9; private from = 0; private lit = 0; private stride = 0; constructor(v: View) { this.v = v; }

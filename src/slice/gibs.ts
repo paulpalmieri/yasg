@@ -34,18 +34,51 @@ export function scatter(k: 'urn' | 'grave', x: number, z: number, a0: number, ou
 export function shed(x: number, z: number, a0: number, tall: number, wide: number, out: Gib[], room: number) {
   const n = Math.round(9 + tall / 5); for (let i = 0; i < n && out.length < room; i++) { const u = (i + .5) / n, side = (R() * 2 - 1), a = a0 + side * 1.05, v = 95 + R() * 150; /* already on their way in the picture the blow is held on */ const go = .05; out.push({ c: 'b_' + (i % 5 === 0 || tall > 60 && i % 2 === 0 ? 'ice1' : i % 2 ? 'ice2' : 'ice3'), x: x + side * wide + Math.sin(a) * v * go, z: z + 3 + R() * 3 + Math.cos(a) * v * go, h: 8 + u * tall * .9, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vh: 50 + R() * 130, t: 0, L: 1 + R() * .9, f: R() * 8, w: (R() < .5 ? -1 : 1) * (9 + R() * 12), down: false, tint: [1.2, 1.18, 1.12], trail: i % 4 === 0 ? FROST : null, k: 0 }); }
 }
-/** How long what is left of a body takes to fade out, where it lies. */
-export const FADE = .7;
-/** Pieces that may lie about, and pieces there may be at all. A death always has its pieces: when the floor is full, the oldest bones fade to make room. */
-export const LITTER = 170, ROOM = 460;
-export function tidy(L: Gib[]) { let n = 0; for (const g of L) if (g.down && g.L < 20 && g.t < g.L) n++; if (n > LITTER) for (const g of L) if (g.down && g.L < 20 && g.t < g.L) { g.L = g.t; if (--n <= LITTER) return; } }
+/** Seconds on the ground, before fading. Keep the recognizable remains of
+ * a kill longer than stone chips, melting ice or a broken pot. */
+export const FADE = 1.5, BODY = 16, HEAPS = 64;
+/** Let a little of the ground show through old remains, then fade in place. */
+export function opacity(t: number, L: number, cold: number) {
+  const k = Math.min(1, Math.max(0, (t - L) / FADE));
+  return (1 - .24 * Math.min(1, cold / 3)) * (1 - k * k * (3 - 2 * k));
+}
+const relic = (g: Gib) => g.c === 'b_mitre' || g.c === 'b_abell';
+const rubble = new Set(['b_chip', 'b_slab', 'b_splint', 'b_link', 'b_lip', 'b_sherd1', 'b_sherd2', 'b_sherd3']);
+const small = (c: string) => c === 'b_grit' || c.startsWith('b_ice') || c === 'b_wisp';
+function lifetime(c: string, u: number) {
+  if (small(c)) return 3 + u * 2;
+  if (rubble.has(c)) return 6 + u * 3;
+  return BODY - 4 + u * 4;
+}
+/** Leave room for fresh blows and pieces already fading. Clear older
+ * rubble first, then the oldest bones. The Abbot's regalia stay put. */
+export const LITTER = 320, ROOM = 680;
+export function tidy(L: Gib[]) {
+  let n = 0;
+  for (const g of L) if (g.down && g.t < g.L && !relic(g)) n++;
+  if (n <= LITTER) return;
+  for (const debrisOnly of [true, false]) for (const g of L) {
+    if (!g.down || g.t >= g.L || relic(g)) continue;
+    if (debrisOnly && (g.t < 1 || !small(g.c) && !rubble.has(g.c))) continue;
+    g.L = g.t;
+    if (--n <= LITTER) return;
+  }
+}
 /** How bright a piece is drawn. It lands as bright as the blow that threw it, then the light goes out of it in three steps: whatever is bright on the floor is alive. What was burned black is dark enough, and the Abbot's mitre and bell are not litter. */
 export const COLD = [[.3, .8], [.5, .66], [.75, .54], [Infinity, .43]] as const;
 /** The same for sherds of clay left where an urn stood, `t` seconds after it broke. */
 export const dull = (t: number) => COLD.find(q => t - .4 < q[0])![1] + .12;
-export function glow(g: Gib): number { if (g.L >= 20) return .8; const c = g.cold ?? 0; if (!g.down && !c) return 1; const k = COLD.find(q => c < q[0])![1]; return Math.max(k, Math.min(.8, .42 / Math.max(...g.tint))); }
+export function glow(g: Gib): number { if (relic(g)) return .8; const c = g.cold ?? 0; if (!g.down && !c) return 1; const k = COLD.find(q => c < q[0])![1]; return Math.max(k, Math.min(.8, .42 / Math.max(...g.tint))); }
 /** Flight, bounce, rest. Returns true on the frame a piece first touches the ground. */
 export function fly(g: Gib, dt: number): boolean {
   g.t += dt; if (g.t >= 0 && g.down) { g.cold = Math.min(9, (g.cold ?? 0) + dt); /* a burned piece keeps its flame through the air and loses it, for good, almost as soon as it lies still */ if (g.flame && g.cold > .06 + (Math.abs(g.f * 7) % 1) * .16) g.flame = false; } if (g.t < 0 || g.down) return false; const drag = Math.exp(-dt * (g.k ? 2.6 : .5)); g.vx *= drag; g.vz *= drag; g.x += g.vx * dt; g.z += g.vz * dt; g.vh -= (g.k ? 260 : 460) * dt; if (g.k) g.vh = Math.max(g.vh, -70); g.h += g.vh * dt; g.f += g.w * dt;
-  if (g.h > 3) return false; g.h = 3; const hard = g.vh < -60; g.vh *= -.36; g.vx *= .52; g.vz *= .52; g.w *= .5; if (!hard || g.k) { g.down = true; g.vx = g.vz = g.vh = 0; if (g.L < 20) g.L = g.t + (g.k ? .8 : 1) * (1.25 + (g.L % 1) * 1.4); } return hard && !g.k;
+  if (g.h > 3) return false; g.h = 3; const hard = g.vh < -60; g.vh *= -.36; g.vx *= .52; g.vz *= .52; g.w *= .5; if (!hard || g.k) {
+    g.down = true; g.vx = g.vz = g.vh = 0;
+    // A quake can toss settled bones again. Only the first landing starts the clock.
+    if (g.cold === undefined) {
+      g.cold = 0;
+      if (!relic(g)) g.L = g.t + lifetime(g.c, g.L % 1);
+    }
+  }
+  return hard && !g.k;
 }

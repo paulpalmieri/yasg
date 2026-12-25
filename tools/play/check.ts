@@ -36,6 +36,27 @@ const settle = (S: Sim, t: number) => { for (let i = 0; i < t * 60; i++) { while
 }
 { // one of the throng is worth less than a real skeleton: health, experience, wrath and ash
   const one = (weak: boolean) => { const S = new Sim(5); S.quiet = true; S.t = 200; const e = S.spawn('skel', '', true); e.weak = weak; if (weak) e.hp = e.max *= THRONG.hp; S.p.x = e.x + 500; S.hurtFoe(e, 1e6, 'strike', {}); return { S, xp: S.souls.at(-1)?.xp ?? 0, hp: e.max, rage: S.p.rage ?? 0 }; }, a = one(false), b = one(true); ok(b.hp < a.hp * .6 && b.xp < a.xp * .3 && b.xp > 0, `one of the throng has ${b.hp} health and gives ${b.xp}`); for (const o of [a, b]) { o.S.p.kills = 400; o.S.m.weak = o === b ? 400 : 0; } ok(a.S.ash() === 100 && b.S.ash() === 20, `400 kills are worth ${a.S.ash()} and ${b.S.ash()} ash`); }
+{ // Remains outlast debris. Knocking them loose again cannot reset their lifetime.
+  const { fly, opacity, scatter, shatter, tidy, FADE, LITTER } = await import('../../src/slice/gibs.ts');
+  const parts: import('../../src/slice/gibs.ts').Gib[] = [];
+  shatter({ id: 'skel', src: 'strike', x: 0, z: 0, fx: -10, fz: 0, n: 1 } as any, parts, 100);
+  scatter('urn', 0, 0, 1, parts, 100);
+  scatter('grave', 0, 0, 1, parts, 100);
+  for (const [c, lo, hi] of [['b_skull', 12, 16], ['b_sword', 12, 16], ['b_sherd1', 6, 9], ['b_grit', 3, 5]] as const) {
+    const g = parts.find(p => p.c === c)!;
+    for (let i = 0; i < 240 && !g.down; i++) fly(g, 1 / 60);
+    const end = g.L;
+    ok(g.down && end >= g.t + lo && end <= g.t + hi, c + ' has the wrong lifetime after landing');
+    g.down = false; g.vh = 70;
+    for (let i = 0; i < 60; i++) fly(g, 1 / 60);
+    ok(g.down && g.L === end, c + ' gets a fresh lifetime after a quake');
+  }
+  const bones = Array.from({ length: LITTER }, () => ({ ...parts[0], t: 4, L: 16, down: true }));
+  const chip = { ...bones[0], c: 'b_chip', t: 2, L: 8 };
+  tidy([...bones, chip]);
+  ok(chip.L === chip.t && bones[0].L === 16, 'rubble crowds out a body');
+  ok(opacity(12, 16, 9) > .7 && opacity(16 + FADE / 2, 16, 9) < .5 && opacity(16 + FADE, 16, 9) === 0, 'remains disappear too soon or fail to fade');
+}
 { // the floor holds only so many bones, and a death always has its pieces
   const { fly, shatter, tidy, LITTER, ROOM, FADE } = await import('../../src/slice/gibs.ts'); let L: any[] = []; const relic: any = { L: 99, t: 5, down: true, c: 'b_mitre', tint: [1, 1, 1] }; L.push(relic); let bare = 0, most = 0; for (let i = 0; i < 1400; i++) { for (const g of L) fly(g, 1 / 60); tidy(L); L = L.filter(g => g.t < g.L + FADE); if (i % 5 === 0) { const n = L.length; shatter({ id: 'skel', src: 'strike', x: i, z: 0, fx: -10, fz: 0, n: 1 } as any, L, ROOM); if (L.length < n + 5) bare++; } if (i > 300) most = Math.max(most, L.filter(g => g.down && g.t < g.L && g.L < 20).length); }
   ok(!bare, `${bare} foes of 280 vanish without pieces`); ok(most <= LITTER + 12, `${most} bones lie on the floor`); ok(L.includes(relic) && relic.L === 99, 'the mitre of the Abbot is swept away with the bones'); }

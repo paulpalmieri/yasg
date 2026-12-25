@@ -1,9 +1,10 @@
 // What the harder runs look like in play: the standard over a formation, and bones that get up again. Rules in src/sim/tolls.ts, art in tools/bake/slice/tolls.ts.
+import { FADE } from './gibs.ts';
 import { REST, type Bones } from '../sim/tolls.ts'; import type { En, Ev, Sim } from '../sim/sim.ts'; import type { View } from './view';
 type Queue = import('./view').Queue; type RGB = [number, number, number];
 const BONE = ['#ede2bb', '#cbb88a', '#9d8562', '#6a5644'], DUST = ['#6f7880', '#4e5663', '#343a48'], EMBER: RGB = [1.5, .62, .25], GOLD = ['#ffffff', '#fff0ae', '#eabd4f', '#bd842a'];
 /** Seconds before the bones stand up: first the eyes light, then they gather. A fallen standard lies `LIE` seconds and then the ground takes it. */
-export const WAKE = 1.15, STIR = .55; const LIE = 2.4, FADE = .8;
+export const WAKE = 1.15, STIR = .55; const LIE = 9;
 /** Whatever holds the others up has this outline: a bell-bearer of the Abbot, and whoever leads a formation. */
 export const SIGN: RGB = [234 / 255, 189 / 255, 79 / 255];
 /** Where on his back each one carries the pole: across and behind him. */
