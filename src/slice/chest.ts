@@ -127,17 +127,24 @@ export class Store {
   facts(it: Item, brief = false, compareRoll = true): Line[] {
     const slot = wearOf(it), p = PIECE.get(it.id), equipped = this.worn.get(slot);
     const worn = equipped === it ? undefined : equipped;
-    const rows = compare(it, worn);
+    const rows = compare(it, compareRoll ? worn : undefined);
     const lines: Line[] = [];
-    if (!p) lines.push({ s: mainOf(it), c: TXT, hi: '#ffffff' });
-    else {
+    const tooltip = brief && !compareRoll;
+    if (tooltip) {
+      // List the rolls together before any special rules. A mark that
+      // boosts the primary roll is already part of that number.
+      for (const { key, label, value, unit } of rows) {
+        lines.push({ s: '+' + value + unit + ' ' + label, c: key.startsWith('k_') && key !== primary[slot] ? markC(key) : TXT });
+      }
+    } else if (p) {
       const row = rows[0], d = row.value - row.old;
       const line: Line = { s: SLOT.get(slot)!.text.replace('{v}', String(row.value)), c: TXT, hi: '#ffffff' };
       if (compareRoll && worn) line.b = [d > 0 ? '+' + d : d < 0 ? String(d) : 'same', d > 0 ? UP : d < 0 ? DOWN : DIM];
       lines.push(line);
-      if (p.rule) lines.push({ s: (brief && short[it.id]) || p.rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
     }
-    for (const [i, m] of it.m.entries()) {
+    if (!p) lines.push({ s: mainOf(it), c: TXT, hi: '#ffffff', gap: tooltip ? 4 : 0 });
+    else if (p.rule) lines.push({ s: (brief && short[it.id]) || p.rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
+    if (!tooltip) for (const [i, m] of it.m.entries()) {
       if (p && m[0] === primary[slot]) continue; // already included in the total
       const patron = PATRONS[m[0].slice(2) as Patron];
       lines.push({ s: marked(m), c: markC(m[0]), hi: '#ffffff', k: patron ? 'relic' : 'virtue', gap: i ? 0 : 4 });

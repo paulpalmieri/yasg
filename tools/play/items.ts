@@ -1,4 +1,6 @@
 // Checks of what you wear and bring home: rolls, saving, the bag, chests, and every charm at work. usage: node tools/play/items.ts   (exits 1 on failure)
+import { miniatures } from '../../src/slice/miniatures.ts';
+import type { View } from '../../src/slice/view.ts';
 import { ATK, BOSS_AT, EVEN, LONG, LUNGE, RAISE, Sim, type En, type Input } from '../../src/sim/sim.ts'; import { called, charmed, CHARMS, FIRST, mainOf, marked, MARK, MARKS, PIECES, QUALITY, real, RELICS, rollItem, rollPiece, SLOT, SLOTS, unpack, wearOf, worthAsh, type Haul, type Item, type Wear } from '../../src/sim/data.ts'; import { Bag, Store } from '../../src/slice/bag.ts'; import { compare } from '../../src/slice/chest.ts'; import { FRAMES, METAL } from '../../src/slice/sizes.ts'; import { ROOM, WARDS } from '../../src/slice/bagmap.ts'; import { readFileSync } from 'node:fs';
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 30) bad.push(s); }, dice = (s: number) => () => (s = s * 48271 % 2147483647) / 2147483647, near = (a: number, b: number, e = .012) => Math.abs(a - b) <= Math.abs(b) * e; const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false }, copy = <T>(q: T): T => JSON.parse(JSON.stringify(q)); const wear = SLOTS.filter(s => s.id !== 'relic').map(s => s.id);
 { // every roll is written well, lies in its range and survives saving
@@ -7,6 +9,16 @@ let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (
   const g = rollPiece(dice(3), 'helm', 2), w = rollPiece(dice(4), 'weapon', 1); for (const [o, why] of [[{ ...g, v: 99 }, 'too strong'], [{ ...g, v: undefined }, 'no number'], [{ ...g, c: 'c_reap' }, 'a charm of another slot'], [{ ...g, c: undefined }, 'Holy without a charm'], [{ ...g, m: [g.m[0], g.m[0]] }, 'one mark twice'], [{ ...w, m: [['k_cruel', 40]] }, 'a mark out of range'], [{ ...w, q: 0 }, 'too fine for Worn'], [{ id: 'nail', q: 0, m: [], c: 'c_reap' }, 'a relic with a charm'], [{ ...g, id: 'g_nope' }, 'no such piece'], [{ ...g, m: 'x' }, 'no marks'], [null, 'nothing'], [7, 'a number']] as [unknown, string][]) ok(!real(o), `a save can hold ${why}`);
 }
 ok(QUALITY.every((_, q) => !!METAL[FRAMES[q]]), 'a quality has no frame: every page that shows such an item breaks');
+for (const { id } of [...PIECES, ...RELICS]) {
+  const pic = miniatures[id];
+  const pixels = new Map<number, string>();
+  const v = { rect(x: number, y: number, w: number, h: number, color: string) {
+    for (let j = y; j < y+h; j++) for (let i = x; i < x+w; i++) pixels.set(j*16+i, color);
+  } } as View;
+  pic?.draw(v, 8, 8);
+  ok(pic && pic.w <= 16 && pic.h <= 16 && pixels.size && [...pixels.values()].every(c => /^#[0-9a-f]{6}$/.test(c)),
+    id + ' is missing its miniature, has an unknown pigment or exceeds 16 pixels');
+}
 { // chests: never two things for one slot, his is Holy at least, and they lean towards what you lack
   const rnd = dice(11), Q: Record<Haul, number[]> = { elite: [0, 0, 0, 0], gate: [0, 0, 0, 0], abbot: [0, 0, 0, 0] }, K: Haul[] = ['elite', 'gate', 'abbot']; const by: Record<string, number> = {}, have = [...wear.filter(s => s !== 'boots').map(s => rollPiece(rnd, s, 2)), ...['g_even', 'g_hush'].map(id => rollPiece(rnd, 'weapon', 2, id)), /* what he guards for who lacks it is in choir.ts */ ...PIECES.filter(p => p.own).map(p => rollPiece(rnd, p.slot, 3, p.id))]; for (let i = 0; i < 6000; i++) { { const first = unpack(rnd, 'elite', 0, have.filter(q => wearOf(q) !== 'boots')); by[wearOf(first)] = (by[wearOf(first)] ?? 0) + 1; } const got: Item[] = []; for (const k of K) got.push(unpack(rnd, k, 0, have, got)); got.forEach((it, j) => Q[K[j]][it.q]++); ok(new Set(got.map(wearOf)).size === 3, 'one run brings two things for one slot'); ok(got.every(it => !!real(copy(it))), 'a chest holds something that cannot be saved'); }
   ok(Q.abbot[2] + Q.abbot[3] === 6000 && Q.abbot[3] > 1200 && Q.abbot[3] < 2300 && !Q.elite[3] && !Q.gate[3], `his chest is not Holy, and Hallowed one time in three: ${JSON.stringify(Q.abbot)}`); ok(Q.elite[2] / 6000 < .09 && Q.gate[2] / 6000 > .12 && Q.gate[2] / 6000 < .2 && Q.elite[0] > Q.gate[0], `odds ${JSON.stringify(Q)}`); ok(by.boots > by.helm * 2.5 && by.relic > by.helm * 2.5 && by.helm > 100, `chests do not lean: ${JSON.stringify(by)}`);
@@ -87,6 +99,8 @@ const piece = (s: Wear, v: number, c?: string, id = PIECES.find(p => p.slot === 
   L.enter(talents, walk);
   const number = (name: string) => L.hero.rows.find(r => r.label === name)?.value;
   const start = L.hero;
+  const facts = L.facts(armor, true, false);
+  ok(facts.filter(line => line.s.startsWith('+')).length === 1 && facts[0].s === '+17 Health', 'tooltip splits the health roll or counts the mark twice');
   ok(start.name === 'The Inquisitor' && number('Max health') === '108', 'missing talents or class');
   ok(number('Cast cooldown') === new Sim(1, 0, talents, [], walk).castCd + 's', 'class cooldown');
   L.hover('place7');
