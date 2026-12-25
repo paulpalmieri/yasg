@@ -5,7 +5,7 @@ export interface Way { id: string; name: string; /** Said of it in one line. */ 
 export const LINE = { most: 3, hit: 5, /** And this share of the foe's health: anybody's, that of the large ones, and the Abbot's. */ of: .04, large: .015, abbot: .002, /** How far in front of you a cut draws lines, and how far around you a third strike finds them. */ draw: 190, reach: 230, /** Whoever is left with less than this loses the head anyway. */ head: .1, /** Seconds between one cut and the next, from the nearest outward, and the longest the last one waits. */ gap: .024, late: .3 } as const;
 export const GIFT = { roll: { hit: 16, see: 150, v: 330, most: 12 }, shadow: { hit: 15, far: 190, w: 20, v: 560 }, slab: { part: .5, last: 2.4, still: .3, /** Seconds the blade needs to come down. */ drop: .11 }, calm: .5, rite: { heads: 3, heal: 3 }, block: { lines: 12, still: 1 }, twin: { late: .26, part: .4, /** How far beside you he stands. */ side: 24 }, far: 460 } as const;
 /** The Inquisitor. */
-export const NAIL = { holds: 3, /** Seconds until a Judgement comes back, without help. */ cd: 3.9, /** It falls at once, and for this share of a plain one. */ hit: .07, T: .2, /** And with Last Judgement, when nothing else holds you back. */ free: .34, /** Where the three go when nobody aims by hand, round the nearest foe. */ round: [[-42, -24], [42, -24], [0, 46]], pace: .8, part: .6, stag: 1.5, /** How far away you can call it down. */ far: 240, /** Seconds a nail waits for the others. */ stay: 6, /** Seconds each foe under your sword takes off, and the most one blow can. */ back: .25, most: .75,
+export const NAIL = { holds: 3, /** Seconds until a Judgment comes back, without help. */ cd: 3.9, /** It falls at once, and for this share of a plain one. */ hit: .07, T: .2, /** And with Last Judgment, when nothing else holds you back. */ free: .34, /** Where the three go when nobody aims by hand, round the nearest foe. */ round: [[-42, -24], [42, -24], [0, 46]], pace: .8, part: .6, stag: 1.5, /** How far away you can call it down. */ far: 240, /** Seconds a nail waits for the others. */ stay: 6, /** Seconds each foe under your sword takes off, and the most one blow can. */ back: .25, most: .75,
   /** A window strikes for this, times `hard` when it is tight and `soft` when it is wide. Sizes are the side of a square with the same floor. */ glass: 26, /** And this share of the health of anybody, of the large ones, and of the Abbot. */ of: .075, large: .025, abbot: .003, tight: 40, wide: 170, hard: 2.4, soft: .9, near: 8, /** Seconds between the third nail and the blow, and how long the glass takes to go. */ shut: .14, fade: .75 } as const;
 export const LAW = { shut: 3, rack: { v: 11, t: .32 }, pyre: { last: 3, dps: 16, tick: .5 }, conf: { more: .25, last: 5 }, asyl: { part: .5, last: 2 }, tithe: { foes: 5, heal: 2 }, rose: { last: 6, part: .5, gap: .09, most: 5 }, hammer: { late: .46, r: 40, hit: 60 } } as const;
 /** The Shepherd. */
@@ -28,19 +28,19 @@ export const WAYS: Way[] = [
     { id: 'h_block', row: 4, or: 'h_twin', name: 'The Block', text: 'Hit twelve marks with one strike and every enemy stops for a second.' },
     { id: 'h_twin', row: 4, or: 'h_block', name: 'The Second Headsman', text: 'Your shadow repeats your strikes for 40% of the damage. It marks enemies too.' },
   ] },
-  { id: 'inquisitor', name: 'The Inquisitor', says: 'All about Judgement', heart: { id: 'n_nail', name: 'Three Nails', text: 'You have three Judgements. Each leaves a nail. Three nails make a triangle that hits everyone inside: the smaller it is, the harder it hits. Your strikes recharge Judgement.' }, gifts: [
+  { id: 'inquisitor', name: 'The Inquisitor', says: 'All about Judgment', heart: { id: 'n_nail', name: 'Three Nails', text: 'You have three Judgments. Each leaves a nail. Three nails make a triangle that hits everyone inside: the smaller it is, the harder it hits. Your strikes recharge Judgment.' }, gifts: [
     { id: 'n_wit', row: 1, name: 'Witness', text: 'Your dash leaves a nail where you stood.' },
-    { id: 'n_shut', row: 1, name: 'Open and Shut', text: 'A Judgement that kills three enemies recharges at once.' },
+    { id: 'n_shut', row: 1, name: 'Open and Shut', text: 'A Judgment that kills three enemies recharges at once.' },
     { id: 'n_rack', row: 2, or: 'n_pyre', name: 'The Rack', text: 'A triangle pulls everyone inside to its middle.' },
     { id: 'n_pyre', row: 2, or: 'n_rack', name: 'The Pyre', text: 'A triangle burns everyone inside for three seconds.' },
     { id: 'n_conf', row: 3, name: 'Confession', text: 'Enemies hit by a triangle take 25% more damage for five seconds.' },
     { id: 'n_asyl', row: 3, or: 'n_tithe', name: 'Asylum', text: 'Make a triangle around yourself to take half damage for two seconds.' },
     { id: 'n_tithe', row: 3, or: 'n_asyl', name: 'Tithe', text: 'A triangle that hits five enemies or more heals 2.' },
-    { id: 'n_last', row: 3, name: 'Last Judgement', text: 'During Wrath, Judgement never runs out.' },
+    { id: 'n_last', row: 3, name: 'Last Judgment', text: 'During Wrath, Judgment never runs out.' },
     { id: 'n_rose', row: 4, or: 'n_hammer', name: 'The Rose Window', text: 'Triangles stay for six seconds. Each new one makes the others hit again for half damage.' },
     { id: 'n_hammer', row: 4, or: 'n_rose', name: 'The Hammer', text: 'A hammer hits the middle of every triangle.' },
   ] },
-  { id: 'shepherd', name: 'The Shepherd', says: 'All about auto powers', heart: { id: 'f_crook', name: 'The Crook', text: 'Your first card is an auto power. Judgement plants your crook for six seconds: it draws small enemies in, and your auto powers fight there for 50% more damage. Dash through it to call them back.' }, gifts: [
+  { id: 'shepherd', name: 'The Shepherd', says: 'All about auto powers', heart: { id: 'f_crook', name: 'The Crook', text: 'Your first card is an auto power. Judgment plants your crook for six seconds: it draws small enemies in, and your auto powers fight there for 50% more damage. Dash through it to call them back.' }, gifts: [
     { id: 'f_home', row: 1, name: 'Homecoming', text: 'Pick up your crook, and all your auto powers act at once.' },
     { id: 'f_whistle', row: 1, name: 'Whistle', text: 'Your third strike makes auto powers 33% faster for two seconds.' },
     { id: 'f_fold', row: 2, or: 'f_watch', name: 'The Fold', text: 'A fence rises around your crook. Enemies inside are trapped for three seconds, giants for half of that.' },

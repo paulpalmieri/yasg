@@ -1,4 +1,4 @@
-// The Shepherd: a Judgement plants your crook, and your miracles leave you and fight round it. Dash through it to take them home. What each number is stands in ways.ts.
+// The Shepherd: a Judgment plants your crook, and your miracles leave you and fight round it. Dash through it to take them home. What each number is stands in ways.ts.
 import { GREAT } from './data.ts'; import type { En, Sim } from './sim.ts'; import { FLOCK, FOLD, type Walk } from './ways.ts';
 /** What fights by itself. Only these are led by the crook. */
 export const LED: ReadonlySet<string> = new Set(['axe', 'moth', 'phoenix', 'halo', 'breath', 'hound', 'hunt', 'wheel', 'spark', 'fist', 'splinter', 'star', 'likeness', 'hands']);
@@ -28,7 +28,7 @@ export class Shepherd {
   /** How much harder this blow is, because it falls round the crook. */ edge(src: string) { return this.there && LED.has(src) ? 1 + FLOCK.more : 1; }
   /** Blows on you, while they are at your side (Shelter). */ get shelter() { return this.has('f_shelter') && !this.at ? FLOCK.shelter : 1; }
   private send(x: number, z: number) { this.from = { x: this.x, z: this.z }; this.go = 0; this.at = { ...this.from }; if (this.has('f_drove')) { this.droves.push({ x0: this.from.x, z0: this.from.z, x1: x, z1: z, t: 0, met: new Set() }); this.S.emit('drove', this.from.x, this.from.z, { x1: x, z1: z }); } }
-  /** A Judgement has fallen here. */
+  /** A Judgment has fallen here. */
   plant(x: number, z: number) {
     if (!this.on) return; const S = this.S, A = S.arena; if (A) { const d = Math.hypot(x - A.x, z - A.z), m = S.rim - 14; if (d > m) { x = A.x + (x - A.x) / d * m; z = A.z + (z - A.z) / d * m; } }
     if (this.crook) this.reckon(); this.send(x, z); this.crook = { x, z, t: 0, n: 0, hits: 0, full: -1, idle: 0 }; this.sown++; S.emit('plant', x, z, { x0: this.from.x, z0: this.from.z, r: this.ring });

@@ -1,17 +1,17 @@
-// The three Librams: what Judgement is while you carry one. Each asks one thing of your hands.
+// The three Librams: what Judgment is while you carry one. Each asks one thing of your hands.
 //   the Pillar: keep it on them. It stays, and follows your aim.
 //   Swords:     line them up. Five fall, from you to where you aim.
 //   Mercy:      let them come close. It falls on you, throws them back and heals you.
-// What a god, a nail or the crook adds to a Judgement happens once, where you aimed: for the five swords that is the one nearest to it.
+// What a god, a nail or the crook adds to a Judgment happens once, where you aimed: for the five swords that is the one nearest to it.
 import type { En, Sim } from './sim.ts';
 import { NAIL } from './ways.ts';
 
 export const BOOK = {
-  pillar: { /** Seconds it stays, how fast it can follow you, how often it burns. */ last: 2, pace: 150, tick: .2, /** Its width beside a plain Judgement, the blow it comes down with, and each burn after that. */ wide: .74, first: .6, part: .17, /** A second one while the first still stands adds its time, up to this many times as much. */ most: 1.75 },
+  pillar: { /** Seconds it stays, how fast it can follow you, how often it burns. */ last: 2, pace: 150, tick: .2, /** Its width beside a plain Judgment, the blow it comes down with, and each burn after that. */ wide: .74, first: .6, part: .17, /** A second one while the first still stands adds its time, up to this many times as much. */ most: 1.75 },
   swords: { n: 5, /** Seconds between two of them. */ gap: .045, wide: .6, part: .64, /** The row is never shorter than this, so that five swords are five swords. */ short: 95, /** And aiming without a hand, never shorter than this. */ least: 130 },
-  mercy: { wide: 1.6, part: .8, /** Enough to put them down at the edge of the light. */ push: 460, /** Health for each foe, and the most there is to give. It fills again in as many seconds as a plain Judgement takes. */ heal: 2, most: 12, fill: 5 },
+  mercy: { wide: 1.6, part: .8, /** Enough to put them down at the edge of the light. */ push: 460, /** Health for each foe, and the most there is to give. It fills again in as many seconds as a plain Judgment takes. */ heal: 2, most: 12, fill: 5 },
 } as const;
-/** What one Judgement has already given: nobody is frozen twice by it, and a charm pays once. */
+/** What one Judgment has already given: nobody is frozen twice by it, and a charm pays once. */
 export interface Once { foes: Set<En>; alms: number; graced: boolean }
 export const once = (): Once => ({ foes: new Set(), alms: 0, graced: false });
 export interface Beam { x: number; z: number; t: number; left: number; tick: number; r: number; d: number; j: Once; paid: boolean }
@@ -23,17 +23,17 @@ export class Librams {
   private S: Sim; constructor(S: Sim) { this.S = S; }
   get id() { return this.S.kit.get('libram')?.id ?? 'g_book'; }
   get pillar() { return this.id === 'g_pillar'; } get swords() { return this.id === 'g_swords'; } get mercy() { return this.id === 'g_mercy'; }
-  /** It changes what Judgement is. The Psalter does not. */
+  /** It changes what Judgment is. The Psalter does not. */
   get on() { return this.pillar || this.swords || this.mercy; }
   private get part() { return 42 * (this.S.law.on ? NAIL.part : 1) * (1 + this.S.val('bl_cast') / 100); }
-  /** Where a Judgement called down there would fall, and how wide: for the ring under your aim, the mark before it lands, and whoever plans one. */
+  /** Where a Judgment called down there would fall, and how wide: for the ring under your aim, the mark before it lands, and whoever plans one. */
   plan(x: number, z: number): [number, number, number][] {
     const S = this.S, p = S.p, R = S.castR; if (this.mercy) return [[p.x, p.z, R * BOOK.mercy.wide]]; if (this.pillar) return [[x, z, R * BOOK.pillar.wide]]; if (!this.swords) return [[x, z, R]];
     const n = BOOK.swords.n, d = Math.hypot(x - p.x, z - p.z), a = d > .5 ? Math.atan2(x - p.x, z - p.z) : p.a, L = Math.max(d, BOOK.swords.short); return Array.from({ length: n }, (_, i) => [p.x + Math.sin(a) * L * (i + 1) / n, p.z + Math.cos(a) * L * (i + 1) / n, R * BOOK.swords.wide]);
   }
   /** Which of the five stands where you aimed. */
   mark(x: number, z: number) { const p = this.S.p, n = BOOK.swords.n, d = Math.hypot(x - p.x, z - p.z); return Math.max(0, Math.min(n - 1, Math.round(d / Math.max(d, BOOK.swords.short) * n) - 1)); }
-  /** Judgement has been called and falls now. */
+  /** Judgment has been called and falls now. */
   open(x: number, z: number) {
     const S = this.S, p = S.p, paid = p.owed;
     if (this.mercy) return this.shed(1, paid, true);

@@ -1,4 +1,4 @@
-// The Inquisitor: every Judgement drives a nail of light into the ground, and the third nail closes a window of glass on everybody between them. What each number is stands in ways.ts.
+// The Inquisitor: every Judgment drives a nail of light into the ground, and the third nail closes a window of glass on everybody between them. What each number is stands in ways.ts.
 import { GREAT } from './data.ts'; import type { En, Sim } from './sim.ts'; import { LAW, NAIL, type Walk } from './ways.ts';
 export type Spot = [number, number];
 /** A nail in the ground, waiting for the others. `foot` was left by a dash. */
@@ -11,7 +11,7 @@ const side = (x: number, z: number, a: Spot, b: Spot) => (b[0] - a[0]) * (z - a[
 const off = (x: number, z: number, a: Spot, b: Spot) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz, k = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0; return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k); };
 /** Whether something as wide as `r` stands in the triangle or touches its edge. */
 export const within = (p: Spot[], x: number, z: number, r: number) => { const a = side(x, z, p[0], p[1]), b = side(x, z, p[1], p[2]), c = side(x, z, p[2], p[0]); return (a >= 0 && b >= 0 && c >= 0 || a <= 0 && b <= 0 && c <= 0) && Math.abs(a + b + c) > 1 || Math.min(off(x, z, p[0], p[1]), off(x, z, p[1], p[2]), off(x, z, p[2], p[0])) < r; };
-/** How big a triangle is, as the side of a square with the same floor, and how many times a Judgement it strikes for. */
+/** How big a triangle is, as the side of a square with the same floor, and how many times a Judgment it strikes for. */
 export const sizeOf = (p: Spot[]) => Math.sqrt(Math.abs(side(p[2][0], p[2][1], p[0], p[1])) / 2);
 export const hard = (size: number) => { const k = Math.max(0, Math.min(1, (size - NAIL.tight) / (NAIL.wide - NAIL.tight))); return NAIL.hard + (NAIL.soft - NAIL.hard) * k; };
 export class Inquisitor {
@@ -20,13 +20,13 @@ export class Inquisitor {
   constructor(S: Sim) { this.S = S; }
   begin(w: Walk) { this.on = w.way === 'inquisitor'; if (this.on) for (const g of w.got) this.got.add(g); }
   has(id: string) { return this.got.has(id); }
-  /** While Wrath lasts, Judgement costs nothing (Last Judgement). */
+  /** While Wrath lasts, Judgment costs nothing (Last Judgment). */
   get endless() { return this.has('n_last') && this.S.p.wrath > 0; }
   /** For hands that cannot point at the ground: the three nails go round a foe instead of all into it. */
   spread(x: number, z: number): Spot { const [a, b] = NAIL.round[Math.min(2, this.nails.length)]; return [x + a, z + b]; }
-  /** The sword found this many foes: the next Judgement comes sooner. */
+  /** The sword found this many foes: the next Judgment comes sooner. */
   fed(n: number) { const p = this.S.p; if (this.on && n && p.casts < NAIL.holds) p.castT += Math.min(NAIL.most, n * NAIL.back); }
-  /** A Judgement has fallen and killed this many. */
+  /** A Judgment has fallen and killed this many. */
   fell(x: number, z: number, dead: number) { if (!this.on) return; const p = this.S.p; if (this.has('n_shut') && dead >= LAW.shut && p.casts < NAIL.holds && !this.endless) { p.casts++; this.S.emit('shut', x, z); } this.nail(x, z, false); }
   /** Witness: your dash leaves one where you stood. */
   dashed(x: number, z: number) { if (this.has('n_wit')) this.nail(x, z, true); }

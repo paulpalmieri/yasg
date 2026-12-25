@@ -1,6 +1,6 @@
-# Ashen Reliquary
+# Judgment
 
-A hard, fast survivors-style action game for the browser. Dodge the red. Choose your saints. Silence the bell.
+A hard, fast survivors-style action game for the browser. Dodge enemy attacks, choose your powers and beat the Abbot.
 
 Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 
@@ -9,7 +9,7 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 | Move | W A S D | W A S D or arrows |
 | Attack | Left click | J |
 | Dash | Space | Space |
-| Judgement | Right click | K |
+| Judgment | Right click | K |
 | Wrath | Q | L |
 | Pause | Esc | Esc |
 

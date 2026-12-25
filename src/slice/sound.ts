@@ -32,7 +32,7 @@ export class Sound {
       case 'notch': if (e.n >= FLOCK.tally.most) this.put('flat', e, { db: -7, rate: 2.1, max: 1 }); break; case 'tally': { const q = e.n / FLOCK.tally.most; for (let i = 0; i < Math.min(4, Math.ceil(e.n / 3)); i++) this.put('cut', e, { db: -6 + q * 3, rate: .8 + i * .08, at: i * .035, max: 4 }); this.put('slam', e, { db: -7 + q * 7, rate: 1 - q * .15, max: 1, key: q >= 1 }); if (q > .5) a.duck(.62, .06, .26); break; }
       case 'corded': this.put('cut', e, { db: -11, rate: 1.5, gap: .13, max: 2 }); break;
       case 'bolt': if (!S.law.on && !S.flock.on && this.put('bolt', e, { gap: .07, max: 3, db: e.r > 30 ? 0 : -7, key: e.r > 30 }) && e.r > 30) a.duck(.55, .1, .35); break;
-      /* the Librams: what falls is still Judgement, so it keeps its thunder. On a path the nail or the crook speaks first */
+      /* the Librams: what falls is still Judgment, so it keeps its thunder. On a path the nail or the crook speaks first */
       case 'pillar': if (this.put('bolt', e, { gap: .07, max: 2, db: S.law.on || S.flock.on ? -7 : 0, key: true })) a.duck(.6, .1, .35); this.hum = 0; break; case 'pillarout': this.put('dash', e, { db: -9, rate: .62, max: 1 }); break;
       case 'sword': if (!e.n) this.put('bolt', e, { gap: .07, max: 2, db: S.law.on || S.flock.on ? -9 : -4 }); this.put('stag', e, { db: -6, rate: .8 + e.n * .07, vary: .01, gap: 0, max: 5 }); if (e.mark) a.duck(.66, .08, .3); break;
       /* the Coat of Nails: a dull knock for each, a heavier one when it is full, and iron on iron when a blow finds it */ case 'stud': this.put('knock', e, { db: -8, rate: 1.3 + e.n * .025, gap: .1, max: 1 }); if (e.full) this.put('stag', e, { db: -6, rate: .7, max: 1, key: true }); break;

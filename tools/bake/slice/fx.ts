@@ -12,7 +12,7 @@ function chop(away: boolean, f: number, m: number, pal = EMB): Fx {
   return done(im, o, oy);
 }
 const JUD = ['#3a2a6e', '#5b6fd0', '#a9c8ff', '#eaf3ff', '#ffffff'], GILT = ['#80501b', '#eabd4f', '#fff0ae'];
-/** Judgement: a sword of light is driven into the ground, stands for a blink and breaks. */
+/** Judgment: a sword of light is driven into the ground, stands for a blink and breaks. */
 export function verdict(f: number): Fx {
   const W = 150, H = 250, gx = 75, gy = H - 34, c = new Cel(W, H), r = rng(17); if (f === 0) { c.part(1, JUD[2], [[gx - 2, 0, 1], [gx + 2, 0, 1], [gx + 1, gy, 1], [gx - 1, gy, 1]], 1).line(JUD[4], [[gx, 0], [gx, gy]]); c.part(1, JUD[3], [[gx - 11, gy, 1], [gx, gy - 4, 1], [gx + 11, gy, 1], [gx, gy + 4, 1]], 1); return done(c.img(), gx, gy); }
   const top = gy - 104, hot = f < 3, E = hot ? JUD[4] : JUD[3], M = hot ? JUD[3] : JUD[2], D = hot ? JUD[2] : JUD[1];
@@ -214,7 +214,7 @@ export function ripple(v: number, f: number): Fx {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const X = i - x, Y = (j - y) / SP, d = Math.hypot(X, Y), a = Math.atan2(Y, X), open = Math.cos((a - a0) * 2) * .5 + .5, w = th * (1.15 - open * (.55 + f * .16)); if (w > .35 && Math.abs(d - R) < w / 2 + .3) im.hex(i, j, col); else if (f < 4 && d < R && d > R - th * 1.6 - 1.5 && w > .5) im.hex(i, j, dark); else if (f < 2 && d < R) im.hex(i, j, '#1f3324'); }
   return done(im, x, y);
 }
-/** The ground Judgement marks: the Judge's scales, burned into the floor. Its rim burns down like a fuse as its time runs out (frames 0 to 11). Then a blow is turned aside: it flares and flies apart (12 to 15). It lies over the red, because inside it the red does not count. */
+/** The ground Judgment marks: the Judge's scales, burned into the floor. Its rim burns down like a fuse as its time runs out (frames 0 to 11). Then a blow is turned aside: it flares and flies apart (12 to 15). It lies over the red, because inside it the red does not count. */
 export function stay(f: number): Fx {
   const R = 25, W = 71, H = 49, x = 35, y = 24, im = new Img(W, H), gone = f - 12, left = 1 - f / 12, E = JUD[1], B = JUD[3], rr = rng(77), forks = seqN(9).map(i => { const a = (i + .2 + rr() * .6) / 9 * TAU, l = 4 + rr() * 5, b = a + (rr() - .5) * .34; return [Math.cos(a) * (R - 1), Math.sin(a) * (R - 1), Math.cos(b) * (R + l * .55), Math.sin(b) * (R + l * .55), Math.cos(a + (rr() - .5) * .2) * (R + l), Math.sin(a + (rr() - .5) * .2) * (R + l)]; });
   // u, w: the floor seen from straight above, so everything on it is foreshortened alike

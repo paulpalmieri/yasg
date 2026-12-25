@@ -14,7 +14,7 @@ export class Glazier {
   reset() { this.falling = []; this.out = []; this.stood = []; this.walls = []; this.told = { n: 0, t: -9 }; this.stained.clear(); }
   /** Glass does not strike white like steel: everyone under the window takes the colour of the pane above them, and it drains out again. */
   stain(e: En): [RGB, number] | null { const q = this.stained.get(e.id); return q ? [q.c, q.k * (1 - q.t / SOAK) ** .8] : null; }
-  /** A Judgement comes down: the nail goes into the floor. */
+  /** A Judgment comes down: the nail goes into the floor. */
   land(x: number, z: number, r: number, paid: boolean) {
     const v = this.v; v.blast(x, z, r, paid ? 'martyr' : 'gold', 'g'); v.add('crack', x, z, 0, 0, 'g'); v.fx[v.fx.length - 1].c = [1.5, 1.05, .45]; v.light(x, z, 26, 170, SUN, 1.3, .3); v.spray(x, z, 4, 0, 3.1, 9, 190, GOLD); v.kick(2.4, .012); this.falling = [];
   }

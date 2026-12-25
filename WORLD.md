@@ -28,7 +28,7 @@ Each foe asks one question. If two ask the same, one of them goes.
 | **Pallbearer** (pass 66) | closed until you use the right tool | where is his back? | go round him, or bait the lid down |
 | **Thurifer** (pass 66) | turns the safe place inside out | in or out? | step right up to him |
 
-- **The Pallbearer** walks behind a coffin lid. Blows from the front ring off it. He turns slowly, so you can get round him. When he heaves the lid up he is open, and when it has come down along its lane he is open for longer and takes more. Judgement falls from above and fire eats round the edges, so neither cares about the lid.
+- **The Pallbearer** walks behind a coffin lid. Blows from the front ring off it. He turns slowly, so you can get round him. When he heaves the lid up he is open, and when it has come down along its lane he is open for longer and takes more. Judgment falls from above and fire eats round the edges, so neither cares about the lid.
 - **The Thurifer** whirls a burning censer on a long chain. The ring it burns in is wide, and the middle is safe. Everything in the game has taught you to back off; here you go in. He starts while he is still far off and walks at you with it for two seconds, so you cannot wait him out. The ring burns you once. A heavy blow while he whirls stops him.
 - **The Gravehound is dropped.** It looks like the Grave Hounds that fight for you, and in a crowd nobody could tell whose it is.
 - Later, each only if it still asks something new: **the Gravedigger** (raises what you have killed, so where you kill matters), **the Weeper** (foes near her cannot die until she does).

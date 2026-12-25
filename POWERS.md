@@ -18,7 +18,7 @@ Read on 24 December. Interviews and talks were thinner than hoped: no talk by th
 - **The hands must stay busy.** The user's first wish was active, hard combat. Powers that only play themselves would take it away.
 
 ## The rules
-1. **A miracle works by itself, and your hands make it better.** Each answers one thing you do: a third strike, a dash, a perfect dash, Judgement, resting the blade.
+1. **A miracle works by itself, and your hands make it better.** Each answers one thing you do: a third strike, a dash, a perfect dash, Judgment, resting the blade.
 2. **Every number of yours applies to every miracle.** Attack speed is how often, Size is how large, Duration is how long, and damage and critical chance count in full. One new virtue, **Multitude**, adds one to every count: one more axe, moth, hound, lance.
 3. **A miracle carries your sword's blessing.** Searing Edge makes axes burn, Frostbite makes them chill, Lacerate makes them bleed, Gravebite curses, Verdict counts them. Quick ones carry a small share, heavy ones all of it. That alone is 25 miracles times 5 swords.
 4. **What is set off sets off nothing.** Bursts, arcs and blasts carry no blessing.
@@ -33,7 +33,7 @@ Read on 24 December. Interviews and talks were thinner than hoped: no talk by th
 ## What changes in the game around them
 - The first card stays a blessing for the sword (level 2). **The second is always a miracle**, three to choose from, about 25 seconds in. After that at least one card in three is a miracle or a rank, until three are held.
 - About 22 levels a run instead of 16, because there is more to build. The crowd of pass 55 pays for them.
-- The hero does 100 damage a second at 1:30 and 900 at 5:00 now. With miracles it will be more, so the foes get tougher until the win rates are back on target. In a full build the sword, dash and Judgement should still do more than half.
+- The hero does 100 damage a second at 1:30 and 900 at 5:00 now. With miracles it will be more, so the foes get tougher until the win rates are back on target. In a full build the sword, dash and Judgment should still do more than half.
 
 ## The roster
 Five for each god. "Hands" is what you do to make it better.
@@ -44,7 +44,7 @@ Five for each god. "Hands" is what you do to make it better.
 | **Cinder Moths** | Moths of fire flutter out and each looks for a foe that is not burning yet | A foe that dies Burning hatches another | Wildfire → **Phoenix**: a bird of fire hunts through the crowd, sooner for each foe that dies Burning |
 | **Burning Wheel** | A spiked wheel rolls out through everyone, comes home past your side and leans to where most foes stand | Strike it as it comes home and it goes where you aim, faster and harder each time | Kindling → **Catherine Wheel**: throws sparks to all sides as it rolls |
 | **Swinging Censer** | A heavy censer on a chain, back and forth in front of you, trailing hot smoke | A third strike lets the chain out to its full length | Fever → **High Mass**: two censers, and the smoke itself catches fire |
-| **Votive Candles** | You leave candles where you walk. A foe that comes close sets one off, and it lights the next | Judgement lights them all at once | Trail of Coals → **Procession**: they walk after you |
+| **Votive Candles** | You leave candles where you walk. A foe that comes close sets one off, and it lights the next | Judgment lights them all at once | Trail of Coals → **Procession**: they walk after you |
 | **Firebrands** | Three brands thrown high, each lands and burns the ground | Dash under one to catch it and throw it again | Pyre → **Rain of Brands** |
 
 ### The Judge
@@ -70,7 +70,7 @@ Five for each god. "Hands" is what you do to make it better.
 |---|---|---|---|
 | **Whirling Axes** | Headsman's axes circle you | A third strike flings them out to twice the distance and back | Open Wounds → **Headsman's Round**: a second ring the other way |
 | **Crown of Thorns** | Thorned vines lash out to both sides | Faster the less health you have | Leech → **Bramble King**: what they kill feeds you |
-| **Seven Sorrows** | Seven swords fall in a line, away from you, along your aim | Judgement calls them at once | Penance → **The Eighth**: one last sword, as large as a house |
+| **Seven Sorrows** | Seven swords fall in a line, away from you, along your aim | Judgment calls them at once | Penance → **The Eighth**: one last sword, as large as a house |
 | **Beating Heart** | A heart beats in your chest and every beat strikes all round you. It beats faster when foes are close | Strike on the beat for double | Vitality → **Two Hearts**: beats that answer one another |
 | **Blood Mirror** | A likeness of you in dried blood stands at your back and strikes when you do, for a share of the blow | All of them: it does nothing without you | Sanguine Rite → **Hall of Mirrors**: a third strike calls six in a ring, and all cut inward |
 
@@ -80,7 +80,7 @@ Five for each god. "Hands" is what you do to make it better.
 | **Grave Hounds** | Two hounds of bone hunt by themselves | They drop everything for the foe you struck last | Restless Dead → **The Wild Hunt**: a whole pack runs across the screen |
 | **Coffin Nails** | A quick stream of nails towards your aim | The third strike drives every nail in a foe home at once | Reaper → **Sealed Shut** |
 | **Hands of the Dead** | Hands burst from the ground, hold whoever is there and tear at them | A held foe takes your third strike twice | Gravebite → **Mass Grave**: one great pit, and as it shuts it keeps the weak |
-| **Murder of Crows** | A flock circles far out and dives into the crowd | Judgement sends it where you point | Bone Choir → **Blackout of Wings** |
+| **Murder of Crows** | A flock circles far out and dives into the crowd | Judgment sends it where you point | Bone Choir → **Blackout of Wings** |
 | **The Bone Heap** | Every 25 kills, the bones on the floor pile up into a giant who fights for you | Dash through him and he slams | Barrow Guard → **He Will Not Lie Down**: he rises again once |
 
 Later: **unions**, one for each pair of gods, where two ascended miracles become one.

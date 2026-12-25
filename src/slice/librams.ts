@@ -1,5 +1,5 @@
 // The three Librams on the screen: the turning pillar, the five swords in a row, the lily that opens round you. The rules are in src/sim/librams.ts, the pictures in tools/bake/slice/librams.ts.
-// Judgement keeps its own light: pale blue, gold for whoever walks a path, red when it was paid for in blood. But never red on the floor: that is where it hurts you.
+// Judgment keeps its own light: pale blue, gold for whoever walks a path, red when it was paid for in blood. But never red on the floor: that is where it hurts you.
 import { type Ev, type Sim, TAU } from '../sim/sim'; import { BOOK } from '../sim/librams'; import { GOLD } from './inquisitor'; import type { View } from './view'; import type { Put } from './miracles';
 type Queue = import('./view').Queue; type RGB = [number, number, number]; type Hue = 'storm' | 'gold' | 'martyr';
 /** From the heart of the light to its edge. */ const RAMP: Record<Hue, string[]> = { storm: ['#ffffff', '#eaf3ff', '#a9c8ff', '#5b6fd0', '#2c2560'], gold: ['#fffdf2', '#fff0ae', '#eabd4f', '#bd842a', '#5c3312'], martyr: ['#ffffff', '#ffd0c0', '#ef6a62', '#a81f33', '#3d0a14'] };

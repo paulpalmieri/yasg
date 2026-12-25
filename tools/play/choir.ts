@@ -36,7 +36,7 @@ for (const hz of [30, 60, 144]) { // thirst, and the same on every screen
   const c = field(); c.foe(300, 0, 5); c.S.hurtFoe(c.S.en[0], 50, 'strike'); ok(!c.S.choir.fed && !(c.S.p.wrath > 0), 'kills feed a Wrath that is not there');
 }
 { // strikes on somebody great, and how often
-  const q = field(), b = q.foe(300, 0, 1e6, 'brute'), k = q.foe(300, 80); q.rage(); q.run(1); let w = q.S.p.wrath; q.S.hurtFoe(k, 10, 'strike'); ok(q.S.p.wrath === w, 'a strike on a bone that lives feeds it'); q.S.hurtFoe(b, 10, 'strike'); ok(near(q.S.p.wrath - w, CHOIR.blow, .02), `a strike on a giant feeds ${(q.S.p.wrath - w).toFixed(2)}`); w = q.S.p.wrath; for (let i = 0; i < 6; i++) q.S.hurtFoe(b, 10, 'strike'); ok(q.S.p.wrath === w, 'one swing feeds it several times'); q.S.hurtFoe(b, 10, 'cast'); ok(q.S.p.wrath === w, 'Judgement on a giant that lives feeds it');
+  const q = field(), b = q.foe(300, 0, 1e6, 'brute'), k = q.foe(300, 80); q.rage(); q.run(1); let w = q.S.p.wrath; q.S.hurtFoe(k, 10, 'strike'); ok(q.S.p.wrath === w, 'a strike on a bone that lives feeds it'); q.S.hurtFoe(b, 10, 'strike'); ok(near(q.S.p.wrath - w, CHOIR.blow, .02), `a strike on a giant feeds ${(q.S.p.wrath - w).toFixed(2)}`); w = q.S.p.wrath; for (let i = 0; i < 6; i++) q.S.hurtFoe(b, 10, 'strike'); ok(q.S.p.wrath === w, 'one swing feeds it several times'); q.S.hurtFoe(b, 10, 'cast'); ok(q.S.p.wrath === w, 'Judgment on a giant that lives feeds it');
 }
 { // it never holds more than a whole Wrath, and it always ends
   const q = field(); q.rage(); for (let i = 0; i < 90; i++) q.S.hurtFoe(q.foe(300, i, 5), 50, 'strike'); ok(q.S.p.wrath <= q.S.wrathT + 1e-9, 'it holds more than a whole Wrath');
@@ -49,6 +49,6 @@ for (const hz of [30, 60, 144]) { // thirst, and the same on every screen
 }
 { // with the rest of what you own
   const e = field({ charm: 'c_embers' }); e.rage(); e.S.p.wrath = .01; e.run(.1); ok(e.S.p.grace > 0, 'the charm that leaves Grace behind is lost'); const v = field({ charm: 'c_vesper' }); ok(v.S.wrathT > field().S.wrathT, 'the charm that lengthens Wrath is lost');
-  const l = field({ way: 'inquisitor', got: ['n_last'] }); l.rage(); ok(l.S.law.endless, 'Last Judgement is lost'); l.rest(); ok(!l.S.law.endless, 'Last Judgement outlives Wrath'); const again = field(); again.rage(); for (let i = 0; i < 6; i++) again.S.hurtFoe(again.foe(400, i, 5), 50, 'strike'); again.S.en = []; again.rest(); again.run(1); again.rage(); ok(again.S.choir.held < .1 && again.S.choir.fed === 0, 'the next Wrath begins with what the last one ate'); ok(again.S.p.grace === 0, 'Wrath costs no Grace');
+  const l = field({ way: 'inquisitor', got: ['n_last'] }); l.rage(); ok(l.S.law.endless, 'Last Judgment is lost'); l.rest(); ok(!l.S.law.endless, 'Last Judgment outlives Wrath'); const again = field(); again.rage(); for (let i = 0; i < 6; i++) again.S.hurtFoe(again.foe(400, i, 5), 50, 'strike'); again.S.en = []; again.rest(); again.run(1); again.rage(); ok(again.S.choir.held < .1 && again.S.choir.fed === 0, 'the next Wrath begins with what the last one ate'); ok(again.S.p.grace === 0, 'Wrath costs no Grace');
 }
 if (bad.length) { console.log(`${bad.length} of ${n} choir checks failed:\n  ` + bad.join('\n  ')); process.exit(1); } console.log(`${n} checks of the Hallowed things passed`);

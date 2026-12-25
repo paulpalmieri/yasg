@@ -1,11 +1,11 @@
 # Items: what you bring home and wear
 
-The user's wish of 24 December, in the form that holds: an inventory that can only be changed between runs, nothing drawn on the hero, 1 to 3 items a run, very powerful ones from the Abbot, a simple set of armor, two weapons and a Libram that changes Judgement. "Items must bring meaningful stats and have cool additionnal effects sometimes, like unique affixes."
+The user's wish of 24 December, in the form that holds: an inventory that can only be changed between runs, nothing drawn on the hero, 1 to 3 items a run, very powerful ones from the Abbot, a simple set of armor, two weapons and a Libram that changes Judgment. "Items must bring meaningful stats and have cool additionnal effects sometimes, like unique affixes."
 
 Read this before touching items. `LOOP.md` says where the work stands.
 
 ## What makes itemization great
-Found by reading what the makers of Diablo III and IV wrote about their own mistakes, and guides to Death Must Die and Halls of Torment. What is marked (ours) is our own judgement.
+Found by reading what the makers of Diablo III and IV wrote about their own mistakes, and guides to Death Must Die and Halls of Torment. What is marked (ours) is our own judgment.
 
 1. **Fewer drops, each worth opening.** Diablo III's makers cut the number of drops hard and narrowed the rolls, so that more of what falls is worth wearing. One to three a run is right.
 2. **A rare item asks "how good is this?", never "is this good at all?"** Narrow ranges: the worst roll is about two thirds of the best.
@@ -22,7 +22,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 | Slot | Belongs to | Always gives | Its special effects are about |
 |---|---|---|---|
 | **Weapon** | Strike | strike damage | how you swing |
-| **Libram** | Judgement | Judgement damage | what Judgement is |
+| **Libram** | Judgment | Judgment damage | what Judgment is |
 | **Helm** | Wrath | Grace gained | how Wrath comes and what it does |
 | **Mail** | your body | health | being hit, healing |
 | **Boots** | dash | movement speed | what a dash does |
@@ -39,7 +39,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 **One Hallowed item at a time.** Choosing which one is the build. Putting on a second one sends the first back to the bag, and its card says so before you do it. It has the numbers of a Holy piece and its own name, never "Cruel ... of the Ox".
 
 - **Marks** are the ones relics have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. On a piece they roll 40, 50 or 55% of what they do on a relic, by quality, because you wear five pieces (`span`).
-- **Charms** (`CHARMS`, 15) are always about the slot: what a third strike, a Judgement, a Wrath, a blow or a dash does besides.
+- **Charms** (`CHARMS`, 15) are always about the slot: what a third strike, a Judgment, a Wrath, a blow or a dash does besides.
 - Relics keep their rules, qualities and marks as they are.
 
 ## What a run brings home
@@ -67,10 +67,10 @@ Nothing is drawn on the hero, and the hero always carries a greatsword. So the w
 
 **Librams**
 Each asks one thing of the hands, and what a god or a path adds happens once, where you aimed. Numbers in `BOOK` (`src/sim/librams.ts`).
-- **Psalter**, the plain one: Judgement as it always was.
-- **Libram of the Pillar**, *keep it on them*: Judgement stays for two seconds and follows your aim, at about the pace of a skeleton in a hurry. A second one moves it and adds its time.
+- **Psalter**, the plain one: Judgment as it always was.
+- **Libram of the Pillar**, *keep it on them*: Judgment stays for two seconds and follows your aim, at about the pace of a skeleton in a hurry. A second one moves it and adds its time.
 - **Libram of Swords**, *line them up*: five swords fall in a row from you to where you aim, 95 long at least. The one nearest your aim brings the gifts.
-- **Libram of Mercy**, *let them come close*: Judgement falls on you, wide, throws foes back to its edge and heals 2 for each, up to 12. What it can give fills again in five seconds, so nothing that calls it more often (Blood Price, the Inquisitor) turns it into a fountain.
+- **Libram of Mercy**, *let them come close*: Judgment falls on you, wide, throws foes back to its edge and heals 2 for each, up to 12. What it can give fills again in five seconds, so nothing that calls it more often (Blood Price, the Inquisitor) turns it into a fountain.
 
 **Armor: the First Watch**, helm, mail and boots, plain and good. Two pieces: a perfect dash gives a small ward. All three: while the ward holds, you deal 15% more damage.
 
@@ -79,7 +79,7 @@ Each asks one thing of the hands, and what a god or a path adds happens once, wh
 - *Mail*, **Coat of Nails** (done in pass 75, `src/sim/coat.ts`): every third strike that lands drives a nail into it. A blow tears them out, but with twelve in it that blow does nothing to you and they all fly: harder, the harder it was, and twice as hard into whoever dealt it. The plan was "once every 12 seconds", but a clock asks nothing of your hands, and a second kind of thorns was already there as a charm (`c_spite`).
 - *Boots*, **The Pilgrim's Last Steps** (done in pass 76, `src/sim/pilgrim.ts`): a dash leaves your likeness where you stood, for six seconds. It strikes when you strike, towards you, and takes a step back to you each time. Whoever stands between the two of you is struck from both sides, by the likeness three times as hard, and loses his balance. That is the whole point: the Blood Mirror and the Second Headsman stand beside you and add a blow, this one is a place, and you have to bring them between.
 - *Weapon*, **Vesper and Matins**: every third strike is also thrown, and comes back.
-- *Libram*, **The Unwritten Book**: Judgement has no recovery of its own. Each cast costs 6 health.
+- *Libram*, **The Unwritten Book**: Judgment has no recovery of its own. Each cast costs 6 health.
 
 ## Balance
 - An empty inventory changes nothing: the numbers in `LOOP.md` are for a hero without items.

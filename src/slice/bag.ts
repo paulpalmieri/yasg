@@ -6,7 +6,7 @@ const ink = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 1
 /** The colour of a mark: the god it belongs to, or pale blue when it serves any. */
 export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';
 /** What a slot is for, told where nothing is worn. */
-const WHY: Record<Wear, string> = { weapon: 'Weapons add attack damage.', libram: 'Librams add Judgement damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
+const WHY: Record<Wear, string> = { weapon: 'Weapons add attack damage.', libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
 /** One line of a card. `b` is a gain or a loss against what you wear, `k` the small mark before it, `gap` the room above. */
 export interface Line { s: string; c: string; hi?: string; b?: [string, string]; k?: string; gap?: number }
 /** Everything that is not on the shelf of a thief: rules without drawing, so the checks can read them. */

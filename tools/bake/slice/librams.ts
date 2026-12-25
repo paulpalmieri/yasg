@@ -1,7 +1,7 @@
 // What two of the Librams leave in the air: the five swords, and the lily that opens round you. The Pillar is all straight light and is drawn by src/slice/librams.ts.
 import { Cel, type P } from '../cel.ts'; import type { Fx } from '../fx.ts'; import type { Img } from '../png.ts';
 const done = (col: Img, ox: number, oy: number): Fx => ({ col, ox, oy }), SP = .62, TAU = Math.PI * 2;
-/** From the edge of the light to its heart: Judgement as it always was, and as it is on a path. */
+/** From the edge of the light to its heart: Judgment as it always was, and as it is on a path. */
 export const LIGHT = [['#2c2560', '#5b6fd0', '#a9c8ff', '#eaf3ff', '#ffffff'], ['#5c3312', '#bd842a', '#eabd4f', '#fff0ae', '#fffdf2']];
 const HILT = ['#4d2a14', '#bd842a', '#fff0ae'];
 /** One of the five. It drops, bites, stands and breaks. `v` leans it: the row should look thrown, not planted. */

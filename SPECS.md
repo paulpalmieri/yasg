@@ -5,7 +5,7 @@ The user's wish of 24 December: "I think having a talent tree for some passive b
 Read this before touching specializations. `LOOP.md` says where the work stands. All three paths are built.
 
 ## What makes them great
-Found by reading Blizzard's own explanations of World of Warcraft's talents, a history of how the system changed five times, and its critics. What is marked (ours) is our own judgement.
+Found by reading Blizzard's own explanations of World of Warcraft's talents, a history of how the system changed five times, and its critics. What is marked (ours) is our own judgment.
 
 1. **Never let strength and play compete for the same point.** Whenever a plain bonus stands beside something that changes how you play, people take the bonus. World of Warcraft now keeps two separate pools. We have the first already: the **Ash Tree is for strength**, and specializations are for how you fight. No node here is a plain number.
 2. **The heart of a path is free.** Its first power is yours the moment you choose it. Points only decide what grows from it.
@@ -44,17 +44,17 @@ Each takes one thing you do and makes it the centre.
 
 What we learned: the first version marked only whoever the blade touched, and took one neck a slam, because a careful player meets few foes at once. Lines that reach far ahead made it 8 to 14 at a time and about 170 a night. Evensong's lunge and the slam of The Long Silence count as third strikes. The slam of The Long Silence also draws lines all round, because that sword hardly ever cuts.
 
-### The Inquisitor: Judgement (built, pass 64)
-**Heart: Three Nails.** You hold three Judgements, called down up to 240 away and in a fifth of a second. Each drives a nail of light into the ground, and the third nail closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Nails wait six seconds. Your sword brings Judgements back sooner. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`.
+### The Inquisitor: Judgment (built, pass 64)
+**Heart: Three Nails.** You hold three Judgments, called down up to 240 away and in a fifth of a second. Each drives a nail of light into the ground, and the third nail closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Nails wait six seconds. Your sword brings Judgments back sooner. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`.
 
 | Column | Gift | What it does |
 |---|---|---|
 | 1 | Witness | a dash leaves a nail where you stood |
-| 1 | Open and Shut | a Judgement that kills three comes straight back |
+| 1 | Open and Shut | a Judgment that kills three comes straight back |
 | 2, either | The Rack | a closing window drags everyone to its middle |
 | 2, or | The Pyre | a closed window burns for three seconds |
 | 3 | Confession | whoever lives through a window takes a quarter more harm for five seconds |
-| 3 | Last Judgement | while Wrath lasts, Judgement has no end |
+| 3 | Last Judgment | while Wrath lasts, Judgment has no end |
 | 3, either | Asylum | close a window round yourself, and blows hurt half as much for two seconds |
 | 3, or | Tithe | a window on five foes or more heals you |
 | 4, either | The Rose Window | windows stay for six seconds, and strike again when you close another |
@@ -63,7 +63,7 @@ What we learned: the first version marked only whoever the blade touched, and to
 What we learned: the first plan had single verdicts, and one triangle as the last gift. The triangle was the only idea that asked something new of your hands, so it became the heart. It has to pay to aim: a small window strikes nearly three times as hard as a wide one, a wide one catches more. With keys or a gamepad nobody can point at the ground, so there the three nails go round the nearest foe (`NAIL.round`). Whoever walks this path for the first time is told once: "Drive three nails round them".
 
 ### The Shepherd: the miracles (built, pass 72)
-**Heart: The Crook.** Your first card is a miracle. Judgement plants your crook where you aim: your miracles go there and fight 50% harder, and for six seconds the lesser dead follow its light. Whoever is close to you still comes for you. Giants, elites, formations and the Abbot never follow it. A dash through the crook takes your miracles home. It comes home by itself when the lantern burns out, when nobody is near it, or when you leave it far behind. The rules are in `src/sim/shepherd.ts`, what you see in `src/slice/shepherd.ts`, the art in `tools/bake/slice/fold.ts`.
+**Heart: The Crook.** Your first card is a miracle. Judgment plants your crook where you aim: your miracles go there and fight 50% harder, and for six seconds the lesser dead follow its light. Whoever is close to you still comes for you. Giants, elites, formations and the Abbot never follow it. A dash through the crook takes your miracles home. It comes home by itself when the lantern burns out, when nobody is near it, or when you leave it far behind. The rules are in `src/sim/shepherd.ts`, what you see in `src/slice/shepherd.ts`, the art in `tools/bake/slice/fold.ts`.
 
 | Column | Gift | What it does |
 |---|---|---|

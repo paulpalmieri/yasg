@@ -9,7 +9,7 @@ export class Herdsman {
   private v: View; constructor(v: View) { this.v = v; }
   private falling: { x: number; z: number; t: number }[] = []; private out: { x: number; z: number; t: number }[] = []; private runs: Run[] = []; private cuts: { x: number; z: number; t: number; h: number }[] = []; /** How long the cord still blazes from the last one it cut. */ private hot = 0; private glint = 0; private beside = 0;
   reset() { this.falling = []; this.out = []; this.runs = []; this.cuts = []; this.hot = this.glint = this.beside = 0; }
-  /** A Judgement comes down: the crook goes into the ground. */
+  /** A Judgment comes down: the crook goes into the ground. */
   land(x: number, z: number, r: number, paid: boolean) { const v = this.v; v.blast(x, z, r, paid ? 'martyr' : 'gold', 'g'); v.add('crack', x, z, 0, 0, 'g'); v.fx[v.fx.length - 1].c = [1.4, .92, .42]; v.light(x, z, 26, 170, CANDLE, 1.2, .3); v.spray(x, z, 4, 0, 3.1, 8, 180, LAMP); v.kick(2.4, .012); this.falling = []; }
   event(e: Ev, S: Sim) {
     if (!S.flock.on) return; const v = this.v, { x, z } = e; switch (e.k) {
