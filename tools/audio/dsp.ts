@@ -1,4 +1,4 @@
-// Small offline audio toolkit shared by the foley cutter and the score. Mono Float32Array in, mono out, 44.1 kHz.
+// Small offline audio toolkit for cutting and shaping recordings. It has nothing in it that makes a sound. Mono Float32Array in, mono out, 44.1 kHz.
 import { execFileSync } from 'node:child_process';
 export const SR = 44100, TAU = Math.PI * 2; export type B = Float32Array;
 let seed = 11; export const reseed = (n: number) => { seed = n | 0; }; export const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; return (seed >>> 0) / 4294967296; }; export const rr = (a: number, b: number) => a + (b - a) * rnd();
@@ -24,15 +24,6 @@ export const decay = (b: B, t: number, hold = 0): B => b.map((v, k) => v * Math.
 export const sat = (b: B, d: number): B => { const m = Math.tanh(d); return b.map(v => Math.tanh(v * d) / m); };
 /** Layers: [sound, start in seconds, gain]. */
 export const mix = (len: number, ...L: [B, number, number][]): B => { const o = buf(len); for (const [b, at, g] of L) { const a = Math.round(at * SR); for (let i = Math.max(0, -a); i < b.length && a + i < o.length; i++) o[a + i] += b[i] * g; } return o; };
-export const noise = (s: number): B => buf(s).map(() => rnd() * 2 - 1);
-/** Weight: a falling sine, the part of a blow you feel more than hear. */
-export const thump = (f0: number, f1: number, t: number, len = t * 1.3): B => { const o = buf(len); let p = 0; for (let i = 0; i < o.length; i++) { const x = i / SR; p += (f1 + (f0 - f1) * Math.exp(-x * 9 / t)) / SR; o[i] = (Math.sin(TAU * p) * Math.exp(-6.9 * x / t) + (Math.sin(TAU * p * 2) * .5 + Math.sin(TAU * p * 3.1) * .42 + Math.sin(TAU * p * 5.3) * .22) * Math.exp(-6.9 * x / Math.min(t, .16))) * Math.min(1, x * 700); } return o; };
-/** Air moved by something: noise through a band that rises and falls. at = where the peak sits, 0 to 1. */
-export const swish = (len: number, f0: number, f1: number, at = .45, q = 1.3, pw = 2): B => { const o = buf(len), n = o.length; let a = 0, d = 0; for (let i = 0; i < n; i++) { const u = i / n, k = u < at ? u / at : (1 - u) / (1 - at), f = f0 * (f1 / f0) ** (k * k * (3 - 2 * k)), w = 2 * Math.sin(Math.PI * Math.min(f, 9000) / SR), h = rnd() * 2 - 1 - a - d / q; d += w * h; a += w * d; o[i] = d * k ** pw; } return norm(o); };
-/** A struck solid: each partial has its own pitch, level and ring time. */
-export const modal = (len: number, P: [number, number, number][], strike = 900): B => { const o = buf(len); for (const [f, g, t] of P) { const ph = rnd() * TAU; for (let i = 0; i < o.length; i++) { const x = i / SR; o[i] += Math.sin(TAU * f * x + ph) * g * Math.exp(-6.9 * x / t) * Math.min(1, x * strike); } } return o; };
-/** Dry crackle: random clicks, each a tiny damped knock. */
-export const crackle = (len: number, perSec: (u: number) => number, f0: number, f1: number, ms = 3): B => { const o = buf(len); for (let i = 0; i < o.length; i++) if (rnd() < perSec(i / o.length) / SR) { const f = f0 * (f1 / f0) ** rnd(), g = rnd() ** 2 * (rnd() < .5 ? -1 : 1), n = Math.round(ms * 5 / 1000 * SR); for (let k = 0; k < n && i + k < o.length; k++) o[i + k] += Math.sin(TAU * f * k / SR) * g * Math.exp(-k / (ms / 1000 * SR)); } return o; };
 /** Split a recording into its separate takes. */
 export const takes = (b: B, o: { thr?: number; gap?: number; tail?: number; max?: number } = {}): B[] => { const e = envl(b, 12), top = peak(b), on = top * (o.thr ?? .12), off = top * .012, out: B[] = []; let i = 0; while (i < e.length) { if (e[i] < on) { i++; continue; } let a = i; while (a > 0 && e[a] > on * .18 && i - a < SR * .05) a--; let z = i, q = 0; while (z < e.length && q < SR * (o.gap ?? .09) && z - a < SR * (o.max ?? .9)) { q = e[z] < Math.max(off, on * .25) ? q + 1 : 0; z++; } out.push(norm(fade(b.slice(Math.max(0, a - 40), Math.min(b.length, z + Math.round((o.tail ?? .04) * SR))), .0008, .03))); i = z + 1; while (i < e.length && e[i] >= on) i++; } return out; };
 /** Feedback delay reverb for building distance into a sound or a score. Returns left and right, wet only. */

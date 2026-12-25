@@ -87,6 +87,7 @@
 - ~~J8. **Solid enemies**~~ (pass 86): "perspective/collision may still need some work i don't want to be able to go through enemies. It should collide."
 - ~~J9. **Candlelit is the default light**~~: "also the default light should be candle lit. including the main welcome screen." It was the default already, but a light once tried in the debug panel stayed. Every browser is put back to Candlelit once (`ashen.candle`), what is picked after that is kept.
 - J10. **The knight's animation** (pass 87 done: attacks, run, sprint, slower blows. Pass 88 done: dash, Judgment, wounds, the fall, stopping, standing still. Pass 89 done: the blows of the other two weapons. Pass 91 done: a last look from every side, lighter legs. The loop ended there): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
+- J11. **Music, air and effects, all from ElevenLabs** (pass 94 done): "I think we need some other tracks, and perhaps add a few core sound effects, or reequilibrate balances … It's quite repetitive and I want some dynamism." "never use synthetized sounds." "Make sure that you prioritize music at camp and start of games first, not as we get to final boss. … Ambiance is very important". Only their ears can say whether it is good.
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
 > "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
@@ -278,8 +279,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Sound is measured, never heard. Offline renders miss screens they do not visit.
 
 ## Next, smaller things
-- The run's layers for a hard fight and for near death (`r2`, `r3`, `r4`) still use modelled drums, strings and brass. The user liked the part after the drums pick up, so ask before rebuilding them.
-- Quiet to loud range is 7 dB against a target of 10. Get it back from effects, not by lowering the base music.
+- Quiet to loud range is 7 to 8 dB over a whole night against a target of 10. The rest has to come from fewer routine sounds (hits, bones and souls are 190 of about 515 a minute), not from lowering the base music.
 - Warnings are measured by `node tools/play/warnings.ts` over six nights and three parts of the night (`abbot why` for one part, with what covered each miss). One night has too few of each foe to judge by. Sounds the view starts itself (a giant's steps, bodies landing) are not in those recordings.
 - Toll 9 with nothing unlocked is close to impossible for the expert bot (2 of 30 in pass 70). It is the last thing to win, not the first.
 - **Strength of the paths** (pass 72, equal nights, all six points). Plain night, expert: no path about 81%, Headsman 78 to 95, Inquisitor 80 to 93, Shepherd 89. Average: about 29, 42 to 59, 42, 41. Everything owned at toll 9, expert: 33, 58 to 69, 61 to 67, 53. The Headsman is not stronger than the Inquisitor, as this file said until pass 71: that came from comparing him with runs that walked no path. In average hands it hangs on one pair: with The Long Shadow he wins 54 to 59% (156 nights a side), a little over the target of 52%, with The Hanging Blade 42 to 44% (36 each). Look there the next time his path is touched.
@@ -290,9 +290,17 @@ Each one is its own pass, finished and polished before the next starts.
 - Boss fights in expert hands after pass 50: Cinder 45 s, Martyr 49, Sexton 51, Judge 52, Rime 52. Nine in ten last over 37 s.
 - Random picks win 44% against the expert's 77 to 80% after pass 50, in fights of 71 s.
 - As a Headsman the average bot wins 63% with Evensong, 43% with the greatsword and 28% with The Long Silence (40 nights each, pass 63). Evensong's third strike comes most often, so it cuts the most lines. As an Inquisitor it is 75, 63 and 48% on 40 lucky nights (pass 64), the same order.
-- Waiting on the user: mood, and how the new music and cards feel.
+- Waiting on the user: mood, and how the music of pass 94 feels, first of all the title, the camp and the first minutes. The old tracks are in the history before pass 94 if they want one back.
 
 ## Log
+
+**Pass 94: New music, a night you can hear, and nothing synthesized**
+- Before: title, camp, run and Abbot shared one harmony of eight bars, and many effects had parts made in code. Now ten pieces of music, three beds of air and all 84 sounds come from ElevenLabs recordings. `score.ts` is gone.
+- Title, camp and the opening came first: a cello lament, an old dance by the fire, and two arias that take turns opening a run. Then the dance of the dead, the Hearse's ride, the storm, the Abbot's requiem and a dawn when you win. A piece hands over where its tune ends.
+- Drums follow danger and your own killing, whichever is higher, and tire after about 20 seconds so that they can come back. An average player hears light drums about 60% of the time and war drums about 25%.
+- Air: wind, fire and the crypt, and one far thing at a time. New: Judgment ready, dash back, a heel when you stop, the shrines' doors.
+- Measured: every foe's warning is heard at least 94% of the time in both crowded parts, and always at the Abbot. Range over a night is 7 to 8 dB, still under the target of 10. No rules changed.
+- What went wrong on the way: the first takes went round in circles until the briefs were told as stories; strings covered the skeleton (65%) until the music left a gap at 2.7 kHz; the wind was nearly as loud as the solo cello until it was measured on the live page.
 
 **Pass 93. The execution sword, the ram and the nails**
 
@@ -308,7 +316,6 @@ Each one is its own pass, finished and polished before the next starts.
 - Cut three marked enemies for a stronger cut, dash through the lantern to trample in the direction of the dash, or trap three enemies to call the hammer. The Hammer talent calls a stronger one on every triangle.
 - The striking face is the pivot. A rotating head with recessed panels and gold ribs turns square as it hits, rocks and breaks into light. The glass holds three quarters of its damage until contact.
 - Check the fall from the museum with H and Impact. The same pose clock drives the fight and the atlas. The paths tests check the blow at 30, 60 and 144 Hz.
-
 
 **Pass 91: The knight, a last look from every side**
 - Every move laid out in all directions once more. The poses hold up. Two things were paint: his thighs and the leg behind were nearly black, so his steps went under in his own shadow, and his blade turned black at some angles.

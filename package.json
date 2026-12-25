@@ -9,7 +9,7 @@
     "build": "vite build",
     "playtest": "node tools/play/playtest.ts",
     "tension": "node tools/play/tension.ts",
-    "sound": "node tools/audio/foley.ts && node tools/audio/score.ts",
+    "sound": "node tools/audio/foley.ts && node tools/audio/tracks.ts",
     "check": "node tools/play/checks.ts"
   },
   "devDependencies": {

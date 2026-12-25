@@ -27,4 +27,4 @@ npm run dev
 
 ## How it is made
 
-All art is drawn by code in `tools/bake`. Music is composed in code in `tools/audio/score.ts`. Sound effects are cut and layered in `tools/audio/foley.ts` from raw recordings made with [ElevenLabs](https://elevenlabs.io).
+All art is drawn by code in `tools/bake`. Music and sounds are made with [ElevenLabs](https://elevenlabs.io), then cut, layered and mixed by `tools/audio/tracks.ts` and `tools/audio/foley.ts`.
