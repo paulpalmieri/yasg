@@ -1,6 +1,7 @@
 # Improvement loop: Judgment
 
 ## The game now
+- **Run camera**: scroll down or press `-` to pull back, scroll up or press `+` to move closer, and press `0` for the original distance. Four steps out show up to three times the width. The HUD stays the same size, and the museum has its own zoom.
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. No classes.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - **Ten miracles fight by themselves** (two sets of five: `miracles.ts` and `engines.ts`, each in `src/sim/` for the rules, `src/slice/` for the looks and `tools/bake/slice/` for the art; plan in `POWERS.md`): the second card is always three of them, at most five at once, three ranks each. All obey the hero's attack speed, size, duration and damage, carry a share of the strike's blessing, and get better by something your hands do.

@@ -1,5 +1,6 @@
 // Low-resolution deferred renderer. Everything is drawn at 1:1 internal pixels, lit in stepped
-// bands, then enlarged by a whole number so every art pixel is a perfect square on screen.
+// bands, then enlarged at an integer scale by default. Only the world can zoom.
+import { Viewport } from './slice/zoom.ts';
 import { zoomFor } from './slice/sizes.ts';
 export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
 export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
@@ -158,20 +159,44 @@ void main(){ ivec2 f=ivec2(gl_FragCoord.xy); ivec2 p=ivec2(f.x,uH-1-f.y); vec4 a
  o=vec4(c,1); }`;
 // After the light: a glow around what is truly bright, before the interface is drawn. Two more were tried and thrown out: colours that come apart when the hero is hurt smeared every foe at the one moment they must be seen, and a ripple from heavy blows was either too weak to notice or bent the hero out of shape.
 const F_HOT = HEAD + `
-uniform sampler2D uT; uniform vec2 uStep; out vec4 o;
-void main(){ ivec2 q=ivec2(gl_FragCoord.xy); if(uStep==vec2(0)){ vec3 s=vec3(0); ivec2 m=textureSize(uT,0)-1; for(int y=0;y<4;y++) for(int x=0;x<4;x++){ vec3 c=texelFetch(uT,min(q*4+ivec2(x,y),m),0).rgb; float t=max(c.r,max(c.g,c.b)), l=dot(c,vec3(.3,.59,.11)); s+=c*smoothstep(.55,.95,l*.6+t*.4); } o=vec4(s/16.,1); return; }
- vec2 z=vec2(textureSize(uT,0)); vec3 s=vec3(0); float w[5]=float[5](.227,.1946,.1216,.0541,.0162); for(int i=-4;i<=4;i++) s+=texture(uT,(gl_FragCoord.xy+uStep*float(i))/z).rgb*w[abs(i)]; o=vec4(s,1); }`;
+uniform sampler2D uT; uniform vec2 uStep; uniform ivec2 uSize; out vec4 o;
+void main(){ ivec2 q=ivec2(gl_FragCoord.xy); if(uStep==vec2(0)){ vec3 s=vec3(0); ivec2 m=uSize-1; for(int y=0;y<4;y++) for(int x=0;x<4;x++){ vec3 c=texelFetch(uT,min(q*4+ivec2(x,y),m),0).rgb; float t=max(c.r,max(c.g,c.b)), l=dot(c,vec3(.3,.59,.11)); s+=c*smoothstep(.55,.95,l*.6+t*.4); } o=vec4(s/16.,1); return; }
+ vec2 z=vec2(textureSize(uT,0)); vec3 s=vec3(0); float w[5]=float[5](.227,.1946,.1216,.0541,.0162); for(int i=-4;i<=4;i++) s+=texture(uT,clamp(gl_FragCoord.xy+uStep*float(i),vec2(.5),ceil(vec2(uSize)/4.)-.5)/z).rgb*w[abs(i)]; o=vec4(s,1); }`;
 const F_POST = HEAD + `
 uniform sampler2D uT,uG; uniform float uGlow; uniform vec2 uRes; uniform vec3 uAir; out vec4 o;
 // uAir.x: deeper colour. Shadows turn cold, light to amber, and what is red stays red, because red is danger.
-void main(){ vec3 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb, g=texture(uG,gl_FragCoord.xy/uRes).rgb*uGlow*(1.+.5*uAir.x); c+=g*(1.-c);
+void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5),size-.5);
+ vec3 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb, g=texture(uG,at/vec2(textureSize(uG,0))).rgb*uGlow*(1.+.5*uAir.x); c+=g*(1.-c);
  if(uAir.x>0.){ float l=dot(c,vec3(.3,.59,.11)), warm=clamp((c.r-max(c.g,c.b))*4.,0.,1.); vec3 cold=vec3(.86,1.,.93), q=c*mix(cold,vec3(1.),smoothstep(.04,.42,l)); q=mix(q,q*vec3(1.2,1.03,.8),smoothstep(.16,.6,l)*(1.-clamp((c.b-c.r)*4.,0.,1.))); q=mix(q,q*q*(3.-2.*q),.5)*1.1; q=mix(vec3(dot(q,vec3(.3,.59,.11))),q,.8+.34*smoothstep(.12,.5,l)); c=mix(c,clamp(q,0.,1.),uAir.x*(1.-.7*warm)); }
  o=vec4(c,1); }`;
 // uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX; uniform int uFine; uniform vec4 uTo,uBit; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
+uniform sampler2D uT,uX,uHud; uniform vec4 uWorld,uBit; uniform vec2 uTo; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
-void main(){ /* this runs for every pixel of the screen, five million on a sharp one: no whole-number division here */ vec2 u=gl_FragCoord.xy*uTo.xy+uTo.zw; vec3 c=textureLod(uT,u,0.).rgb; ivec2 q=ivec2(u*uRes);
+void main(){
+ // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
+ vec2 ui=gl_FragCoord.xy*uTo.x+vec2(0.,uTo.y);
+ ivec2 q=ivec2(ui); vec3 c;
+ if(uWorld.z==1.) c=texelFetch(uT,q,0).rgb;
+ else {
+  // At integer magnifications keep exact texels. Between stops only mix
+  // neighbours where a screen pixel straddles the edge of a world pixel.
+  vec2 p=(ui-uRes*.5)/uWorld.z+uWorld.xy*.5;
+  float scale=uWorld.w;
+  vec2 edge=floor(p+.5), size=vec2(textureSize(uT,0));
+  vec2 at=edge+clamp((p-edge)*max(1.,scale),-.5,.5);
+  if(scale>=1.) c=texture(uT,clamp(at,vec2(.5),uWorld.xy-.5)/size).rgb;
+  else {
+   // The widest views can fit more than one texel into one display pixel.
+   vec2 r=vec2(.5/scale-.5);
+   c=vec3(0);
+   for(int i=0;i<4;i++){
+    vec2 sampleAt=p+r*vec2(i<2?-1.:1.,i%2==0?-1.:1.);
+    c+=.25*texture(uT,clamp(sampleAt,vec2(.5),uWorld.xy-.5)/size).rgb;
+   }
+  }
+  vec4 hud=texelFetch(uHud,q,0); c=c*(1.-hud.a)+hud.rgb;
+ }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
  if(uFine>0){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
  if(uBurn.w>.5){ vec2 p=vec2(q.x,uRes.y-1.-float(q.y)), d=p-uBurn.xy; float R=length(max(uBurn.xy,uRes-uBurn.xy)), n=vn(p*.03)*.55+vn(p*vec2(.09,.05)+vec2(0,uTime*2.2))*.3+vn(p*vec2(.24,.13)+vec2(0,uTime*5.))*.15;
@@ -183,6 +208,10 @@ void main(){ /* this runs for every pixel of the screen, five million on a sharp
 
 const STRIDE = 20, MAX = 16000;
 export class Renderer {
+  readonly view = new Viewport();
+  onHud = false;
+  private capacityW = 0;
+  private capacityH = 0;
   /** Ambiance: colour, mist and moonlight. All zero leaves the picture as it is painted. */ air: [number, number, number] = [0, 0, 0];
   gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; /** The size of a finer pixel on the screen, how many of them go into one pixel of the world, and how large the picture is in them. */ fine = 2; per = 1.5; FW = 0; FH = 0; /** Draws what stands in the corners in these finer pixels, if there is anything. */ trim: (() => void) | null = null; /** Where the cross is. */ over: [number, number] = [-99, -99]; private thin: any; private pg: any = {}; private fb: any; private lit: any; private scene: any; private glowA: any; private glowB: any; /** How strong the glow round bright things is. The game sets it, the early styles do without. */ glow = 0; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
   /** How far what is drawn now steps back, 0 to 1. Around `hub` (the hero on the screen) it steps back by up to `clear` more. `spent` adds up how much of the screen such things take. */ calm = 0; hub: [number, number] = [-999, -999]; clear = 0; spent = 0; burn: [number, number, number, number] = [0, 0, 0, 0]; /** The hero, so that he can be shown through a crowd: his frame (x, y, w, h in the sheet of bodies), where it stands on the screen, and the colour of the edge. */ own: { f: number[]; x: number; y: number; c: [number, number, number]; /** How he is bent, and the row his feet are on. */ lean?: [number, number, number] } | null = null;
@@ -201,10 +230,26 @@ export class Renderer {
   /** The knight's own two sheets, colours and normals, if the game has them. */ live: [WebGLTexture, WebGLTexture] | null = null;
   private near() { const gl = this.gl; for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   /** `page` is for menus that are full of things: a window that is both narrow and low shows them smaller, so they fit. */
-  resize(targetH: number, zoom = 0, page = false) {
-    const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d)); const s = zoomFor(w, h, targetH, zoom, page), W = Math.ceil(w / s), H = Math.ceil(h / s); if (this.cv.width === w && this.cv.height === h && s === this.scale && this.fb) return; this.cv.width = w; this.cv.height = h; this.scale = s; this.W = W; this.H = H; this.fine = Math.max(1, Math.round(s / 2)); this.per = s / this.fine; this.FW = Math.ceil(w / this.fine); this.FH = Math.ceil(h / this.fine);
-    const gl = this.gl; const tgt = (n: number, W = this.W, H = this.H, soft = false) => { const f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); const t: WebGLTexture[] = []; for (let i = 0; i < n; i++) { const x = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); this.near(); if (soft) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); } gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0); t.push(x); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t }; };
-    for (const q of [this.fb, this.lit, this.scene, this.kin, this.glowA, this.glowB, this.thin]) if (q) { gl.deleteFramebuffer(q.f); q.t.forEach((x: WebGLTexture) => gl.deleteTexture(x)); } this.fb = tgt(3); this.lit = tgt(1); this.scene = tgt(1); this.kin = tgt(1); this.thin = tgt(1, this.FW, this.FH); this.glowA = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true); this.glowB = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true);
+  resize(targetH: number, zoom = 0, page = false, camera = 1) {
+    const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d));
+    const s = zoomFor(w, h, targetH, zoom, page);
+    this.view.fit(Math.ceil(w / s), Math.ceil(h / s), camera);
+    this.W = this.view.w; this.H = this.view.h;
+    const resized = this.cv.width !== w || this.cv.height !== h || this.scale !== s;
+    if (!resized && this.W <= this.capacityW && this.H <= this.capacityH) return;
+    if (resized) {
+      this.cv.width = w; this.cv.height = h; this.scale = s;
+      this.fine = Math.max(1, Math.round(s / 2)); this.per = s / this.fine;
+      this.FW = Math.ceil(w / this.fine); this.FH = Math.ceil(h / this.fine);
+    }
+    // Grow in half-screen steps. While easing the camera, only the viewport
+    // changes. The scene buffer also holds the unscaled HUD after lighting.
+    const { uiW, uiH } = this.view;
+    const room = Math.max(1, Math.ceil(2 / this.view.zoom) / 2);
+    const W = this.capacityW = uiW + 2 * Math.ceil(uiW * (room - 1) / 2);
+    const H = this.capacityH = uiH + 2 * Math.ceil(uiH * (room - 1) / 2);
+    const gl = this.gl; const tgt = (n: number, W = this.capacityW, H = this.capacityH, soft = false) => { const f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); const t: WebGLTexture[] = []; for (let i = 0; i < n; i++) { const x = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); this.near(); if (soft) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); } gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0); t.push(x); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t }; };
+    for (const q of [this.fb, this.lit, this.scene, this.kin, this.glowA, this.glowB, this.thin]) if (q) { gl.deleteFramebuffer(q.f); q.t.forEach((x: WebGLTexture) => gl.deleteTexture(x)); } this.fb = tgt(3); this.lit = tgt(1, W, H, true); this.scene = tgt(1); this.kin = tgt(1); this.thin = tgt(1, this.FW, this.FH); this.glowA = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true); this.glowB = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true);
   }
   /** What the hero looks like behind things: 0 a white outline, 1 a dark shape with that outline, 2 his own colours. */ hide = 0; /** Draws whoever is hidden, in red by what they are: .35 a foe, .65 the child, 1 a foe that strikes. */ hidden: (() => void) | null = null; private kin!: { f: WebGLFramebuffer; t: WebGLTexture[] };
   push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (x + w < 0 || y + h < 0 || x > this.W || y > this.H) return;
@@ -246,16 +291,28 @@ export class Renderer {
   /** The sheet his picture is on. */ private himself(col: WebGLTexture) { return this.live && (this.own?.f[1] ?? 0) >= LIVE ? this.live[0] : col; }
   private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, (w?.f[1] ?? 0) % LIVE, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
   /** `sh` is the sheet of cast shadows, `fx` the one of effects, `ui` the one of letters and interface. The early demos keep all of it in the colour sheet. */
-  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; sh?: WebGLTexture; fx?: WebGLTexture; ui?: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array) {
+  frame(tex: { col: WebGLTexture; nrm: WebGLTexture; sh?: WebGLTexture; fx?: WebGLTexture; ui?: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array, effects?: () => void) {
     const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col, ui = tex.ui ?? tex.col; this.n = 0; sprites(); this.flush(tex.col, tex.nrm, sh, fx, ui);
     /* foes behind a structure, as flat shapes on a sheet of their own: the light pass draws an edge round what is hidden of them */ let some = false; if (this.hidden) { const was = this.calm; this.calm = 0; this.hidden(); this.calm = was; if (this.n) { some = true; gl.bindFramebuffer(gl.FRAMEBUFFER, this.kin.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.flush(tex.col, tex.nrm, sh, fx, ui); } }
     { const { p, u } = this.pg.mem, [old, now] = this.mem; this.mem = [now, old]; gl.bindFramebuffer(gl.FRAMEBUFFER, now.f); gl.viewport(0, 0, 1, 1); gl.useProgram(p); this.bind(u, 'uC', this.fb.t[2], 0); this.bind(u, 'uO', this.himself(tex.col), 1); this.bind(u, 'uM', old.t, 2); this.mine(u); gl.uniform2f(u.uOn, this.hide === 2 ? .4 : .1, this.hide === 2 ? .22 : .05); gl.uniform1i(u.uH, H); gl.uniform1f(u.uDt, Math.max(0, Math.min(.1, time - this.then))); this.then = time; gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, W, H); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f); { const { p, u } = this.pg.lit; gl.useProgram(p); this.bind(u, 'uA', this.fb.t[0], 0); this.bind(u, 'uB', this.fb.t[1], 1); this.bind(u, 'uC', this.fb.t[2], 2); this.bind(u, 'uO', this.himself(tex.col), 3); this.bind(u, 'uM', this.mem[0].t, 4); this.bind(u, 'uG', this.kin.t[0], 5); gl.uniform1i(u.uKin, some ? 1 : 0); gl.uniform1i(u.uHide, this.hide); this.mine(u); gl.uniform3fv(u.uRim, this.own?.c ?? [0, 0, 0]); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uVig, look.vignette); gl.uniform1f(u.uBands, look.bands); gl.uniform3fv(u.uAmb, look.ambient); gl.uniform3fv(u.uEdge, look.edge); gl.uniform4fv(u.uFog, look.fog); gl.uniform2f(u.uHero, hero[0], hero[1]); gl.uniform1f(u.uClear, this.clear / .3); gl.uniform3fv(u.uAir, this.air); const L = lights.slice(0, 32); gl.uniform1i(u.uCount, L.length); if (L.length) { gl.uniform4fv(u.uL, L.flatMap(l => [l.x, l.z, l.h, l.r])); gl.uniform3fv(u.uK, L.flatMap(l => l.c.map(c => c * l.i))); } gl.uniform1i(u.uPal, look.palette.length); if (look.palette.length) gl.uniform3fv(u.uP, look.palette.flatMap(hex)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    { const { p, u } = this.pg.hot; gl.useProgram(p); gl.viewport(0, 0, Math.ceil(W / 4), Math.ceil(H / 4)); for (const [to, from, x, y] of [[this.glowA, this.scene, 0, 0], [this.glowB, this.glowA, 1, 0], [this.glowA, this.glowB, 0, 1]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); this.bind(u, 'uT', from.t[0], 0); gl.uniform2f(u.uStep, x, y); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.viewport(0, 0, W, H); }
+    { const { p, u } = this.pg.hot; gl.useProgram(p); gl.uniform2i(u.uSize, W, H); gl.viewport(0, 0, Math.ceil(W / 4), Math.ceil(H / 4)); for (const [to, from, x, y] of [[this.glowA, this.scene, 0, 0], [this.glowB, this.glowA, 1, 0], [this.glowA, this.glowB, 0, 1]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); this.bind(u, 'uT', from.t[0], 0); gl.uniform2f(u.uStep, x, y); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.viewport(0, 0, W, H); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); { const { p, u } = this.pg.post; gl.useProgram(p); this.bind(u, 'uT', this.scene.t[0], 0); this.bind(u, 'uG', this.glowA.t[0], 1); gl.uniform1f(u.uGlow, this.glow); gl.uniform3fv(u.uAir, this.air); gl.uniform2f(u.uRes, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    hud(); this.flush(tex.col, tex.nrm, sh, fx, ui);
-    if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); this.W = W; this.H = H; }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform4f(u.uTo, 1 / (W * s), 1 / (H * s), 0, (H * s - h) / (H * s)); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    effects?.();
+    const { uiW, uiH, zoom } = this.view;
+    if (zoom !== 1) {
+      this.flush(tex.col, tex.nrm, sh, fx, ui);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f);
+      gl.viewport(0, 0, uiW, uiH);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      this.W = uiW; this.H = uiH;
+    }
+    this.onHud = true;
+    hud(); this.flush(tex.col, tex.nrm, sh, fx, ui, zoom !== 1);
+    if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
+    this.onHud = false;
+    this.W = W; this.H = H;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }

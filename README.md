@@ -12,6 +12,8 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 | Dash | Space | Space |
 | Judgment | Right click | K |
 | Wrath | Q | L |
+| Zoom out / in during a run | Scroll down / up | − / + |
+| Reset camera | 0 | 0 |
 | Pause | Esc | Esc |
 
 ## Run it
