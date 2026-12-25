@@ -219,15 +219,15 @@ export const worthAsh = (it: Item) => [5, 12, 30, 60][it.q];
 /** Virtues belong to no god. They are plain numbers that touch everything you do, won by holding the ground at a shrine. `v` is what one rank gives. */
 export interface Virtue { id: string; name: string; text: string; short: string; v: number }
 export const VIRTUES: Virtue[] = [
-  { id: 'v_reach', name: 'Reach', text: 'Your attacks and effects are {v}% larger.', short: '{v}% larger attacks', v: 15 },
-  { id: 'v_might', name: 'Might', text: 'Everything you do deals {v}% more damage.', short: '{v}% more damage', v: 15 },
-  { id: 'v_zeal', name: 'Zeal', text: 'You attack {v}% faster.', short: '{v}% more attack speed', v: 12 },
-  { id: 'v_swift', name: 'Swiftness', text: 'You move {v}% faster.', short: '{v}% more movement speed', v: 15 },
-  { id: 'v_ready', name: 'Readiness', text: 'Dash and Judgment recharge {v}% faster.', short: '{v}% faster cooldowns', v: 25 },
-  { id: 'v_endure', name: 'Endurance', text: 'Fire, frost, spirits, slow motion and Wrath last {v}% longer.', short: 'Effects last {v}% longer', v: 50 },
-  { id: 'v_vigour', name: 'Vigour', text: '{v} more maximum health.', short: '{v} more health', v: 20 },
-  { id: 'v_call', name: 'Calling', text: 'Pick up souls from twice as far and gain {v}% more experience.', short: '{v}% more experience', v: 15 },
-  { id: 'v_many', name: 'Multitude', text: 'Every auto power gets {v} more: axe, moth, halo, hound or gust of cold.', short: '{v} more of every auto power', v: 1 },
+  { id: 'v_reach', name: 'Reach', text: 'Your attacks and effects are {v}% larger.', short: '+{v}% size', v: 15 },
+  { id: 'v_might', name: 'Might', text: 'Everything you do deals {v}% more damage.', short: '+{v}% damage', v: 15 },
+  { id: 'v_zeal', name: 'Zeal', text: 'You attack {v}% faster.', short: '+{v}% attack speed', v: 12 },
+  { id: 'v_swift', name: 'Swiftness', text: 'You move {v}% faster.', short: '+{v}% movement speed', v: 15 },
+  { id: 'v_ready', name: 'Readiness', text: 'Dash and Judgment recharge {v}% faster.', short: '+{v}% cooldown speed', v: 25 },
+  { id: 'v_endure', name: 'Endurance', text: 'Fire, frost, spirits, slow motion and Wrath last {v}% longer.', short: '+{v}% duration', v: 50 },
+  { id: 'v_vigour', name: 'Vigour', text: '{v} more maximum health.', short: '+{v} health', v: 20 },
+  { id: 'v_call', name: 'Calling', text: 'Pick up souls from twice as far and gain {v}% more experience.', short: '+{v}% experience', v: 15 },
+  { id: 'v_many', name: 'Multitude', text: 'Every auto power gets {v} more: axe, moth, halo, hound or gust of cold.', short: '+{v} to auto powers', v: 1 },
 ];
 export const VIRTUE = new Map(VIRTUES.map(q => [q.id, q]));
 export type Shape = { k: 'circle'; r: number; fwd: number } | { k: 'arc'; r: number; a: number } | { k: 'line'; len: number; w: number } | { /** A coffin lid coming down: as long and as wide as this. */ k: 'lid'; len: number; w: number } | { /** A ring that burns, and the safe middle. */ k: 'band'; r: number; hole: number };
@@ -259,16 +259,6 @@ export const TOLLS: { id: Toll; name: string; text: string }[] = [
   { id: 'last', name: 'Faster Abbot', text: 'The Abbot is faster. While he is shielded, the Hearse helps him.' },
 ];
 export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const; export type Affix = typeof AFFIX[number];
-/** The four kinds of elite. The name and the rule are shown when one rises, so the rule is the answer to it, in one line. */
-export const ELITE: Record<Affix, { name: string; rule: string }> = {
-  swift: { name: 'Swift', rule: 'It strikes three times, then tires' },
-  ember: { name: 'Burning', rule: 'It leaves fire and explodes' },
-  warded: { name: 'Warded', rule: 'Your third strike breaks its shields' },
-  vampiric: { name: 'Thirsting', rule: 'It heals from enemies around it' },
-};
-export const KIN: Record<string, string> = { skel: 'Skeleton', wraith: 'Wraith', archer: 'Archer', priest: 'Priest', brute: 'Giant', pall: 'Pallbearer', thur: 'Thurifer', hearse: 'Hearse' };
-/** Foes that need a word the first times you meet them: the answer, in one line. */
-export const MEETING: Record<string, string> = { pall: 'He blocks from the front. Get behind him', thur: 'His ring burns. Stand close to him' };
 /** What the four rules weigh. `body`: an elite has at least the health of a foe with this much. */
 export const RITE = {
   body: 80,
@@ -284,12 +274,12 @@ export const RITE = {
 // ---------------------------------------------------------------- formations
 export type March = 'noose' | 'tide' | 'flight' | 'rank' | 'cortege';
 /** Groups of foes that arrive in a shape. Each one asks for its own answer. `foe` is who marches, `n` how many at the start of the night and how many more per minute, `hp` and `xp` what each is worth next to a loner. */
-export const MARCHES: Record<March, { name: string; /** Said the first times you meet it. */ tip: string; foe: string; n: [number, number]; hp: number; xp: number; /** How fast they march. */ v: number; from: number }> = {
-  noose: { name: 'The Noose', tip: 'Break out, or slam them', foe: 'skel', n: [12, 2.6], hp: .55, xp: .4, v: 44, from: 0 },
-  tide: { name: 'The Tide', tip: 'They are weak. Cut them down', foe: 'skel', n: [17, 3.4], hp: .4, xp: .32, v: 56, from: 0 },
-  flight: { name: 'The Flight', tip: 'They charge together. Dash through them', foe: 'wraith', n: [5, .6], hp: .75, xp: .6, v: 84, from: 60 },
-  rank: { name: 'The Rank', tip: 'Your sword blocks arrows. Get close', foe: 'archer', n: [5, .5], hp: .75, xp: .6, v: 0, from: 65 },
-  cortege: { name: 'The Cortege', tip: 'They guard a flask. Attack, or let them pass', foe: 'skel', n: [8, .8], hp: .7, xp: .7, v: 38, from: 125 },
+export const MARCHES: Record<March, { foe: string; n: [number, number]; hp: number; xp: number; /** How fast they march. */ v: number; from: number }> = {
+  noose: { foe: 'skel', n: [12, 2.6], hp: .55, xp: .4, v: 44, from: 0 },
+  tide: { foe: 'skel', n: [17, 3.4], hp: .4, xp: .32, v: 56, from: 0 },
+  flight: { foe: 'wraith', n: [5, .6], hp: .75, xp: .6, v: 84, from: 60 },
+  rank: { foe: 'archer', n: [5, .5], hp: .75, xp: .6, v: 0, from: 65 },
+  cortege: { foe: 'skel', n: [8, .8], hp: .7, xp: .7, v: 38, from: 125 },
 };
 
 // ---------------------------------------------------------------- the ash tree

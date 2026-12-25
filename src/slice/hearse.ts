@@ -9,11 +9,11 @@ const LAMP: RGB = [1.7, 1, .42], SUN: RGB = [1.9, 1.35, .55], BLAZE: RGB = [1.9,
 /** The four wheels, from the hitch: along the coach and to the side. */
 const WHEELS: [number, number][] = [[-14, -12], [-14, 12], [-38, -13], [-38, 13]];
 /** How long the wreck lies there before the ground takes it. */
-const LIE = 2.6, SINK = 1.1;
+const LIE = 2.6, FADE = 1.1;
 interface Wreck { x: number; z: number; a: number; cab: number; t: number }
 export class Rider {
-  private v: View; private legs = 0; private spin = 0; private dust = 0; private wreck: Wreck | null = null; private hit = -9; private from = 0; private lit = 0; private named = false; private stride = 0; constructor(v: View) { this.v = v; }
-  reset() { this.legs = this.spin = this.dust = this.lit = 0; this.wreck = null; this.hit = -9; this.named = false; }
+  private v: View; private legs = 0; private spin = 0; private dust = 0; private wreck: Wreck | null = null; private hit = -9; private from = 0; private lit = 0; private stride = 0; constructor(v: View) { this.v = v; }
+  reset() { this.legs = this.spin = this.dust = this.lit = 0; this.wreck = null; this.hit = -9; }
   event(e: Ev, S: Sim) {
     const v = this.v, { x, z } = e, H = S.hearse; switch (e.k) {
       case 'hearse': v.kick(3, 0); break;
@@ -28,7 +28,7 @@ export class Rider {
     }
   }
   step(dt: number, S: Sim) {
-    const v = this.v, H = S.hearse, e = H.e ?? H.ghost; if (this.wreck && (this.wreck.t += dt) > LIE + SINK) this.wreck = null; if (!e) return; if (!this.named && e === H.e && Math.abs(v.sx(e.x) - v.R.W / 2) < v.R.W / 2 && v.sy(e.z) > 0 && v.sy(e.z) < v.R.H) { this.named = true; v.due.unshift({ s: 'THE HEARSE', sub: 'Make it crash into a tree or a pillar', T: 4.4, c: ['#eabd4f', '#80501b'], e }); } const s = Math.sin(e.a), c = Math.cos(e.a), V = H.v;
+    const v = this.v, H = S.hearse, e = H.e ?? H.ghost; if (this.wreck && (this.wreck.t += dt) > LIE + FADE) this.wreck = null; if (!e) return; const s = Math.sin(e.a), c = Math.cos(e.a), V = H.v;
     { /* a stride is one round of the drawing, so what you hear is what you see */ const n = Math.floor(this.legs / 8); if (n !== this.stride && V > 60) { this.stride = n; v.sound.hooves(e.x, e.z, e.st === 'act'); } } this.legs += dt * Math.min(26, V > 30 ? 6 + V / 14 : 6); this.spin += dt * Math.min(20, V / 3.1); if (V < 60 || (this.dust -= dt) > 0) return; const fast = e.st === 'act'; this.dust = fast ? .035 : .16;
     const side = Math.random() < .5 ? 12 : -12, back = 10 + Math.random() * 34, bx = e.x - Math.sin(H.cab) * back + Math.cos(H.cab) * side, bz = e.z - Math.cos(H.cab) * back - Math.sin(H.cab) * side; v.add('puff', bx, bz); if (fast) { v.spray(e.x + s * 26, e.z + c * 26, 3, e.a + Math.PI, 1.1, 3, 170, H.wild ? FIRE : GOLD.slice(1)); v.kick(1.6 * Math.max(0, 1 - Math.hypot(e.x - S.p.x, e.z - S.p.z) / 260)); }
   }
@@ -52,7 +52,7 @@ export class Rider {
     /* what its lane ends at stands out in gold: that is what will stop it */ const o = H.end?.o; if (o && (e.st === 'wind' || act) && o.at < 0) { const C = v.a.chars[o.id]; if (C?.idle) { const i = C.idle.f[0][0]; q.push([o.z - .02, () => v.line(i, v.sx(o.x), v.sy(o.z), v.sy(o.z), hex(Math.floor(v.t * 6) % 2 ? '#fff0ae' : '#eabd4f'))]); } }
   }
   draw(S: Sim, q: Queue) {
-    const v = this.v, A = v.a.chars, w = this.wreck; if (w) { const T = A.teamdown.die, C = A.coachover.die, n = Math.min(T.n - 1, Math.floor(w.t * T.fps)), t = T.f[turnTo(w.a, 8)][n], c = C.f[turnTo(w.cab, 8)][n], x = v.sx(w.x), y = v.sy(w.z), k = Math.max(0, (w.t - LIE) / SINK), /* it goes dark, because what counts now is the gold */ l = 1 - .5 * Math.max(0, Math.min(1, (w.t - .35) / .6)), sink = (i: number) => Math.round(k * k * v.a.frames[i][3]); if (!k) { v.shad(t, x, y); v.shad(c, x, y); } q.push([w.z - Math.cos(w.cab) * 26 - 8, () => v.settle(c, x, y, sink(c), w.t < .06 ? .5 : 0, l)], [w.z + Math.cos(w.a) * 24 - 8, () => v.settle(t, x, y, sink(t), w.t < .06 ? .5 : 0, l)]); }
+    const v = this.v, A = v.a.chars, w = this.wreck; if (w) { const T = A.teamdown.die, C = A.coachover.die, n = Math.min(T.n - 1, Math.floor(w.t * T.fps)), t = T.f[turnTo(w.a, 8)][n], c = C.f[turnTo(w.cab, 8)][n], x = v.sx(w.x), y = v.sy(w.z), k = Math.max(0, (w.t - LIE) / FADE), /* it goes dark, because what counts now is the gold */ l = 1 - .5 * Math.max(0, Math.min(1, (w.t - .35) / .6)); if (k < 1) { v.shad(t, x, y, 1 - k); v.shad(c, x, y, 1 - k); } q.push([w.z - Math.cos(w.cab) * 26 - 8, () => v.fade(c, x, y, k, w.t < .06 ? .5 : 0, l)], [w.z + Math.cos(w.a) * 24 - 8, () => v.fade(t, x, y, k, w.t < .06 ? .5 : 0, l)]); }
     const g = S.hearse.gold; if (g) { /* its coffin comes down out of the wreck, and the lid slides off */ const C = A.gravegold, x = v.sx(g.x), y = v.sy(g.z), h = g.t < .34 ? 52 * (1 - (g.t / .34) ** 2) : g.t < .5 ? 5 * Math.sin((g.t - .34) / .16 * Math.PI) : 0, n = Math.floor((g.t - .75) * C.open.fps), i = n < 0 ? C.idle.f[0][0] : C.open.f[0][Math.min(C.open.n - 1, n)]; if (h < 8) v.shad(i, x, y); q.push([g.z + 34, () => { v.line(i, x, y - Math.round(h), y, hex(g.t > .74 && Math.floor(v.t * 3) % 2 ? '#fff0ae' : '#eabd4f')); v.spr(i, x, y - Math.round(h), g.t > .74 && g.t < .8 ? .6 : 0, y, 1, 0, 1.1, 1.1, 1.05); if (g.t > .95) for (let j = 0; j < 8; j++) { const u = (v.t * .5 + j * .27) % 1, X = x - 3 + Math.round(Math.sin(j * 2.7) * 10); if (u < .86) v.rect(X, y - 13 - u * 26, 1, u < .5 ? 2 : 1, GOLD[u < .3 ? 1 : u < .6 ? 2 : 3]); } }]); }
   }
   lamps(S: Sim, put: (x: number, z: number, h: number, r: number, c: RGB, i: number) => void) {

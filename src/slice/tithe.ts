@@ -6,7 +6,7 @@ export class Tribute {
   reset() { this.leap = -1; this.told = 0; this.said = false; }
   event(e: Ev, S: Sim) {
     const v = this.v, { x, z } = e; switch (e.k) {
-      case 'tithe': { const h = S.haunts.list.find(q => q.k === 'tithe'); this.leap = 0; this.from = h ? [h.x, h.z] : [x, z]; v.light(this.from[0], this.from[1], 34, 220, RED, 1.6, .7); v.burst(this.from[0], this.from[1], 34, 22, EMBER, 90, 120, .8); v.kick(3, .04); v.due.push({ s: 'CANDLE TAKEN', sub: 'The Abbot is harder, his chest is better', T: 3, c: ['#e07a4a', '#561020'] }); break; }
+      case 'tithe': { const h = S.haunts.list.find(q => q.k === 'tithe'); this.leap = 0; this.from = h ? [h.x, h.z] : [x, z]; v.light(this.from[0], this.from[1], 34, 220, RED, 1.6, .7); v.burst(this.from[0], this.from[1], 34, 22, EMBER, 90, 120, .8); v.kick(3, .04); v.due.push({ s: 'CANDLE TAKEN', sub: '', T: 1.8, c: ['#e07a4a', '#561020'] }); break; }
       case 'wax': v.light(e.fx, e.fz, 40, 110, RED, .9, .2); this.told++; break;
       case 'waxburst': v.blast(x, z, e.r, 'ember', 'g'); v.fx[v.fx.length - 1].foe = true; v.burst(x, z, 8, 40, EMBER, 210, 210, .9); v.burst(x, z, 6, 14, WAXY, 150, 200, .8); v.light(x, z, 24, 300, RED, 2, .55); v.kick(7, .05); break;
       case 'waxout': if (e.how === 'cut') { const a = Math.atan2(x - S.p.x, z - S.p.z); v.spray(x, z, 18, a, 1.2, 16, 170, WAXY); v.burst(x, z, 26, 10, EMBER, 70, 90, .4); v.light(x, z, 22, 110, WARM, .9, .16); v.kick(2, .02); } for (let i = 0; i < 4; i++) v.add('puff', x + Math.sin(i / 4 * TAU) * 6, z + Math.cos(i / 4 * TAU) * 4); break;

@@ -7,7 +7,7 @@ export interface Flame { x: number; z: number; to: number; /** Which of the pain
 const TAU = Math.PI * 2, SMALL = 28;
 /** With more pools than this burning at once, each burns low: the ground still says where it is hot, and the fight stays in sight. */
 export const MANY = 5;
-export const flameCount = (f: Field): [rim: number, inner: number] => [Math.max(8, Math.round(f.r * TAU / (f.r < SMALL ? 17 : 14))), Math.round(f.r * f.r / 330)];
+export const flameCount = (f: Field): [rim: number, inner: number] => [Math.max(8, Math.round(f.r * TAU / (f.r < SMALL ? 21 : 19))), Math.round(f.r * f.r / 330)];
 /** Pools that are really burning: only these swallow the edge of another. */
 export const alive = (fields: Field[]) => fields.filter(f => !f.foe && f.t >= 0 && f.dur - f.t > .3);
 /** Flames stand along the edge, tall at the back and low in front, so whoever is inside is seen against dark ground. Pools that touch are one pool. `sx`, `sy` turn the ground into the screen. */
@@ -15,8 +15,8 @@ export function flames(f: Field, hot: Field[], bodies: Body[], sx: (x: number) =
   const [rim, inner] = flameCount(f), left = f.dur - f.t, s0 = Math.abs(Math.sin(f.x * 12.9898 + f.z * 78.233) * 43758.5453), out: Flame[] = [];
   const h = (i: number, k: number) => { const v = Math.sin(s0 + i * 37.7 + k * 11.3) * 9631.7; return v - Math.floor(v); };
   for (let i = 0; i < rim + inner; i++) { const edge = i < rim, /* small tongues inside come and go, each time somewhere else */ life = f.t / .8 + h(i, 6), turn = Math.floor(life), a = edge ? (i + (h(i, 5) - .5) * .5) / rim * TAU : h(i, 7 + turn) * TAU, d = f.r * (edge ? .87 + h(i, 6) * .08 : .7 * Math.sqrt(h(i, 8 + turn * 2))), c = Math.cos(a), x = f.x + Math.sin(a) * d, z = f.z + c * d;
-    let to = !edge ? +(Math.sin(life % 1 * Math.PI) > .45) : f.t < .2 ? (f.r < SMALL ? 2 : 3) : /* a small pool has small flames, or they would cover it */ f.r < SMALL ? (c < -.3 && (i % 2 === 0 || h(i, 2) < .15) ? 2 : 1) : c < -.45 ? (h(i, 2) < .35 ? 3 : 2) : c < .2 && h(i, 2) < .5 ? 2 : 1;
-    if (hot.length > MANY) to = !edge ? 0 : c < -.3 ? Math.min(to, 2) : i % 3 && c > .2 ? 0 : Math.min(to, 1);
+    let to = !edge ? +(Math.sin(life % 1 * Math.PI) > .45) : f.t < .16 ? (f.r < SMALL ? 2 : 3) : /* it catches with a leap, then burns low: the glowing cracks say where it is hot, the flames only that it is fire. A few stand taller at the back */ f.r < SMALL ? 1 : c < -.45 ? 1 + i % 2 : c < .2 || i % 2 ? 1 : 0;
+    if (hot.length > MANY) to = edge && f.t > .16 ? +(c < -.3 ? i % 3 > 0 : c < .2 && i % 2 === 0) : edge ? Math.min(to, 2) : 0; else if (f.t > f.dur * .55) /* it burns down before it goes out */ to = edge && (c < 0 || i % 2) ? Math.min(to, 1) : 0;
     if (left < .15 + h(i, 1) * .6) to = 0; else if (left < .8) to = Math.min(to, 1);
     if (to && edge && hot.some(g => g !== f && (x - g.x) ** 2 + (z - g.z) ** 2 < (g.r * .93) ** 2)) to = 0;
     if (to && warned(x, z)) to = 0;

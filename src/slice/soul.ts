@@ -16,7 +16,7 @@ export class Child {
       case 'stir': v.quake(x, z, 2.5, 150); break;
       case 'gutter': v.light(x, z, 16, 80, WARM, .8, .3); break;
       case 'dawn': v.light(x, z + 6, 40, 380, SUN, 1.9, 1.1); v.light(x, z + 10, 20, 200, [1.6, 1.5, 1.3], 1.4, .5); v.burst(x, z + 8, 26, 40, DAY, 190, 150, 1.1); v.kick(6, .06); break;
-      case 'haunted': if (e.of !== 'soul' || e.st !== 'lost') break; { const h = S.haunts.list.find(q => q.k === 'soul'); if (h?.met) { v.due.push({ s: 'HER LIGHT WENT OUT', sub: '', T: 2.4, c: ['#a9bae4', '#343a68'] }); v.burst(x, z, 16, 18, MOON, 40, -60, 1.1); v.light(x, z, 14, 70, PALE, .7, .5); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; v.add('puff', h.gx + Math.sin(a) * 32, h.gz + Math.cos(a) * 16 + 4); } } else for (let i = 0; i < 5; i++) v.add('puff', x + Math.sin(i / 5 * TAU) * 9, z + Math.cos(i / 5 * TAU) * 6); } break;
+      case 'haunted': if (e.of !== 'soul' || e.st !== 'lost') break; { const h = S.haunts.list.find(q => q.k === 'soul'); if (h?.met) { v.due.push({ s: 'CHILD LOST', sub: '', T: 1.8, c: ['#a9bae4', '#343a68'] }); v.burst(x, z, 16, 18, MOON, 40, -60, 1.1); v.light(x, z, 14, 70, PALE, .7, .5); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; v.add('puff', h.gx + Math.sin(a) * 32, h.gz + Math.cos(a) * 16 + 4); } } else for (let i = 0; i < 5; i++) v.add('puff', x + Math.sin(i / 5 * TAU) * 9, z + Math.cos(i / 5 * TAU) * 6); } break;
       default: break;
     }
   }
