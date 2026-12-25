@@ -1,24 +1,74 @@
-// The camp: where you are between two runs. One small yard that fits on the screen, with six things in it to walk up to. Nothing here can hurt you, and time stands still.
-import type { Place } from './places.ts';
-export type SpotId = 'gate' | 'tree' | 'way' | 'bag' | 'tier' | 'tome';
-/** Something you can use: where it stands, how near you have to be, and the size of its picture over the ground, in pixels. */
+// North is the open pilgrim road. Only the lit gate in the east starts a run.
+import type { Place, Part } from './places.ts';
+export const NAVE = -1600, ENTRY = -178;
+export type SpotId = 'gate' | 'tree' | 'way' | 'bag' | 'tier' | 'tome' | 'nave';
 export interface Spot { id: SpotId; x: number; z: number; r: number; w: number; h: number }
 export const SPOTS: Spot[] = [
-  { id: 'gate', x: 0, z: -128, r: 54, w: 66, h: 72 }, { id: 'tree', x: -152, z: -26, r: 74, w: 120, h: 118 }, { id: 'way', x: 152, z: -26, r: 72, w: 100, h: 72 },
-  { id: 'bag', x: -112, z: 98, r: 48, w: 66, h: 62 }, { id: 'tier', x: 112, z: 98, r: 46, w: 48, h: 42 }, { id: 'tome', x: 0, z: 116, r: 48, w: 76, h: 66 },
+  { id: 'gate', x: 228, z: ENTRY, r: 60, w: 68, h: 72 },
+  { id: 'tree', x: -229, z: -82, r: 80, w: 138, h: 121 },
+  { id: 'way', x: 248, z: 84, r: 76, w: 106, h: 71 },
+  { id: 'bag', x: -238, z: 140, r: 53, w: 56, h: 53 },
+  { id: 'tier', x: 100, z: 192, r: 50, w: 48, h: 46 },
+  { id: 'tome', x: -76, z: 209, r: 52, w: 74, h: 59 },
+  { id: 'nave', x: 0, z: ENTRY, r: 56, w: 118, h: 67 },
 ];
-const rails = [-228, -152, -76, 76, 152, 228].map(x => ({ id: 'crypt_rail', x, z: -130, r: 5, w: 33, h: 26 }));
-/** What stands in it. A part called `camp_` is only solid: the view draws it itself, because it opens or burns. */
-export const CAMP: Place = { floor: 'nave_floor', R: 262, parts: [...rails,
-  { id: 'camp_post', x: -27, z: -128, r: 8, h: 0 }, { id: 'camp_post', x: 27, z: -128, r: 8, h: 0 }, { id: 'camp_post', x: 0, z: -150, r: 8, w: 30, h: 0 },
-  { id: 'oak', x: -152, z: -26, r: 18, h: 130 }, { id: 'saint_head', x: 152, z: -26, r: 19, w: 8, h: 44 }, { id: 'camp_chest', x: -112, z: 98, r: 12, w: 16, d: 6, h: 0 }, { id: 'camp_altar', x: 112, z: 98, r: 13, w: 5, h: 0 }, { id: 'camp_tome', x: 0, z: 110, r: 9, w: 21, d: 9, oz: 6, h: 0 },
-  { id: 'brazier', x: -56, z: -98, r: 8, h: 0 }, { id: 'brazier', x: 56, z: -98, r: 8, h: 0 }, { id: 'brazier', x: -190, z: 92, r: 8, h: 0 }, { id: 'brazier', x: 190, z: 92, r: 8, h: 0 },
-  { id: 'urns1', x: -216, z: 40, r: 7, w: 7, h: 0 }, { id: 'urns2', x: 222, z: 34, r: 7, w: 7, h: 0 }, /* the corners and the sides of the yard */ ...[-1, 1].flatMap(m => [{ id: 'pillar', x: m * 252, z: 146, r: 11, h: 40 }, { id: 'pillar', x: m * 262, z: -4, r: 11, h: 40 }, { id: 'tomb1', x: m * 250, z: 66, r: 7, h: 0 }, { id: 'tomb2', x: m * 254, z: 100, r: 7, h: 0 }, { id: 'tomb2', x: m * 252, z: -66, r: 7, h: 0 }, { id: 'tomb1', x: m * 190, z: 164, r: 7, h: 0 }, { id: 'tomb2', x: m * 140, z: 172, r: 7, h: 0 }])] };
-/** How far you can walk, and where you come in: from the title, and through the gate after a run. */
-export const YARD = { x: 226, z: [-122, 144], title: [0, -26, Math.PI], run: [0, -84, 0] } as const;
-/** What you stand at, if anything: never two things at once. */
-export const at = (x: number, z: number): Spot | null => { let b: Spot | null = null, d = 1; for (const s of SPOTS) { const k = Math.hypot(s.x - x, s.z - z) / s.r; if (k < d) { d = k; b = s; } } return b; };
-/** Whether you have walked into the gate. */
-export const gone = (x: number, z: number) => Math.abs(x) < 17 && z < -113;
-/** The middle of the picture. It stands still while the whole yard fits, and only gives way in a window too small for it. */
-export const gaze = (x: number, z: number, W: number, H: number, sp: number): { x: number; z: number } => { const a = Math.max(0, 252 - W / 2), b = Math.max(0, 176 - H / 2) / sp; return { x: Math.max(-a, Math.min(a, x)), z: Math.max(-16 - b, Math.min(-16 + b, z)) }; };
+export const spot = (id: SpotId) => SPOTS.find(s => s.id === id)!;
+const gate = spot('gate');
+const parts: Part[] = [];
+const put = (id: string, x: number, z: number, r: number, h = 0, w = 0) => parts.push({ id, x, z, r, h, w });
+const station = (name: SpotId, id: string, r: number, h = 0, w = 0, d = 0) => {
+  const { x, z } = spot(name);
+  parts.push({ id, x, z, r, h, w, d });
+};
+station('tree', 'oak', 18, 130);
+station('way', 'saint_head', 19, 44, 8);
+station('bag', 'camp_chest', 10, 0, 13, 5);
+station('tier', 'camp_altar', 13, 0, 5);
+station('tome', 'camp_tome', 9, 0, 21, 9);
+for (let x = -304; x <= 304; x += 76) {
+  if (x && x !== gate.x) put('crypt_rail', x, ENTRY, 5, 26, 33);
+}
+put('camp_post', gate.x, ENTRY - 22, 8, 0, 30);
+for (const m of [-1, 1]) {
+  put('camp_post', gate.x + m * 27, ENTRY, 8);
+  put('brazier', gate.x + m * 49, ENTRY + 33, 8);
+  put(m < 0 ? 'nave_pier1' : 'nave_pier3', m * 49, ENTRY + 4, 10, 54);
+  put('brazier', m * 53, ENTRY + 42, 8);
+  put('pillar', m * 338, ENTRY, 11, 40);
+  put('pillar', m * 340, 5, 11, 40);
+  put('pillar', m * 324, 218, 11, 40);
+  put('brazier', m * 166, 157, 8);
+  put('brazier', m * 312, 22, 8);
+  put('tree', m * 374, 125, 8, 70);
+  put('tomb1', m * 349, 161, 7, 14);
+  put('oak_graves', m * 322, -68, 8, 14, 15);
+  put('tomb2', m * 283, 256, 7, 14);
+  put('cross', m * 208, 274, 8, 14);
+  put('crypt_rail', m * 94, 285, 5, 26, 33);
+}
+put('urns1', -281, 147, 7, 0, 7);
+put('urns2', 146, 216, 7, 0, 7);
+put('oak_graves', -272, -34, 7, 16, 15);
+put('saint_hand', 339, 110, 14, 70);
+export const CAMP: Place = { floor: 'saint_floor', R: 416, parts };
+export const YARD = { x: 312, z: [ENTRY + 7, 249], title: [0, -8, 0], run: [gate.x, ENTRY + 78, 0] } as const;
+
+export const at = (x: number, z: number) => SPOTS.find(s => Math.hypot(s.x - x, s.z - z) < s.r) ?? null;
+export const gone = (x: number, z: number) => Math.abs(x - gate.x) < 17 && z < ENTRY + 15;
+const bound = (x: number, r: number) => Math.max(-r, Math.min(r, x));
+export function confine(p: { x: number; z: number }) {
+  // The break in the fence is a passage in both directions. The outer
+  // edges of the churchyard meet the narrower lane beyond the fence.
+  p.x = bound(p.x, p.z < ENTRY - 14 ? 101 : YARD.x);
+  p.z = Math.max(Math.abs(p.x) > 101 ? YARD.z[0] : NAVE - 44, Math.min(YARD.z[1], p.z));
+}
+export function gaze(x: number, z: number, W: number, H: number, sp: number) {
+  const dx = Math.max(0, 348 - W / 2), dz = Math.max(0, 204 - H / 2) / sp;
+  const follow = Math.max(0, Math.min(1, (-z - 64) / 202));
+  const t = follow * follow * (3 - 2 * follow);
+  const mid = 23 + bound(z - 23, dz);
+  // Give the records their own space beside the stained glass.
+  const approach = Math.min(1, Math.max(0, (NAVE + 355 - z) / 250));
+  const shift = Math.min(92, Math.max(0, 316 - W / 2)) * approach * approach * (3 - 2 * approach);
+  return { x: bound(x, dx) * (1 - t) + shift, z: mid + (Math.max(NAVE - 54, z - 54) - mid) * t };
+}

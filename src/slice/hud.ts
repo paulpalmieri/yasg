@@ -177,7 +177,7 @@ if (S.boss && S.boss.dead < 0) {
     const v = this.v, x = 6, y = this.fps.on ? 20 : 6, w = 206, h = 14, height = rows.length * h + 24;
     // Register the full panel under the rows so its margins cover camp targets too.
     this.btn('debug', x, y, w, height); v.rect(x, y, w, height, '#07060c', .94); v.rect(x, y + 18, w, 1, LINE); v.text('DEBUG', x + 8, y + 6, LT); this.rich('{Tab}Close', x + w - 8, y + 6, DIM, 2);
-    rows.forEach(([id, label, val], i) => { const Y = y + 21 + i * h, on = this.btn('look' + i, x, Y, w, h) || turned === id; if (on) v.rect(x, Y, w, h, turned === id ? '#4a3416' : '#241a20'); v.text(String(i + 1), x + 8, Y + 3, DIM); v.text(label, x + 20, Y + 3, on ? '#fff0ae' : TXT); v.text(val, x + w - 8, Y + 3, on ? '#fff0ae' : LT, 2); });
+    rows.forEach(([id, label, val], i) => { const Y = y + 21 + i * h, on = this.btn('look' + i, x, Y, w, h) || turned === id; if (on) v.rect(x, Y, w, h, turned === id ? '#4a3416' : '#241a20'); v.text(id === 'intro' ? '0' : String(i + 1), x + 8, Y + 3, DIM); v.text(label, x + 20, Y + 3, on ? '#fff0ae' : TXT); v.text(val, x + w - 8, Y + 3, on ? '#fff0ae' : LT, 2); });
   }
   /** Rows are [id, label, value]. A number from 0 to 1 is drawn as ten steps to click on. */
   options(rows: [string, string, string | number][], back: string) {

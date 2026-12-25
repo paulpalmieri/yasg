@@ -1,0 +1,108 @@
+// Play through the road using the same inputs as the knight in a run.
+import assert from 'node:assert/strict';
+import { CROSSINGS, Road } from '../../src/sim/road.ts';
+import { at, gone, ENTRY, NAVE } from '../../src/sim/camp.ts';
+import { Sim, type Input } from '../../src/sim/sim.ts';
+import { Intro } from '../../src/slice/intro.ts';
+import { Lesson } from '../../src/slice/lesson.ts';
+import { DEFAULT_ZOOM } from '../../src/slice/zoom.ts';
+import type { View } from '../../src/slice/view.ts';
+
+const idle: Input = { mx: 0, mz: 0, ax: 0, az: 0, atk: false, cast: false, dash: false, wrath: false };
+const dt = 1 / 60;
+function walk(r: Road, seconds: number, input: Partial<Input> = {}) {
+  for (let i = 0; i < seconds * 60; ++i) { r.step(dt, { ...idle, ...input }); r.ev.length = 0; }
+}
+const road = new Road();
+walk(road, 90);
+assert.equal(road.p.z, NAVE);
+assert.equal(road.en.length + road.shrines.length + road.waves.length, 0);
+for (const x of [-100, -39, 0, 39, 100]) {
+  const r = new Road();
+  r.p.x = x;
+  walk(r, 8, { mz: 1, dash: true, cast: true });
+  assert(r.p.z < CROSSINGS[0].rail && r.fighting, 'cannot dash around a closed gate');
+  assert.equal(r.m.casts, 0);
+  walk(r, 50);
+  assert(r.state === 'play' && r.p.hp > 0, 'safe to wait for the controls');
+}
+// Wait for the bow, then meet the real projectile using the ordinary dash.
+for (const run of [false, true]) {
+  const r = new Road();
+  r.cleared = 1;
+  r.p.z = r.crossing.start - 50;
+  let wind = false, shot = false, slow = false;
+  for (let k = 0; k < 150 && !r.m.perfect; k++) {
+    const arrow = r.shots[0];
+    const dash = !!arrow && arrow.z - r.p.z < 65 && !r.practiced;
+    r.step(dt, { ...idle, run, mz: 1, dash });
+    wind ||= r.en.some(e => e.f.id === 'archer' && e.st === 'wind');
+    shot ||= !!arrow;
+    slow ||= r.slow > 0;
+    assert(!r.en.some(e => e.f.id === 'brute'));
+  }
+  assert(wind && shot && slow && r.m.perfect === 1 && r.m.hits === 0);
+}
+for (const cleared of [1, 2]) {
+  const r = new Road();
+  r.quiet = true;
+  r.cleared = cleared;
+  r.p.z = r.crossing.start;
+  walk(r, 1);
+  if (cleared === 2) {
+    walk(r, .4, { cast: true, az: NAVE });
+    assert(r.m.casts > 0 && !r.practiced, 'a missed Judgment can be retried');
+  }
+  walk(r, 16, { atk: true, az: r.p.z + 160 });
+  assert(r.fighting && !r.practiced && !r.en.some(e => e.dead < 0), 'the sword alone cannot open the next gate');
+  walk(r, 2, { dash: true, cast: true });
+  assert.equal(r.cleared, cleared + 1, 'can still finish the action after killing the last foe');
+}
+for (const x of [-55, 55]) {
+  const r = new Road();
+  r.cleared = 2;
+  r.p.x = x;
+  r.p.z = CROSSINGS[1].rail - 10;
+  walk(r, 1, { mz: 1 });
+  assert(r.p.z > CROSSINGS[1].rail, 'can slide past an open rail after a sideways dash');
+}
+
+for (const calm of [false, true]) {
+  const intro = new Intro(false, calm), r = intro.road, p = r.p;
+  const v = { lights: [], pace: () => 1, light() {}, burst() {}, add() {}, update() { r.ev.length = 0; },
+    yard: { tick() {} }, sound: { update() {} } } as unknown as View;
+  const zoom = () => intro.zoom(640, 360);
+  const initial = zoom();
+  intro.paused = true;
+  intro.step(8, idle, v);
+  assert.equal(zoom(), initial);
+  intro.paused = false;
+  const seen = new Set<string>();
+  for (let i = 0; i < 60 * 55 && !intro.finished; ++i) {
+    if (intro.opening) assert.equal(p.z, NAVE);
+    const dist = (e: { x: number; z: number }) => Math.hypot(e.x - p.x, e.z - p.z);
+    const e = r.en.filter(a => a.dead < 0).sort((a, b) => dist(a) - dist(b))[0];
+    const d = e ? dist(e) : Infinity;
+    seen.add(r.lesson);
+    intro.step(dt, { ...idle, mz: d > 45 ? 1 : 0, ax: e?.x ?? 0, az: e?.z ?? 0,
+      atk: d < 60 && r.lesson === 'strike', dash: r.lesson === 'dash' && r.shots.some(s => Math.hypot(s.x - p.x, s.z - p.z) < 60),
+      cast: r.lesson === 'cast' && d < 140 && e.st !== 'rise' }, v);
+  }
+  assert.deepEqual([...seen], ['move', 'strike', 'dash', 'cast']);
+  assert(intro.finished && r.rails.every(g => g.open === 1), 'reached camp through all three gates');
+  assert(p.z > ENTRY && !gone(p.x, p.z) && !at(p.x, p.z), 'arrived inside camp with no station selected');
+  assert.equal(zoom(), DEFAULT_ZOOM);
+  assert.equal(p.kills, 9);
+  assert.equal(r.state, 'play');
+  assert.equal(r.hoard.length, 0);
+}
+let known = '';
+const hints = new Lesson(s => known = s);
+hints.finishRoad();
+const run = new Sim(7);
+hints.begin(run);
+hints.update(dt, run, { ...idle, mz: 1 });
+assert.equal(known, 'move,strike,dash,cast');
+assert.equal(hints.cur, null);
+assert(run.hold > 1e8 && run.p.need < Infinity, 'the first run has normal progression');
+console.log('Nave, gates, retries, camp arrival and first run passed');
