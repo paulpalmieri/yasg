@@ -297,6 +297,13 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 96: What had no sound, a level-up worth hearing, and drums that come and go**
+- The user: "Are there core things that are missing sound effects ? … maybe we need to add a little bit more drums sometimes ? … a better, way more detailed and crafted sound effect, for when we level up and present a new power."
+- Checked by counting every event over four whole nights. Missing: picking up experience (330 times a minute, silent), Wrath being ready, and any difference between the powers you take. Weak, because nearly all rumble: getting hit, a perfect dash, an elite arriving, the giant's hammer. All rebuilt or added.
+- The level-up is scored to the drawing: 0.3 s of build-up, the dark, three shrines from left to right, their shutters, the reveal. Each god answers when you take his power.
+- Big drums come in on a fill for 8 to 16 bars and leave again, played from recordings we already had. Three new small recordings (`shutter`, `risen`, `bead`).
+- What went wrong on the way: the first beads sat where the warnings live, and warnings fell from 90% heard to 60%. The first drums stayed for 40 seconds and covered the sword. Now 85 to 100% for every foe, and a hit raises the mix by 4.3 dB in the first minute, 3.2 in the next, 1.7 late in the run.
+
 **Automatic running and softer light on the knight**
 - The first step, turns and dash landings all use the long stride. Keyboard and left stick give the same speed beyond the dead zone. The sprint control and lesson are retired. The slower poses remain in the art source.
 - The lighting pass softens the brightest reflections and darkens the boots near the floor. The red cloth keeps its color. The debug choice persists across visits.

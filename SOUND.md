@@ -44,9 +44,14 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 35. **The Pilgrim's likeness is quieter than you.** A boot in dust when he is left behind, and a lighter, higher blade than yours a moment after your own. Only when both blades meet in somebody is there a hard dry knock, so you hear that you placed him well. He goes without a sound. From recordings we had.
 36. **The book is leather and paper.** The cover falls open with a low soft weight (`book`), one leaf goes over with a dry rustle (`leaf`), and picking something on a page is the usual press, quieter. No magic sound: nothing shimmers and nothing rings. The scenes in the pictures are silent, or every page would be a fight.
 
-37. **Judgment ready again is weight settling in a glove** (`ready`), no chime. The dash coming back, the heel after a run and the sigh of a soul picked up were heard for a while and are gone: they were clutter. A sprint's steps are lower and heavier than a run's.
+37. **Judgment ready again is weight settling in a glove** (`ready`), no chime. The dash coming back and the heel after a run were heard for a while and are gone: they were clutter. A sprint's steps are lower and heavier than a run's.
 38. **The night is a place.** Wind over graves (`a_night`) lies under everything, a fire (`a_fire`) is heard from where it burns, and the crypt below (`a_crypt`) comes up late in the run. Far off, one at a time and never the same twice running: a raven, a gate, a wolf, a beam, later stone and a moan. They are rare, half a minute apart, and keep quiet while you are in danger. The air sits about 5 dB under the tune on the title and at the start of a run, and the fire about 3 dB under it in the camp.
 39. **A blow has a crack, a body and a little weight.** The five sounds of a blow come from real blades and hammers (`cleave`, `clash`, `gore`, `smash`, `maul`). Each take starts within 3 ms of its hit (`snap`), so you hear it in the frame you see it. It needs as much between 500 and 6000 Hz as below 150: a rumble alone is felt on big speakers and not heard on a laptop. These sounds are levelled by what an ear hears above 170 Hz (`blow` in `foley.ts`), not by their rumble. One swing plays the first three foes it meets one after another, 22 ms apart, with a weight under a whole row. Evensong is the same steel played higher, The Long Silence lower (`PITCH`).
+
+40. **A new power is a scene, and every sound falls on something you see.** (User request: "way more detailed and crafted".) The bar fills: fire and breath drawn in for 0.3 s (`fill`). The dark shuts (`dark`). Three shrines grind up out of the ground and lock, left, middle, right, each from its own side (`rise`, `open`). Then what is inside looks out (`reveal`), louder for an Epic, and for a Legendary a blow of its own (`reveal3`). The times are in `shrines` in `sound.ts` and belong to `cards` in `hud.ts`: change one with the other. Until pass 96 the heavy hit came after the doors were already open.
+41. **You take a power and its god answers** (`take_ember`, `take_storm`, `take_pale`, `take_martyr`, `take_grave`): a seal, then fire, thunder, ice, a blade with two heartbeats, or earth. Louder the rarer it is. No chime.
+42. **A soul is one dry bead** (`bead`), bone in leather, higher the fuller the bar is, so you hear the next level coming. It is very quiet, stays below 2.6 kHz and is silent while a foe warns you: brighter beads covered a third of all warnings.
+43. **Wrath says once that it is full** (`armed`): a held breath, two beats, and a moment of the men who sing when you let it go.
 
 ## The music
 | Where | Piece | What it is |
@@ -54,6 +59,8 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 | Title, camp, end of a run | `camp` | one lute |
 | The run | `storm` + `charge` | violins and war drums at 132, the drums louder than the tune |
 | The Abbot | `boss`, `toll` | a requiem: orchestra and voices apart, so each can fall silent |
+
+**The big drums** (`toms`, `fills`) come in for a while and leave again. They play themselves in with a one-bar fill, stay 8 to 16 bars and are gone for at least 10. A formation, an elite, a Legendary power, an evolved power or danger all around brings them, the Hearse keeps them, and they never come in the first 40 seconds. While they play the war drums step back, so the sword stays on top. They are written in `tools/audio/drummers.ts`, one sign for each hit, and played from single recorded hits on a taiko, a bass drum and floor toms.
 
 The debug panel has a row **Run music** (`TUNES` in `sound.ts`): Storm, Dance (`dance` + `war3`, in three) and Drums only.
 
@@ -75,7 +82,7 @@ The debug panel has a row **Run music** (`TUNES` in `sound.ts`): Storm, Dance (`
 | Warning sounds audible over the mix around them | over 90% |
 | Warnings that stand out in at least one band while there is still time to move (`node tools/play/warnings.ts`) | over 85% for each foe |
 | How far a hit, a kill or a slam stands above everything else when it lands, 300 to 6000 Hz | 4 dB or more |
-| How much a hit raises the whole mix | 2 dB or more late in a run, 4 at its start |
+| How much a hit raises the whole mix | 2 dB or more late in a run (1.7 measured in pass 96), 4 at its start |
 | Peak level | never clips |
 | Loud to quiet range over a run | at least 10 dB (not reached: 7 in the first minute, 4 to 5 late) |
 | Same take twice in a row | never |

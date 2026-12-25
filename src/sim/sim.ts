@@ -346,7 +346,7 @@ export class Sim {
       this.follow({way: o.calling, got: [...this.paths?.[o.calling] ?? []]});
       this.paths = null;
     }
-    const p = this.p; if (o) this.log.push([this.t, (o.boon ?? o.relic)!.id]); if (o?.boon) { const lv = this.previewLv(o), before = this.val(o.boon.id); if (o.swap) this.build.delete(o.swap); this.build.set(o.boon.id, { r: o.r, lv }); if (o.boon.id === 'bl_vit') { const g = this.val('bl_vit') - before; p.max += g; this.heal(g); } } else if (o?.relic) this.take(o.item!); this.offers = []; this.floor = 0; this.state = 'play'; p.inv = Math.max(p.inv, .6); this.emit('chosen', p.x, p.z);
+    const p = this.p; if (o) this.log.push([this.t, (o.boon ?? o.relic)!.id]); if (o?.boon) { const lv = this.previewLv(o), before = this.val(o.boon.id); if (o.swap) this.build.delete(o.swap); this.build.set(o.boon.id, { r: o.r, lv }); if (o.boon.id === 'bl_vit') { const g = this.val('bl_vit') - before; p.max += g; this.heal(g); } } else if (o?.relic) this.take(o.item!); this.offers = []; this.floor = 0; this.state = 'play'; p.inv = Math.max(p.inv, .6); this.emit('chosen', p.x, p.z, { id: o?.boon?.p ?? 'relic', n: o?.boon ? (o.boon.slot === 'legend' || o.boon.slot === 'duo' ? 3 : o.r) : 1 });
   }
   reroll() {
     if (this.state === 'level' && this.choosingPath) {

@@ -67,7 +67,11 @@ const RAW: Record<string, [number, string, boolean?]> = {
   maul: [5, `${mic} An enormous sledgehammer slammed onto a thick stone slab: four separate hits with pauses. Massive low impact, the stone cracks, short burst of rubble. No ringing.`],
   a_fire: [24, 'A small camp fire at night in a stone courtyard, close by. Wood burning low, soft irregular snaps and ticks, embers settling, a log shifting now and then. Calm and warm. No wind, no voices, no insects, no music.', true],
   a_night: [30, 'Night air in an abandoned graveyard on a hill. Slow, low wind moving through bare branches and broken stone arches, rising and falling, cold and wide and lonely. No whistling, no rain, no birds, no insects, no voices, no music.', true],
-  a_crypt: [30, 'The deep hollow air of an enormous stone crypt under a church. A very low distant rumble, faint drips far away, stone and dust settling, the feeling of something huge breathing in the dark. No voices, no music, no wind whistling.', true],
+// Pass 96: a shrine that opens, and what a soul weighs
+  shutter: [5, `${mic} Two small heavy oak shutters bound with iron on an old stone shrine: the iron latch snaps back, then both shutters swing open fast and knock against stone. Three separate times with pauses. No squeak, no ringing.`],
+  risen: [5, `${mic} A heavy stone block is pushed up out of the ground, short rough grinding of stone on stone with grit falling, then it locks into place with one deep solid thud. Two separate times with a pause.`],
+  bead: [5, `${mic} Small dry bone beads dropped one at a time into a leather pouch that already holds beads, ten soft separate clicks, very quiet and close. Dry, no ringing.`],
+    a_crypt: [30, 'The deep hollow air of an enormous stone crypt under a church. A very low distant rumble, faint drips far away, stone and dust settling, the feeling of something huge breathing in the dark. No voices, no music, no wind whistling.', true],
   f_raven: [6, 'One raven croaks twice, far away across an empty valley at night, echoing off stone. Nothing else.'],
   f_wolf: [8, 'One wolf howls once, very far away at night, thin and lonely, echoing between hills. Nothing else.'],
   f_gate: [6, 'Far away in a graveyard, an old iron gate swings slowly in the wind and creaks once. Distant, echoing. Nothing else.'],
