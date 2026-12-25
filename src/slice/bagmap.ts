@@ -1,8 +1,5 @@
-// The inventory's measures, shared by the baker that paints the wardrobe and the screen that fills it.
-export const BW = 232, BH = 196; /** Six arched niches in a row for what you wear, in the order of SLOTS. Middle of the picture in each. */
-export const WORN: [number, number][] = [...Array(6).keys()].map(i => [26 + i * 36, 33]);
-/** The bag under them: 24 places, row by row. */
-export const COLS = 6, ROWS = 4, ROOM = COLS * ROWS, CELL = 30;
-export const BAG: [number, number][] = [...Array(ROOM).keys()].map(i => [26 + i % COLS * 36, 80 + Math.floor(i / COLS) * CELL]);
-/** Where the name of each slot stands, under its niche. */
-export const NAMES = 52;
+// The inventory's measures, shared by the baker that paints the wardrobe and the screen that fills it. It is drawn in finer pixels, in two sizes.
+export const COLS = 6, ROWS = 4, ROOM = COLS * ROWS;
+export interface Ward { /** Its name among the pictures, and which icons lie in it. */ n: string; pic: string; u: number; w: number; h: number; /** Middle of each of the six arched niches for what you wear, in the order of SLOTS, and of the 24 places of the bag. */ worn: [number, number][]; bag: [number, number][]; /** Half the width of a niche, and half the size of a place. */ arch: number; cell: [number, number]; pitch: [number, number]; mid: number }
+const ward = (n: string, pic: string, u: number): Ward => { const r = (v: number) => Math.round(v * u), px = r(36), py = r(30), x0 = r(26), mid = r(54), y0 = mid + 2 + py / 2; return { n, pic, u, w: x0 * 2 + px * (COLS - 1), h: y0 + py * (ROWS - 1) + py / 2 + 11, worn: [...Array(COLS).keys()].map(i => [x0 + i * px, r(33)]), bag: [...Array(ROOM).keys()].map(i => [x0 + i % COLS * px, y0 + Math.floor(i / COLS) * py]), arch: r(14), cell: [r(16), py / 2 - 1], pitch: [px, py], mid }; };
+export const WARDS = [ward('wardrobe_l', 'J_', 4 / 3), ward('wardrobe_s', 'j_', 1)];

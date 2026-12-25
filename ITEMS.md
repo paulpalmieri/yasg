@@ -33,7 +33,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 |---|---|---|---|
 | Worn | iron | 1 mark | the first two chests |
 | Blessed | steel | 2 marks, or 1 mark and a charm (35%) | the first two chests |
-| Holy | gold | 2 marks and a charm | rarely the first two, more often on higher tolls. The Abbot's always |
+| Holy | purple | 2 marks and a charm | rarely the first two, more often on higher tolls. The Abbot's always |
 | **Hallowed** (I-4) | ember | 2 marks, and an effect of its own that no other item has | the Abbot, always |
 
 **One Hallowed item at a time.** Choosing which one is the build. Putting on a second one sends the first back to the bag, and its card says so before you do it. It has the numbers of a Holy piece and its own name, never "Cruel ... of the Ox".
