@@ -53,7 +53,7 @@ assert.equal(old.current.rig.mist, .7);
 assert.deepEqual(old.fx, { ...FX, parts: 0, shake: .5 });
 
 Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => null, setItem: () => {} } });
-const v = { R: {}, gibs: [], snd: { mix: 0, apply() {} }, sound: { tune: 0 }, pauses: 0 };
+const v = { R: {}, gibs: [], snd: { mix: 0, apply() {} }, sound: { tune: 0, grand: 0 }, pauses: 0 };
 const bench = new Bench({ v, fps: {} } as unknown as Hud, () => {}, () => {});
 const key = (code: string) => bench.key({ code } as KeyboardEvent);
 const a = new Sim(47), b = new Sim(47);

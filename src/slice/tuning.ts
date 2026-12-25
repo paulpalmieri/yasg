@@ -1,10 +1,10 @@
 import { AIRS, LOOKS, MOODS, ORIGINAL, type Rig } from '../lighting.ts';
-import { MIXES } from './audio.ts';
+import { GRAND, MIXES } from './audio.ts';
 import { TUNES } from './sound.ts';
 import { BASE_PLAY } from '../sim/sim.ts';
 
 export const PLAY = { ...BASE_PLAY, time: 1 };
-export const FX = { shake: 1, flash: 1, sparks: 1, dust: 1, numbers: 1, hide: 0, fell: 0, parts: 1, fps: 0, pauses: 0, tune: 0, mix: 0 };
+export const FX = { shake: 1, flash: 1, sparks: 1, dust: 1, numbers: 1, hide: 0, fell: 0, parts: 1, fps: 0, pauses: 0, tune: 0, mix: 0, level: 0 };
 const defaults = { ...ORIGINAL, ...FX, ...PLAY };
 export type Setting = keyof typeof defaults;
 export type Row = {
@@ -72,6 +72,7 @@ export const PAGES = {
     choice('pauses', 'Hit pauses', 'What freezes when you land a hit. Shortcut 7.', ['Sword only', 'Whole game', 'Off']),
     choice('tune', 'Run music', 'Switch the track during a run. Shortcut 8.', TUNES.map(t => t[0])),
     choice('mix', 'Sound mix', 'Balance music and combat. Shortcut M.', MIXES.map(m => m[0])),
+    choice('level', 'Level-up sound', 'Two recordings. Changing it plays it.', GRAND.map(g => g[0])),
     choice('fps', 'Show FPS', 'Keep the frame counter after closing the panel.'),
   ],
   Play: [

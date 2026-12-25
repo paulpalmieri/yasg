@@ -298,6 +298,13 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 99: One blow, one hit, and an orchestra when you grow**
+- The user: "The level up sound is really bad", and "sword is still not great, there's too many sounds I think".
+- Counted what a fight plays. Late in a run 19 sounds a second, up to nine from one swing, and hounds, wisps and everything powers killed used the sword's own recordings. Now a blow is a swing, one hit and one kill, for all three weapons. Late in the run 13 sounds a second. The powers have other sounds, and the crowd repeats itself at most twice a second.
+- Hits, kills and slams were rebuilt so that all of a sound lands at one instant. No bones trickle down after a kill. At minute one a swing, a hit and a kill stand 3 to 4 dB above everything else (before: -1, 1 and 2). The music is as loud as it was.
+- A new level is one orchestra in stereo, recorded for it: drums when the bar is full, everybody together .9 s later when the powers stand open. It bows out when you choose. The panel (Tab, FX) has a second one to compare.
+- The old recipes are on a shelf in `foley.ts`. Five recordings were ordered from ElevenLabs.
+
 **Pass 98: The dash is a leap**
 - The user: "when I dash … the character doesn't really move, just translates … a dedicated dash animation that will feel really, really good and be perfectly in theme with the other knight animation".
 - Why it slid: eight poses with the same outline at the same height, one even speed, no push and no landing, and a trail so dense that it was one orange block. A third to a half of the frames showed an old pose, because each picture was only painted once it was needed.

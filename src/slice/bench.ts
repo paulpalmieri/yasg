@@ -1,5 +1,6 @@
 import { AIRS, LOOKS, MOODS, PASSES } from '../lighting.ts';
 import { bank, display, PAGES, ROWS, STORAGE, TABS, Tuning, type Page, type Row, type Setting } from './tuning.ts';
+import { GRAND } from './audio.ts';
 import type { Hud } from './hud.ts';
 import type { Sim } from '../sim/sim.ts';
 import { Terminal } from './terminal.ts';
@@ -52,6 +53,10 @@ export class Bench {
     v.finish = fx.fell;
     v.pauses = fx.pauses;
     if (v.snd.mix !== fx.mix) { v.snd.mix = fx.mix; v.snd.apply(); }
+    if (v.sound.grand !== fx.level) {
+      v.sound.grand = fx.level;
+      if (save) v.snd.sting(GRAND[fx.level][1], true);
+    }
     if (v.sound.tune !== fx.tune) {
       v.sound.tune = fx.tune;
       if (save) this.onAction('music');
