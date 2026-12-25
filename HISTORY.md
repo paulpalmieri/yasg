@@ -1,4 +1,4 @@
-# History: passes 1 to 69
+# History: passes 1 to 70
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -638,3 +638,15 @@ How the game got here. Read it only to learn why something is the way it is.
 - New check, `hearse.ts` (153). Eleven rules broken on purpose: nine caught at once, and the two that slipped through got better checks.
 - Five sounds from recordings we had (`hooves`, `t_hearse`, `whip`, `tyres`, `wreck`), no credits used.
 - **Still weak:** As Saint Cinder the crash can drown in your own flames. An expert is rarely hit by it.
+
+**Pass 70: The tolls ask for something**
+- **Every system so far added strength and none added danger**: with everything owned the expert won 69 to 88% of the last toll. The research (in [WORLD.md](WORLD.md)) says the same everywhere: a harder run needs a new rule, not bigger numbers. Three old tolls only took something away (no flasks, no rerolls, slow dashes). They are gone.
+- **New: The Burning Mile, The Standard, The Restless, The Great Dead, The Last Bell.** Each one gives you something to do about it: fell the bearer and the line reels, strike the bones first, put a bell-bearer between you and the Hearse.
+- Rounds: the standard was lost in the crowd (carried higher, with the gold edge of a bell-bearer). Dust rose in the wrong place for whoever was called to a fixed spot (also for the Abbot's bearers, in every older release).
+- **Found while tuning: one blow could kill from full health**, at every toll. Now none takes more than 70%. The candles' fire follows only the gentle part of the curve.
+- Everything owned, 20 to 24 nights each, before and after: toll 9 69 to 40-45%, Headsman 88 to 50-65%, Inquisitor 81 to 55-70%; toll 7 77 to 67-80%; average at toll 5 54 to 35-50%, at toll 7 21%. Nothing owned, tolls 1/2/3/5/9: 70/80/57/43/7%.
+- The plain night: expert 82% (200 nights, 80 to 81 before the cap: two points over the target), average about 22%, 48% with the whole tree, novice 0%, gods 68 to 89% (before the cap). The cap made it a little kinder, so the Abbot hits 3% harder. At 7% the average with the whole tree fell to 43%. The first charge of the burning Hearse now always has its full warning.
+- New check, `tolls.ts` (337). Fourteen rules broken on purpose: one slipped through and got a better check. `soak.ts` plays every other run at toll 9 and goes on to the Abbot, `warnings.ts toll9` listens there: 86% or more heard.
+- 940 older sprites unchanged. Three pictures of the coach are a little darker: pass 69 meant them so, but the baker had stopped working before they were drawn again. It runs again. No credits used. Dots .4 to .6%.
+- An older fault found by the longer soak: far to the west The Judge's hanging swords blinked out for a moment (a remainder of a negative number).
+- **Still weak:** In a small window a standard above you can stand behind the words under the clock.

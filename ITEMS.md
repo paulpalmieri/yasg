@@ -66,9 +66,11 @@ Nothing is drawn on the hero, and the hero always carries a greatsword. So the w
 - **The Long Silence**, a heavy blade: hold the button and the slam grows, up to twice as wide. A tap is a plain cut. .9 s to raise it, three quarters of your pace meanwhile, and 35% more damage if you let go in the .2 s it flashes. For those who like to wait.
 
 **Librams**
-- **Libram of the Pillar**: Judgement stays, a beam that follows your aim for two seconds.
-- **Libram of Swords**: five smaller Judgements in a line, from you to where you aim.
-- **Libram of Mercy**: Judgement falls on you. It throws foes back, and you heal for each one it hits.
+Each asks one thing of the hands, and what a god or a path adds happens once, where you aimed. Numbers in `BOOK` (`src/sim/librams.ts`).
+- **Psalter**, the plain one: Judgement as it always was.
+- **Libram of the Pillar**, *keep it on them*: Judgement stays for two seconds and follows your aim, at about the pace of a skeleton in a hurry. A second one moves it and adds its time.
+- **Libram of Swords**, *line them up*: five swords fall in a row from you to where you aim, 95 long at least. The one nearest your aim brings the gifts.
+- **Libram of Mercy**, *let them come close*: Judgement falls on you, wide, throws foes back to its edge and heals 2 for each, up to 12. What it can give fills again in five seconds, so nothing that calls it more often (Blood Price, the Inquisitor) turns it into a fountain.
 
 **Armor: the First Watch**, helm, mail and boots, plain and good. Two pieces: a perfect dash gives a small ward. All three: while the ward holds, you deal 15% more damage.
 
@@ -89,7 +91,7 @@ Nothing is drawn on the hero, and the hero always carries a greatsword. So the w
 |---|---|---|
 | I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | done in pass 61 |
 | I-2 | Evensong and The Long Silence | done in pass 62 |
-| I-3 | The three Librams | next of the items |
-| I-4 | The Hallowed items. Until then the Abbot's chest is always Holy | |
+| I-3 | The three Librams | done in pass 73 |
+| I-4 | The Hallowed items, one at a time. Until then the Abbot's chest is always Holy | next of the items |
 
 Sources: [Diablo III, itemization update](https://news.blizzard.com/en-gb/article/10056636/developer-journal-itemization-update), [BlizzCon 2013 panel](https://blizzplanet.substack.com/p/blizzcon-2013-diablo-iii-gameplay-systems-crusader-panel-transcript), [Diablo IV, system design part II](https://news.blizzard.com/en-us/article/23230076/system-design-in-diablo-iv-part-ii), [Death Must Die loot guide](https://gamesfuze.com/guides/death-must-die-complete-loot-guide/), [Halls of Torment item stash](https://www.gamepressure.com/newsroom/item-stash-in-halls-of-torment-explained/z95aba)

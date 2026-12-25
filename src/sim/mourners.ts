@@ -9,7 +9,7 @@ export const CENSER = { spin: 2.2, v: 12.6, walk: 48, wind: 26, near: 22 };
 /** Never more of the two together than this, and one more on the harder nights. `late`: luck has this many seconds to bring the first of each, then it comes anyway. */
 export const MOURN = { most: 2, tier: 5, late: 15 };
 /** What a lid does not stop: what falls from above, what burns or bleeds from within, what comes up from below. */
-const PAST = new Set(['burn', 'bleed', 'field', 'coals', 'stoke', 'burst', 'cast', 'glass', 'stake', 'gavel', 'zap', 'wrath', 'toll', 'curse', 'head', 'ice', 'steam', 'fist', 'hands', 'breath', 'stone']);
+const PAST = new Set(['burn', 'bleed', 'field', 'coals', 'stoke', 'burst', 'cast', 'beam', 'glass', 'stake', 'gavel', 'zap', 'wrath', 'toll', 'curse', 'head', 'ice', 'steam', 'fist', 'hands', 'breath', 'stone']);
 
 const turn = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 /** The lid is up between you and him. When he heaves it over his head, and while it lies on the ground, it is not. */

@@ -1,6 +1,6 @@
 // The Inquisitor on the screen. The rules are in src/sim/inquisitor.ts, his nail and his hammer in tools/bake/slice/court.ts, and the glass is drawn on the floor by the ground shader in src/gl.ts.
 // His colours are gold for what he drives into the ground and jewels for what closes over it. Nothing of his is red: red is a warning.
-import { type En, type Ev, type Sim, TAU } from '../sim/sim'; import { LAW, NAIL } from '../sim/ways'; import { within, type Pane, type Spot } from '../sim/inquisitor'; import type { View } from './view'; import type { Put } from './miracles';
+import { type En, type Ev, type Sim, TAU } from '../sim/sim'; import { LAW, NAIL } from '../sim/ways'; import { within, type Pane, type Spot } from '../sim/inquisitor'; import type { View } from './view'; import type { Put } from './miracles'; import { late } from './librams';
 type Queue = import('./view').Queue; type RGB = [number, number, number];
 export const GOLD = ['#fffbe6', '#ffe08a', '#eab040', '#a8641c', '#5a3410'], GLASS = ['#ffffff', '#8fb0ff', '#ffd77a', '#e58ac0', '#7fd6e0'], SUN: RGB = [1.75, 1.3, .6], THREAD: RGB = [1, .8, .38];
 /** What the light of the window makes of whoever stands under it: sapphire, gold, rose, teal. */ const STAIN: RGB[] = [[.36, .56, 1.45], [1.35, .9, .32], [1.1, .38, .74], [.28, 1.05, 1]], SOAK = .36;
@@ -20,7 +20,7 @@ export class Glazier {
   }
   event(e: Ev, S: Sim) {
     if (!S.law.on) return; const v = this.v, { x, z } = e; switch (e.k) {
-      case 'cast': this.falling.push({ x: S.p.cx, z: S.p.cz, t: 0 }); break;
+      case 'cast': this.falling.push({ x: S.p.cx, z: S.p.cz, t: -late(S) }); break;
       case 'nail': if (e.foot) { v.light(x, z, 18, 90, SUN, .8, .25); v.spray(x, z, 3, 0, 3.1, 5, 110, GOLD); } break;
       case 'close': v.light(x, z, 30, 120 + e.size, SUN, .8, .2); break;
       case 'glass': {

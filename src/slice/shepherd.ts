@@ -1,6 +1,6 @@
 // The Shepherd on the screen: his crook and its lantern, the ring of its light, the stakes, the lambs, the cord and the notches. The rules are in src/sim/shepherd.ts, the pictures in tools/bake/slice/fold.ts.
 // Candlelight on dark wood and pale fleece. Nothing of his is red, and his ring is thin: the ground belongs to warnings.
-import { type Ev, type Sim, TAU } from '../sim/sim'; import { FLOCK } from '../sim/ways'; import type { View } from './view'; import type { Put } from './miracles';
+import { type Ev, type Sim, TAU } from '../sim/sim'; import { FLOCK } from '../sim/ways'; import type { View } from './view'; import type { Put } from './miracles'; import { late } from './librams';
 type Queue = import('./view').Queue; type RGB = [number, number, number];
 export const LAMP = ['#fff6da', '#ffd27a', '#ec9a34', '#9a5418', '#4a240e'], FLEECE = ['#fff8e4', '#e6d7b4', '#b39c7c'], AMBER: RGB = [1, .72, .34], CANDLE: RGB = [1.7, 1.02, .46], /** A little brighter than a brazier: the dead come to it. */ LANTERN: RGB = [2.7, 1.5, .62]; const WITHY = ['#120a0c', '#7a4c2c', '#b07c48'];
 const HIGH = 250, DROP = .07, POSTS = 22; /** Where the lantern hangs over its foot, and how high the cord is tied. */ const HANG = 11, KNOT = 46;
@@ -13,7 +13,7 @@ export class Herdsman {
   land(x: number, z: number, r: number, paid: boolean) { const v = this.v; v.blast(x, z, r, paid ? 'martyr' : 'gold', 'g'); v.add('crack', x, z, 0, 0, 'g'); v.fx[v.fx.length - 1].c = [1.4, .92, .42]; v.light(x, z, 26, 170, CANDLE, 1.2, .3); v.spray(x, z, 4, 0, 3.1, 8, 180, LAMP); v.kick(2.4, .012); this.falling = []; }
   event(e: Ev, S: Sim) {
     if (!S.flock.on) return; const v = this.v, { x, z } = e; switch (e.k) {
-      case 'cast': this.falling.push({ x: S.p.cx, z: S.p.cz, t: 0 }); break;
+      case 'cast': this.falling.push({ x: S.p.cx, z: S.p.cz, t: -late(S) }); break;
       case 'plant': this.motes(e.x0, e.z0, x, z); break;
       case 'fetch': this.out.push({ x, z, t: 0 }); this.motes(x, z, e.x1, e.z1); if (e.mine) { v.burst(x, z, 30, 10, LAMP, 80, 60, .4); v.light(x, z, 34, 130, CANDLE, 1, .25); v.kick(1.6); } break;
       case 'homecoming': v.blast(x, z, 62, 'gold', 'g'); v.light(x, z, 30, 210, CANDLE, 1.5, .4); v.burst(x, z, 18, 18, LAMP, 130, 40, .5); v.kick(3, .02); break;

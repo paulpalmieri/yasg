@@ -140,6 +140,9 @@ export const PIECES: Piece[] = [
   { id: 'g_even', slot: 'weapon', name: 'Evensong', rule: 'Your cuts are 40% faster and narrower. Every third strike is a lunge through the crowd.' },
   { id: 'g_hush', slot: 'weapon', name: 'The Long Silence', rule: 'Hold to raise it, let go to slam: a third strike up to twice as wide. Let go as it flashes for 35% more damage.' },
   { id: 'g_book', slot: 'libram', name: 'Psalter' },
+  { id: 'g_pillar', slot: 'libram', name: 'Libram of the Pillar', rule: 'Judgement stays for 2 seconds and follows your aim.' },
+  { id: 'g_swords', slot: 'libram', name: 'Libram of Swords', rule: 'Judgement falls as five swords, in a row from you to where you aim.' },
+  { id: 'g_mercy', slot: 'libram', name: 'Libram of Mercy', rule: 'Judgement falls on you. It throws foes back and heals 2 for each of them, up to 12.' },
   { id: 'g_helm', slot: 'helm', name: 'Watch Helm', set: 'watch' }, { id: 'g_hood', slot: 'helm', name: 'Choir Hood', more: 1.5 },
   { id: 'g_mail', slot: 'mail', name: 'Watch Mail', set: 'watch' }, { id: 'g_robe', slot: 'mail', name: 'Choir Robe', more: 1.5 },
   { id: 'g_boots', slot: 'boots', name: 'Watch Boots', set: 'watch' }, { id: 'g_shoes', slot: 'boots', name: 'Choir Sandals', more: 1.5 },
@@ -197,7 +200,7 @@ export function unpack(rnd: () => number, from: Haul, tier: number, have: Item[]
   /* the two weapons that change how you fight are worth meeting early: your first chest holds one of them, and the other waits at the Abbot's gate */
   const miss = PIECES.filter(p => p.slot === 'weapon' && p.rule && !have.some(i => i.id === p.id)), arms = !out.some(o => wearOf(o) === 'weapon') && (miss.length > 1 || miss.length === 1 && from !== 'elite');
   const H = HAULS[from], r = rnd(), holy = H.holy + H.toll * tier, q = r < holy ? 2 : r < holy + H.blessed ? 1 : 0, L = SLOTS.filter(s => !out.some(o => wearOf(o) === s.id)).map(s => ({ s, w: 3 - Math.max(-1, ...have.filter(i => wearOf(i) === s.id).map(i => i.q)) })); let k = rnd() * L.reduce((a, b) => a + b.w, 0); const slot = (L.find(l => (k -= l.w) < 0) ?? L[L.length - 1]).s.id;
-  if (arms) return rollPiece(rnd, 'weapon', q, miss[Math.floor(rnd() * miss.length)].id); if (slot !== 'relic') return rollPiece(rnd, slot, q); const it = rollItem(rnd); return { id: it.id, q, m: (q === 2 ? [true, false] : q === 1 ? [rnd() < .5] : []).map(f => some(rnd, f, null)) };
+  if (arms) return rollPiece(rnd, 'weapon', q, miss[Math.floor(rnd() * miss.length)].id); /* and after them one of the three Librams that change what Judgement is */ const books = PIECES.filter(p => p.slot === 'libram' && p.rule); if (from !== 'elite' && !out.some(o => wearOf(o) === 'libram') && !have.some(i => books.some(b => b.id === i.id))) return rollPiece(rnd, 'libram', q, books[Math.floor(rnd() * books.length)].id); if (slot !== 'relic') return rollPiece(rnd, slot, q); const it = rollItem(rnd); return { id: it.id, q, m: (q === 2 ? [true, false] : q === 1 ? [rnd() < .5] : []).map(f => some(rnd, f, null)) };
 }
 /** An item from a save, or null when it could never have been rolled. */
 export const real = (o: unknown): Item | null => {

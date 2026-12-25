@@ -76,7 +76,7 @@ export class Haunts {
     const S = this.S, L = h.below.shift()!, a0 = S.rnd() * TAU; L.forEach((id, i) => { const e = S.spawn(id, '', true); for (let k = 0; k < 6; k++) { const a = a0 + (i + k * .35) / L.length * TAU, d = VAULT.ring + (i % 2) * 26 + k * 9; e.x = h.x + Math.sin(a) * d; e.z = h.z + Math.cos(a) * d; if (!S.props(e.x, e.z, 20).some(o => away(o, e.x, e.z) < o.r + e.f.r) && Math.hypot(e.x - S.p.x, e.z - S.p.z) > 34) break; } e.hp = e.max = e.max * VAULT.hp; e.T = .8 + i * .05; e.a = Math.atan2(S.p.x - e.x, S.p.z - e.z); e.band = h; }); S.emit('climb', h.x, h.z, { n: L.length, first: h.below.length === 2 });
   }
   /** One of its band fell. */
-  fell(e: En) { const h = e.band; e.band = null; if (!h || h.st !== 'awake') return; h.left--; this.S.emit('freed', e.x, e.z, { tx: h.x, tz: h.z, n: h.left }); }
+  fell(e: En) { const h = e.band; e.band = null; if (!h || h.st !== 'awake') return; h.left--; this.S.emit('unbound', e.x, e.z, { tx: h.x, tz: h.z, n: h.left }); }
   private open(h: Haunt) { this.S.m.vaults++; this.end(h, 'open'); }
   private spill(h: Haunt) { const S = this.S; S.heal(S.p.max * FONT.sup + h.fill * h.owed); S.m.spilt++; this.end(h, 'broken'); }
 }

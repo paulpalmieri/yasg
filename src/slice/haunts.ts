@@ -17,7 +17,7 @@ export class Haunted {
       case 'dent': { const a = Math.atan2(x - e.fx, z - e.fz), n = e.n >= HAUNT.blows ? 2 : 1, h = e.of === 'vault' ? LID : BOWL - 6; v.spray(x, z, h, a, 1.5, 12 * n, 170, CHIPS); v.throwOut('grit', x, z, h, a, 80, 3 * n); if (n > 1) v.throwOut('chip', x, z, h, a, 95, 3); if (e.of === 'vault') this.links(x, z, a, n > 1 ? 7 : 3); v.light(x, z, h + 6, 110, e.of === 'vault' ? SUN : ROSE, 1, .22); v.kick(3 + n * 2, .03 + n * .02); break; }
       case 'wake': v.light(x, z, 20, 230, TEAL, 1.5, .9); v.burst(x, z, LID, 34, COLD, 130, 120, .9); v.quake(x, z, 5, 230); v.kick(7, .06); break;
       case 'climb': if (!e.first) { v.light(x, z, 20, 190, TEAL, 1.1, .5); v.burst(x, z, LID, 16, COLD, 110, 120, .7); v.quake(x, z, 3, 170); v.kick(3); } break;
-      case 'freed': this.fly.push({ x, z, h: 14, tx: e.tx, tz: e.tz, th: LID, hero: false, t: 0, T: .55, c: COLD, up: 34 }); break;
+      case 'unbound': this.fly.push({ x, z, h: 14, tx: e.tx, tz: e.tz, th: LID, hero: false, t: 0, T: .55, c: COLD, up: 34 }); break;
       case 'pour': v.light(x, z, BOWL, 80, ROSE, .9, .25); break;
       case 'haunted': if (e.of === 'soul' || e.of === 'tithe') break; if (e.st === 'open') { v.light(x, z + 8, 30, 250, SUN, 1.3, .9); v.burst(x, z, LID, 40, GOLD, 140, 170, 1.1); v.quake(x, z, 5, 220); v.kick(7, .07); }
         else if (e.st === 'paid') { v.light(x, z, BOWL + 4, 190, ROSE, 1.5, .9); v.burst(x, z, BOWL, 26, GORE, 90, 150, .8); v.kick(3, .04); }
