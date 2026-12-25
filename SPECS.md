@@ -2,7 +2,7 @@
 
 The user's wish of 24 December: "I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
-Read this before touching specializations. `LOOP.md` says where the work stands. The Headsman and the Inquisitor are built. The Shepherd is a proposal until the user has seen it.
+Read this before touching specializations. `LOOP.md` says where the work stands. All three paths are built.
 
 ## What makes them great
 Found by reading Blizzard's own explanations of World of Warcraft's talents, a history of how the system changed five times, and its critics. What is marked (ours) is our own judgement.
@@ -62,14 +62,23 @@ What we learned: the first version marked only whoever the blade touched, and to
 
 What we learned: the first plan had single verdicts, and one triangle as the last gift. The triangle was the only idea that asked something new of your hands, so it became the heart. It has to pay to aim: a small window strikes nearly three times as hard as a wide one, a wide one catches more. With keys or a gamepad nobody can point at the ground, so there the three nails go round the nearest foe (`NAIL.round`). Whoever walks this path for the first time is told once: "Drive three nails round them".
 
-### The Shepherd: the miracles
-**Heart: Flock.** You begin with a miracle and may hold six. Your sword points: whatever you strike, all miracles turn to for a moment.
-- *Crook*: hold still and they gather round you as a shield.
-- *Feast*: a miracle that kills works faster for a while.
-- *Either* **Two by Two** (your first miracle is doubled) *or* **Lone Lamb** (with only one, it is three times as strong).
-- *Bell wether*: a third strike sets off what each miracle does for your hands.
-- *Late mass*: Judgement lets every miracle act at once.
-- *Last, either* **Procession**: they walk with you as figures of light in Wrath. *Or* **Black Sheep**: one of them turns wild and hunts alone.
+### The Shepherd: the miracles (built, pass 72)
+**Heart: The Crook.** Your first card is a miracle. Judgement plants your crook where you aim: your miracles go there and fight 50% harder, and for six seconds the lesser dead follow its light. Whoever is close to you still comes for you. Giants, elites, formations and the Abbot never follow it. A dash through the crook takes your miracles home. It comes home by itself when the lantern burns out, when nobody is near it, or when you leave it far behind. The rules are in `src/sim/shepherd.ts`, what you see in `src/slice/shepherd.ts`, the art in `tools/bake/slice/fold.ts`.
+
+| Column | Gift | What it does |
+|---|---|---|
+| 1 | Homecoming | take the crook up, and all your miracles act at once |
+| 1 | Whistle | the third strike makes them a third faster for two seconds |
+| 2, either | The Fold | stakes rise round the crook, and nobody inside gets out for three seconds |
+| 2, or | Night Watch | in the light of the crook, you and they are a quarter faster |
+| 3 | The Drove | on their way there and back they trample everyone between |
+| 3 | Vespers | while Wrath lasts they are twice as fast |
+| 3, either | Shelter | while they are at your side, blows hurt a quarter less |
+| 3, or | Shearing | every seventy blows of theirs heal you |
+| 4, either | The Cord | a cord of light from you to the crook cuts everyone it touches |
+| 4, or | The Tally | every fifth blow cuts a notch in the crook; take it up or plant it anew, and all of them strike at once |
+
+What we learned: the first plan was a sixth miracle and a sword that points at targets. Both only add. A place you choose, that the dead walk to and that you have to come back for, asks something of every minute. It only worked once the dead followed the light: before that they followed you, and the crook stood alone. Whoever walks this path for the first time is told twice: "Plant your crook among them", "Dash through your crook".
 
 A fourth, **the Warden**, could be built around the perfect dash. First these three must be good.
 
@@ -83,6 +92,6 @@ A fourth, **the Warden**, could be built around the perfect dash. First these th
 |---|---|---|
 | S-1 | The page, ranks and points, saving, and one whole path: the Headsman | done, pass 63 |
 | S-2 | The Inquisitor | done, pass 64 |
-| S-3 | The Shepherd | once there are ten miracles |
+| S-3 | The Shepherd | done, pass 72 |
 
 Sources: [Dragonflight talent preview](https://www.warcrafttavern.com/wow/news/world-of-warcraft-dragonflight-talent-preview/), [interview with the game director](https://www.laptopmag.com/features/wow-dragonflight-game-director-ion-hazzikostas-discusses-new-talent-trees-and-the-fate-of-covenant-abilities), [talents have come full circle](https://www.engadget.com/2014/04/11/wow-archivist-talents-have-come-full-circle/), [no-brainer talents](https://www.engadget.com/2012-07-10-the-no-brainer-talent-and-cookie-cutter-builds.html), [criticism from 2011](https://pcgamer.com/opinion-why-world-of-warcrafts-new-talent-system-doesnt-go-far-enough), [developer interview](https://mein-mmo.de/en/the-wow-developers-explain-to-us-the-new-talents-in-dragonflight-are-the-greatest-hits-of-the-last-6-years,890701)

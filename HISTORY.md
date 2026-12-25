@@ -1,4 +1,4 @@
-# History: passes 1 to 68
+# History: passes 1 to 69
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -627,3 +627,14 @@ How the game got here. Read it only to learn why something is the way it is.
 - The rules are untouched, so every night plays as before and no win rates were run. No new art or sounds. Dots .1 to .4%.
 - `soak.ts` now fails when the hero, a striking foe or the sword's swing steps back. My first version of that check missed the ordinary swing, and a break on purpose showed it.
 - **Still weak:** the ring of Immolation and the wheels are still bright round the Abbot. The Heavy Hand is calmer but still very large. A knight in the middle of ten foes is hard to find for a moment.
+
+**Pass 69: The Hearse, the first mini boss**
+- **Two dead horses and a coach at 3:25** (B1), planned in [WORLD.md](WORLD.md) from five other games. Its question is *what stands behind you?* Trees and pillars were scenery until now: here they are the answer.
+- **Its reward deepens a build and never widens it**: one blessing you hold becomes Epic. No new power.
+- Rounds: the coach was so pale that Sister Rime's cold turned it into an ice block (darker lacquer, frost only on the wheels). The gold coffin was lost in its own wreck (the wreck darkens and sinks, the coffin stands in front with a gold edge). The white flash of a hit covered a third of the fight (a third as strong now). Its health bar lay over the shrine's words (narrower and higher).
+- **Found and mended:** Wrath crashed the game while the Hearse was on the screen. Leaving it alive stopped every formation for good, so not fighting it was the easy way (45 seconds now). A night could bring one formation three times and another never; now each comes once before any comes twice. The Pallbearer's knock was heard 78% of the time late in the night, now 91%.
+- Tuned harder than first built (health 2,900 to 4,000, a charge from a fifth to about half of your health), because danger was asked for before reward.
+- Measured, 48 nights each: an average player meets it in 47, breaks it in 40 and needs 24 s; an expert breaks it in 47, in 25 s. It is overturned 1.6 times a fight and runs past 2.5 times. The gold is taken 83 times of 87. Whole nights: expert 76% (105 runs) and 79% over the five gods (68 to 89%), average 18%, novice 0%, never dashing 0%; tolls 1/2/3/5/9: 67/77/67/50/10% (30 runs each). Its warning was heard 20 times of 20. All 929 older sprites unchanged.
+- New check, `hearse.ts` (153). Eleven rules broken on purpose: nine caught at once, and the two that slipped through got better checks.
+- Five sounds from recordings we had (`hooves`, `t_hearse`, `whip`, `tyres`, `wreck`), no credits used.
+- **Still weak:** As Saint Cinder the crash can drown in your own flames. An expert is rarely hit by it.

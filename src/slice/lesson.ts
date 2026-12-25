@@ -1,12 +1,12 @@
 // The first lesson: one thing at a time, learned by doing it, and never shown again.
 // It holds the night back (`Sim.hold`) and slows the dead (`Sim.slow`) while you find the keys.
 import type { Input, Sim } from '../sim/sim'; import type { Hud } from './hud'; import { printed, type Dev } from './pads.ts';
-export type Learn = 'move' | 'strike' | 'dash' | 'cast' | 'wrath' | 'raise' | 'nail';
-const ALL: Learn[] = ['move', 'strike', 'dash', 'cast', 'wrath', 'raise', 'nail'];
-const SAY: Record<Learn, string> = { move: 'Walk', strike: 'Hold to strike', dash: 'Dash through the red', cast: 'Judgement falls where you aim', wrath: 'Loose your Wrath', /* only with The Long Silence in hand */ raise: 'Hold, then let go to slam', /* only for an Inquisitor */ nail: 'Drive three nails round them' };
+export type Learn = 'move' | 'strike' | 'dash' | 'cast' | 'wrath' | 'raise' | 'nail' | 'crook' | 'fetch';
+const ALL: Learn[] = ['move', 'strike', 'dash', 'cast', 'wrath', 'raise', 'nail', 'crook', 'fetch'];
+const SAY: Record<Learn, string> = { move: 'Walk', strike: 'Hold to strike', dash: 'Dash through the red', cast: 'Judgement falls where you aim', wrath: 'Loose your Wrath', /* only with The Long Silence in hand */ raise: 'Hold, then let go to slam', /* only for an Inquisitor */ nail: 'Drive three nails round them', /* only for a Shepherd */ crook: 'Plant your crook among them', fetch: 'Dash through your crook' };
 const CAPS: Record<Learn, Record<Dev, string[]>> = {
   move: { mouse: ['W', 'A', 'S', 'D'], keys: ['W', 'A', 'S', 'D'], pad: ['stick'] }, strike: { mouse: ['lmb'], keys: ['J'], pad: ['#2'] }, dash: { mouse: ['Space'], keys: ['Space'], pad: ['#0'] },
-  cast: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, wrath: { mouse: ['Q'], keys: ['L'], pad: ['#1'] }, raise: { mouse: ['lmb'], keys: ['J'], pad: ['#2'] }, nail: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] },
+  cast: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, wrath: { mouse: ['Q'], keys: ['L'], pad: ['#1'] }, raise: { mouse: ['lmb'], keys: ['J'], pad: ['#2'] }, nail: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, crook: { mouse: ['rmb'], keys: ['K'], pad: ['#3'] }, fetch: { mouse: ['Space'], keys: ['Space'], pad: ['#0'] },
 };
 /** Where the clock of the night stands still: before the first dead man, with one, and with two. */
 const HOLD = { still: 0, one: 4.9, two: 10.9 };
@@ -22,12 +22,12 @@ export class Lesson {
   private danger(S: Sim) { const p = S.p; return S.zones.some(z => !z.done && z.dmg > 0 && !!z.src && z.t > z.dur * .3 && z.t < z.dur && S.inside(z, p.x, p.z, 4)); }
   update(dt: number, S: Sim, i: Input | null) {
     if (!this.on || S.state !== 'play') return; const p = S.p, k = this.known, red = this.danger(S), dashed = S.m.dashes > this.dashes; this.t += dt; if (this.did && (this.did.t += dt) > OUT) this.did = null; if (i && (Math.hypot(i.mx, i.mz) > .1 || i.atk || i.cast || i.dash || i.wrath)) this.woke = true;
-    if (Math.hypot(p.x - this.x, p.z - this.z) > 34) this.learn('move'); if (p.kills > 0) this.learn('strike'); if (dashed && (this.cur === 'dash' || S.m.perfect > 0 || S.m.dashes >= 4)) this.learn('dash'); if (S.m.casts > 0) this.learn('cast'); if (S.m.wraths > 0) this.learn('wrath'); if (S.arm === 'g_hush' && p.act === 'atk3' && p.big > .8) this.learn('raise'); if (S.law.closed >= 2) { this.learn('cast'); this.learn('nail'); } this.dashes = S.m.dashes;
+    if (Math.hypot(p.x - this.x, p.z - this.z) > 34) this.learn('move'); if (p.kills > 0) this.learn('strike'); if (dashed && (this.cur === 'dash' || S.m.perfect > 0 || S.m.dashes >= 4)) this.learn('dash'); if (S.m.casts > 0) this.learn('cast'); if (S.m.wraths > 0) this.learn('wrath'); if (S.arm === 'g_hush' && p.act === 'atk3' && p.big > .8) this.learn('raise'); if (S.law.closed >= 2) { this.learn('cast'); this.learn('nail'); } if (S.flock.sown) { this.learn('cast'); this.learn('crook'); } if (S.flock.taken) this.learn('fetch'); this.dashes = S.m.dashes;
     // the night goes no further than what you can do, but it does not wait for ever
     if (S.hold < 1e8) { if (k.has('strike') && !k.has('dash')) this.wait += dt; S.hold = !this.woke ? HOLD.still : !k.has('strike') ? HOLD.one : !k.has('dash') && this.wait < PATIENCE ? HOLD.two : 1e9; }
     if (!k.has('strike')) p.hp = Math.max(p.hp, p.max * .4); // nobody falls while still looking for the sword
     if (!k.has('dash') && red && k.has('strike')) S.slow = Math.max(S.slow, .06);
-    const next: Learn | null = this.did ? null : !k.has('move') ? 'move' : !k.has('strike') ? 'strike' : !k.has('dash') && red ? 'dash' : !k.has('raise') && S.arm === 'g_hush' && S.t > 4 && S.en.some(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 150) ? 'raise' : S.law.on && !k.has('nail') && S.t > 4 && p.casts > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 170).length >= 2 ? 'nail' : !k.has('cast') && S.t > 14 && p.casts > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 130).length >= 3 ? 'cast' : !k.has('wrath') && p.grace >= 100 && k.has('dash') ? 'wrath' : null;
+    const next: Learn | null = this.did ? null : !k.has('move') ? 'move' : !k.has('strike') ? 'strike' : !k.has('dash') && red ? 'dash' : !k.has('raise') && S.arm === 'g_hush' && S.t > 4 && S.en.some(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 150) ? 'raise' : S.law.on && !k.has('nail') && S.t > 4 && p.casts > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 170).length >= 2 ? 'nail' : S.flock.on && !k.has('crook') && S.t > 13 && p.casts > 0 && S.build.size > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 170).length >= 2 ? 'crook' : S.flock.crook && !k.has('fetch') && S.flock.crook.t > 1.4 && S.flock.burns > .6 && p.dashes > 0 ? 'fetch' : !k.has('cast') && S.t > 14 && p.casts > 0 && S.en.filter(e => e.dead < 0 && Math.hypot(e.x - p.x, e.z - p.z) < 130).length >= 3 ? 'cast' : !k.has('wrath') && p.grace >= 100 && k.has('dash') ? 'wrath' : null;
     // a prompt stays up a moment after its cause is gone, or it could not be read
     if (next !== this.cur && (next || this.t > 1.6)) { this.cur = next; this.t = 0; }
   }

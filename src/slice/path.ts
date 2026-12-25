@@ -1,6 +1,6 @@
 // The page where you choose who you are: one path, its heart, and the gifts you have lit. Everything on it is free to change between runs.
 import { MERIT, opened, points, settle, WAYS, type Gift, type Walk, type Way } from '../sim/ways.ts'; import { GUTTERS, HALF, into, outof, SEATS, SH, SW } from './pathmap.ts'; import type { Hud } from './hud';
-const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', LINE = '#3a2c22', HOT = '#fff0ae', COLD = [.68, .69, .76], /** What runs in the channels: his blood, or light. */ FLOW: Record<string, string[]> = { headsman: ['#5a1220', '#9c1f30', '#d8404a', '#ff9a8c'], inquisitor: ['#5a3410', '#a8641c', '#f0c050', '#fffbe6'] };
+const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', LINE = '#3a2c22', HOT = '#fff0ae', COLD = [.68, .69, .76], /** What runs in the channels: his blood, or light. */ FLOW: Record<string, string[]> = { headsman: ['#5a1220', '#9c1f30', '#d8404a', '#ff9a8c'], inquisitor: ['#5a3410', '#a8641c', '#f0c050', '#fffbe6'], shepherd: ['#3a2a1c', '#8a7458', '#e6d7b4', '#fff8e4'] };
 export class PathPage {
   H: Hud; /** The path you walk, or nothing. */ on = ''; merit: Record<string, number> = {}; got: Record<string, string[]> = {}; /** Which path the page shows. */ at = 0; /** 0 is the heart, then the gifts in the order they are written. -1 is the row of paths above the stone. */ look = 0; private hit = { id: '', t: -9, dry: false }; /** How many paths there were when you last opened this page. */ seen = 0;
   constructor(H: Hud) { this.H = H; }
