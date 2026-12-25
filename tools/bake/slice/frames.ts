@@ -99,9 +99,9 @@ export const rivet = (m: string): Img => new Work(5, 5).stamp(METAL[m], '.kkk. k
 /** The face of the stone every panel is cut from. Panels show as much of it as they need. */
 export const FACE = { w: 324, h: 240 }; export function face(): Img { const k = new Work(FACE.w + 24, FACE.h + 24); slab(k, 0, 0, FACE.w + 24, FACE.h + 24, '', 5); const q = k.img(), o = new Img(FACE.w, FACE.h); o.blit(q, -12, -12); return o; }
 /** A small skull for the count of the slain. */
-export function skull(): Img { const k = new Work(11, 11); return k.stamp(['#38363f', '#5f6068', '#92979c', '#c9c8bd', '#f1ecd6'], '..kkkkkkk.. .k4443333k. k444433332k k4kk43kk32k k4kk43kk32k k443kk3322k .k33333322k ..k3k3k2k.. ..k2k2k1k.. ...kkkkk...', 0, 0).img(); }
+export function skull(): Img { const k = new Work(11, 11); return k.stamp(['#38363f', '#5f6068', '#92979c', '#c9c8bd', '#f1ecd6'], '...kkkkk... .kk44433kk. k444433332k k43k333k32k k4kkk3kkk1k k3kkk3kkk1k .k332k322k. ..k3kkk2k.. ..k4k3k2k.. ...kkkkk...', 0, 0).img(); }
 /** One charge of the dash: a small lozenge, burning or spent. */
-export function charge(on: boolean): Img { const k = new Work(9, 9); return k.stamp(on ? METAL.gold : METAL.iron, on ? '....k.... ...k4k... ..k443k.. .k44332k. ..k332k.. ...k2k... ....k....' : '....k.... ...k3k... ..k312k.. .k31112k. ..k212k.. ...k2k... ....k....', 0, 1).img(); }
+export function charge(on: boolean): Img { const k = new Work(9, 9); return k.stamp(on ? METAL.gold : METAL.iron, on ? '....k.... ...k4k... ..k443k.. .k43412k. ..k321k.. ...k3k... ....k....' : '....k.... ...k2k... ..k3k1k.. .k2kkk1k. ..k1k2k.. ...k2k... ....k....', 0, 1).img(); }
 /** Setting for a long bar. The middle is left open so any width can be cut from it. */
 export function bar(m: string, w: number, h: number, crown = false): Img { const R = METAL[m], T = crown ? 11 : 0, k = new Work(w + 16, h + 8 + T), y = T + 4, x = 8; k.rect(INK, x, y, w, h); k.tube(R, [[x - 1, y - 1.5], [x + w + 1, y - 1.5]], 2.6); k.tube(R, [[x - 1, y + h + 1.5], [x + w + 1, y + h + 1.5]], 2.6); for (const s of [0, 1]) { const X = s ? x + w + 2 : x - 2, d = s ? 1 : -1; k.tube(R, [[X, y - 2], [X + d * 4, y + h / 2], [X, y + h + 2]], 3); k.ball(R, X + d * 4, y + h / 2, 2.4); } if (crown) { const c = x + w / 2; for (const s of [0, 1]) { const f = (p: P[]) => (s ? p.map(v => (v[2] ? [c * 2 - v[0], v[1], 1] : [c * 2 - v[0], v[1]]) as P) : p); k.curl(R, f([[c - 6, y - 2, 1], [c - 16, y - 8], [c - 26, y - 7], [c - 24, y - 2.5, 1]]), 2.6); } k.stamp(R, '.....kk..... ....k34k.... ....k43k.... ..kkk33kkk.. .k43322211k. .k33222211k. .k33222211k. .k32222111k. k3322221110k k3222211100k kkkkkkkkkkkk ....k32k.... .....kk.....', c - 6, 0); } const o = new Img(k.c.w, k.c.h); o.blit(k.img(), 0, 0, 1, true); return o; }
 /** The Play plate. */
@@ -116,15 +116,37 @@ export function cap(w: number, on: boolean): Img {
 export function mouse(right: boolean, on: boolean): Img {
   const W = 15, H = 19, k = new Work(W, H), R = METAL.iron, B = on ? METAL.gold : METAL.bronze, half = (y: number) => (y < 6 ? Math.sqrt(Math.max(0, 1 - ((6 - y) / 6.4) ** 2)) : y > 12 ? Math.sqrt(Math.max(0, 1 - ((y - 12) / 7) ** 2)) : 1) * 7.5;
   k.n++; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + .5 - W / 2, d = half(y + .5) - Math.abs(X), up = half(y - .5) - Math.abs(X), dn = half(y + 1.5) - Math.abs(X); if (d < 0) continue; const edge = d < 1 || up < 0 || dn < 0 || y === 0 || y === H - 1; const btn = y < 8, mine = btn && (right ? X > .6 : X < -.6); let c = edge ? INK : btn && Math.abs(X) < .6 || y === 8 ? INK : mine ? B[y < 3 ? 4 : y < 6 ? 3 : 2] : btn ? R[y < 3 ? 1 : 0] : X < -4 ? R[2] : X > 3 ? R[0] : R[1]; k.px(x, y, c); }
+  // A separate knurled wheel makes the chosen half unmistakable.
+  k.stamp(R, 'kkk k3k k1k k3k k1k kkk', 6, 3);
+  k.stamp(B, '43 32', right ? 10 : 3, 2);
+  k.stamp(R, '33221 21100', 5, 9);
+  k.stamp(R, '21 2. 1.', 2, 10);
   return k.img();
 }
 /** A round pad button, or its stick. */
 export function pad(stick: boolean, on: boolean): Img {
   const N = 17, k = new Work(N, N), R = on ? METAL.gold : METAL.iron, c = N / 2, y0 = on && !stick ? 1 : 0; k.n++; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + .5 - c, Y = y + .5 - c - y0, d = Math.hypot(X, Y); if (d > 8.2) continue; k.px(x, y, d > 7.2 ? INK : d > 5.8 ? R[Y + X < -4 ? 3 : Y + X > 4 ? 1 : 2] : on && !stick ? '#8f5a22' : '#1d1b22'); }
-  if (stick) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + .5 - c - (on ? 2 : 0), Y = y + .5 - c - (on ? 1 : 0), d = Math.hypot(X, Y); if (d < 4.4) k.px(x, y, d > 3.5 ? INK : R[Y + X < -2 ? 4 : Y + X > 2 ? 2 : 3]); } return k.img();
+  // A recessed thumb pad, with a bright shoulder and a dark centre.
+  if (!stick) {
+    k.stamp(R, '23443 11...', 5, y0 + 2);
+    k.stamp(R, '01110', 6, y0 + 13);
+  }
+  if (stick) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + .5 - c - (on ? 2 : 0), Y = y + .5 - c - (on ? 1 : 0), d = Math.hypot(X, Y); if (d < 4.4) k.px(x, y, d > 3.5 ? INK : d < 2.25 ? R[Y + X > 0 ? 2 : 1] : R[Y + X < -2 ? 4 : Y + X > 2 ? 2 : 3]); } return k.img();
 }
 /** The same button small enough to stand in front of a word. */
 export function bead(): Img { const N = 13, k = new Work(N, N), R = METAL.iron, c = N / 2; k.n++; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + .5 - c, Y = y + .5 - c, d = Math.hypot(X, Y); if (d < 6.6) k.px(x, y, d > 5.6 ? INK : d > 4.6 ? R[Y + X < -3 ? 4 : Y + X > 3 ? 1 : 2] : '#1d1b22'); } return k.img(); }
 /** Marks on the line of the night: his bell, the place you fell, and what you won on the way. */
-export function mark(n: string): Img { const M: Record<string, [string[], string]> = { bell: [METAL.gold, '....kkk.... ...k343k... ..k44332k.. ..k43322k.. ..k43322k.. .k4433221k. .k4333221k. k443322211k kkkkkkkkkkk ...k343k... ....kkk....'], fell: [['#38363f', '#5f6068', '#92979c', '#c9c8bd', '#f1ecd6'], '...kkk... ..k343k.. kkk343kkk k4433321k kkk332kkk ..k332k.. ..k322k.. .kk321kk. k4332211k kkkkkkkkk'], relic: [METAL.gold, '...k... ..k4k.. .k443k. k44332k .k332k. ..k2k.. ...k...'], haul: [METAL.gold, '..kkkkkkk.. .k3344433k. k232232232k k121121121k kkkkkkkkkkk k232k4k232k k121k3k121k k121kkk121k k110111011k .kkkkkkkkk.'], virtue: [METAL.steel, '...k... ..k4k.. .k443k. k44332k .k332k. ..k2k.. ...k...'] }; const [R, p] = M[n], q = p.split(' '); return new Work(q[0].length, q.length).stamp(R, p, 0, 0).img(); }
+export function mark(n: string): Img {
+  // A pierced gold ring and a silver star. They're still different at 1x
+  // with no colour, when you scan the history of a whole run.
+  const M: Record<string, [string[], string]> = {
+    bell: [METAL.gold, '....kkk.... ...kk4kk... ..k44332k.. ..k43221k.. ..k43231k.. ..k32121k.. .k4322110k. k444333222k kk1111110kk ...k432k... ....kkk....'],
+    fell: [['#342031','#9f2434','#e84644','#d8c8a9','#fff1d2'], '...kkk... ..k43k... kkk43kkkk k4433333k kkk21kkkk ...k3k... ...k3k... ..kk3kk.. .k34331k. kkkkkkkkk'],
+    relic: [METAL.gold, '.kkkkk. k44332k k4kkk2k k3k4k2k k2kkk1k .k232k. ..kkk..'],
+    virtue: [METAL.steel, '...k... ..k4k.. .kk4kk. k34443k .kk3kk. ..k2k.. ...k...'],
+    haul: [METAL.gold, '..kkkkkkk.. .k4333332k. k430121032k k320000021k k444434333k k31k343k12k k32k3k2k11k k21k222k11k k322kkk222k .kkkkkkkkk.'],
+  };
+  const [R, p] = M[n], q = p.split(' ');
+  return new Work(q[0].length, q.length).stamp(R, p, 0, 0).img();
+}
 export const FRAMES: Record<string, () => Img> = { ...Object.fromEntries(['bell', 'fell', 'relic', 'virtue', 'haul'].map(n => ['mark_' + n, () => mark(n)])), ...Object.fromEntries(['iron', 'steel', 'violet', 'blood'].map(m => ['card_' + m, () => card(m)])), ...Object.fromEntries([...Object.keys(PATRONS), 'relic'].map(p => ['shut_' + p, () => shutter(p)])), rule: () => rule(), crest, ...Object.fromEntries(['bronze', 'iron', 'steel', 'gold', 'violet', 'blood'].flatMap(m => [0, 1, 2, 3].map(q => [`corner_${m}_${q}`, () => corner(m, q & 1, q >> 1)]))), ...Object.fromEntries(Object.keys(METAL).flatMap(m => [['niche_' + m, () => niche(m)], ['mould_' + m, () => niche(m, TRIMS.a.niche)], ['slot_' + m, () => slot(m)], ['rivet_' + m, () => rivet(m)]])), face, skull, charge_0: () => charge(false), charge_1: () => charge(true), bar_boss: () => bar('gold', 288, 9, true), ...Object.fromEntries([false, true].flatMap(on => { const q = on ? 1 : 0; return [['cap_' + q, () => cap(15, on)], ['space_' + q, () => cap(44, on)], ['lmb_' + q, () => mouse(false, on)], ['rmb_' + q, () => mouse(true, on)], ['pad_' + q, () => pad(false, on)], ['stick_' + q, () => pad(true, on)]]; })), bead: () => bead(), plate_0: () => plate('gold', '#1b1218'), plate_1: () => plate('blood', '#3c1a16') };
