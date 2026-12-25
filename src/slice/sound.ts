@@ -145,8 +145,6 @@ export class Sound {
   heft(x: number, z: number) { this.put('dash', { x, z }, { db: 2, rate: .5, gap: .42, max: 2, vary: .04 }); }
   /** A giant's body reaching the ground. */
   fall(x: number, z: number) { this.put('quake', { x, z }, { db: -7, max: 1, gap: .2 }); }
-  /** He comes down from a dash: a step with all his weight in it. */
-  land(x: number, z: number) { this.stepAt = this.clock; this.a.play('step', { vary: .05, db: 7, rate: .8 }); this.px = x; this.pz = z; }
   step(x: number, z: number) { if (this.clock - this.stepAt > .17) { this.stepAt = this.clock; this.a.play('step', { vary: .08 }); this.px = x; this.pz = z; } }
   /** A formation on the march puts its feet down together. */
   private tread(S: Sim) { const w = S.waves.find(q => q.out < 0 && (q.k === 'noose' || q.k === 'tide' || q.k === 'cortege')); if (!w || w.t < 1.15) return; const n = Math.floor(w.walk / .42); if (n === this.trod) return; this.trod = n; let x = 0, z = 0, c = 0, d = 1e9; for (const e of S.en) if (e.w === w && !e.free && e.dead < 0) { const q = Math.hypot(e.x - this.px, e.z - this.pz); if (q < d) { d = q; x = e.x; z = e.z; } c++; } if (c > 2) this.put('step', { x, z }, { db: Math.min(5, c * .3), rate: .62, vary: .05, gap: 0, max: 2, far: cl(d / 420) }); }

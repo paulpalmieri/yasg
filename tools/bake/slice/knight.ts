@@ -45,28 +45,19 @@ function slam(t: number, ks: number[][], dt: number, foot = .4, far = 14.5): Upp
   return up({ lean: le, yaw: -.12, hp: -.2 - le * .35, hR, hL: [hR[0] + .6 - d[0] * 5.5, h - d[1] * 5.5, z - d[2] * 5.5], eR: [-1, -.5, -.3], eL: [1, -.5, -.3], wdir: d, wup: [1, 0, 0], ry, rz, cape: cp, wave: .2, ph: t, st: [lerp(7, far, k), lerp(-7, 1.5 - far, k), 5.4], hips: .5, was: one(curve(t - dt, ks)[0]) });
 }
 const dir = (x: number, y: number, z: number): V3 => norm([x, y, z]);
-/** A dash is a leap. He coils over both feet, drives off the one behind him, flies stretched out with his body well off the ground, reaches down with the leading foot and comes down deep on it. A foot that stands goes back as fast as he goes forward: that, and his rise and fall, is what tells a leap from a slide. Lean, chin, chest, how high and how far forward he is, the leading foot (height, forward, how steep), the other one, the sword hand (side, height, forward), the blade, the free hand, cape. */
+/** A dash is a shadow step. He drops low and goes flat out along the ground, blade and cape straight behind him, and never leaves the floor: his height hardly changes from the first picture to the last. Lean, chin, chest, how high and how far forward he is, the leading foot (height, forward, how steep), the other one, the sword hand (side, height, forward), the blade, the free hand, cape. */
 const DASH = [
-  [0, .46, -.5, -.5, -8.6, -2, 0, 5, 0, 0, -5, .35, -13, 26, -4, -.62, -.3, -.75, 10.5, 27, 9, .1],
-  [.1, .74, -.62, -.62, -6.4, 2.5, 6, 6, .3, 0, -15, 1, -13.5, 27, -8, -.66, -.14, -.8, 10, 28, 12, .35],
-  [.2, .9, -.66, -.55, .6, 6, 12.5, 12, .35, 2, -22, 1.4, -13, 28, -11, -.55, .02, -.9, 10, 31, 15, .9],
-  [.34, .88, -.6, -.4, 7.4, 6, 14.5, 20, -.05, 10.5, -21, 1.6, -13, 29, -12, -.46, .1, -.95, 11, 33, 16, 1.4],
-  [.52, .74, -.5, -.3, 9, 4, 12.5, 23.5, -.42, 15, -17.5, 1.7, -13.5, 30, -11, -.5, .14, -.92, 13, 33, 13, 1.72],
-  [.68, .5, -.36, -.22, 4.6, 1, 5.5, 23, -.5, 14, -11, 1.5, -14, 31, -8, -.6, .16, -.8, 14.5, 32, 9, 1.86],
-  [.8, .34, -.2, -.2, -2, -1.4, 0, 17, -.25, 11, -5, 1.25, -14, 30.5, -5, -.66, .12, -.74, 14.5, 30, 6, 1.95],
-  [.9, .42, -.26, -.24, -8, -.6, 0, 10, 0, 8, 1, 1, -13.4, 28, -5, -.62, .02, -.8, 13, 28, 5, 1.8],
-  [1, .56, -.4, -.3, -9.4, 1, 0, 3.4, .1, 6, 7, .7, -12.8, 26.8, -6, -.54, -.06, -.84, 11.4, 27.6, 7, 1.5]];
-function leap(t: number, ks: number[][], wave: number): Upper { const [le, hp, yw, ry, rz, fy, fz, fp, by, bz, bp, rx, rh, rf, wx, wy, wz, lx, lh, lf, cp] = curve(t, ks); return up({ lean: le, yaw: yw, hp, hy: -yw * .8, hR: [rx, rh, rf], hL: [lx, lh, lf], eR: [-1, .3, -.6], eL: [1, -.1, -.5], wdir: dir(wx, wy, wz), wup: [.3, 1, 0], ry, rz, cape: Math.min(cp, 1.52), wave, ph: t, legs: [3.4, Math.max(0, fy), fz, fp, 3.6, Math.max(0, by), bz, bp], hips: .5 }); }
-/** He lands running: the weight comes up out of his knees while his legs already follow the ground, and the cape falls past him. The same columns, without his feet. */
-const LAND = [[0, .7, -.5, -.3, -9.2, 1.4, -12.8, 26.6, -6, -.52, -.08, -.85, 11, 27.6, 8, 1.42], [.3, .74, -.54, -.26, -7.4, 1.6, -12.4, 25.6, -6, -.4, -.12, -.9, 10, 28, 10, 1.2], [.65, .68, -.5, -.18, -4.4, .8, -12, 25, -6, -.32, -.16, -.95, 9.6, 28.4, 9, 1.24], [1, .61, -.44, -.14, -2.4, 0, -11.8, 25, -5.4, -.27, -.12, -1, 9.4, 28, 8, 1.34]];
-function land(t: number, ph: number): Upper { const [le, hp, yw, ry, rz, rx, rh, rf, wx, wy, wz, lx, lh, lf, cp] = curve(t, LAND), c = Math.cos(TAU * ph) * t; return up({ lean: le, yaw: yw + c * .3, hp, hy: -(yw + c * .3) * .7, hR: [rx, rh, rf + c * 2.4], hL: [lx, lh, lf - c * 8], eR: [-1, .3, -.8], eL: [.8, -.5, -1], wdir: dir(wx, wy, wz), wup: [.3, 1, 0], ry, rz, cape: cp, wave: .26, ph: t, hips: .3 }); }
-/** He lands and stays: one long, low skid on the leading foot with the other knee near the ground and his free hand down, the sword held out behind him. Then he rises. Columns as in `DASH`. */
+  [0, .66, -.46, -.42, -7, 1.4, 0, 8.5, 0, 0, -10, .55, -13, 26.5, -7, -.52, -.1, -.86, 10, 27, 10, .8],
+  [.16, .96, -.64, -.6, -8.8, 5, 0, 11, 0, .4, -17.5, .95, -13, 27, -11, -.4, .04, -.93, 9, 26, 12, 1.25],
+  [.5, 1.04, -.7, -.64, -9.3, 7, .3, 10.5, .04, 1.6, -21, 1.25, -12.6, 28, -13, -.32, .08, -.96, 8.6, 25.6, 11.5, 1.5],
+  [.8, .96, -.64, -.54, -8.7, 5.6, .3, 11.5, 0, 2, -18.5, 1.2, -12.6, 27.6, -11.5, -.38, .04, -.94, 9, 26.2, 10.5, 1.48],
+  [1, .74, -.5, -.4, -7, 3, 0, 10, 0, 2, -12.5, 1, -12.6, 27, -8.5, -.48, -.04, -.88, 9.8, 27.2, 9, 1.35]];
+function glide(t: number, ks: number[][], wave: number): Upper { const [le, hp, yw, ry, rz, fy, fz, fp, by, bz, bp, rx, rh, rf, wx, wy, wz, lx, lh, lf, cp] = curve(t, ks); return up({ lean: le, yaw: yw, hp, hy: -yw * .8, hR: [rx, rh, rf], hL: [lx, lh, lf], eR: [-1, .3, -.6], eL: [1, -.1, -.5], wdir: dir(wx, wy, wz), wup: [.3, 1, 0], ry, rz, cape: Math.min(cp, 1.52), wave, ph: t, legs: [3.4, Math.max(0, fy), fz, fp, 3.6, Math.max(0, by), bz, bp], hips: .5 }); }
+/** He steps out of it and stays: up from the same low stride in one movement, the cape catching up with him. Columns as in `DASH`. */
 const SKID = [
-  [0, .6, -.5, -.36, -10, 1, 0, 8, 0, 3, -7, 1, -13.4, 27, -5, -.6, -.04, -.8, 11, 25, 9, 1.8],
-  [.14, .66, -.62, -.5, -12.6, 0, 0, 12, -.12, .4, -13, 1.25, -14.6, 28, -5, -.82, .02, -.56, 9.5, 21, 14, 1.3],
-  [.34, .52, -.5, -.56, -12.2, -1, 0, 12, -.06, 0, -13.5, 1.2, -15, 29, -4, -.86, .06, -.5, 10, 21.5, 14, .42],
-  [.6, .3, -.2, -.5, -7.6, -.8, 0, 9.6, 0, 0, -9.6, .7, -13.8, 28.6, 0, -.74, -.2, .3, 10.4, 26, 11, .02],
-  [.82, .14, 0, -.4, -3.6, -.2, 0, 6, 0, 0, -6, .3, -12, 27.4, 4, -.52, -.5, .72, 9.8, 27.6, 7.6, .1],
+  [0, .7, -.48, -.42, -7.2, 2, 0, 9.6, 0, 1.4, -11.5, .9, -12.8, 27, -8, -.5, -.06, -.87, 10, 27, 9, 1.3],
+  [.3, .46, -.32, -.46, -6.4, .6, 0, 9, 0, .4, -9.6, .5, -13.4, 27.4, -4, -.7, -.12, -.6, 10.4, 26.4, 9.6, .8],
+  [.65, .2, -.06, -.42, -3.8, 0, 0, 6.4, 0, 0, -6.4, .3, -12.4, 27.4, 3, -.6, -.44, .6, 9.8, 27.6, 7.8, .24],
   [1, .07, .04, -.36, -1.9, 0, 0, 3.6, 0, 0, -3.5, 0, -11.2, 26.8, 5, -.4, -.62, .78, 9.6, 27.6, 6.4, .14]];
 /** Judgment: the free hand goes up, and brings it down. It is all the way down in the middle, when the light strikes. The free hand (side, height, forward), lean, chin, how deep, how far forward, the chest, the cape, the sword hand (height, forward), and where the blade points. */
 const CAST = [[0, 9.6, 28, 6, .07, .02, -1.6, 0, -.3, .25, 27, 3, -.3, -.7, .5], [.13, 12.5, 32, -1, 0, -.1, -2.4, -1, -.5, .2, 27, 5, -.25, -.85, .4], [.31, 10.6, 52.5, 2, -.2, -.5, .2, -1.6, -.34, .12, 26.5, 5, -.2, -1, .15], [.41, 10, 53.5, 4.6, -.17, -.46, .4, -1, -.25, .12, 26.5, 4, -.2, -1, .05], [.5, 5, 32, 17, .4, .04, -5.2, 4, .42, 1.05, 27, -6, -.5, -.42, -.8], [.62, 5.2, 29, 16.4, .44, .02, -5.6, 4.2, .46, .9, 27.5, -7, -.52, -.34, -.9], [.8, 7.2, 28.6, 12, .28, 0, -3.8, 2.2, .1, .5, 27, -2, -.45, -.55, -.2], [1, 9.6, 28, 7, .1, .02, -2, .4, -.26, .3, 26.8, 3, -.4, -.62, .6]];
@@ -96,7 +87,7 @@ export const UPPER: Record<string, { n: number; pose: (t: number, ph: number) =>
   run: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .2)); return up({ lean: .36 + b * .025, yaw: c * .3 - .1, roll: Math.sin(TAU * ph) * .045, hp: -.24, hy: -c * .2 + .06, hR: [-11.5, 26.4 - b * 1.3, -3.6 + c * 3], hL: [10, 28.6 + c * 1.2 - b * .8, 8 - c * 8.6], wdir: norm([-.34, -.3 + b * .09, -1]), wup: [.3, 1, 0], eR: [-1, .1, -.8], eL: [.8, -.5, -1], cape: 1 + b * .09, wave: .3, ph: ph * 2 }); } },
   sprint: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .2)); return up({ lean: .6 + b * .03, yaw: c * .34 - .16, roll: Math.sin(TAU * ph) * .05, hp: -.44, hy: -c * .22 + .1, hR: [-11.8, 25 - b * 1.4, -5.4 + c * 3], hL: [9.4, 28 + c * 2 - b, 12 - c * 10], wdir: norm([-.26, -.12 + b * .08, -1]), wup: [.3, 1, 0], eR: [-1, .3, -.8], eL: [.8, -.5, -1], cape: 1.34 + b * .07, wave: .26, ph: ph * 2 }); } },
   atk1: { n: 13, pose: t => cut(t + .5 / 13, A1, .075) }, atk2: { n: 13, pose: t => cut(t + .5 / 13, A2, .075) }, atk3: { n: 19, pose: t => slam(t + .5 / 19, A3, .05) },
-  dash: { n: 11, pose: t => leap(t + .5 / 11, DASH, .2) }, land: { n: 8, pose: (t, ph) => land(t + .5 / 8, ph) }, skid: { n: 14, pose: t => leap(t + .5 / 14, SKID, .24) }, cast: { n: 12, pose: t => cast(t + .5 / 12) }, lunge: { n: 20, pose: t => lunge(t + .5 / 20) }, raise: { n: 18, pose: t => lift(t + .5 / 18) }, loft: { n: 8, pose: t => lift(1, Math.sin(TAU * t)) }, fell: { n: 20, pose: t => slam(t + .5 / 20, FELL, .035, .22, 16.5) }, halt: { n: 8, pose: t => halt(t + .5 / 8) }, hurt: { n: 7, pose: t => reel(t, HURT) }, lurch: { n: 7, pose: t => reel(t, LURCH) }, die: { n: 26, pose: t => die(t * 26 / 25) },
+  dash: { n: 9, pose: t => glide(t + .5 / 9, DASH, .2) }, skid: { n: 9, pose: t => glide(t + .5 / 9, SKID, .24) }, cast: { n: 12, pose: t => cast(t + .5 / 12) }, lunge: { n: 20, pose: t => lunge(t + .5 / 20) }, raise: { n: 18, pose: t => lift(t + .5 / 18) }, loft: { n: 8, pose: t => lift(1, Math.sin(TAU * t)) }, fell: { n: 20, pose: t => slam(t + .5 / 20, FELL, .035, .22, 16.5) }, halt: { n: 8, pose: t => halt(t + .5 / 8) }, hurt: { n: 7, pose: t => reel(t, HURT) }, lurch: { n: 7, pose: t => reel(t, LURCH) }, die: { n: 26, pose: t => die(t * 26 / 25) },
 };
 /** How far into each of its pictures a blow lands. Whatever the weapon and however fast, the blade is there when it hits. */ export const LANDS: Record<string, number> = { atk1: .352, atk2: .352, atk3: .425, fell: .3 }; /** The picture in which it holds for an instant if it met something. */ export const BITES: Record<string, number> = { atk1: .39, atk2: .39, atk3: .474, lunge: .3, fell: .33 };
 

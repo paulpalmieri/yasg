@@ -298,6 +298,15 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 101: The dash is a shadow step**
+
+- The user on pass 98: "I hate the dash. … It should be like a shadow step kind of thing, with a shadow trail like other similar effects in game. Right now it feels like a hop." The hop was four things: he rose in the middle, came down in a deep crouch, dust flew at both ends, and a boot landed.
+- Now (`DASH`, `SKID`, `glide` in `tools/bake/slice/knight.ts`): he drops low and goes flat out along the ground, blade and cape straight behind him, and his height hardly changes. No landing pose, no landing sound, no dust. He runs straight on, or stands up out of the same low stride in .24 s.
+- He is shadow himself on the way (`dim` in `view.ts`), with the cold blue edge that says nothing can hurt him, and gets his colours back as he comes out. Behind him stand dark likenesses of him, 21 apart, gone after .27 s (`SHADE`, `wake`, `shadow`). They are placed by distance, not by time, so a slow screen shows the same trail. They lie under every foe, so nobody is hidden. The old trail was red, and red belongs to foes.
+- Tried and dropped: shadows so close that they became one dark slab (you could not see him in it, and it covered the floor), and loose sparks where he set off.
+- Sound: dark air and cloth, no boot (`dash` in `foley.ts`; the old one is on the shelf). No new recordings.
+- The rules are as they were: same distance, same time, same moment without harm.
+
 **Pass 99: One blow, one hit, and an orchestra when you grow**
 - The user: "The level up sound is really bad", and "sword is still not great, there's too many sounds I think".
 - Counted what a fight plays. Late in a run 19 sounds a second, up to nine from one swing, and hounds, wisps and everything powers killed used the sword's own recordings. Now a blow is a swing, one hit and one kill, for all three weapons. Late in the run 13 sounds a second. The powers have other sounds, and the crowd repeats itself at most twice a second.
