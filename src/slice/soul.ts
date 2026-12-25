@@ -51,5 +51,5 @@ export class Child {
     const n = this.v.t * 9; if (h.out < 0 || h.out < .5 && h.st === 'open') { put(h.x, h.z - 4, 52, 62 + h.light * 62, PALE, .3 + h.light * .4); /* her candle lights the stones she is about to step on */ const a = h.a, k = h.st === 'up' ? 10 : 17; put(h.x + Math.sin(a) * k, h.z + Math.cos(a) * k, 17, 74, WARM, (.95 + .1 * Math.sin(n)) * h.light); }
     if (gated(h)) { const u = this.up(h), o = this.ajar(h), home = h.st === 'open' ? 1 : 0; put(h.gx, h.gz + 22 + o * 10, 34, 120 + o * 70 + home * 60, o > .1 ? SUN : WARM, (.5 + o * .55 + home * .4 + .04 * Math.sin(n)) * u); }
   }
-  words(h: Haunt): string[] { return h.st === 'up' ? ['Take her hand', 'Walk with her to her gate'] : []; }
+  words(h: Haunt): string[] { return h.st === 'up' ? ['Take her hand', 'Walk her to the gate'] : []; }
 }

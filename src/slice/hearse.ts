@@ -28,7 +28,7 @@ export class Rider {
     }
   }
   step(dt: number, S: Sim) {
-    const v = this.v, H = S.hearse, e = H.e ?? H.ghost; if (this.wreck && (this.wreck.t += dt) > LIE + SINK) this.wreck = null; if (!e) return; if (!this.named && e === H.e && Math.abs(v.sx(e.x) - v.R.W / 2) < v.R.W / 2 && v.sy(e.z) > 0 && v.sy(e.z) < v.R.H) { this.named = true; v.due.unshift({ s: 'THE HEARSE', sub: 'It cannot turn. Let a tree or a pillar stop it', T: 4.4, c: ['#eabd4f', '#80501b'], e }); } const s = Math.sin(e.a), c = Math.cos(e.a), V = H.v;
+    const v = this.v, H = S.hearse, e = H.e ?? H.ghost; if (this.wreck && (this.wreck.t += dt) > LIE + SINK) this.wreck = null; if (!e) return; if (!this.named && e === H.e && Math.abs(v.sx(e.x) - v.R.W / 2) < v.R.W / 2 && v.sy(e.z) > 0 && v.sy(e.z) < v.R.H) { this.named = true; v.due.unshift({ s: 'THE HEARSE', sub: 'Make it crash into a tree or a pillar', T: 4.4, c: ['#eabd4f', '#80501b'], e }); } const s = Math.sin(e.a), c = Math.cos(e.a), V = H.v;
     { /* a stride is one round of the drawing, so what you hear is what you see */ const n = Math.floor(this.legs / 8); if (n !== this.stride && V > 60) { this.stride = n; v.sound.hooves(e.x, e.z, e.st === 'act'); } } this.legs += dt * Math.min(26, V > 30 ? 6 + V / 14 : 6); this.spin += dt * Math.min(20, V / 3.1); if (V < 60 || (this.dust -= dt) > 0) return; const fast = e.st === 'act'; this.dust = fast ? .035 : .16;
     const side = Math.random() < .5 ? 12 : -12, back = 10 + Math.random() * 34, bx = e.x - Math.sin(H.cab) * back + Math.cos(H.cab) * side, bz = e.z - Math.cos(H.cab) * back - Math.sin(H.cab) * side; v.add('puff', bx, bz); if (fast) { v.spray(e.x + s * 26, e.z + c * 26, 3, e.a + Math.PI, 1.1, 3, 170, H.wild ? FIRE : GOLD.slice(1)); v.kick(1.6 * Math.max(0, 1 - Math.hypot(e.x - S.p.x, e.z - S.p.z) / 260)); }
   }
@@ -62,7 +62,7 @@ export class Rider {
   /** A place that will stop it has no outline of its own: a ring of the same gold round its foot. */
   rings(S: Sim, put: (x: number, z: number, r: number, w: number, c: string, a: number) => void) { const e = S.hearse.e, o = S.hearse.end?.o; if (e && o && o.id === 'place' && (e.st === 'wind' || e.st === 'act')) put(o.x, o.z, o.r + 9, 1.6, Math.floor(this.v.t * 6) % 2 ? '#fff0ae' : '#eabd4f', 1); }
   /** One line over the gold while it lies there. */
-  words(S: Sim) { const g = S.hearse.gold, v = this.v; if (!g || g.t < 1.1 || Math.hypot(g.x - S.p.x, g.z - S.p.z) > 130) return; v.text('Grave gold: gild a blessing', Math.max(80, Math.min(v.R.W - 80, v.sx(g.x))), Math.max(60, v.sy(g.z) - 52), '#fff0ae', 1); }
+  words(S: Sim) { const g = S.hearse.gold, v = this.v; if (!g || g.t < 1.1 || Math.hypot(g.x - S.p.x, g.z - S.p.z) > 130) return; v.text('Upgrade a blessing', Math.max(80, Math.min(v.R.W - 80, v.sx(g.x))), Math.max(60, v.sy(g.z) - 52), '#fff0ae', 1); }
   /** It, or its gold, when it is off the screen: something to follow at the edge. */
   *near(S: Sim): Iterable<[x: number, y: number, gold: boolean]> { const v = this.v, H = S.hearse, o = H.e && H.e.dead < 0 ? H.e : H.ghost ?? H.gold; if (!o) return; const x = v.sx(o.x), y = v.sy(o.z, 16); if (x < -20 || x > v.R.W + 20 || y < -14 || y > v.R.H + 22) yield [x, y, !H.e && !H.ghost]; }
 }

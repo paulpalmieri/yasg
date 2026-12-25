@@ -1,0 +1,7 @@
+// Checks of the keyboard: the same places on every keyboard, and the letters that are printed there. usage: node tools/play/keys.ts   (exits 1 on failure)
+import { board, boardName, cap, learn, typed } from '../../src/slice/pads.ts';
+const P = (code: string, key: string) => ({ code, key }); const bad: string[] = [], ok = (q: boolean, s: string) => { if (!q) bad.push(s); };
+// AZERTY: the key in the place of Q types a, and digits need shift
+ok(typed(P('KeyQ', 'a')) === 'q', 'place of Q'); ok(typed(P('KeyA', 'q')) === 'a', 'place of A is left, not Wrath'); ok(typed(P('KeyW', 'z')) === 'w', 'Z is up'); ok(typed(P('Digit1', '&')) === '1', 'card 1'); ok(typed(P('Digit6', '-')) === '-', 'minus'); ok(typed(P('', 'Enter')) === 'enter', 'pad'); ok(typed(P('Space', ' ')) === ' ', 'space');
+ok(cap('Q') === 'Q', 'unknown'); board.french = true; ok(cap('Q') === 'A' && cap('W') === 'Z' && cap('E') === 'E', 'french guess'); learn(P('KeyA', 'a')); ok(cap('Q') === 'Q' && cap('W') === 'W' && boardName() === 'QWERTY', 'a french speaker on QWERTY'); board.seen.clear(); board.french = false; learn(P('KeyA', 'q')); ok(cap('Q') === 'A' && cap('W') === 'Z' && cap('A') === 'Q' && boardName() === 'AZERTY', 'one key tells'); board.pick = 'qwerty'; ok(cap('Q') === 'Q', 'choice wins'); board.pick = 'auto'; board.seen.clear(); learn(P('KeyY', 'z')); learn(P('KeyZ', 'y')); ok(boardName() === 'QWERTZ' && cap('W') === 'W', 'german'); ok(cap('Space') === 'Space', 'words stay');
+if (bad.length) { console.log(bad.join('\n')); process.exit(1); } console.log('keyboard checks passed');

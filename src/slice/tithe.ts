@@ -6,7 +6,7 @@ export class Tribute {
   reset() { this.leap = -1; this.told = 0; this.said = false; }
   event(e: Ev, S: Sim) {
     const v = this.v, { x, z } = e; switch (e.k) {
-      case 'tithe': { const h = S.haunts.list.find(q => q.k === 'tithe'); this.leap = 0; this.from = h ? [h.x, h.z] : [x, z]; v.light(this.from[0], this.from[1], 34, 220, RED, 1.6, .7); v.burst(this.from[0], this.from[1], 34, 22, EMBER, 90, 120, .8); v.kick(3, .04); v.due.push({ s: 'YOU CARRY HIS CANDLE', sub: 'He will want it back', T: 3, c: ['#e07a4a', '#561020'] }); break; }
+      case 'tithe': { const h = S.haunts.list.find(q => q.k === 'tithe'); this.leap = 0; this.from = h ? [h.x, h.z] : [x, z]; v.light(this.from[0], this.from[1], 34, 220, RED, 1.6, .7); v.burst(this.from[0], this.from[1], 34, 22, EMBER, 90, 120, .8); v.kick(3, .04); v.due.push({ s: 'CANDLE TAKEN', sub: 'The Abbot is harder, his chest is better', T: 3, c: ['#e07a4a', '#561020'] }); break; }
       case 'wax': v.light(e.fx, e.fz, 40, 110, RED, .9, .2); this.told++; break;
       case 'waxburst': v.blast(x, z, e.r, 'ember', 'g'); v.fx[v.fx.length - 1].foe = true; v.burst(x, z, 8, 40, EMBER, 210, 210, .9); v.burst(x, z, 6, 14, WAXY, 150, 200, .8); v.light(x, z, 24, 300, RED, 2, .55); v.kick(7, .05); break;
       case 'waxout': if (e.how === 'cut') { const a = Math.atan2(x - S.p.x, z - S.p.z); v.spray(x, z, 18, a, 1.2, 16, 170, WAXY); v.burst(x, z, 26, 10, EMBER, 70, 90, .4); v.light(x, z, 22, 110, WARM, .9, .16); v.kick(2, .02); } for (let i = 0; i < 4; i++) v.add('puff', x + Math.sin(i / 4 * TAU) * 6, z + Math.cos(i / 4 * TAU) * 4); break;
@@ -38,8 +38,8 @@ export class Tribute {
     const n = this.v.t * 9; for (const h of S.haunts.list) if (h.k === 'tithe') { const u = this.up(h), lit = h.st === 'up'; put(h.x, h.z + 16, lit ? 44 : 14, lit ? 130 : 70, lit ? RED : WARM, (lit ? .62 + h.fill * .5 : .35) * u + .05 * Math.sin(n)); }
     for (const w of S.tithe.wax) if (w.st === 'burn' && w.t > WAX.fly) put(w.x, w.z + 10, 30, 100, RED, .7 + .06 * Math.sin(n + w.x));
   }
-  words(h: Haunt): string[] { return h.st === 'up' && h.fill < .35 ? ['Take his candle', 'Harder Abbot, Holy chest'] : []; }
+  words(h: Haunt): string[] { return h.st === 'up' && h.fill < .35 ? ['Take his candle', 'Harder boss, better chest'] : []; }
   /** The first of his candles say what to do with them, the first three nights. */
-  tell(S: Sim) { const v = this.v, w = S.tithe.wax.find(q => q.st === 'burn' && q.t > WAX.fly + .15 && /* after that it is time to run */ q.t < WAX.fly + WAX.burn - .7); if (!w || this.told > 2 || (v.known.wax ?? 0) > 3) return; if (this.told && !this.said) { this.said = true; v.known.wax = (v.known.wax ?? 0) + 1; v.onKnown(); } const s = 'Strike it out', m = v.textW(s) / 2 + 6; v.text(s, Math.max(m, Math.min(v.R.W - m, v.sx(w.x))), Math.max(66, v.sy(w.z) - 48), '#fff0ae', 1); }
+  tell(S: Sim) { const v = this.v, w = S.tithe.wax.find(q => q.st === 'burn' && q.t > WAX.fly + .15 && /* after that it is time to run */ q.t < WAX.fly + WAX.burn - .7); if (!w || this.told > 2 || (v.known.wax ?? 0) > 3) return; if (this.told && !this.said) { this.said = true; v.known.wax = (v.known.wax ?? 0) + 1; v.onKnown(); } const s = 'Break the candle', m = v.textW(s) / 2 + 6; v.text(s, Math.max(m, Math.min(v.R.W - m, v.sx(w.x))), Math.max(66, v.sy(w.z) - 48), '#fff0ae', 1); }
   private said = false;
 }

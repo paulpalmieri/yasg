@@ -17,8 +17,8 @@ const FOE: Record<string, string> = { skel: 'Skeletons', wraith: 'Wraiths', arch
 const big = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.round(n)));
 /** What a finished run says out loud, for screen readers and for the line under the verdict. */
 export function verdict(S: Sim, E: End): [string, string] {
-  if (E.how === 'won') return ['THE BELL IS SILENT', `The Hollow Abbot fell at ${clock(S.t)}`]; if (E.how === 'left') return ['YOU TURNED BACK', S.boss ? `The Abbot had ${Math.ceil(S.boss.hp / S.boss.max * 100)}% of his health left` : `The Abbot would have come in ${clock(BOSS_AT - S.t)}`];
-  const by = `Slain by ${WHO[S.killer] ?? 'the risen'}`; return ['YOU FELL', S.boss ? `${by}. The Abbot had ${Math.ceil(S.boss.hp / S.boss.max * 100)}% of his health left` : `${by}, ${clock(BOSS_AT - S.t)} before the Abbot`];
+  if (E.how === 'won') return ['VICTORY', `You beat the Hollow Abbot in ${clock(S.t)}`]; if (E.how === 'left') return ['RUN ENDED', S.boss ? `The Abbot had ${Math.ceil(S.boss.hp / S.boss.max * 100)}% of his health left` : `${clock(BOSS_AT - S.t)} left before the Abbot`];
+  const by = `Killed by ${WHO[S.killer] ?? 'an enemy'}`; return ['YOU DIED', S.boss ? `${by}. The Abbot had ${Math.ceil(S.boss.hp / S.boss.max * 100)}% of his health left` : `${by}, ${clock(BOSS_AT - S.t)} before the Abbot`];
 }
 export class Recap {
   H: Hud; /** Icons per row, for the arrow keys. */ per = 1; /** Room kept for the buttons. */ foot = 40; n = 0; constructor(H: Hud) { this.H = H; }
@@ -37,26 +37,26 @@ export class Recap {
   draw(S: Sim, E: End) {
     const { H } = this, { v, W } = H, low = H.H < 330, stack = W < 440, cw = Math.min(W - 24, 470), X = (W - cw) >> 1, y0 = this.top(), won = E.how === 'won', [head, sub] = verdict(S, E);
     H.dim(.84 * this.out(0, .4)); this.carve(head, 9, E.how); let y = y0 + 35; if (this.H.in > .12) v.text(sub, W >> 1, y, TXT, 1);
-    if (won) { const T = E.opened ? TOLLS[E.opened - 1] : null, s = T ? `Toll ${E.opened} unlocked: ${T.name}` : S.tier >= 9 ? 'Every toll is paid' : ''; if (s) { y += 12; if (this.H.in > .3) v.text(s, W >> 1, y, LT, 1); } }
+    if (won) { const T = E.opened ? TOLLS[E.opened - 1] : null, s = T ? `Difficulty ${E.opened} unlocked: ${T.name}` : S.tier >= 9 ? 'You beat the highest difficulty' : ''; if (s) { y += 12; if (this.H.in > .3) v.text(s, W >> 1, y, LT, 1); } }
     y += low ? 15 : 20; this.numbers(S, E, X, y, cw, stack); y += low ? 45 : 51; const h = low ? 16 : 26; this.night(S, E, X, y, cw, h); y += h + (low ? 30 : 36);
     // what you held on the left, what did the work on the right. Point at something you held and the right side explains it.
     const ids = H.held(S).flatMap(q => q.ids), rw = stack ? cw : 176, lw = stack ? cw : cw - rw - 16, end = H.H - this.foot, rows = (p: number) => Math.ceil(ids.length / p); this.n = ids.length; const wide = Math.max(1, Math.floor((lw + 3) / 33)), step = rows(wide) * 27 > end - y - 12 ? 29 : 33; this.per = Math.max(1, Math.floor((lw + step - 30) / step)); const pitch = Math.max(27, Math.min(34, Math.floor((end - y - 12) / Math.max(1, rows(this.per)))));
-    if (H.sel >= ids.length) H.sel = ids.length - 1; const look = H.hot.startsWith('see') ? +H.hot.slice(3) : H.sel; if (H.in > .6) v.name('What you held', X, y, LT); if (!ids.length && H.in > .6) v.text('Nothing yet. Blessings start at level 2.', X, y + 14, DIM);
+    if (H.sel >= ids.length) H.sel = ids.length - 1; const look = H.hot.startsWith('see') ? +H.hot.slice(3) : H.sel; if (H.in > .6) v.name('Your powers', X, y, LT); if (!ids.length && H.in > .6) v.text('None. You get your first one at level 2.', X, y + 14, DIM);
     const each = Math.min(.07, .8 / Math.max(1, ids.length)); ids.forEach((id, i) => { const at = .7 + i * each; if (H.in < at) return; const x = X + (i % this.per) * step, Y = y + 12 + Math.floor(i / this.per) * pitch; H.btn('see' + i, x - 1, Y - 1, step, pitch); H.chip(S, id, x, Y, look === i); if (H.in < at + .07) v.line(H.fx('slot_bare'), x, Y, Y, rgb(HOT)); });
     const px = stack ? X : X + cw - rw, py = stack ? y + 12 + Math.max(1, rows(this.per)) * pitch + 6 : y, id = ids[look]; if (stack && end - py < 44) return;
-    if (id) { const at = S.log.find(q => q[1] === id); v.text(at ? `Taken at ${clock(at[0])}` : 'Yours', px, py, LT); H.tell(S, id, px, py + 14, rw); return; } this.work(S, px, py, rw, end - py);
+    if (id) { const at = S.log.find(q => q[1] === id); v.text(at ? `Chosen at ${clock(at[0])}` : 'Yours', px, py, LT); H.tell(S, id, px, py + 14, rw); return; } this.work(S, px, py, rw, end - py);
   }
   /** Five numbers, each against your best. */
   private numbers(S: Sim, E: End, X: number, y: number, w: number, short: boolean) {
     const v = this.H.v, o = E.old, m = S.m, won = E.how === 'won', L: [number, string, string, string, boolean][] = [
       [S.t, 'Time', '', won ? o.win ? `Fastest ${clock(o.win)}` : '' : o.win ? `Fastest win ${clock(o.win)}` : o.time ? `Best ${clock(o.time)}` : '', won ? !!o.win && S.t < o.win : !o.win && o.time > 0 && S.t > o.time],
-      ...([[S.p.kills, 'Slain', '', o.slain], [m.most, short ? 'Best blow' : 'Slain in one blow', '', o.most], [m.perfect, short ? 'Dodges' : 'Perfect dodges', '', o.perfect], [S.p.lvl, 'Level', '', o.level]] as [number, string, string, number][]).map(([n, a, b, q]) => [n, a, b, q ? `Best ${q}` : '', q > 0 && n > q] as [number, string, string, string, boolean])];
+      ...([[S.p.kills, 'Kills', '', o.slain], [m.most, short ? 'Best hit' : 'Best multi-kill', '', o.most], [m.perfect, short ? 'Dashes' : 'Perfect dashes', '', o.perfect], [S.p.lvl, 'Level', '', o.level]] as [number, string, string, number][]).map(([n, a, b, q]) => [n, a, b, q ? `Best ${q}` : '', q > 0 && n > q] as [number, string, string, string, boolean])];
     L.forEach(([n, a, , best, fresh], i) => { const k = this.out(.2 + i * .09, .85 + i * .09), cx = Math.round(X + w * (i + .5) / 5); if (this.H.in < .2 + i * .09) return; v.big(i ? String(Math.round(n * k)) : clock(n * k), cx, y); v.text(a, cx, y + 19, DIM, 1); if (k > .98 && (best || fresh)) v.text(fresh ? 'New best' : best, cx, y + 30, fresh ? HOT : '#5f6068', 1); });
   }
   /** The night from the first minute to his bell: a column for every few seconds, as tall as the number slain. Dark past the point you reached. */
   private night(S: Sim, E: End, X: number, y: number, w: number, h: number) {
     const { H } = this, v = H.v, far = Math.max(BOSS_AT + 12, S.t), at = (t: number) => X + Math.round(t / far * w), P = S.m.pace, top = Math.max(5, ...P), base = y + 12 + h, k = this.out(.4, 1.5), seen = S.t * k;
-    if (H.in < .35) return; v.name('The night', X, y, LT); let lx = X + w; for (const [n, s] of [['virtue', 'Virtue'], ['relic', 'Relic']]) { lx -= v.textW(s); v.text(s, lx, y, DIM); lx -= 10; H.put('mark_' + n, lx, y); lx -= 10; }
+    if (H.in < .35) return; v.name('Kills over time', X, y, LT); let lx = X + w; for (const [n, s] of [['virtue', 'Bonus'], ['relic', 'Relic']]) { lx -= v.textW(s); v.text(s, lx, y, DIM); lx -= 10; H.put('mark_' + n, lx, y); lx -= 10; }
     for (let i = 0; i * PACE < far; i++) { const a = at(i * PACE), b = Math.max(a + 1, at((i + 1) * PACE) - 1), t = i * PACE, late = t >= BOSS_AT - 1, n = P[i] ?? 0; if (t > S.t) { v.rect(a, base - 1, b - a, 1, '#1d1b22'); continue; } if (t > seen) continue; const q = n ? Math.max(2, Math.round(h * n / top * Math.min(1, (seen - t) / 18 + (k >= 1 ? 1 : 0)))) : 1, C = late ? ['#80501b', '#bd842a', '#fff0ae'] : ['#5f6068', '#92979c', '#ece9d8']; v.rect(a, base - q, b - a, q, C[0]); v.rect(a, base - q, 1, q, C[1]); v.rect(a, base - q, b - a, 1, C[2]); }
     v.rect(X, base, w, 1, LINE); v.rect(X, base, at(seen) - X, 1, '#b58550'); v.rect(X, base + 1, at(seen) - X, 1, '#432a1e');
     const look = H.hot.startsWith('see') ? +H.hot.slice(3) : H.sel, id = H.held(S).flatMap(q => q.ids)[look]; const met = seen >= BOSS_AT || S.t >= BOSS_AT, bx = at(BOSS_AT);

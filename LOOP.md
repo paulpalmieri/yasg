@@ -71,6 +71,22 @@
 
 ## What the user wants next (their notes, in order)
 
+**Newest, 25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
+> "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
+> "We need to detect user keyboard and handle azerty layout." "I think the minimap is not useful enough. It seems to be way too small, is there a way to have a higher level of details on this UI element ? I want it to stay the same size but have more details and be more useful."
+> "Maybe the UI icons (like the RMB, LMB and dash) should be smaller ? Right now feels like we're displaying pixel art that's quite basic but it's too big so it's not good."
+> "I also think that we should have a Hub of some kind. Where I can acecss my talents, the tree, etc. etc. It'll be much better than just having those as menus."
+> "Don't try to make too many sims while you iterate on the above, just make efficient, high bar changes."
+
+- ~~H1. **Plain words**~~ everywhere on the screen. Done in pass 77. **A rule from now on:** see "Words on the screen" below.
+- ~~H2. **The keyboard**~~ is found by itself, AZERTY too, and can be set in Options. Done in pass 77.
+- ~~H3. **The map and the skills**~~ in finer pixels. Done in pass 77.
+- H4. **A hub**: a small place you walk through, with your talents, your items, your class, the difficulty and the gate that starts a run. The title keeps Play and Options.
+- **Few simulations** for all of this: the fighting does not change.
+
+### Words on the screen
+Say what a thing is or does, as you would to a friend who has never played. No riddles in headings, buttons, hints or rules. Names of gods, items and powers may stay strange. The words we use: enemy, kill, hit, damage, health, shield, heal, auto power, evolve, copy, slow motion, talents, class, inventory, equip, sell, rewards, difficulty, bonus. Qualities are Common, Rare, Epic and Legendary (in the code still Worn, Blessed, Holy and Hallowed). Numbers as digits where they matter (25%, not a quarter). `paths.ts`, `items.ts`, `coat.ts`, `choir.ts`, `pilgrim.ts` and `check.ts` compare the cards with the numbers in the rules: change both together.
+
 **Newest of all, 24 December, during pass 67: mini bosses, and fewer new things.** In their words:
 > "Let's make sure that any content we add is meaningful. I think we need mini bosses to make the run more interesting. We also need to make sure we don't add too many other powers at this stage. And that things in the game stay visually coherent in the right hierarchy. You can also add some post processing effects if they look good."
 
@@ -258,6 +274,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 77: Plain words, every keyboard, and sharper corners**
+- **Words** (H1): about 300 texts rewritten. "What you bring home" is Rewards, "What you held" is Your powers, "Dodge the red" is Dodge enemy attacks, the tolls are Difficulty 1 to 9, the Ash Tree is Talents, a path is a Class. The preview link says "Play the alpha now!". The checks that compare cards with the rules now look for the new words.
+- **Keyboards** (H2): keys are read by their place, and every label shows the letter printed on the player's own key (`src/slice/pads.ts`). The layout comes from the browser if it tells, else from the language, else from the first keys pressed. Two real faults on AZERTY are gone: walking left also set off Wrath, and 1 to 3 did not choose a card without Shift. New check, `keys.ts`.
+- **Finer pixels in the corners** (H3): `Renderer.trim` draws the map, the globe and the skills on a layer of its own whose pixels are half as large as the world's (two thirds on some screens, `TRIMS` in `src/slice/sizes.ts`). The skills take about 40% less room and show more. The cross you aim with stays on top.
+- **The map** is as large as before with 40% more slate in it: ruins with their walls, graves, pillars, bare trees, urns, fires with their light, souls left behind, flasks, and enemies as red points. Signs are redrawn at 13 pixels. What lies further off has an arrowhead in the rim. First try had plain dots: noise. Each thing now has its own tiny drawing.
+- The rules did not change: no win rates were run, as the user asked.
 
 **Pass 76: The Pilgrim's Last Steps**
 - **Where you dash from now matters** (I5). A dash leaves your likeness where you stood, for six seconds. It strikes when you strike, towards you, and takes a step back to you each time. Whoever stands between the two of you is struck from both sides, by it three times as hard, and loses his balance. The two doubles we had stand beside you and add a blow; this one is a place. 48 old nights without it are the same in every number.

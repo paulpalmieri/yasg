@@ -22,9 +22,9 @@ export class Rules {
   private meet(id: string, x: number, z: number, s: string, sub: string, e?: En) { const v = this.v, X = v.sx(x), Y = v.sy(z); if (this.met.has(id) || X < 24 || X > v.R.W - 24 || Y < 56 || Y > v.R.H - 24) return; this.met.add(id); const n = v.known[id] ?? 0; if (n > 2) return; v.known[id] = n + 1; v.onKnown(); v.due.unshift({ s, sub, T: 3.4, c: ['#eabd4f', '#80501b'], e }); }
   step(dt: number, S: Sim) {
     const v = this.v; for (const q of this.down) { const was = q.t; q.t += dt; if (was < .46 && q.t >= .46) { v.kick(2); for (let i = 0; i < 5; i++) v.add('puff', q.x + 18 + i * 11, q.z + 2 - (i % 2) * 5); } } this.down = this.down.filter(q => q.t < LIE + SINK);
-    for (const e of S.en) if (e.chief && e.chief.out < 0 && e.dead < 0 && e.st !== 'rise') this.meet('standard', e.x, e.z, 'THE STANDARD', 'Fell who carries it and the rest will scatter', e);
-    for (const b of S.restless.list) { if (b.t > .3) this.meet('restless', b.x, b.z, 'THE RESTLESS', 'Strike the bones before they get up'); const left = REST.wait - b.t; if (left < STIR && left + dt >= STIR) { v.burst(b.x, b.z, 3, 5, DUST, 50, 190, .5); v.sound.stir(b.x, b.z); } }
-    if (!this.told && S.hearse.ghost) { this.told = true; v.due.unshift({ s: 'IT RIDES FOR HIM', sub: 'Let it run down his bell-bearers', T: 3.6, c: ['#eabd4f', '#80501b'], e: S.hearse.ghost }); }
+    for (const e of S.en) if (e.chief && e.chief.out < 0 && e.dead < 0 && e.st !== 'rise') this.meet('standard', e.x, e.z, 'THE BANNER', 'Kill the leader and the rest flee', e);
+    for (const b of S.restless.list) { if (b.t > .3) this.meet('restless', b.x, b.z, 'THE RESTLESS', 'Hit the bones before they get up'); const left = REST.wait - b.t; if (left < STIR && left + dt >= STIR) { v.burst(b.x, b.z, 3, 5, DUST, 50, 190, .5); v.sound.stir(b.x, b.z); } }
+    if (!this.told && S.hearse.ghost) { this.told = true; v.due.unshift({ s: 'THE HEARSE IS BACK', sub: 'Make it run over his guards', T: 3.6, c: ['#eabd4f', '#80501b'], e: S.hearse.ghost }); }
   }
   /** Did this one leave bones that will get up again? */
   whole(e: Ev, S: Sim) { return S.restless.list.some(b => b.t < .1 && b.x === e.x && b.z === e.z); }
