@@ -1,6 +1,6 @@
 // The whole game as a pure, seeded simulation. No DOM and no rendering, so bots can play it headless.
 import { AFFIX, GREAT, BOON, BOONS, type Boon, RITE, FOES, type Foe, PATRONS, type Patron, RELIC, type Relic, type Slot, VIRTUE, VIRTUES, CANDLE, rollItem, type Item, type Lit, CHARM, type Haul, PIECE, FIRST, type Wear } from './data.ts'; import { CENSER, coffin, face, LID, MOURN, parried } from './mourners.ts';
-import { Choir } from './choir.ts'; import { Coat } from './coat.ts'; import { Pilgrim } from './pilgrim.ts'; import { APART, PLACES, site, type Site } from './places.ts'; export type { Site };
+import { Choir } from './choir.ts'; import { Coat } from './coat.ts'; import { Pilgrim } from './pilgrim.ts'; import { APART, PLACES, site, type Site } from './places.ts'; import { CAMP } from './camp.ts'; export type { Site };
 import { MARCHES, type March, type Toll, TOLLS } from './data.ts'; import { type Haunt, Haunts, stones, VAULT } from './haunts.ts'; import { lured, SOUL } from './soul.ts'; import { Tithe } from './tithe.ts'; import { Hearse, HEARSE } from './hearse.ts'; import { BULK, CHIEF, DEVOUT, HARM, WORST, PRESS, REEL, Restless, YOUNG } from './tolls.ts'; import { Engines } from './engines.ts'; import { Miracles } from './miracles.ts'; import { Headsman } from './headsman.ts'; import { Inquisitor } from './inquisitor.ts'; import { Shepherd } from './shepherd.ts'; import { BOOK, Librams, once, type Once } from './librams.ts'; import { FLOCK, GIFT, LAW, NAIL, type Walk } from './ways.ts';
 export const TAU = Math.PI * 2; export const BOSS_AT = 330;
 /** Seconds of silence before the Abbot: every foe drops at once and nothing else rises. */
@@ -176,12 +176,12 @@ export class Sim {
   private cell = new Map<number, Prop[]>();
   /** Props that could touch something small at x,z. Cached per 26-unit cell. */
   /** The large places. The map behind the menus has none. */
-  wild = false; private sites = new Map<string, { s: Site; parts: Prop[] }>();
+  wild = false; /** Between two runs: only the camp stands here. */ camp = false; private yard: { s: Site; parts: Prop[] } | null = null; private sites = new Map<string, { s: Site; parts: Prop[] }>();
   private siteAt(i: number, j: number) { const k = i + ',' + j; let q = this.sites.get(k); if (!q) { const s = site(i, j, h2); q = { s, parts: PLACES[s.k].parts.map(o => ({ ...o, x: s.x + o.x * s.m, z: s.z + o.z, at: -1, a: 0, m: s.m })) }; this.sites.set(k, q); } return q; }
   /** Places whose middle is within w and h of x,z. */
-  places(x: number, z: number, w: number, h = w) { const o: { s: Site; parts: Prop[] }[] = []; if (this.wild) return o; for (let j = Math.floor((z - h) / APART); j <= (z + h) / APART; j++) for (let i = Math.floor((x - w) / APART); i <= (x + w) / APART; i++) { const q = this.siteAt(i, j); if (Math.abs(q.s.x - x) <= w && Math.abs(q.s.z - z) <= h) o.push(q); } return o; }
+  places(x: number, z: number, w: number, h = w) { const o: { s: Site; parts: Prop[] }[] = []; if (this.wild) return o; if (this.camp) return [this.yard ??= { s: { k: 'camp', x: 0, z: 0, m: 1 }, parts: CAMP.parts.map(q => ({ ...q, at: -1, a: 0, m: 1 })) }]; for (let j = Math.floor((z - h) / APART); j <= (z + h) / APART; j++) for (let i = Math.floor((x - w) / APART); i <= (x + w) / APART; i++) { const q = this.siteAt(i, j); if (Math.abs(q.s.x - x) <= w && Math.abs(q.s.z - z) <= h) o.push(q); } return o; }
   /** Whether x,z belongs to a place, so that no grave, tree or brazier stands in it by chance. */
-  private near(x: number, z: number) { return this.places(x, z, 150).some(q => Math.hypot(q.s.x - x, q.s.z - z) < PLACES[q.s.k].R); }
+  private near(x: number, z: number) { return this.places(x, z, 150).some(q => Math.hypot(q.s.x - x, q.s.z - z) < (this.camp ? CAMP : PLACES[q.s.k]).R); }
   touch(x: number, z: number) { const i = Math.floor(x / 26), j = Math.floor(z / 26), k = (i + 5000) * 10007 + j + 5000; let c = this.cell.get(k); if (!c) { c = this.props((i + .5) * 26, (j + .5) * 26, 45); this.cell.set(k, c); } return c; }
   props(x: number, z: number, w: number, h = w) { const G = 104, o: Prop[] = []; for (let j = Math.floor((z - h) / G); j <= (z + h) / G; j++) for (let i = Math.floor((x - w) / G); i <= (x + w) / G; i++) { const p = this.propAt(i, j); if (p && (!this.arena || !cleared(p, this.arena))) o.push(p); } for (const q of this.places(x, z, w + 150, h + 150)) for (const p of q.parts) if (Math.abs(p.z - z) <= h + 40 && Math.abs(p.x - x) <= w + 40 + (p.w ?? 0) && (!this.arena || !cleared(p, this.arena))) o.push(p); return o; }
   // ---------------------------------------------------------------- what stands on the map

@@ -81,7 +81,7 @@
 - ~~H1. **Plain words**~~ everywhere on the screen. Done in pass 77. **A rule from now on:** see "Words on the screen" below.
 - ~~H2. **The keyboard**~~ is found by itself, AZERTY too, and can be set in Options. Done in pass 77.
 - ~~H3. **The map and the skills**~~ in finer pixels. Done in pass 77. Then, on the map: "you should only show core POI on the minimap, not all those small dots. Be careful and think twice before you do these kind of stupid choices". **A rule from now on:** nothing small and nothing in numbers on the map. Before adding anything to the screen, ask what the player will do with it.
-- H4. **A hub**: a small place you walk through, with your talents, your items, your class, the difficulty and the gate that starts a run. The title keeps Play and Options.
+- ~~H4. **A hub**~~: the camp. Done in pass 78. Waiting on how it feels to the user.
 - **Few simulations** for all of this: the fighting does not change.
 
 ### Words on the screen
@@ -274,6 +274,14 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 78: The camp**
+- **A place instead of menus** (H4). The title keeps Play and Options. Play leads to the camp, a small yard that fits on one screen: the tree with lanterns is Talents, the chest is Inventory, the fallen saint is Class, the Abbot's altar is Difficulty (his candle burns when it is above normal), and the gate of light starts the run. All of it is art the world already had. Layout in `src/sim/camp.ts`, looks in `src/slice/camp.ts`.
+- **Never slower than a menu:** walk up and press E, or click a thing from anywhere, or Tab and Enter. What you stand at answers: the lid lifts, the gate opens, an edge of light. A gold diamond marks where something waits to be spent. Walking through the gate starts the run.
+- **The end page** has two buttons, Play again and Camp. Whoever has never finished a run goes from Play straight into the first one: there is nothing to do in the camp yet.
+- It is the same `Sim` with its clock held (`camp`, `hold = 0`), so walking and dashing feel as they do in a run. No sword in it: the left button is for clicking.
+- New check, `camp.ts` (116): everything can be reached on foot in under four seconds, nothing lies on another, the picture stands still, nothing happens while you wait. Broken on purpose, it noticed. No win rates run: no rule of the fight changed.
+- **Still weak:** the camp is silent about what you achieved. A trophy for the first win over the Abbot would belong here.
 
 **Pass 77: Plain words, every keyboard, and sharper corners**
 - **Words** (H1): about 300 texts rewritten. "What you bring home" is Rewards, "What you held" is Your powers, "Dodge the red" is Dodge enemy attacks, the tolls are Difficulty 1 to 9, the Ash Tree is Talents, a path is a Class. The preview link says "Play the alpha now!". The checks that compare cards with the rules now look for the new words.
