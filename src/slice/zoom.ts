@@ -1,11 +1,11 @@
 // The run camera looks at the knight. The museum has its own pointer-centred lens.
 const STOPS = [1 / 3, .4, .5, .75, 1, 1.25, 1.5, 2];
-const HOME = STOPS.indexOf(1);
+const HOME = 3; // Three steps in from the widest view.
 export class RunZoom {
   private at = HOME;
   private wheelTravel = 0;
   private lastWheel = -Infinity;
-  value = 1;
+  value = STOPS[HOME];
 
   change(direction: number) {
     this.wheelTravel = 0;

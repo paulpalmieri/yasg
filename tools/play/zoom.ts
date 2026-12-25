@@ -4,27 +4,32 @@ import { zoomFor } from '../../src/slice/sizes.ts';
 
 const camera = new RunZoom();
 const settle = () => { for (let i = 0; i < 30; i++) camera.tick(1 / 60, false); return camera.value; };
-assert.equal(camera.value, 1);
+assert.equal(camera.value, .75);
 camera.change(-1);
 camera.tick(1 / 60, false);
-assert(camera.value < 1 && camera.value > .75);
-assert.equal(settle(), .75);
-for (const stop of [.5, .4, 1 / 3, 1 / 3]) {
+assert(camera.value < .75 && camera.value > .5);
+assert.equal(settle(), .5);
+for (const stop of [.4, 1 / 3, 1 / 3]) {
   camera.change(-1);
   assert.equal(settle(), stop);
 }
 camera.wheel(-100, 0);
 assert.equal(settle(), .4, 'reverse at the limit');
+camera.change(1);
+camera.change(1);
+assert.equal(settle(), .75, 'three steps in from the widest view');
+camera.change(1);
+assert.equal(settle(), 1);
 camera.change(0);
 camera.tick(0, true);
-assert.equal(camera.value, 1, 'reduced motion resets immediately');
+assert.equal(camera.value, .75, 'reduced motion resets immediately');
 camera.wheel(15, 20);
 camera.wheel(25, 300);
-assert.equal(settle(), 1, 'ignore stale trackpad travel');
+assert.equal(settle(), .75, 'ignore stale trackpad travel');
 camera.wheel(15, 310);
-assert.equal(settle(), .75);
+assert.equal(settle(), .5);
 camera.wheel(-100, 320);
-assert.equal(settle(), 1);
+assert.equal(settle(), .75);
 for (let i = 0; i < 10; i++) camera.change(1);
 assert.equal(settle(), 2);
 
