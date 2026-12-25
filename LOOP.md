@@ -298,6 +298,16 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 98: The dash is a leap**
+- The user: "when I dash … the character doesn't really move, just translates … a dedicated dash animation that will feel really, really good and be perfectly in theme with the other knight animation".
+- Why it slid: eight poses with the same outline at the same height, one even speed, no push and no landing, and a trail so dense that it was one orange block. A third to a half of the frames showed an old pose, because each picture was only painted once it was needed.
+- Now (`DASH`, `LAND`, `SKID` in `tools/bake/slice/knight.ts`): he coils, drives off the back foot, flies stretched out with his body off the ground, reaches down with the leading leg and lands deep. He runs on out of it, or skids to a stop with one knee low. 11 + 8 + 14 poses, from 16 sides.
+- The speed starts at 565 and ends at 290 (`sim.ts`): as far and as long as before (101.9 against 102.1). A foot that stands goes back as fast as he goes forward.
+- The next poses are painted ahead (`soon` in `src/slice/knight.ts`): none of them is late now.
+- Dust where he pushes off and lands, a heavier step as he lands, and a trail of separate poses.
+- The Hearse could drive against an obstacle without moving for a second. It now goes round the other way.
+- Wins on the same 120 nights: average 10% against 13, expert 63% against 68, both within chance.
+
 **Pass 97: Music that builds with the night, a mix with room in it, one great level-up**
 - The user: "the main music starts … really intense … we need kind of build up over time, not over the number of enemies around, except when it's a mini boss", "the music is buried … not equalized great … maybe you can put this as options", "the level up sounds is not it … a more grandiose sound … a few seconds so that it carries both the level up time plus the power choices".
 - Why it was buried: the limiter worked all the time and pushed the music down with every blow. Now it does nothing 9 tenths of the time. The crowd leaves 3 kHz to the blade. Warnings are heard 89 to 100% of the time, the best so far.

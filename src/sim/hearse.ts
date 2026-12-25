@@ -58,6 +58,7 @@ export class Hearse {
     const S = this.S, L = S.props(x + Math.sin(a) * len / 2, z + Math.cos(a) * len / 2, len / 2 + 30).filter(o => !GIVES(o)); const stand = (q: { x: number; z: number }, r: number) => L.push({ x: q.x, z: q.z, id: 'place', r, h: 40, at: -1, a: 0 });
     for (const h of S.haunts.list) if (h.out < 3) for (const [x, z, r] of stones(h)) stand({ x, z }, r); for (const s of S.shrines) if (s.out < 0) stand(s, 10); return L;
   }
+  /** Where it was a moment ago, and for how long it has driven without getting anywhere. */ private px = 0; private pz = 0; private pinned = 0;
   /** How far it would get from here in this direction, and what would stop it. */
   halts(x: number, z: number, a: number, len: number): Halt {
     const L = this.solids(x, z, a, len), s = Math.sin(a), c = Math.cos(a); for (let d = 34; d < len; d += 4) for (const o of L) if (away(o, x + s * d, z + c * d) < o.r + HEARSE.w * .8) return { len: d, o, x: x + s * d, z: z + c * d }; return { len, o: null, x: x + s * len, z: z + c * len };
@@ -81,6 +82,8 @@ export class Hearse {
       this.misses++; if (this.wild && this.more > 0) { this.more--; this.nth++; e.st = 'chase'; e.t = 0; e.cd = 0; this.halt = true; } else this.drive(e); return;
     }
     // it drives round you, and turns in when the way is clear
+    /* driven up against something it goes round you the other way, or turns in on you at once if it was about to */ const px = this.px, pz = this.pz; this.px = e.x; this.pz = e.z; this.pinned = !this.halt && this.v > 40 && Math.hypot(e.x - px, e.z - pz) < this.v * dt * .25 ? this.pinned + dt : 0;
+    if (this.pinned > .3) { this.pinned = 0; this.side = -this.side; if (e.cd <= 0) { this.halt = true; this.nth = 0; this.more = this.wild ? this.rage ? 2 : 1 : 0; } }
     if (this.halt) { pull(0, 5); roll(); const q = turn(to, 4.6); if (q < .12 && this.v < 60) this.aim(e, d, this.nth ? H.again : H.aim); return; }
     const far = d > H.ring + 110, k = clamp((d - H.ring) / 60, -1, 1), ux = (e.x - p.x) / d, uz = (e.z - p.z) / d, w = 1 - Math.abs(k) * .85, tx = -uz * this.side * w - ux * k, tz = ux * this.side * w - uz * k; let want = Math.atan2(tx, tz); const L = this.solids(e.x, e.z, want, 110), free = (a: number) => [26, 52, 80].every(q => L.every(o => away(o, e.x + Math.sin(a) * q, e.z + Math.cos(a) * q) > o.r + 20));
     if (L.length && !free(want)) { const o = [.35, -.35, .75, -.75, 1.15, -1.15, 1.6, -1.6].find(q => free(want + q)); if (o !== undefined) want += o; }
