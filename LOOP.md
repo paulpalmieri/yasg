@@ -77,7 +77,8 @@
 > "Also, we need to make a pass on reducing in game text that appears towards the top of the screen. People will figure it out. I want you to only display important information. [...] Simple descriptive words are better than sentences. Avoid all of this decorative text for now" "also add a show fps option"
 
 - ~~J1. **Calmer fire, remains that fade, less text, Show FPS.**~~ Done in pass 80.
-- J2. **Ambiance looks**: shown to the user as pictures of the same moments side by side. **None goes into the game before they pick one.**
+- ~~J2. **Ambiance looks**~~, in Options, off at first (pass 81). **Off stays the default until the user picks one.**
+- J3. **The book**: "Also add a new element in the base. A place to see all entities in game (all powers, monsters, combos, duos, etc.) A very nice, big, magical book would be cool. This way we can see all effects that are possible." 
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
 > "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
@@ -284,6 +285,11 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 81: Ambiance, a row in Options**
+- Colour (cold shadows, amber light, more contrast; red is left alone because it is danger), Mist (banks that drift over the ground, lit by the fires, thin round the hero and over bodies), Moonlight (slanting shafts between clouds; the Abbot puts it out with the rest of the light), and All (each at about three quarters). `AIRS` in `view.ts`, `uAir` in the `lit` and `post` shaders of `gl.ts`. Off gives the very same picture as before.
+- Steps follow the stones like every other light, so there are no dots (0.4 to 0.5%, as before), no more flicker from frame to frame than without it, and no cost that could be measured.
+- Thrown out on the way: strong blue shadows (the whole yard went one colour), wide beams (they bleached giants).
 
 **Pass 80: Calmer fire, remains that fade, and a quiet top of the screen**
 - **Fire.** Late as Saint Cinder, the burned ground, the wheels, burning foes and dozens of bones all wore the same bright flames. Now a pool catches with a leap, then burns low, with gaps in front and small flames in its second half; past five pools only the back and the sides burn, and the glowing cracks say where it is hot. Bones go out almost where they land, big foes carry fewer flames, the wheel's trail is fainter. Fire-coloured share of the picture in the same two fights: 4.68 to 3.75% and 6.76 to 4.52%. Damage and reach are the same.
