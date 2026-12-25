@@ -6,7 +6,7 @@ import type { Sim } from '../sim/sim.ts';
 import { Terminal } from './terminal.ts';
 import { assignment, findRow, limits, normalize, parseValue } from './commands.ts';
 
-type Action = 'museum' | 'intro' | 'styles' | 'music';
+type Action = 'museum' | 'intro' | 'styles' | 'music' | 'points';
 export class Bench {
   readonly settings = new Tuning();
   private H: Hud;
@@ -40,6 +40,8 @@ export class Bench {
     catch { this.feedback('Settings unavailable. Using defaults.'); }
     this.apply(false);
   }
+  // Whether every class has all its talent points, for trying builds.
+  private lent = 0;
   private apply(save = true) {
     this.ui?.invalidate();
     const { v } = this.H, { rig } = this.settings.current, fx = this.settings.fx;
@@ -60,6 +62,10 @@ export class Bench {
     if (v.sound.tune !== fx.tune) {
       v.sound.tune = fx.tune;
       if (save) this.onAction('music');
+    }
+    if (this.lent !== this.settings.play.points) {
+      this.lent = this.settings.play.points;
+      this.onAction('points');
     }
     if (!fx.parts && v.parts) v.gibs = [];
     v.parts = !!fx.parts;

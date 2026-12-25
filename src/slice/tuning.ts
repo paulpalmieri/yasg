@@ -3,7 +3,7 @@ import { GRAND, MIXES } from './audio.ts';
 import { TUNES } from './sound.ts';
 import { BASE_PLAY } from '../sim/sim.ts';
 
-export const PLAY = { ...BASE_PLAY, time: 1 };
+export const PLAY = { ...BASE_PLAY, time: 1, points: 0 };
 export const FX = { shake: 1, flash: 1, sparks: 1, dust: 1, numbers: 1, hide: 0, fell: 0, parts: 1, fps: 0, pauses: 0, tune: 0, mix: 0, level: 0 };
 const defaults = { ...ORIGINAL, ...FX, ...PLAY };
 export type Setting = keyof typeof defaults;
@@ -76,6 +76,7 @@ export const PAGES = {
     choice('fps', 'Show FPS', 'Keep the frame counter after closing the panel.'),
   ],
   Play: [
+    choice('points', 'Talent points', 'All fills every class, for trying builds. Your own talents wait untouched.', ['Earned', 'All']),
     range('time', 'Game speed', 'Slow motion for reviewing attacks and effects.', .1, 1, .05),
     range('runSpeed', 'Run speed', 'Base movement in world units per second.', 50, 180, 1, '/s'),
     range('acceleration', 'Acceleration', 'Higher values mean faster starts and stops.', 5, 40, 1, ''),

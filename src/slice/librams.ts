@@ -10,7 +10,7 @@ export class Scribe {
   private v: View; constructor(v: View) { this.v = v; }
   private row: Edict[] = []; private lilies: Lily[] = []; private gone: Gone[] = []; private turn = 0; private wake = 0;
   reset() { this.row = []; this.lilies = []; this.gone = []; this.turn = this.wake = 0; }
-  private hue(S: Sim, paid?: boolean): Hue { return paid ? 'martyr' : S.law.on || S.flock.on ? 'gold' : 'storm'; }
+  private hue(S: Sim, paid?: boolean): Hue { return paid ? 'martyr' : S.law.on ? 'gold' : 'storm'; }
   event(e: Ev, S: Sim) {
     const v = this.v, { x, z } = e; switch (e.k) {
       case 'pillar': { const h = this.hue(S, e.paid); if (e.x0 !== undefined) this.gone.push({ x: e.x0, z: e.z0, t: 0, r: e.r, hue: h, turn: this.turn }); v.blast(x, z, e.r, this.hue(S), 'g'); this.crack(x, z, h); v.light(x, z, 30, 190, GLOW[h], 1.4, .35); v.spray(x, z, 4, 0, 3.1, 12, 200, RAMP[h]); v.kick(3, .02); break; }

@@ -2,7 +2,7 @@
 //   the Pillar: keep it on them. It stays, and follows your aim.
 //   Swords:     line them up. Five fall, from you to where you aim.
 //   Mercy:      let them come close. It falls on you, throws them back and heals you.
-// What a god, a nail or the crook adds to a Judgment happens once, where you aimed: for the five swords that is the one nearest to it.
+// What a god, a nail, a soldier or a mirror adds to a Judgment happens once, where you aimed: for the five swords that is the one nearest to it.
 import type { En, Sim } from './sim.ts';
 import { NAIL } from './ways.ts';
 

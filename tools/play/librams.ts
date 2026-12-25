@@ -48,7 +48,7 @@ const lost = (e: any) => e.max - e.hp;
 }
 { // and so does what a path adds
   for (const b of ['pillar', 'swords', 'mercy'] as const) {
-    const at = b === 'mercy' ? 0 : 160, q = field(b, { way: 'inquisitor' }); q.cast(160, 0, .5); ok(q.S.law.nails.length === 1 && near(q.S.law.nails[0].x - q.x0, at, .03), `${b}: ${q.S.law.nails.length} nails, at ${q.S.law.nails.map((k: any) => Math.round(k.x - q.x0))}`); const c = field(b, { way: 'shepherd' }); c.cast(160, 0, .5); ok(!!c.S.flock.crook && near(c.S.flock.crook.x - c.x0, at, .03), `${b}: the crook is not planted where it falls`);
+    const at = b === 'mercy' ? 0 : 160, q = field(b, { way: 'inquisitor' }); q.cast(160, 0, .5); ok(q.S.law.nails.length === 1 && near(q.S.law.nails[0].x - q.x0, at, .03), `${b}: ${q.S.law.nails.length} nails, at ${q.S.law.nails.map((k: any) => Math.round(k.x - q.x0))}`); const c = field(b, { way: 'exorcist' }); c.cast(160, 0, .5); ok(c.S.silver.mirrors.length === 1 && near(c.S.silver.mirrors[0].x - c.x0, at, .03), `${b}: the mirror does not stand where it falls`);
     const a = field(b), e = a.foe(b === 'mercy' ? 20 : 100), l = field(b, { way: 'inquisitor' }), f = l.foe(b === 'mercy' ? 20 : 100); a.cast(100, 0, 2.4); l.cast(100, 0, 2.4); ok(near(lost(f) / lost(e) * 100, NAIL.part * 100, .12), `${b}: an Inquisitor's does ${(lost(f) / lost(e)).toFixed(2)} of a plain one`);
   }
   const S = new Sim(3) as any; ok(!S.book.beam && !S.book.falls.length && STAY.r > BOOK.swords.short / BOOK.swords.n, 'a new run remembers a Libram');
