@@ -151,7 +151,7 @@ export class Intro {
   }
   tell(H: Hud) {
     if (this.paused) return 'Paused. Resume or skip to camp.';
-    if (this.opening) return 'The Nave. Press ' + H.say('ok') + ' to skip the opening shot.';
+    if (this.opening) return 'The church. Press ' + H.say('ok') + ' to skip the opening shot.';
     if (this.arriving) return 'Camp.';
     const id = this.lesson;
     if (id === 'dash' && this.road.drawingBow) return 'Watch the archer.';
@@ -195,7 +195,7 @@ export class Intro {
       H.button('skipRoad', '{g}Skip to camp', cx - 74, y + 69, 148, 23);
     } else if (this.opening) {
       const a = this.calm ? 1 : ease(2.4, 3.2, this.time) * (1 - ease(4.2, 4.85, this.time));
-      this.caption(H, 'THE NAVE', h - Math.round(h * .045) - 9, a);
+      this.caption(H, 'CHURCH', h - Math.round(h * .045) - 9, a);
       const skip = '{ok}Skip', w = H.richW(skip) + 10;
       const hot = H.btn('skipShot', W - w - 5, 3, w, 22);
       H.rich(skip, W - 10, 11, hot ? IVORY : '#b0aa9c', 2);

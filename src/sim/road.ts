@@ -48,7 +48,7 @@ export class Grounds extends Sim {
     put('saint_head', 174, -928, 19, 44, 8);
     put('oak', 184, -548, 18, 130);
     for (const { rail } of CROSSINGS) {
-      // The ground shader draws attack warnings below stone tiles.
+      // Empty crypt sites mark the three stone thresholds.
       this.paving.push(site('crypt', 0, rail));
     }
   }

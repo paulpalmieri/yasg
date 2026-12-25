@@ -4,23 +4,23 @@
 import { rng, hash2, TAU } from '../math.ts';
 import { spot, type SpotId } from '../../../src/sim/camp.ts';
 
-const STONE = [0x11121b, 0x1b1e29, 0x292d3a, 0x393e4b, 0x505562, 0x686b72, 0x85848a];
+export const STONE = [0x11121b, 0x1b1e29, 0x292d3a, 0x393e4b, 0x505562, 0x686b72, 0x85848a];
 const MOSS = [0x141a18, 0x1f2922, 0x2e3b2a, 0x435032, 0x5f683f];
-const BRASS = [0x362322, 0x67452b, 0x976633, 0xbe9051, 0xe7be77];
-const WOOL = [0x180f1a, 0x2e1726, 0x471c2a, 0x62242e, 0x802f35, 0x9b4240];
-const S = .616;
+export const BRASS = [0x362322, 0x67452b, 0x976633, 0xbe9051, 0xe7be77];
+export const WOOL = [0x180f1a, 0x2e1726, 0x471c2a, 0x62242e, 0x802f35, 0x9b4240];
+export const FORESHORTEN = .616;
 export const ALTAR_STEP = 6;
 
-export function courtyard() {
-  const w = 680, h = 352, ox = 340, oy = 166, random = rng(119);
+export function groundPaint(w: number, h: number, ox: number, oy: number, seed: number) {
+  const random = rng(seed);
   const colour = new Uint8Array(w * h * 4), normals = new Uint8Array(colour.length);
   const dot = (x: number, y: number, c: number, nx = 128, nz = 128) => {
+    if (x + ox < 0 || x + ox >= w || y + oy < 0 || y + oy >= h) return;
     const i = ((y + oy) * w + x + ox) * 4;
     colour[i] = c >> 16; colour[i+1] = c >> 8; colour[i+2] = c; colour[i+3] = 255;
     normals[i] = nx; normals[i+1] = nz; normals[i+3] = 255;
   };
   const n = (a: number) => Math.floor(random() * a);
-  const here = (id: SpotId) => { const p = spot(id); return [p.x, Math.round(p.z * S)] as const; };
   const tuft = (x: number, y: number, width: number) => {
     for (let i = 0; i < width; ++i) {
       const px = x + i, len = n(5) + 1, lean = n(3) - 1;
@@ -61,6 +61,33 @@ export function courtyard() {
       }
     }
   };
+  const roundel = (x: number, y: number) => {
+    const waste = [0,1,1,2,7,0,1,4,0,14,2,1,0,2,0,4];
+    for (let v = -31; v <= 31; v++) for (let u = -50; u <= 50; u++) {
+      const r = Math.hypot(u, v/FORESHORTEN), t = (Math.atan2(v/FORESHORTEN,u)/TAU+1)*16;
+      const j = Math.floor(t)%16, edge = Math.min(t%1, 1-t%1)*14;
+      const flake = hash2(u>>2,v>>1,52);
+      const rim = 44 - waste[j] - (flake < .12 ? 2 : 0) - (edge < 1 ? 2 : 0);
+      if (r > rim) continue;
+      const seam = r > 32 && edge < .6;
+      const bright = r > rim-2 && (u < 0 || v > 0);
+      let c = STONE[seam || r > rim-1 || Math.abs(r-32)<1 ? 0 : bright ? 5 : r > 32 ? 3 + (j%3 === 1 ? 1 : 0) : 2];
+      if (!seam && Math.abs(r-35) < .78 && flake > .15) c = BRASS[2];
+      dot(x+u,y+v,c,bright ? 128+u : 128,bright ? 128+v*2 : 128);
+    }
+    for (const [a,b] of [[0,22],[0,-22],[35,0],[-35,0]]) {
+      for (let j = -3; j <= 3; j++) for (let i = -4; i <= 4; i++) {
+        const d = Math.abs(i)+Math.abs(j)*1.5;
+        if (d <= 4) dot(x+a+i,y+b+j,d > 3 ? BRASS[0] : d < 1 ? BRASS[4] : BRASS[j<0 ? 3 : 2]);
+      }
+    }
+  };
+  return { w, h, ox, oy, colour, normals, dot, flag, tuft, scatter, roundel, n };
+}
+
+export function courtyard() {
+  const { w, h, ox, oy, colour, normals, dot, flag, tuft, scatter, roundel, n } = groundPaint(680, 352, 340, 166, 119);
+  const here = (id: SpotId) => { const p = spot(id); return [p.x, Math.round(p.z * FORESHORTEN)] as const; };
   // Surviving pieces of the processional path, heaviest at the two thresholds.
   for (const id of ['nave', 'gate'] as const) {
     const [x,y] = here(id);
@@ -80,25 +107,7 @@ export function courtyard() {
   // disappears under worn stone, with four surviving diamond settings.
   {
     const [x,y] = here('tier');
-    const waste = [0,1,1,2,7,0,1,4,0,14,2,1,0,2,0,4];
-    for (let v = -31; v <= 31; v++) for (let u = -50; u <= 50; u++) {
-      const r = Math.hypot(u, v/S), t = (Math.atan2(v/S,u)/TAU+1)*16;
-      const j = Math.floor(t)%16, edge = Math.min(t%1, 1-t%1)*14;
-      const flake = hash2(u>>2,v>>1,52);
-      const rim = 44 - waste[j] - (flake < .12 ? 2 : 0) - (edge < 1 ? 2 : 0);
-      if (r > rim) continue;
-      const seam = r > 32 && edge < .6;
-      const bright = r > rim-2 && (u < 0 || v > 0);
-      let c = STONE[seam || r > rim-1 || Math.abs(r-32)<1 ? 0 : bright ? 5 : r > 32 ? 3 + (j%3 === 1 ? 1 : 0) : 2];
-      if (!seam && Math.abs(r-35) < .78 && flake > .15) c = BRASS[2];
-      dot(x+u,y+v,c,bright ? 128+u : 128,bright ? 128+v*2 : 128);
-    }
-    for (const [a,b] of [[0,22],[0,-22],[35,0],[-35,0]]) {
-      for (let j = -3; j <= 3; j++) for (let i = -4; i <= 4; i++) {
-        const d = Math.abs(i)+Math.abs(j)*1.5;
-        if (d <= 4) dot(x+a+i,y+b+j,d > 3 ? BRASS[0] : d < 1 ? BRASS[4] : BRASS[j<0 ? 3 : 2]);
-      }
-    }
+    roundel(x,y);
     // Front lip and two courses of stone. The iron cramps straddle the join.
     flag(x,y+3,24,11,3,3);
     flag(x,y-ALTAR_STEP,22,12,4,ALTAR_STEP);

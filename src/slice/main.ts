@@ -27,7 +27,7 @@ async function boot() {
   /** Older saves already know the way to camp. */ const been = () => arrived || T.any || L.any || bests.time > 0 || best > 0 || !!P.on;
   /** What is written in the camp. */
   const told = (): Told => { const n = L.fresh.size + L.wait.length, q = tier ? TOLLS[tier - 1] : null, way = P.on ? WAY.get(P.on)!.name : ''; return {
-    nave: { name: 'The Nave', line: 'View personal bests' }, gate: { name: 'Start run', line: '' }, tome: { name: 'Book', line: 'Powers, items and enemies' }, tree: { name: 'Talents', line: `${T.ash} ash to spend`, news: T.ready }, bag: { name: 'Inventory', line: n ? `${n} new ${n > 1 ? 'items' : 'item'}` : 'Change your gear', news: n > 0 },
+    nave: { name: 'Church', line: 'View personal bests' }, gate: { name: 'Start run', line: '' }, tome: { name: 'Book', line: 'Powers, items and enemies' }, tree: { name: 'Talents', line: `${T.ash} ash to spend`, news: T.ready }, bag: { name: 'Inventory', line: n ? `${n} new ${n > 1 ? 'items' : 'item'}` : 'Change your gear', news: n > 0 },
     way: { name: way ? `Class: ${way}` : 'Class', line: P.ready ? 'Points to spend' : way ? 'Change class or talents' : 'Choose a class', news: P.ready },
     tier: { name: tier ? `Difficulty ${tier}` : 'Difficulty', line: !best ? 'Beat the Abbot to unlock' : q ? q.text : `Normal. You can go up to ${best}` } }; };
   /** The book lies open over the camp, which waits behind it exactly as you left it. */ let yard: Sim | null = null;
@@ -68,7 +68,7 @@ async function boot() {
       Object.assign(p, { x: 0, z: north ? NAVE : YARD.title[1], a: 0, at: 0, act: 'move', vx: 0, vz: 0, speed: 0, moving: false, dbuf: 0 });
       v.reset(); v.aim = [0, p.z + 60];
       v.yard.tick(0, S, '');
-      say(north ? 'The Nave. Personal bests. Press ' + H.say('use') + ' to return to camp.' : 'Back in camp.');
+      say(north ? 'The church. Personal bests. Press ' + H.say('use') + ' to return to camp.' : 'Back in camp.');
     }, .35, .08, .55);
   };
   const beginRoad = (replay: boolean) => {

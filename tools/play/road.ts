@@ -109,4 +109,4 @@ hints.update(dt, run, { ...idle, mz: 1 });
 assert.equal(known, 'move,strike,dash,cast');
 assert.equal(hints.cur, null);
 assert(run.hold > 1e8 && run.p.need < Infinity, 'the first run has normal progression');
-console.log('Nave, gates, retries, camp arrival and first run passed');
+console.log('Church, gates, retries, camp arrival and first run passed');

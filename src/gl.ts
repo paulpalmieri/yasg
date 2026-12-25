@@ -16,8 +16,15 @@ precision highp float; precision highp int; precision highp sampler2D;
 vec2 bent(vec2 p, float foot, vec2 b){ float h=foot-p.y; return h<=0.||b==vec2(0)?p:vec2(p.x-floor(b.x*pow(h/48.,1.5)+.5), foot-h*48./max(24.,48.-b.y)); }
 float bayer(ivec2 p){ int x=p.x&3,y=p.y&3; int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[y*4+x])+.5)/16.; }`;
 const F_GROUND = HEAD + `
+in vec2 vP; flat in vec2 vS;
 uniform sampler2D uC,uN; uniform ivec2 uCam; uniform int uH; uniform int uZn; uniform float uSp; uniform vec4 uZ[192]; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
-void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y; ivec2 s=textureSize(uC,0); ivec2 w=((p+uCam)%s+s)%s; a=vec4(texelFetch(uC,w,0).rgb,1); b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1);
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y;
+// A negative source means the repeating world. Every other rectangle is a
+// piece of paving. Apply the same world-space warning to both surfaces.
+ ivec2 w;
+ if(vS.x<0.){ ivec2 s=textureSize(uC,0); w=((p+uCam)%s+s)%s; }
+ else w=ivec2(vS)+ivec2(vP);
+ a=texelFetch(uC,w,0); if(a.a<.5) discard; a.a=1.; b=vec4(texelFetch(uN,w,0).rg,0,1); c=vec4(0,0,0,1);
  // zones: (x,z,angle,kind) (r,half|len,w,progress) (rgb,strength). Drawn on the ground, under every sprite.
  ivec2 wp=p+uCam; vec2 P=vec2(float(wp.x),float(wp.y)/uSp); float d=bayer(wp);
  float fire=1e3; for(int i=0;i<uZn;i++){ vec4 A=uZ[i*3],B=uZ[i*3+1],C=uZ[i*3+2]; int k=int(A.w+.5); vec2 q=P-A.xy; float s=1e3,g=1.; vec2 f=vec2(sin(A.z),cos(A.z)); float al=dot(q,f), of=abs(q.x*f.y-q.y*f.x), l=length(q); if(k==7){ fire=min(fire,l-B.x); continue; }
@@ -236,7 +243,7 @@ export class Renderer {
   constructor(cv: HTMLCanvasElement, dither = false) {
     this.cv = cv; const gl = cv.getContext('webgl2', { antialias: false, alpha: false, /* the tools read the picture back. In the game that would be one more copy of the whole screen for every frame */ preserveDrawingBuffer: !!import.meta.env?.DEV }); if (!gl) throw new Error('This game needs WebGL2.'); this.gl = gl;
     const mk = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const h = gl.createShader(t)!; gl.shaderSource(h, s.replace('//DITHER', `#define DITHER ${dither ? 1 : 0}`)); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) + s); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)!); const u: any = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i)!; u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-    this.pg = { ground: mk(V_FULL, F_GROUND), spr: mk(V_SPR, F_SPR), mem: mk(V_FULL, F_MEM), lit: mk(V_FULL, F_LIT), hot: mk(V_FULL, F_HOT), post: mk(V_FULL, F_POST), out: mk(V_FULL, F_OUT) };
+    this.pg = { ground: mk(V_SPR, F_GROUND), spr: mk(V_SPR, F_SPR), mem: mk(V_FULL, F_MEM), lit: mk(V_FULL, F_LIT), hot: mk(V_FULL, F_HOT), post: mk(V_FULL, F_POST), out: mk(V_FULL, F_OUT) };
     for (let i = 0; i < 2; i++) { const f = gl.createFramebuffer()!, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); this.near(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this.mem.push({ f, t }); }
     this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao); this.vb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, this.buf.byteLength, gl.DYNAMIC_DRAW); let o = 0; [4, 2, 4, 4, 2, 4].forEach((c, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, STRIDE * 4, o * 4); gl.vertexAttribDivisor(i, 1); o += c; }); gl.bindVertexArray(null);
   }
@@ -311,16 +318,33 @@ export class Renderer {
     this.put(nrm, 0, 0, w, h, normals);
     return (x: number, y: number) => {
       this.push(x, y, w, h, 0, 0, 1, 1, 1, 1, 0, 0, y, 1);
-      this.flush(col, nrm, col, col, col);
+      this.paving(col, nrm);
     };
   }
   private bind(u: any, name: string, t: WebGLTexture, i: number) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); }
-  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); gl.uniform2f(u.uRes, this.W, this.H); gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE)); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.BLEND); gl.bindVertexArray(null); this.n = 0; }
+  /** Flush a batch of transparent terrain cutouts before shadows and actors. */
+  paving(col: WebGLTexture, nrm: WebGLTexture) {
+    if (!this.n) return;
+    const gl = this.gl, { p, u } = this.pg.ground;
+    gl.useProgram(p);
+    this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1);
+    gl.uniform2f(u.uRes, this.W, this.H);
+    this.instances();
+  }
+  private instances() {
+    const gl = this.gl;
+    gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.buf.subarray(0, this.n * STRIDE));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
+    gl.bindVertexArray(null); this.n = 0;
+  }
+  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); gl.uniform2f(u.uRes, this.W, this.H); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.instances(); gl.disable(gl.BLEND); }
   /** The sheet his picture is on. */ private himself(col: WebGLTexture) { return this.live && (this.own?.f[1] ?? 0) >= LIVE ? this.live[0] : col; }
   private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, (w?.f[1] ?? 0) % LIVE, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
   /** `sh` is the sheet of cast shadows, `fx` the one of effects, `ui` the one of letters and interface. The early demos keep all of it in the colour sheet. */
   frame(tex: { col: WebGLTexture; nrm: WebGLTexture; sh?: WebGLTexture; fx?: WebGLTexture; ui?: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, cam: [number, number], look: Look, lights: Light[], time: number, hero: [number, number], sprites: () => void, hud: () => void, zones?: Float32Array, effects?: () => void) {
-    const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); this.bind(u, 'uC', tex.g, 0); this.bind(u, 'uN', tex.gn, 1); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    const gl = this.gl, { W, H } = this; gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); { const { p, u } = this.pg.ground; gl.useProgram(p); gl.uniform2i(u.uCam, cam[0], cam[1]); gl.uniform1i(u.uH, H); gl.uniform1f(u.uSp, look.sp); gl.uniform1i(u.uZn, zones ? zones.length / 12 : 0); if (zones?.length) gl.uniform4fv(u.uZ, zones);
+      this.n = 0; this.push(0, 0, W, H, -1, 0); this.paving(tex.g, tex.gn);
+    }
     const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col, ui = tex.ui ?? tex.col; this.n = 0; sprites(); this.flush(tex.col, tex.nrm, sh, fx, ui);
     /* foes behind a structure, as flat shapes on a sheet of their own: the light pass draws an edge round what is hidden of them */ let some = false; if (this.hidden) { const was = this.calm; this.calm = 0; this.hidden(); this.calm = was; if (this.n) { some = true; gl.bindFramebuffer(gl.FRAMEBUFFER, this.kin.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.flush(tex.col, tex.nrm, sh, fx, ui); } }
     { const { p, u } = this.pg.mem, [old, now] = this.mem; this.mem = [now, old]; gl.bindFramebuffer(gl.FRAMEBUFFER, now.f); gl.viewport(0, 0, 1, 1); gl.useProgram(p); this.bind(u, 'uC', this.fb.t[2], 0); this.bind(u, 'uO', this.himself(tex.col), 1); this.bind(u, 'uM', old.t, 2); this.mine(u); gl.uniform2f(u.uOn, this.hide === 2 ? .4 : .1, this.hide === 2 ? .22 : .05); gl.uniform1i(u.uH, H); gl.uniform1f(u.uDt, Math.max(0, Math.min(.1, time - this.then))); this.then = time; gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, W, H); }

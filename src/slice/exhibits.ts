@@ -24,7 +24,8 @@ const names: Record<string,string> = {
   team:'Hearse horses', teamdown:'Fallen horses', coach:'Hearse', coachover:'Wreck', gravegold:'Spoils',
   atk:'Attack', atk1:'Slash', atk2:'Backhand', atk3:'Slam', cast:'Judgment', die:'Death', gavel:'Hammer', daze:'Stagger',
 };
-const pretty = (k: string) => names[k] ?? k.replace(/^b_/,'').replace(/^x_/,'broken ').replaceAll('_',' ').replace(/^./, c => c.toUpperCase());
+export const displayKey = (key: string) => key.replace(/(^|[._])nave(?=[._]|$)/, '$1church');
+const pretty = (k: string) => names[k] ?? displayKey(k).replace(/^b_/,'').replace(/^x_/,'broken ').replaceAll('_',' ').replace(/^./, c => c.toUpperCase());
 const cast = ['blade','skel','wraith','archer','priest','pall','thur','thurspin','brute','team','coach','teamdown','coachover','gravegold','boss','ringer','unrung','bigbell'];
 const parts = /^(b_|axe|ghound|gstag|phoenix|wheel_|palm[RL]_|claw_)/;
 const art = /^(logo$|limb_|roots$|moonglass$|slab_|ash$|wardrobe_|leaves_|rune$|find$|mark_|card_|shut_|corner_|niche_|mould_|slot_|rivet_|rule$|crest$|face$|skull$|charge_|bar_|cap_|space_|lmb_|rmb_|pad_|stick_|bead$|plate_|chart_|god_|sign_|you_)/;

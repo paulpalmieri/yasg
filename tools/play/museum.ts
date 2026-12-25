@@ -2,7 +2,7 @@
 // cannot silently go missing from the museum.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { exhibits, Lens, matches } from '../../src/slice/exhibits.ts';
+import { displayKey, exhibits, Lens, matches } from '../../src/slice/exhibits.ts';
 import { Stage } from '../../src/sim/stage.ts';
 import { ENTRIES } from '../../src/sim/tome.ts';
 import { FOES, TOLLS } from '../../src/sim/data.ts';
@@ -34,6 +34,9 @@ assert(byKey.get('ground')?.ground);
 for(const id of ENTRIES.keys()) assert.equal(byKey.get('scene.'+id)?.entry?.id,id);
 for(const id of Object.keys(PLACES)) assert.equal(byKey.get('scene.site.'+id)?.place,id);
 TOLLS.forEach((q,i)=>assert.equal(byKey.get('scene.toll.'+q.id)?.tier,i+1));
+const church=byKey.get('scene.site.nave')!;
+assert.equal(church.label,'Church');
+assert(matches(church,'church') && all.every(p=>!(/nave/i.test(p.label+displayKey(p.key)))));
 const hammer=byKey.get('scene.n_hammer')!;
 assert(matches(hammer,'inquisitor hammer') && matches(byKey.get('gavel')!,'hammer triangle'));
 const scene=new Stage(hammer.entry!);

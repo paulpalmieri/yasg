@@ -125,7 +125,7 @@ export class Yard {
     const v = this.v, w = 166, h = 156;
     const x = H.W - w - 12, y = Math.max(6, Math.round((H.H - h) / 2));
     H.frame(x, y, w, h);
-    v.big('THE NAVE', x + w / 2, y + 10);
+    v.big('CHURCH', x + w / 2, y + 10);
     v.text('Personal bests', x + w / 2, y + 35, '#baae93', 1);
     v.rect(x + 13, y + 49, w - 26, 1, '#634121');
     this.records.forEach(([name, value], i) => {
@@ -139,7 +139,7 @@ export class Yard {
     const v = this.v;
     if (this.onRoad) {
       if (this.altar) this.vigil(H);
-      else H.rich('The Nave', H.W >> 1, 13, '#ffe4a0', 1, true);
+      else H.rich('Church', H.W >> 1, 13, '#ffe4a0', 1, true);
       H.button('returnCamp', '{use}Return to camp', (H.W >> 1) - 61, H.H - 32, 122, 22);
     }
     const hot = SPOTS.find(s => s.id === H.hot); if (!this.onRoad) for (const s of SPOTS) {

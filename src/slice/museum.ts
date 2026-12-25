@@ -6,7 +6,7 @@ import { Stage } from '../sim/stage.ts';
 import { PLACES } from '../sim/places.ts';
 import { SPOTS } from '../sim/camp.ts';
 import { TRIMS } from './sizes.ts';
-import { exhibits, ink, Lens, matches, titles, wings, type Exhibit } from './exhibits.ts';
+import { displayKey, exhibits, ink, Lens, matches, titles, wings, type Exhibit } from './exhibits.ts';
 import { cap, typed } from './pads';
 
 const gold='#ecc578', ivory='#f3e7c7', dim='#aba2a0', shade='#0b0910', rule='#584035';
@@ -198,7 +198,7 @@ export class Museum {
     const q=this.query.trim().toLowerCase();
     this.results=this.all.filter(p=>matches(p,q));
     // Exact names first, then playable scenes, then the pieces they use.
-    const rank=(p:Exhibit)=>p.key.toLowerCase()===q?0:p.label.toLowerCase().replace(/^the /,'')===q?(p.entry?1:2):p.entry?3:4;
+    const rank=(p:Exhibit)=>displayKey(p.key).toLowerCase()===q?0:p.label.toLowerCase().replace(/^the /,'')===q?(p.entry?1:2):p.entry?3:4;
     if(q) this.results.sort((a,b)=>rank(a)-rank(b));
     this.choice=0;
   }
@@ -387,7 +387,7 @@ export class Museum {
     wings.forEach((s,i)=>this.button('wing.'+i,s,5+i*width,20,width,i===this.wing && (!!p||this.floor.k>=.19)));
     const common:[string,string][]=[['pause',this.paused?'Resume':'Pause'],['speed',speeds[this.speed]+'x']];
     if(p) {
-      let detail=p.key;
+      let detail=displayKey(p.key);
       if(this.scene) detail=p.group+'   '+this.scene.t.toFixed(2)+'s';
       else {
         const {index,face}=this.frameOf(p);
@@ -413,7 +413,7 @@ export class Museum {
       this.buttons(tools,bottom+19);
     } else {
       const hot=H.hot.startsWith('open.')?this.all[+H.hot.slice(5)]:null;
-      const note=hot?hot.label+'   /   '+hot.key:'Wheel to zoom     Drag to pan     Click to inspect';
+      const note=hot?hot.label+'   /   '+displayKey(hot.key):'Wheel to zoom     Drag to pan     Click to inspect';
       v.text(this.caption(note,W-18),W>>1,bottom+6,hot?gold:ivory,1);
       this.buttons([...common,['face.-1','Turn left'],['face.1','Turn right'],['map','Fit all']],bottom+19);
     }
@@ -435,7 +435,7 @@ export class Museum {
       if(hot||n===this.choice)v.rect(x+4,t,w-8,17,hot?'#4b3221':'#34251c');
       v.text(wings[p.wing],x+9,t+5,ink[p.wing]);
       v.text(this.caption(p.label,w*.43),x+58,t+5,ivory);
-      v.text(this.caption(p.key,w*.35),x+w-10,t+5,dim,2);
+      v.text(this.caption(displayKey(p.key),w*.35),x+w-10,t+5,dim,2);
     }
     v.text('Enter to inspect     Esc to close',H.W>>1,y+height-13,dim,1);
   }
