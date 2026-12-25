@@ -650,3 +650,16 @@ How the game got here. Read it only to learn why something is the way it is.
 - 940 older sprites unchanged. Three pictures of the coach are a little darker: pass 69 meant them so, but the baker had stopped working before they were drawn again. It runs again. No credits used. Dots .4 to .6%.
 - An older fault found by the longer soak: far to the west The Judge's hanging swords blinked out for a moment (a remainder of a negative number).
 - **Still weak:** In a small window a standard above you can stand behind the words under the clock.
+
+**Pass 71: A child to walk home, and a bargain with the Abbot**
+- **The last two of the four places** (W4). Research first ([WORLD.md](WORLD.md)): walking with somebody is what most players hate, so she never needs leading, goes at your pace, cannot be hit, shows why you are losing her, and costs nothing when lost. The altar offers its bargain late, when you know how strong you are.
+- **Changed from the plan:** the Tithe makes the second chest Holy instead of adding a fourth.
+- Rounds, the child: quiet strolls at first (now the ground opens before her three times, and her light flares when she takes your hand). Her own light bleached her to a white pawn and her body hid her flame: she is lit softly now, her candle stands out beside her and warms the stones ahead. Shrines hid her: what stands in front of her turns to glass, as it does for the knight.
+- Rounds, the altar: 3% took the candle by accident in a fight, so the blade must rest. His first candles were free to ignore, so a burst one now costs you ground, and he plants them faster.
+- **Found and mended on the way:** at a tree she stepped back instead of round it and stood there for good (4 walks of 60; now 240 of 240 get home, and one who is wedged slips past). Her gate dropped a relic it should not. Foes who walked towards the light of the gate slipped between two steps of it.
+- Measured: expert 80 and 81% (45 and 140 nights), average 22%, novice 0%, never dashing 0%. Average with half the tree 30%, whole 48%, whole at toll 3 23%. Tolls 1/2/3/5/9: 77/77/70/40/10%. Gods, two sets of nights: Cinder 68 and 75%, Judge 75 and 85, Rime 89 and 90, Martyr 95 and 85, Sexton 70 and 65: 25 to 27 points apart, just over the limit.
+- **The candle's price**, the same nights with and without it: expert 0 to 14 points, 10 with everything owned (92 to 82%), average with the whole tree 20 (60 to 40%). The expert brings the child home in about half of the nights she is there.
+- New check, `soul.ts` (191). Eighteen rules broken on purpose: two slipped through and got better checks. `soak.ts` now sends the child into every night and the candle into every fight with the Abbot, `warnings.ts candle` listens to it: every warning of his was heard.
+- One check of `nights.ts` counted a formation that rose in the same instant as the throng. It no longer does.
+- 951 older sprites unchanged. All sounds from recordings we had, no credits used. Dots .3 to .6%.
+- **Still weak:** Sister Rime and Old Sexton are 20 points apart or more. In the middle of ten foes the child is found by the bar over her head, not by herself.

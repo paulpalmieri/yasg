@@ -19,8 +19,8 @@ export class Spoils {
     show.forEach((i, j) => {
       /* in a low window the words stand beside the chest */ const q = L[i], x = X + j * (cw + gap) - (side ? 90 : 0), cx = x + (cw >> 1), C = v.a.chars.coffer.open, open = q.t >= 0, f = C.f[0][open ? Math.min(C.n - 1, Math.floor(q.t * C.fps)) : 0], K = ink(QC[q.it.q]), a = Math.max(0, Math.min(1, (q.t - OPEN.lid) / .3)), hot = H.btn((open ? 'see' : 'lid') + i, x, base - 74, cw, 84) && !open;
       // light first, then the chest, then what rises out of it. A Worn thing brings no light of its own
-      if (a > 0 && q.it.q) { const R = v.a.fx.find.f[0], g = R[Math.floor(v.t * 9) % R.length]; v.spr(g, cx, base - 62, 0, base - 90, (q.it.q === 2 ? .3 : .15) * a, 4, K[0], K[1], K[2]); }
-      if (open && q.it.q) this.burst(cx, base - 34, q.t - OPEN.lid, QC[q.it.q], q.it.q === 2);
+      if (a > 0 && q.it.q) { const R = v.a.fx.find.f[0], g = R[Math.floor(v.t * 9) % R.length]; v.spr(g, cx, base - 62, 0, base - 90, (q.it.q >= 2 ? .3 : .15) * a, 4, K[0], K[1], K[2]); }
+      if (open && q.it.q) this.burst(cx, base - 34, q.t - OPEN.lid, QC[q.it.q], q.it.q >= 2);
       if (hot || !open && i === this.next && !one) v.line(f, cx, base, base, hot ? [1, 1, 1] : ink(LT), hot ? 1 : .55); v.spr(f, cx, base, 0, base, 1, 3);
       if (open && q.t > OPEN.lid) { const u = Math.min(1, (q.t - OPEN.lid) / (OPEN.up - OPEN.lid)), e = 1 - (1 - u) ** 3, y = base - 26 - Math.round(e * 38); if (q.t < OPEN.lid + .1) v.spr(H.fx('J_' + q.it.id), cx - 16, y - 16, 0, base + 1, 1, 4, 1, 1, 1); else B.icon(q.it, cx, y, true); }
       const tx = side ? cx + 72 : 0; if (!open) { v.text(HAULS[q.from].name, cx, base + 14, hot || i === this.next ? TXT : DIM, 1); return; } if (q.t < OPEN.tell) return;
