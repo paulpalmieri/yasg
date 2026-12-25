@@ -105,6 +105,12 @@ The first three share the two times (0:46 and 2:40), so each night has two of th
 
 Each stands on the ground as a real place, built and lit like the rest of the world. Each has one or two short lines when you come near, and no key of its own: you strike it, stand at it or walk with it. Never a menu.
 
+### Rules for anything solid (pass 84)
+
+- Its solid shape is its foot at knee height, measured from the model, not guessed: `r` rounds it, `w` is half its length, `d` half its depth, `oz` how far in front of its middle that box lies. Walk him into the front, both sides and the back, and look.
+- It is drawn with `who` 4 and told to `View.mass`, so it hides whoever is behind it and their outline shows.
+- Leave a giant's width between two solid things of one place (`check.ts` holds this).
+
 ## The map in the corner (W3, built in pass 67)
 
 - Built together with the first two places, not before: a map with nothing on it is only noise.

@@ -2,7 +2,7 @@
 // What it costs: he plants his candles in the ring, and each one bursts when it has burned down. What it pays: the chest from his gate is as Holy as his own, if he falls. If he does not, you have lost nothing but the fight.
 import type { Sim, Zone } from './sim.ts';
 /** The altar: it comes up at `at`, `far` from you, and stands until the silence. You take the candle by standing at it for `hold` seconds. */
-export const TITHE = { at: 224, far: 330, more: 90, r: 11, reach: 34, hold: 1.8, stay: 4 };
+export const TITHE = { at: 224, far: 330, more: 90, r: 15, reach: 34, hold: 1.8, stay: 4 };
 /** One of his candles: it flies for `fly`, burns for `burn`, and the floor is red for the last `warn`. Burst, it leaves a pool of burning wax of `pool` for `lie` seconds, so every candle you leave him costs you ground. `first` seconds into the fight comes the first, then `n` of them every `every`, by the part of the fight. It stands `near` to `most` from you. Any blow of your own puts it out. */
 export const WAX = { first: 3, every: [6, 6, 5.5], n: [1, 2, 2], pool: 40, lie: 9, fly: .5, burn: 4.6, warn: 1.2, r: 90, near: 74, most: 128, dmg: 1.2, reach: 8 };
 export interface Wax { x: number; z: number; /** Where it was thrown from. */ fx: number; fz: number; t: number; st: 'burn' | 'out' | 'burst'; /** Seconds since it went out. */ off: number; zone: Zone | null }

@@ -13,7 +13,7 @@ export interface Haunt {
 /** Two of the first three come up in a night, never the same twice; the Tithe comes late, when you know how strong you are. When each one comes up, the moment they sink unused (a minute before the Abbot), how far from you they rise and from each other, how many heavy blows they take. */
 export const HAUNT = { at: [46, 160], until: 266, far: 500, more: 110, apart: 420, clear: 48, blows: 2, rise: .9 };
 /** `T` seconds to kill the band. The next rank climbs out when no more than `few` of the last still stand. `hp` is their health next to a loner's. */
-export const VAULT = { r: 25, T: 24, few: 1, hp: 2.3, xp: .6, ring: 78, lid: .6, stay: 8 };
+export const VAULT = { r: 29, T: 24, few: 1, hp: 2.3, xp: .6, ring: 78, lid: .6, stay: 8 };
 /** It takes `cost` of the health you have now over `hold` seconds. Broken, it gives `sup` of all your health. */
 export const FONT = { r: 13, reach: 36, hold: 2.4, cost: .25, sup: .34, stay: 5 };
 export const solid = (h: Haunt) => ({ vault: VAULT.r, font: FONT.r, tithe: TITHE.r, soul: 0 })[h.k];
