@@ -1,3 +1,4 @@
+import { clock } from './clock.ts';
 // The end of a run. The light goes out (or the morning comes), the verdict is carved, and one page tells the story:
 // what ended it, five numbers against your best, the night as a line, what you held, and what did the work.
 import { BOSS_AT, PACE, type Sim } from '../sim/sim'; import { BOON, called, PATRONS, RELIC, TOLLS } from '../sim/data'; import { WAY } from '../sim/ways'; import type { Hud } from './hud'; import { rgb } from './view';
@@ -8,7 +9,7 @@ export const NONE: Best = { time: 0, slain: 0, most: 0, perfect: 0, level: 0, wi
 /** How a run ended. `old` is the best before it. `opened` is the toll this victory unlocked, 0 if none. */
 export interface End { how: 'fell' | 'won' | 'left'; old: Best; opened: number; /** Ash it left behind. */ ash: number; /** Things that came home. */ finds: number; /** What the run earned for the path it walked, and how many points that made. */ merit: number; points: number }
 export const better = (S: Sim, won: boolean, b: Best): Best => ({ time: Math.max(b.time, S.t), slain: Math.max(b.slain, S.p.kills), most: Math.max(b.most, S.m.most), perfect: Math.max(b.perfect, S.m.perfect), level: Math.max(b.level, S.p.lvl), win: won ? Math.min(b.win || 1e9, S.t) : b.win });
-export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+export { clock };
 const WHO: Record<string, string> = { skel: 'a skeleton', wraith: 'a wraith', archer: 'an archer', priest: 'a priest', brute: 'a giant', pall: 'a pallbearer', thur: 'a thurifer', hearse: 'the Hearse', boss: 'the Hollow Abbot', blast: 'a dying curse', cinder: 'burning ground', wall: 'the closing fire' };
 const steel = ['#38363f', '#92979c', '#d3d8d6'], of = (p: keyof typeof PATRONS) => [PATRONS[p].ramp[1], PATRONS[p].ramp[2], PATRONS[p].ramp[3]];
 /** Every source of damage, under the name the player knows it by. */

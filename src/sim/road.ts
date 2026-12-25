@@ -9,7 +9,8 @@ export class Grounds extends Sim {
   private readonly church = {
     s: { k: 'nave', x: 0, z: NAVE, m: 1 } as Site,
     parts: PLACES.nave.parts.filter(p => !p.id.startsWith('urns')).map(p => ({
-      ...p, z: NAVE + (p.id.startsWith('nave_pier') ? p.z < 30 ? -34 : 121 : p.z),
+      ...p, ...(p.id === 'nave_pier1' ? { id: 'nave_pier3', h: 44 } : {}),
+      z: NAVE + (p.id.startsWith('nave_pier') ? p.z < 30 ? -34 : 121 : p.z),
       a: 0, at: -1, m: 1,
     })),
   };

@@ -2,7 +2,7 @@
 // Coordinates below are pixels on the ground, after foreshortening. Clear gaps leave
 // the actual cobbles and grass visible. The second sheet holds the tilt of each face.
 import { rng, hash2, TAU } from '../math.ts';
-import { spot, FIRE, TENT, type SpotId } from '../../../src/sim/camp.ts';
+import { spot, BELL, FIRE, TENT, type SpotId } from '../../../src/sim/camp.ts';
 
 export const STONE = [0x11121b, 0x1b1e29, 0x292d3a, 0x393e4b, 0x505562, 0x686b72, 0x85848a];
 const MOSS = [0x141a18, 0x1f2922, 0x2e3b2a, 0x435032, 0x5f683f];
@@ -86,7 +86,7 @@ export function groundPaint(w: number, h: number, ox: number, oy: number, seed: 
 }
 
 export function courtyard() {
-  const { w, h, ox, oy, colour, normals, dot, flag, tuft, scatter, roundel, n } = groundPaint(808, 444, 404, 197, 119);
+  const { w, h, ox, oy, colour, normals, dot, flag, tuft, scatter, roundel, n } = groundPaint(1016, 534, 508, 197, 119);
   const here = (id: SpotId) => { const p = spot(id); return [p.x, Math.round(p.z * FORESHORTEN)] as const; };
   // The paths divide at the foot of the aisle. Most of the slabs have
   // sunk into the soil. The survivors bend around tree roots and rubble.
@@ -98,14 +98,17 @@ export function courtyard() {
   };
   path([
     [-92,8,11,6], [-109,16,7,5], [-87,22,10,5], [-105,36,9,5], [-111,48,8,4],
-    [-163,67,13,5], [-184,74,7,4], [-188,82,12,4], [-200,94,6,3],
-    [-222,-3,8,4], [-239,-8,9,5], [-247,-20,12,5], [-265,-19,5,4],
+    [-163,67,13,5], [-184,74,7,4], [-188,82,12,4], [-200,94,6,3], [-224,104,11,6],
+    [-253,114,10,5], [-261,125,6,4], [-274,142,12,6], [-293,157,8,3], [-284,168,10,6],
+    [-248,-3,8,4], [-269,-8,9,5], [-277,-20,12,5], [-301,-21,5,4], [-320,-31,11,6],
     [-9,61,11,5], [14,60,9,6], [3,72,12,5], [-13,81,6,3],
     [20,85,11,6], [33,96,10,6], [52,112,12,6], [66,101,5,4], [75,117,6,4],
+    [52,135,8,5],[49,161,10,6],[63,173,9,4],[46,189,12,5],[61,207,7,5],
+    [-34,94,7,4], [-63,97,9,5], [-82,113,6,3], [-100,122,10,5],
     [87,20,11,6], [102,10,6,4], [124,20,15,7], [148,20,8,6], [164,10,12,5],
-    [189,15,10,6], [215,21,11,6], [237,8,8,4],
-    [240,57,9,5], [258,69,11,5], [253,83,7,4], [273,83,10,6],
-    [182,128,12,5], [201,138,9,6], [222,135,6,4],
+    [189,15,10,6], [215,21,11,6], [237,8,8,4], [251,17,6,4], [272,23,11,5],
+    [293,57,9,5], [311,69,11,5], [306,83,7,4], [326,83,10,6], [341,107,9,4], [334,118,7,5],
+    [131,157,12,5], [151,166,9,6], [226,177,6,4],[248,172,8,4],[276,171,13,5],
   ]);
   // Encroaching moss and fallen copper leaves gather at the verges.
   const bank = (x: number, y: number, rx: number, ry: number, count: number) => {
@@ -123,8 +126,19 @@ export function courtyard() {
     [-246,23,61,20,67],[-238,49,48,23,39],[-160,-28,49,30,51],[-94,69,38,10,32],
     [-65,162,28,15,20],[76,82,27,19,30],[142,67,72,30,60],[201,80,54,22,36],
     [149,-9,24,16,24],[313,28,39,11,29],[326,111,25,25,19],[-253,172,46,16,18],
-    [-304,-109,53,21,42],[-41,-107,46,19,29],[193,-79,38,29,30],
+    [-394,-119,53,21,42],[-320,69,54,24,44],[-291,153,22,30,39],
+    [-92,181,54,19,59],[29,199,24,39,27],[139,138,63,22,44],[236,77,43,33,42],
+    [268,201,57,17,51],[327,112,21,31,37],[-138,-72,40,18,35],[-41,-107,46,19,29],[193,-79,38,29,30],
   ]) bank(x,y,a,b,n);
+
+  // The last two flags of the west aisle carry the feet of the bell frame.
+  const base = Math.round(BELL.z*FORESHORTEN);
+  for (const side of [-1,1]) {
+    const x = BELL.x + side*24;
+    flag(x,base,14,7,2);
+    tuft(x-9,base+6,10);
+    scatter(x,base,18,9,16);
+  }
 
   // The broad crown of the old causeway reaches right under the gate.
   {

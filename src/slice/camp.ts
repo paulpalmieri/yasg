@@ -1,10 +1,12 @@
-// What the camp looks like: the gate that opens as you come near, the chest that lifts its lid, the altar whose candle burns when the next run is a hard one, the book that opens and turns its own leaves, and a name over each. Layout in src/sim/camp.ts.
-import { register, standard } from '../../tools/bake/slice/vestments.ts';
+// What the camp looks like: the gate that opens as you come near, the chest that lifts its lid, the altar whose candle burns when the next run is a hard one, the book that opens and turns its own leaves, and a prompt for the active station. Layout in src/sim/camp.ts.
+import { belfry, register, standard } from '../../tools/bake/slice/vestments.ts';
 import { drawPortal } from './portal.ts';
+import { firelight } from './flames.ts';
 import { drawBivouac } from './bivouac.ts';
-import { clock, type Best } from './recap';
+import type { Best } from './recap';
+import { clock } from './clock.ts';
 import { ALTAR_STEP, courtyard } from '../../tools/bake/slice/courtyard.ts';
-import { at, gone, NAVE, CLOISTER, TENT, FIRE, type Spot, type SpotId, SPOTS } from '../sim/camp.ts'; import type { Sim } from '../sim/sim'; import type { Queue, View } from './view'; import type { Hud } from './hud'; import { GREAT_WICK, WICKS } from './wicks.ts';
+import { at, gone, NAVE, CLOISTER, BELL, spot, TENT, FIRE, type Spot, type SpotId, SPOTS } from '../sim/camp.ts'; import type { Sim } from '../sim/sim'; import type { Queue, View } from './view'; import type { Hud } from './hud'; import { GREAT_WICK, WICKS } from './wicks.ts';
 type RGB = [number, number, number]; const SUN: RGB = [1.9, 1.45, .8], WARM: RGB = [1.6, .9, .4], RED: RGB = [1.7, .5, .3];
 /** What is written over each: its name, one line about it for when you stand there, and whether something waits to be spent or put on. */
 export type Told = Record<SpotId, { name: string; line: string; news?: boolean }>;
@@ -63,19 +65,20 @@ export class Yard {
     }
     return gone(p.x, p.z);
   }
-  private cloth?: number[][];
+  private cloth?: number[];
+  private bell?: number;
   private book?: number;
   private church(q: Queue) {
     const v = this.v, x = v.sx(0), z = NAVE - 27;
     const book = this.book ??= v.knight.install(register());
     q.push([z+.1, () => v.spr(book, x, v.sy(z), 0, v.sy(z), 1, 0, .63, .67, .5, 4)]);
-    const cloth = this.cloth ??= [-1,1].map(side =>
-      Array.from({length: 12}, (_,j) => v.knight.install(standard(side,j*Math.PI/6))));
-    for (const [j, side] of [-1,1].entries()) {
-      const X = v.sx(side*CLOISTER.x), Y = v.sy(CLOISTER.z);
-      const i = Math.floor(v.t*4 + j*5) % cloth[j].length;
-      q.push([CLOISTER.z+1, () => v.spr(cloth[j][i], X, Y, 0, Y, 1, 0, 1, 1, 1, 4)]);
-    }
+    const bell = this.bell ??= v.knight.install(belfry());
+    const bx = v.sx(BELL.x), by = v.sy(BELL.z);
+    v.mass(bell, bx, by);
+    q.push([BELL.z, () => v.spr(bell, bx, by, 0, by, 1, 0, 1, 1, 1, 4)]);
+    const cloth = this.cloth ??= Array.from({length: 12}, (_,j) => v.knight.install(standard(1,j*Math.PI/6)));
+    const X = v.sx(CLOISTER.x), Y = v.sy(CLOISTER.z);
+    q.push([CLOISTER.z+1, () => v.spr(cloth[Math.floor(v.t*4) % cloth.length], X, Y, 0, Y, 1, 0, 1, 1, 1, 4)]);
   }
 
   draw(q: Queue) {
@@ -148,13 +151,13 @@ export class Yard {
     q.push([s.z + 3, () => { edge(s, i, x, y); v.spr(i, x, y, 0, y, 1, 0, .92, .92, .78 + e * .22, 4); if (e < .6) return; const R = v.a.fx.rune; for (let n = 0; n < 5; n++) { const T = 3.2, t = (v.t + n * T / 5) % T / T, a = Math.min(1, t * 5, (1 - t) * 2.5) * (e - .6) / .4; if (a > .02) v.spr(R.f[0][(n * 2 + Math.floor(v.t / T + n / 5)) % R.n], x + Math.round([-19, 11, -6, 21, 2][n] + Math.sin(t * 5 + n) * 2), y - 38 - Math.round(t * 34), 0, y, a, 3, .95, .72, 1.25); } }]); }
   lamps(put: (x: number, z: number, h: number, r: number, c: RGB, i: number) => void) {
     const n = this.v.t * 9, flicker = this.v.R.rig.flicker;
-    put(-274, -24, 78, 161, [.74,.75,1.35], .94);
-    put(-241, 218, 56, 144, [1.32,.93,.69], .76);
+    put(spot('tree').x + 8, spot('tree').z + 56, 78, 161, [.74,.75,1.35], .94);
+    put(spot('bag').x - 20, spot('bag').z - 21, 56, 144, [1.32,.93,.69], .76);
     put(4, 119, 71, 183, [.73,.82,1.31], .72);
     put(0, NAVE - 53, 65, 172, [.6, .85, 1.65], 1.03);
     const lit = this.records.filter(([, value]) => value).length;
     if (lit) put(0, NAVE, 24, 97, SUN, .13 * lit + .05 * Math.sin(n) * flicker);
-    put(FIRE.x, FIRE.z + 4, 24, 163, [1.95,.96,.42], 1.38 + .08 * Math.sin(n) * flicker);
+    put(FIRE.x, FIRE.z + 4, 24, 163, [1.95,.96,.42], 1.38 * (1 + firelight(this.v, true, FIRE.x, FIRE.z)));
     put(TENT.x + 16, TENT.z + 29, 26, 107, [1.9,1.08,.48], .87);
     for (const s of SPOTS) {
       const k = this.k.get(s.id)!;
@@ -191,27 +194,24 @@ export class Yard {
       const t = T[s.id], x0 = v.sx(s.x), y = v.sy(s.z, s.h), me = s === focus;
       const left = v.sx(s.x - s.w / 2), right = v.sx(s.x + s.w / 2);
       if (!me && (right < 0 || left >= H.W || y > H.H || v.sy(s.z) < 0)) continue;
-      // The visible pad and the name are both part of the target. Keep the
-      // name's resting spot clickable even as its description opens above it.
+      // The object itself always takes clicks. Only the active prompt adds a second target.
       const bottom = s.front ? v.sy(s.z, -s.front) : v.sy(s.z) + 6;
       H.btn(s.id, left, y - 4, right - left, bottom - y + 4);
-      const L = me && t.line ? H.wrap(t.line, 128 * v.R.view.zoom) : [];
-      const bold = me || s.id === 'gate';
+      if (!me) continue;
+      const L = t.line ? H.wrap(t.line, 128 * v.R.view.zoom) : [];
       const key = s === this.on ? '{use}' : s.id === 'nave' && this.atAltar ? '{r}' : '';
-      const l = me ? key + t.name : t.name;
-      const w = H.richW(l, bold);
+      const l = key + t.name;
+      const w = H.richW(l, true);
       const full = Math.max(w + (t.news ? 18 : 0), ...L.map(q => v.textW(q))) + 14;
       const x = Math.max(full / 2 + 3, Math.min(H.W - full / 2 - 3, x0));
-      const top = me && s === this.near ? Math.min(y, Math.round(v.R.view.hudY(v.heroAt[1] - 56))) : y;
+      const top = s === this.near ? Math.min(y, Math.round(v.R.view.hudY(v.heroAt[1] - 56))) : y;
       const Y = Math.min(H.H - 32 - L.length * 11, Math.max(8, top - 10 - (L.length ? 4 + L.length * 11 : 0)));
       const X = Math.round(x - full / 2);
       H.btn(s.id, X, Y - 6, full, Math.max(18, Math.min(H.H - 26, y) - Y + 6));
-      if (me) {
-        const h = L.length ? 20 + L.length * 11 : 19;
-        v.rect(X + 1, Y - 6, full - 2, h, '#07060c', .78);
-        v.rect(X, Y - 5, full, h - 2, '#07060c', .78);
-      }
-      H.rich(l, x, Y, me ? '#fff0ae' : s.id === 'gate' || t.news ? '#f0bf48' : '#cbc4b4', 1, bold);
+      const h = L.length ? 20 + L.length * 11 : 19;
+      v.rect(X + 1, Y - 6, full - 2, h, '#07060c', .78);
+      v.rect(X, Y - 5, full, h - 2, '#07060c', .78);
+      H.rich(l, x, Y, '#fff0ae', 1, true);
       if (t.news) { /* something waits here */ const X = Math.round(x - w / 2) - 9; [1, 3, 5, 3, 1].forEach((n, i) => { v.rect(X - (n >> 1) - 1, Y + i + 1, n + 2, 1, '#07060c'); }); [1, 3, 5, 3, 1].forEach((n, i) => v.rect(X - (n >> 1), Y + i + 1, n, 1, i < 2 ? '#fff0ae' : '#f0bf48')); } L.forEach((q, i) => v.text(q, x, Y + 14 + i * 11, '#c9c4b4', 1));
     }
     if (!debug && this.showingBests) this.vigil(H);

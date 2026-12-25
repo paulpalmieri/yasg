@@ -6,9 +6,12 @@ import { TYPES } from '../../src/slice/pads.ts';
 import { Knight } from '../../src/slice/knight.ts';
 import { drawPortal } from '../../src/slice/portal.ts';
 import { drawBivouac } from '../../src/slice/bivouac.ts';
-import { standard, register } from '../bake/slice/vestments.ts';
+import { belfry, standard, register } from '../bake/slice/vestments.ts';
 import { courtyard } from '../bake/slice/courtyard.ts';
 import { churchyard } from '../bake/slice/churchyard.ts';
+import { flames, FRAMES } from '../bake/slice/flames.ts';
+import { firelight } from '../../src/slice/flames.ts';
+import { Yard, type Told } from '../../src/slice/camp.ts';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -66,10 +69,11 @@ for (const [c, a] of [['nave_floor', 'idle'], ['coffer', 'open'], ['altar', 'lit
     },
   };
   const knight = new Knight(R as never, {frames} as never);
-  const v = { knight, R, sx: (x: number) => x, sy: (z: number) => z, shad() {}, mass() {} } as never;
+  const v = { knight, R: Object.assign(R, { rig: { flicker: 1 } }), t: 0, a: { frames }, sx: (x: number) => x, sy: (z: number) => z, shad() {}, mass() {} } as never;
   knight.install(register());
-  for (const sign of [-1, 1]) for (let i=0; i<12; ++i) knight.install(standard(sign,i*Math.PI/6));
-  const draw = () => { drawBivouac(v, [], 90,100,190,170); drawPortal(v, [], 680,100,0); };
+  knight.install(belfry());
+  for (let i=0; i<12; ++i) knight.install(standard(1,i*Math.PI/6));
+  const draw = () => { firelight(v,true,0,0); firelight(v,false,0,0); drawBivouac(v, [], 90,100,190,170); drawPortal(v, [], 680,100,0); };
   draw();
   const n = frames.length;
   draw();
@@ -91,7 +95,7 @@ for (const from of ['title', 'run'] as const) {
   assert(s.props(s.p.x, s.p.z, 60).every(o => away(o, s.p.x, s.p.z) > o.r + 4));
   for (const q of SPOTS) {
     const t = yard(from), p = t.p;
-    const seconds = from === 'run' ? 6 : q.id === 'way' ? 1 : 3.5;
+    const seconds = from === 'run' ? 7 : q.id === 'way' ? 1 : 4.1;
     for (let k = 0; k < 60 * seconds && at(p.x, p.z)?.id !== q.id; k++) {
       const a = Math.atan2(q.x - p.x, q.z - p.z);
       step(t, { mx: Math.sin(a), mz: Math.cos(a) });
@@ -118,7 +122,7 @@ assert(s.p.z > 45 && s.t === 0 && !s.en.length);
 // Crossing the face of the gate or walking along the back never starts a run.
 for (const mx of [-1,1]) {
   const t = yard('title');
-  for (let i = 0; i < (mx < 0 ? 60 : 165); i++) {
+  for (let i = 0; i < (mx < 0 ? 60 : 180); i++) {
     step(t,{mx});
     assert(!gone(t.p.x,t.p.z));
   }
@@ -141,11 +145,61 @@ for (const [w, h] of [[756, 430], [640, 360], [960, 540], [480, 300]]) {
   const sp = .616, W = w / .75, H = h / .75, eye = gaze(0, YARD.title[1], W, H, sp);
   for (const p of SPOTS) {
     const y = H / 2 + 14 + (p.z - eye.z) * sp;
-    assert(Math.abs(p.x-eye.x) < W/2 && y-p.h > 0 && y < H, p.id + ' inaccessible at ' + w);
+    if (p.id === 'way' || p.id === 'nave' || p.id === 'gate') {
+      assert(Math.abs(p.x-eye.x) < W/2 && y-p.h > 0 && y < H, p.id + ' hidden on arrival at ' + w);
+    }
     const near = gaze(p.x, p.z, W, H, sp);
-    assert(Math.abs(p.x-near.x)+p.w/2 < W/2 && H/2+14+(p.z-near.z)*sp-p.h > 6, p.id + ' clipped on approach');
+    assert(Math.abs(p.x-near.x)+p.w/2 < W/2 && H/2+14+(p.z-near.z)*sp-p.h > 6 && H/2+14+(p.z-near.z)*sp+(p.front ?? 0)<H, p.id + ' clipped on approach');
   }
   assert(Math.abs(gaze(0, NAVE, W, H, sp).z - NAVE) < 80);
+}
+// Hover reveals a single name. Quiet objects are still clickable but have
+// no invisible label extending the area above the sprite.
+{
+  const labels: string[] = [], targets: string[] = [];
+  const v = {
+    sx: (x: number) => 500+x, sy: (z: number,h=0) => 300+z*.616-h,
+    R: { view: { zoom: 1, hudY: (y: number) => y } }, heroAt: [500,300], rect() {},
+  };
+  const yard = new Yard(v as never), world = new Grounds();
+  const hud = {
+    hot: '', W: 1000, H: 600, wrap: () => [], richW: () => 55,
+    btn(id: string) { targets.push(id); }, rich(l: string) { if (!l.includes('Options')) labels.push(l); },
+  };
+  const told = Object.fromEntries(SPOTS.map(s => [s.id,{name:s.id,line:''}])) as Told;
+  const draw = (hover: string) => {
+    targets.length = labels.length = 0;
+    hud.hot = hover;
+    yard.tick(.2,world,hover);
+    yard.words(hud as never,told);
+    return labels;
+  };
+  Object.assign(world.p,{x:0,z:YARD.title[1]});
+  assert.deepEqual(draw(''),[]);
+  for (const s of SPOTS) assert.equal(targets.filter(id=>id===s.id).length,1);
+  for (const s of SPOTS) assert.deepEqual(draw(s.id),[s.id==='nave' ? '{r}nave' : s.id]);
+  assert.deepEqual(draw(''),[]);
+  Object.assign(world.p,{x:spot('way').x, z:spot('way').z+42});
+  assert.deepEqual(draw(''),['{use}way']);
+  assert.deepEqual(draw('gate'),['gate']);
+  assert.deepEqual(draw(''),['{use}way']);
+  assert.deepEqual(draw(yard.next().id),['{use}gate']);
+}
+for (const hearth of [false,true]) {
+  const { w,h,cols,art,light } = flames(hearth);
+  const poses = new Set<string>();
+  for (let i=0; i<FRAMES; i++) {
+    const pixels: number[] = [];
+    for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
+      const offset = (i%cols*w+x+(Math.floor(i/cols)*h+y)*art.w)*4;
+      if (!art.col[offset+3]) continue;
+      assert(x>0 && x<w-1 && y>0 && y<h-1,'flame clipped');
+      pixels.push(x+y*w,art.col[offset+1]);
+    }
+    assert(pixels.length>130 && Math.abs(light[i])<.14);
+    poses.add(pixels.join());
+  }
+  assert.equal(poses.size,FRAMES);
 }
 assert.equal(TYPES('camp')[0], 'e');
 assert.equal(TYPES('camp')[1], ' ');
