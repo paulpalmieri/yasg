@@ -1,5 +1,5 @@
 // The knight while you play. He is not a row of finished pictures: each one is painted when it is needed, by the painter that bakes the sprites (`tools/bake/slice/knight.ts`), and kept for a while. So his legs can follow the ground he covers while his body follows the sword.
-import { GAITS, LANDS, PACE, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim';
+import { BITES, GAITS, LANDS, PACE, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim';
 const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100, LOW = 480;
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, EASE = 2.6, LOOK = 1;
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
@@ -28,6 +28,7 @@ export class Knight {
   /** Whether anybody is close enough to keep his sword up for. */ private near(S: Sim) { const p = S.p; for (const e of S.en) if (e.dead < 0 && Math.abs(e.x - p.x) < 230 && Math.abs(e.z - p.z) < 170) return true; return false; }
   /** He is somewhere else, or somebody else: nothing carries over. */
   reset() { this.t = -1; this.from = null; this.last = null; this.k = 0; this.ph = 0; this.calm = 0; this.look = 0; this.turning = false; this.halt = 9; this.went = false; }
+  /** His blade bites: the swing holds for `s` seconds, then makes up for it. */ stick(s: number) { this.stuck = Math.max(this.stuck, s); } private stuck = 0; /** How far his swing is behind the rules. */ private lag = 0;
   /** Where the point of his sword is now, from where he stands: to the right, and up. */ tip(): [number, number] { return this.last ? point(this.last) : [0, 0]; }
   /** `t` is the clock of the view, `aim` where he looks, `hurt` the blow he reels from. */
   frame(S: Sim, t: number, aim: [number, number], hurt: Struck | null): number {
@@ -35,12 +36,13 @@ export class Knight {
     const want = fresh || dt <= 0 ? this.pace : dist / dt; this.pace += (want - this.pace) * Math.min(1, dt * 14); if (this.act === 'dash') this.pace = p.act === 'dash' ? this.pace : p.speed; const going = this.pace > 12;
     // letting go in a run, or after a dash, is a movement of its own
     this.halt += dt; if (p.act !== 'move' || p.moving || hurt) this.halt = 9; else if (this.act === 'dash' || this.went && this.pace > PACE.run - PACE.slack) { this.halt = 0; this.steps++; this.foot.x = p.x + Math.sin(this.face) * 11; this.foot.z = p.z + Math.cos(this.face) * 11; } this.went = p.moving && p.act === 'move';
+    if (this.act !== p.act || p.act !== 'atk1' && p.act !== 'atk2' && p.act !== 'atk3') this.lag = this.stuck = 0; else if (!(this.stuck > 0)) this.lag = Math.max(0, this.lag - dt);
     // his body
     let up = 'idle', f = 0, way = p.a, turn = 16, still = false; const pick = (id: string, q: number) => { up = id; const n = UPPER[id].n; f = Math.max(0, Math.min(n - 1, Math.floor(q * n + 1e-6))); }, blow = p.act === 'atk1' || p.act === 'atk2' || p.act === 'atk3';
     if (hurt) { pick(hurt.pose ? 'lurch' : 'hurt', hurt.t / (hurt.T * .62)); way = hurt.a; turn = 99; }
     else if (p.act === 'dead') { pick('die', Math.min(.999, p.at / DYING)); way = this.face; } else if (p.act === 'dash') { pick('dash', p.at / .22); turn = 99; } else if (p.act === 'cast') { pick('cast', p.at / S.castLen); turn = 34; }
     else if (p.act === 'raise') { if (p.load < RAISE.full) pick('raise', p.load / RAISE.full); else { up = 'loft'; f = Math.floor(t * 7) % UPPER.loft.n; } }
-    else if (blow) { const id = p.act === 'atk3' && S.arm === 'g_even' ? 'lunge' : p.act === 'atk3' && S.arm === 'g_hush' ? 'fell' : p.act, A = S.atk(p.act as 'atk1'), u = p.at * as, L = LANDS[id]; pick(id, L === undefined ? u / A.T : u < A.hit ? u / A.hit * L : L + (u - A.hit) / (A.T - A.hit) * (1 - L)); turn = 40; }
+    else if (blow) { const id = p.act === 'atk3' && S.arm === 'g_even' ? 'lunge' : p.act === 'atk3' && S.arm === 'g_hush' ? 'fell' : p.act, A = S.atk(p.act as 'atk1'), L = LANDS[id], at = () => { const u = Math.max(0, p.at - this.lag) * as; return L === undefined ? u / A.T : u < A.hit ? u / A.hit * L : L + (u - A.hit) / (A.T - A.hit) * (1 - L); }; /* it holds in what it struck, not on the way there */ if (this.stuck > 0 && at() >= BITES[id]) { const s = Math.min(dt, this.stuck); this.stuck -= s; this.lag += s; } pick(id, at()); turn = 40; }
     else if (this.halt < HALT) { pick('halt', this.halt / HALT); way = this.face; }
     else if (going && p.moving) { const v = this.pace, s = this.up === 'sprint' ? PACE.sprint - PACE.slack : PACE.sprint, r = this.up === 'run' || this.up === 'sprint' ? PACE.run - PACE.slack : PACE.run; up = v > s ? 'sprint' : v > r ? 'run' : 'walk'; }
     else {

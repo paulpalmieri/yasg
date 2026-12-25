@@ -293,6 +293,16 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 90: Why a crowd felt slow while the counter said 120**
+- The user: "Even though the game says 120 fps fixed, whenever there's a lot of monsters and effects, something feels off framerate wise."
+- **Cause:** every blow stopped the whole game for a few hundredths of a second, and a late crowd means more blows. Four gods, 25 s each at minute 4: the game stood still 13 to 18% of the time, in 2.6 to 5.5 stops a second (minute 1: about 8%, 1.5 a second). The counter counted those still pictures as frames.
+- **Now** an ordinary blow holds only the knight's sword, in the picture in which it has landed (`BITES` in `slice/knight.ts`, `Knight.stick`), and the swing makes up for it. The world stands still only in a `grand` moment (`View.kick`): Wrath, the Abbot, an elite's death, a perfect dash, a wound, the end. The smaller of these need 1.5 s between them. Same measurement: 1.1 to 2%, 0.1 to 0.2 stops a second.
+- The old way is in the debug panel, under Hit pauses: Sword only, Whole game, Off.
+- **It was not the drawing.** 50 foes and 3,500 sprites take about 4 ms of the 8.3 there are, most of it for filling a 3024x1720 screen. That last step lost its whole-number divisions, and the live game no longer keeps a second copy of every picture (`preserveDrawingBuffer` is for the tools). The most it can draw in a late fight went from about 310 to 355 FPS, in a noisy measurement.
+- Show FPS also says how long the slowest frame of the last half second took.
+- New tool: `node tools/play/perf.ts`.
+- Bots do not see pauses, so win rates cannot show it, but a crowd now moves about an eighth faster for a player than it did. Ask the user whether late fights became too fast.
+
 **Pass 89: The blows of the other two weapons**
 - **The blade is where the hit is.** The Long Silence broke the floor while the blade was still over his head, because its pictures ran on their own clock. `LANDS` now says how far into its pictures each blow lands, and the pictures before and after are stretched to the weapon's own timing. Tested in `tools/play/knight.ts`.
 - **Evensong's lunge:** he draws the sword back beside his face, throws himself after the point with the foot under his sword hand in front, lands in it, and takes the sword back (20 pictures; it was one pose, held).
