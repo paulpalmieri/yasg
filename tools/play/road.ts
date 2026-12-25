@@ -5,7 +5,8 @@ import { at, gone, ENTRY, NAVE } from '../../src/sim/camp.ts';
 import { Sim, type Input } from '../../src/sim/sim.ts';
 import { Intro } from '../../src/slice/intro.ts';
 import { Lesson } from '../../src/slice/lesson.ts';
-import { DEFAULT_ZOOM } from '../../src/slice/zoom.ts';
+import { DEFAULT_ZOOM, Viewport } from '../../src/slice/zoom.ts';
+import { Title } from '../../src/slice/title.ts';
 import type { View } from '../../src/slice/view.ts';
 
 const idle: Input = { mx: 0, mz: 0, ax: 0, az: 0, atk: false, cast: false, dash: false, wrath: false };
@@ -65,6 +66,46 @@ for (const x of [-55, 55]) {
   r.p.z = CROSSINGS[1].rail - 10;
   walk(r, 1, { mz: 1 });
   assert(r.p.z > CROSSINGS[1].rail, 'can slide past an open rail after a sideways dash');
+}
+
+// A long wait at the menu never advances the lesson. Follow the actual
+// projection through the pullback, including the first frame of play.
+for (const returning of [false, true]) for (const calm of [false, true]) {
+  for (const [w, h] of [[480, 300], [641, 361], [870, 360]]) {
+    const title = new Title(returning, calm), world = title.world;
+    const view = new Viewport(), R = { view, W: 0, H: 0, travel: [0, 0] };
+    const poses: boolean[] = [];
+    const v = {
+      R, mood: { look: { sp: .616 } }, lights: [], yard: { tick() {} }, update() {},
+      knight: { restSword(resting: boolean) { poses.push(resting); } },
+    } as unknown as View;
+    title.enter(v);
+    assert(!title.tick(30, v));
+    assert.equal(world.t, 0);
+    assert.equal(world.p.z, NAVE);
+    assert.equal(world.camp, returning);
+    title.play(v);
+    assert.deepEqual(poses, [true, false]);
+    let x = w, zoom = Infinity, frames = 0;
+    while (!title.tick(dt, v)) {
+      assert(++frames < 120, 'control returns within two seconds');
+      view.fit(w, h, title.zoom(w, h));
+      R.W = view.w; R.H = view.h;
+      title.camera(v);
+      const next = view.hudX((R.W >> 1) - v.look!.x);
+      assert(next <= x + 1e-6 && view.zoom <= zoom, 'never reverse the pan or zoom');
+      if (frames === 1) assert(next > w * .68);
+      x = next; zoom = view.zoom;
+    }
+    assert.equal(v.look, null);
+    assert.deepEqual(R.travel, [0, 0]);
+    assert(Math.abs(zoom - (returning ? DEFAULT_ZOOM + .4 : DEFAULT_ZOOM)) < .002);
+    if (!returning) {
+      assert.equal(title.intro!.road, world);
+      title.intro!.fromTitle();
+      assert(title.intro!.playing, 'only one opening shot');
+    }
+  }
 }
 
 for (const calm of [false, true]) {

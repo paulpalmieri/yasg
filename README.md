@@ -15,9 +15,11 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 | Reset camera | 0 | 0 |
 | Pause | Esc | Esc |
 
-First Play opens at the ruined church. Fight south, dash through an archer’s shot and cast Judgment to reach camp. Enter skips the opening shot. Esc then G skips to camp. Later visits go straight to camp.
+Choose **Play** or **Options** with the mouse, arrow keys or gamepad. Play pulls the camera back from the altar. Press Enter again to skip the camera move.
 
-The lit gate in the northeast starts a run. Head north between the broken pillars to revisit the church and see your personal bests. Click **Church** for a shortcut. Press E at the altar to return.
+On your first visit, fight south, dash through an archer’s shot and cast Judgment to reach camp. Esc then G skips the tutorial. On later visits you start in the camp church with your personal bests. Press E or click **Return to camp** to go straight to the courtyard.
+
+The lit gate in the northeast starts a run. Head north between the broken pillars to revisit the church and see your personal bests. Click **Church** for a shortcut.
 
 The knight runs automatically. Dashes recharge on the move. To compare the lighting on his armour, press Tab then B in camp or during a run.
 

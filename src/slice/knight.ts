@@ -60,6 +60,8 @@ export class Knight {
   /** He is somewhere else, or somebody else: nothing carries over. */
   reset() { this.next = null; this.soon = []; this.accept = false; this.shown = -1; this.t = -1; this.from = null; this.last = null; this.k = 0; this.ph = 0; this.calm = 0; this.look = 0; this.turning = false; this.halt = 9; this.low = false; this.went = false; }
   /** His blade bites: the swing holds for `s` seconds, then makes up for it. */ stick(s: number) { this.stuck = Math.max(this.stuck, s); } private stuck = 0; /** How far his swing is behind the rules. */ private lag = 0;
+  /** Cue either idle pose through the usual blend, without starting an attack. */
+  restSword(resting: boolean) { this.calm = resting ? EASE + 1 : 0; }
   /** Where the point of his sword is now, from where he stands: to the right, and up. */ tip(): [number, number] { return this.last ? point(this.last) : [0, 0]; }
   /** `t` is the clock of the view, `aim` where he looks, `hurt` the blow he reels from. */
   frame(S: Sim, t: number, aim: [number, number], hurt: Struck | null): number {

@@ -274,7 +274,7 @@ void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5
  o=vec4(c,1); }`;
 // uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX,uHud; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
+uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 void main(){
  // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
@@ -298,7 +298,7 @@ void main(){
     c+=.25*texture(uT,clamp(sampleAt,vec2(.5),uWorld.xy-.5)/size).rgb;
    }
   }
-  vec4 hud=texelFetch(uHud,q,0); c=c*(1.-hud.a)+hud.rgb;
+  vec4 hud=texelFetch(uHud,q,0)*uHudOpacity; c=c*(1.-hud.a)+hud.rgb;
  }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
  if(uFine>0){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
@@ -313,6 +313,8 @@ const STRIDE = 20, MAX = 16000;
 export class Renderer {
   readonly view = new Viewport();
   onHud = false;
+  /** Fade the composited interface in as the title camera comes to rest. */
+  hudOpacity = 1;
   private capacityW = 0;
   private capacityH = 0;
   rig = { ...ORIGINAL };
@@ -482,6 +484,6 @@ export class Renderer {
     if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
     this.onHud = false;
     this.W = W; this.H = H;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }
