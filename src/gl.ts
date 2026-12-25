@@ -274,7 +274,7 @@ void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5
  o=vec4(c,1); }`;
 // uBurn: centre, progress, 1 = fire eats the picture and leaves ink, 2 = fire eats the ink and leaves the picture.
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX,uHud; uniform ivec4 uPanel; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
+uniform sampler2D uT,uX,uHud; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uBurn; uniform vec2 uRes; uniform float uTime; out vec4 o;
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 void main(){
  // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
@@ -301,10 +301,7 @@ void main(){
   vec4 hud=texelFetch(uHud,q,0); c=c*(1.-hud.a)+hud.rgb;
  }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
- // Keep the tuning panel on top of the fine HUD.
- ivec2 cell=ivec2(q.x,int(uRes.y)-1-q.y);
- bool covered=all(greaterThanEqual(cell,uPanel.xy)) && all(lessThan(cell,uPanel.zw));
- if(uFine>0 && !covered){ ivec2 e=abs(cell-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
+ if(uFine>0){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
  if(uBurn.w>.5){ vec2 p=vec2(q.x,uRes.y-1.-float(q.y)), d=p-uBurn.xy; float R=length(max(uBurn.xy,uRes-uBurn.xy)), n=vn(p*.03)*.55+vn(p*vec2(.09,.05)+vec2(0,uTime*2.2))*.3+vn(p*vec2(.24,.13)+vec2(0,uTime*5.))*.15;
   float f=uBurn.z*(R+150.)-30.-length(d)-(n-.5)*150.; bool eat=uBurn.w<1.5; float g=eat?f:-f; vec3 ink=vec3(.027,.024,.047); // g counts pixels from the fire line into the ink
   if(g<0.){ if(eat) c*=g>-5.?.3:g>-14.?.6:1.; else if(g>-7.) c=c*.6+vec3(.3,.1,.02); }
@@ -325,7 +322,6 @@ export class Renderer {
   private projection = [0, 0];
   private cast = 0;
   clean = false;
-  panel: [number, number, number, number] = [0, 0, 0, 0];
   /** Apply the local light and contact shade to the knight. */ blendKnight = true;
   /** Ambiance: colour, mist and moonlight. All zero leaves the picture as it is painted. */ air: [number, number, number] = [0, 0, 0];
   gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; /** The size of a finer pixel on the screen, how many of them go into one pixel of the world, and how large the picture is in them. */ fine = 2; per = 1.5; FW = 0; FH = 0; /** Draws what stands in the corners in these finer pixels, if there is anything. */ trim: (() => void) | null = null; /** Where the cross is. */ over: [number, number] = [-99, -99]; private thin: any; private pg: any = {}; private fb: any; private lit: any; private scene: any; private glowA: any; private glowB: any; /** How strong the glow round bright things is. The game sets it, the early styles do without. */ glow = 0; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
@@ -486,6 +482,6 @@ export class Renderer {
     if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
     this.onHud = false;
     this.W = W; this.H = H;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4i(u.uPanel, ...this.panel); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); gl.uniform4fv(u.uBurn, this.burn); gl.uniform2f(u.uRes, uiW, uiH); gl.uniform1f(u.uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
 }

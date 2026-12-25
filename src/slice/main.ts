@@ -1,4 +1,5 @@
 import { Bench } from './bench.ts';
+import './terminal.css';
 import { TUNES } from './sound';
 import { Intro } from './intro';
 import { Museum } from './museum';
@@ -113,6 +114,7 @@ async function boot() {
   });
   addEventListener('paste', e => {
     if (!showing() || !e.clipboardData) return;
+    if (e.target instanceof HTMLInputElement && !e.clipboardData.getData('text/plain').trimStart().startsWith('{')) return;
     e.preventDefault();
     bench.paste(e.clipboardData.getData('text/plain'));
   });
@@ -143,8 +145,9 @@ async function boot() {
         return;
       }
       if (bench.open) {
-        if (bench.key(e)) { e.preventDefault(); return; }
-        if (e.metaKey || e.ctrlKey || bench.frozen) return;
+        if (bench.key(e)) { if (bench.capturesInput) clearInput(); e.preventDefault(); return; }
+        if (e.metaKey || e.ctrlKey) return;
+        if (bench.capturesInput || bench.frozen) { e.preventDefault(); return; }
       }
     }
     snd.start(); { const was = cap('Q'); learn(e); if (cap('Q') !== was) named(); } const k = typed(e); if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); if (e.repeat) return; keys.add(e.code); if (e.isTrusted && dev === 'pad') dev = 'mouse'; if (k !== 'g') H.sure = false; if (busy()) return; if ('jkl'.includes(k)) dev = 'keys';
@@ -180,10 +183,7 @@ async function boot() {
   addEventListener('keyup', e => { if (e.code === 'KeyV') bench.peek = false; keys.delete(e.code); }); addEventListener('blur', () => { keys.clear(); mb = 0; bench.release(); bench.peek = false; if (showing() && bench.frozen) return; if (museum) { museum.cancel(); return; } if (intro) { roadAction('rest'); return; } if (mode === 'run' && S.state === 'play') toggle(); });
   cv.addEventListener('wheel', e => {
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-    if (showing() && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      mx = e.clientX; my = e.clientY;
-      if (bench.wheel(H.hit(...px()), e.deltaY * unit, e.timeStamp, e.shiftKey) || bench.frozen) { e.preventDefault(); return; }
-    }
+    if (showing() && (bench.capturesInput || bench.frozen)) { e.preventDefault(); return; }
     if (mode === 'bag' && !museum && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       if (!L.choosing && L.wheel(e.deltaY * unit, e.timeStamp)) say(L.describe());
@@ -195,7 +195,7 @@ async function boot() {
     else zoom.wheel(e.deltaY * unit, e.timeStamp);
   }, { passive: false });
   cv.addEventListener('pointercancel', () => { museum?.cancel(); bench.release(); });
-  cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; if (bench.dragging) { bench.move(px()[0]); return; } if (museum) { museum.move(...px()); return; } if (e.movementX || e.movementY) { dev = 'mouse'; H.sel = -1;
+  cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; if (museum) { museum.move(...px()); return; } if (e.movementX || e.movementY) { dev = 'mouse'; H.sel = -1;
       if (mode === 'bag') L.hover(H.hit(...px()));
     } }); cv.addEventListener('pointerdown', e => { snd.start(); mx = e.clientX; my = e.clientY; dev = 'mouse';
     if (museum) {
@@ -207,14 +207,10 @@ async function boot() {
     }
     if (busy()) return; const p = px(), id = H.hit(p[0], p[1]);
     if (mode === 'bag') { act(L.pointer(id, e.button)); return; }
-    if (showing() && bench.press(id, p[0], e.button)) {
-      if (bench.dragging && e.isTrusted) cv.setPointerCapture(e.pointerId);
-      return;
-    }
-    if (showing() && bench.frozen || id.startsWith('dbg/')) return;
+    if (showing() && (bench.capturesInput || bench.frozen)) return;
     if (intro && !intro.playing && !id) return; if (id && !(mode === 'run' && S.state === 'play')) { act(id); return; } if (mode === 'over') { if (H.in > .5) H.in = 9; return; } mb |= 1 << e.button; if (e.button === 0) atkQ = true; if (e.button === 2) castQ = true; }); addEventListener('pointerup', e => { bench.release(); if (museum && e.button === 0) { mx = e.clientX; my = e.clientY; museum.up(...px()); return; } mb &= ~(1 << e.button); }); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', () => { inside = false; });
   const px = (): [number, number] => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; return [Math.floor((mx - r.left) * d / R.scale), Math.floor((my - r.top) * d / R.scale)]; }; const pads: Record<string, boolean> = {};
-  const input = (): Input => { const p = S.p; let x = 0, z = 0; const K = (c: string) => keys.has(c); if (K('KeyA') || K('ArrowLeft')) x--; if (K('KeyD') || K('ArrowRight')) x++; if (K('KeyW') || K('ArrowUp')) z--; if (K('KeyS') || K('ArrowDown')) z++; let atk = !!(mb & 1) || atkQ || K('KeyJ'), aim: [number, number] = showing() && (bench.dragging || H.hit(...px()).startsWith('dbg/')) ? v.aim : v.screenToWorld(...px()); const gp = gamepad(); if (gp) { const b = (i: number) => gp.buttons[i]?.pressed, ed = (i: number) => { const o = b(i) && !pads[i]; pads[i] = b(i); return o; }; const tilt = Math.hypot(gp.axes[0], gp.axes[1]); if (tilt > .25) { x = gp.axes[0] / tilt; z = gp.axes[1] / tilt; dev = 'pad'; } if (gp.buttons.some(q => q.pressed)) dev = 'pad'; if (ed(0) || ed(5)) dashQ = true; if (ed(3) || ed(6)) castQ = true; if (ed(1)) wrathQ = true; if (dev === 'pad') atk = !!(b(2) || b(7)); if (Math.hypot(gp.axes[2] ?? 0, gp.axes[3] ?? 0) > .3) aim = [p.x + gp.axes[2] * 90, p.z + gp.axes[3] * 90]; }
+  const input = (): Input => { const p = S.p; let x = 0, z = 0; const K = (c: string) => keys.has(c); if (K('KeyA') || K('ArrowLeft')) x--; if (K('KeyD') || K('ArrowRight')) x++; if (K('KeyW') || K('ArrowUp')) z--; if (K('KeyS') || K('ArrowDown')) z++; let atk = !!(mb & 1) || atkQ || K('KeyJ'), aim: [number, number] = showing() && bench.capturesInput ? v.aim : v.screenToWorld(...px()); const gp = gamepad(); if (gp) { const b = (i: number) => gp.buttons[i]?.pressed, ed = (i: number) => { const o = b(i) && !pads[i]; pads[i] = b(i); return o; }; const tilt = Math.hypot(gp.axes[0], gp.axes[1]); if (tilt > .25) { x = gp.axes[0] / tilt; z = gp.axes[1] / tilt; dev = 'pad'; } if (gp.buttons.some(q => q.pressed)) dev = 'pad'; if (ed(0) || ed(5)) dashQ = true; if (ed(3) || ed(6)) castQ = true; if (ed(1)) wrathQ = true; if (dev === 'pad') atk = !!(b(2) || b(7)); if (Math.hypot(gp.axes[2] ?? 0, gp.axes[3] ?? 0) > .3) aim = [p.x + gp.axes[2] * 90, p.z + gp.axes[3] * 90]; }
     if (atk) aloft = 0; else if (S.t < aloft && S.p.load >= 0) atk = true;
     let auto = false; if (dev !== 'mouse') { const gx = gp && Math.hypot(gp.axes[2] ?? 0, gp.axes[3] ?? 0) > .3; if (!gx) { let b = 1e9, e0 = null; for (const e of S.en) { if (e.dead >= 0 || e.st === 'rise') continue; const d = Math.hypot(e.x - p.x, e.z - p.z); if (d < b) { b = d; e0 = e; } } auto = !!e0 && b < 230; aim = e0 && b < 230 ? [e0.x, e0.z] : [p.x + Math.sin(p.a) * 60, p.z + Math.cos(p.a) * 60]; } } v.aim = S.law.on && auto ? S.law.spread(aim[0], aim[1]) : aim; const o: Input = { auto, mx: x, mz: z, ax: aim[0], az: aim[1], atk, dash: dashQ, cast: castQ, wrath: wrathQ }; dashQ = castQ = wrathQ = atkQ = false; return o; };
   /** In menus a gamepad types the keys a keyboard would (`TYPES`). The buttons are watched all the time, so one that is held does nothing on the next screen, and none does anything in the fight until it is let go. */
@@ -235,33 +231,25 @@ async function boot() {
       }
       return;
     }
-    const card = S.state === 'level' || S.state === 'relic'; if (v.bare) { v.aiming = false; v.update(dt, S); v.sound.rest(dt, false); return; } if (mode === 'tome') { /* the scene in the window plays by the rules of a run, without its sounds */ if (v.stop > 0) v.stop -= dt; else K.step(dt); S = K.S; if (K.fresh()) v.reset(); v.quiet = true; v.update(dt, S); v.sound.rest(dt, true); return; } if (S.camp) { const none = { mx: 0, mz: 0, ax: S.p.x + Math.sin(S.p.a) * 60, az: S.p.z + Math.cos(S.p.a) * 60, atk: false, cast: false, dash: false, wrath: false }, o = mode === 'camp' && !busy() ? input() : null; v.aiming = false; v.yard.hard = tier > 0; S.step(dt, o ? { ...none, mx: o.mx, mz: o.mz, dash: o.dash } : none); confine(S.p); const out = v.yard.tick(dt, S, mode === 'camp' ? H.hot : ''); v.update(dt, S); v.sound.update(dt, S, { live: false, card: false }); v.sound.rest(dt, true); if (out && mode === 'camp') act('gate'); return; } if (mode === 'pause' || mode === 'options') { snd.muffle(2); v.aiming = false; return; } v.aiming = mode === 'run' && S.state === 'play';
+    const card = S.state === 'level' || S.state === 'relic'; if (v.bare) { v.aiming = false; v.update(dt, S); v.sound.rest(dt, false); return; } if (mode === 'tome') { /* the scene in the window plays by the rules of a run, without its sounds */ if (v.stop > 0) v.stop -= dt; else K.step(dt); S = K.S; if (K.fresh()) v.reset(); v.quiet = true; v.update(dt, S); v.sound.rest(dt, true); return; } if (S.camp) { const none = { mx: 0, mz: 0, ax: S.p.x + Math.sin(S.p.a) * 60, az: S.p.z + Math.cos(S.p.a) * 60, atk: false, cast: false, dash: false, wrath: false }, o = mode === 'camp' && !busy() ? input() : null; v.aiming = false; v.yard.hard = tier > 0; S.step(dt, o ? { ...none, mx: o.mx, mz: o.mz, dash: o.dash } : none); confine(S.p); const out = v.yard.tick(dt, S, mode === 'camp' && !showing() ? H.hot : ''); v.update(dt, S); v.sound.update(dt, S, { live: false, card: false }); v.sound.rest(dt, true); if (out && mode === 'camp') act('gate'); return; } if (mode === 'pause' || mode === 'options') { snd.muffle(2); v.aiming = false; return; } v.aiming = mode === 'run' && S.state === 'play';
     if (v.stop > 0) { v.stop -= dt; held += dt; v.shake = Math.max(0, v.shake - dt * 10); return; } const was = S.state; const n = dt > 1 / 50 ? 2 : 1; const slow = v.pace(dt), sdt = dt * slow * (S.state === 'dead' || S.state === 'won' ? .6 : 1); let i: Input | null = null; if (bot) { if (card) S.choose(Math.max(0, bot.choose(S))); i = bot.input(S); v.aim = [i.ax, i.az]; } else if (S.state === 'play') i = input(); if (!bot && mode === 'run') Q.update(dt, S, i); const none: Input = { mx: 0, mz: 0, ax: S.p.x, az: S.p.z + 9, atk: false, cast: false, dash: false, wrath: false }; if (!v.left) for (let q = 0; q < n; q++) { S.step(sdt / n, i ?? none); if (i) i = { ...i, dash: false, cast: false, wrath: false }; } if (S.state !== was) { H.in = 0; H.again = false; H.sel = -1; if (S.state === 'level' || S.state === 'relic') say(offers()); } v.update(dt * slow, S); v.sound.update(dt, S, { live: mode === 'run' && !bot || rec, card });
     if (mode === 'run' && (S.state === 'dead' || S.state === 'won')) { if (!end) close(S.state === 'won' ? 'won' : 'fell'); const at = Recap.CARVE[end!.how]; if (over < at && over + dt >= at) { snd.play('seal', { bus: 'ui', rate: .72, vary: 0, db: -3 }); if (S.state === 'won') snd.music('camp', 1.2); } over += dt; if (over > (S.state === 'won' ? 4.2 : 1.9)) homeward(); } };
   const draw = () => {
     const panel = showing();
-    bench.prepare(panel, mode === 'run');
-    // Use the system pointer for precision edits. Keep the crosshair in play.
-    if (!panel && cv.style?.cursor) cv.style.cursor = '';
-    const pointer = () => {
-      const editing = panel && (bench.dragging || H.hot.startsWith('dbg/'));
-      const cursor = editing ? (bench.dragging ? 'ew-resize' : 'default') : '';
-      if (cv.style && cv.style.cursor !== cursor) cv.style.cursor = cursor;
-      return !editing && !(panel && bench.peek) && inside && dev === 'mouse';
-    };
+    bench.prepare(panel, mode === 'run', S);
+    const pointer = () => !(panel && bench.capturesInput) && inside && dev === 'mouse';
     size(); if (museum) { museum.draw(...px()); return; } const p = px(); H.btns = H.btns.slice(0, 0); H.sharp = []; H.dev = dev; R.trim = () => { if (!R.clean && mode === 'run' && S.state === 'play') H.trim(S); for (const f of H.sharp) f(); }; R.over = inside && dev === 'mouse' ? p : [-99, -99]; if (mode === 'tome') { K.aim(); v.look = K.look; } if (intro) {
       const shot = intro;
       shot.camera(v);
       v.draw(S, () => {
         if (!R.clean) shot.draw(H, down);
-        if (panel) bench.draw();
         H.hot = dev === 'mouse' ? H.hit(...p) : '';
         if (pointer() && (shot.playing || shot.paused || H.hot)) H.cursor(...p, !!H.hot || !!mb);
       }, q => shot.scenery(v, q));
       return;
     }
     v.draw(S, () => { if (!R.clean) { if (mode === 'title') H.title(); else if (mode === 'camp') v.yard.words(H, told(), panel); else if (mode === 'tome') { K.draw(); H.row([['tab' + (K.ch + 10) % 11, '{prev}Previous'], ['back', '{back}Back'], ['tab' + (K.ch + 1) % 11, '{next}Next']]); } else if (mode === 'loot') O.draw(); else if (mode === 'tree' || mode === 'bag' || mode === 'way') { if (mode === 'bag') L.draw(T.ash); else (mode === 'way' ? P : T).draw(); const [to, name] = NEXT[mode]; H.row([['back', '{back}Back'], [to, `{e}${name}`], ['again', '{r}Start run']]); } else if (mode === 'options') H.options(rows(), '{back}Back'); else { if (mode === 'run' && S.state === 'play') { H.play(S); Q.draw(H, down); } else if (mode === 'run' && end) Z.fall(S, end, over); if (mode === 'pause') H.build(S, 'PAUSED', `${S.tier ? `Difficulty ${S.tier}   ` : ''}Level ${S.p.lvl}   ${S.p.kills} kills   ${S.m.perfect} perfect dashes`, [['resume', '{menu}Resume'], ['options', '{o}Options'], ['quit', H.sure ? '{g}Sure? Give up' : '{g}Give up', H.sure]]); else if (mode === 'over' && end) { Z.foot = H.W < 440 ? 64 : 40; Z.draw(S, end); if (H.in > .3) { const n = Math.round(end.ash * Math.max(0, Math.min(1, (H.in - .9) / .8))), glow = T.ready || P.ready || L.fresh.size > 0, s = end.ash ? `{back}Camp\t+${n}` : '{back}Camp', B = H.row([['again', '{ok}Play again'], ['quit', '', glow]])[1], tw = H.richW(s, B.bold) + (end.ash ? 17 : 0), x = B.x + ((B.w - tw) >> 1); H.rich(s, x, B.y + 7, H.hot === 'quit' || glow ? '#fff0ae' : '#ece9d8', 0, B.bold); if (end.ash) H.put('ash', x + tw - 13, B.y + 4); } } else if ((S.state === 'level' || S.state === 'relic') && !tr) H.cards(S); } }
-      if (panel) bench.draw(); const h = dev === 'mouse' ? H.hit(p[0], p[1]) : ''; H.hot = h; if (!panel) H.rate(); if (pointer()) H.cursor(p[0], p[1], !!h || !!(mb & 1)); }); };
+      const h = dev === 'mouse' ? H.hit(p[0], p[1]) : ''; H.hot = h; if (!panel) H.rate(); if (pointer()) H.cursor(p[0], p[1], !!h || !!(mb & 1)); }); };
   const size = () => {
     const page = !!museum || mode === 'pause' || mode === 'tree' || mode === 'bag' || mode === 'way' || mode === 'loot' || mode === 'tome';
     const inRun = mode === 'run' || mode === 'pause' || (mode === 'options' && from === 'pause');

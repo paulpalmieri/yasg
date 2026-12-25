@@ -23,15 +23,14 @@ The knight runs automatically. Dashes recharge on the move. To compare the light
 
 ## Tune the game
 
-Press **Tab** in camp, during the intro or in a fight. Press **F** to freeze a frame, hold **V** to hide the interface and tap **C** to alternate between A and B. On a fresh install, A starts with the original Candlelit and B starts with Vespers. Press **.** to advance one frame at 60 fps. Closing the panel resumes play.
+Press **Tab** in camp, the intro or a fight to open the full-screen console. It freezes the game on that frame. **F** resumes or freezes it, **.** advances one frame and **Tab** closes the console and resumes play. Collapse the console with the backtick key to play with the controls along the top.
 
-- Pick a preset in **Looks** or use **A → B** to copy A and start editing B. **Light**, **Shade**, **Air** and **Color** belong to that slot. For a first experiment, try rotating the key light in Vespers and watching the shadow at the knight’s feet.
-- Drag a slider or scroll over it. Click its label to decrease or its value to increase. Arrow keys select and adjust rows. Hold Shift for bigger steps. Right-click a row to restore its preset value. **Undo** or Cmd/Ctrl+Z reverses an edit.
-- Tap **I** to cycle through the render passes. Shift+I goes back. **Tools → Final view** restores the composite. **H** hides the game HUD while keeping the panel open.
-- Both lighting slots and shared **FX** settings save on this device. **Play** changes apply to camp and runs until you reload or reset that tab. Runs still award progress.
-- Click **Copy setup** and paste the text into chat to share the active look, FX and gameplay settings. Paste it with the panel open or choose **Tools → Import setup** to restore it into the active slot and update the shared settings.
+- Choose **A** or **B** and click a preset. Hold **V** to hide the console and HUD, then tap **C** to compare the same frame. **A → B** replaces B with a copy of A and switches to B.
+- Drag a slider to preview just that row, click a number to edit it or click a switch to cycle it. Arrow keys select and adjust rows. Right-click a setting to restore its default. **Undo** reverses an edit.
+- Press **Enter** or **/** to filter by name or enter a command. Try `preset vespers`, `angle -55`, `bloom 120%`, `runSpeed 115`, `pass normals`, `pass final`, `reset shade` or `opacity 65%`. Percentages also accept a multiplier in the command line, so `bloom 1.2` means 120%. Use **↑** and **↓** for history, **Esc** to leave the prompt and `help` for more commands.
+- Click **diff** to show only edits. **Copy setup** includes the selected look, shared FX and gameplay changes. Use **paste** to import a setup. Both lighting slots and FX save on this device. Play changes last until you reload or reset the group. Runs still award progress.
 
-For a replay choose **Tools → Replay intro** or press **0** with the panel open. During a run, press 0 twice to confirm leaving it. Replay does not change your save.
+Click **replay intro** or press **0** with the console open to replay the opening. During a run, repeat the action to confirm leaving it. Replay does not change your save.
 
 ## Run it
 
