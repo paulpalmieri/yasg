@@ -85,7 +85,7 @@
 - ~~J7. **Slim Options, a debug panel in the run**~~ (pass 85): "Keep normal, slim options for things a player would tweak, and all other behind a debug UI accessible in game." Anything new that is only there to be compared goes into the panel (`looks` in `main.ts`), never into Options.
 - ~~J8. **Solid enemies**~~ (pass 86): "perspective/collision may still need some work i don't want to be able to go through enemies. It should collide."
 - ~~J9. **Candlelit is the default light**~~: "also the default light should be candle lit. including the main welcome screen." It was the default already, but a light once tried in the debug panel stayed. Every browser is put back to Candlelit once (`ashen.candle`), what is picked after that is kept.
-- J10. **The knight's animation** (pass 87 done: attacks, run, sprint, slower blows. Next: dash, cast, wounds, idle, the other weapons): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
+- J10. **The knight's animation** (pass 87 done: attacks, run, sprint, slower blows. Pass 88 done: dash, Judgment, wounds, the fall, stopping, standing still. Next: the blows of the other two weapons): "the character keeps moving during the attack animation but the animation doesn't include legs walking as the hits come. I also think that the base attack speed should be reduced. [...] I also think I want the knight to have a base movement animation which is running. Right now I don't even know the difference between walk and run. I think it should be tied to some amount of speed. Maybe we could add sprinting in the game by holding shift. Animation and sprites for knight should be remade to a super high degree."
 
 **25 December, after pass 76: plain words, their keyboard, the corners, and a hub.** The loop is paused: these come first, then it waits for them. In their words:
 > "Wordings: we need to use simple words. For example, instead "what you bring home", it should be rewards. Also, the stuff about "dodge the red" is bad. it should just say dodge enemy attacks. The social preview should be simple like "Play the alpha now!". The tutorial at the very start should be simplified. Or "wHat you held" in the defeat screen, that's bad as well. Just use simple words throughout for these kind of UI elements."
@@ -292,6 +292,17 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 88: Dash, Judgment, wounds, the fall and standing still**
+- **Dash:** he pushes off, flies low with one leg far in front, and comes down on that foot running (8 pictures, it was one pose). After a dash he takes the pace he really has, so no sprint flashes up.
+- **Judgment:** the free hand goes up with a light in it and brings it down as the light strikes. His legs go on under it, also backwards.
+- **Struck:** he staggers back on his own feet, or keeps running if you were. He used to turn to the way he last walked when he was hit, often with his back to the blow; now he keeps facing the way he faced.
+- **The fall:** he staggers, goes down on one knee behind his sword, holds on for a moment, and falls. It ends before the end page comes (`DYING`).
+- **Stopping is a movement** (`halt`): the front foot holds, his weight goes back, the cape and the sword swing past him. A dash without a key held ends the same way.
+- **Standing still:** his head goes first, his feet follow when he would look over his shoulder (`LOOK`). When nobody has been near for 2.6 s he rests both hands on the pommel (`rest`, `EASE`).
+- The cape lies on his back when he leans instead of cutting through it (`back` in `cloak`).
+- The rules did not change. Planted feet do not slide, a picture still takes about 10 ms in the worker, and in the bake only the knight changed. **The sheet of bodies is now 4096 by 4096: no row is left**, so the next foe or pose in it needs a second sheet.
+- Still to do: Evensong's lunge and the raise, hold and fall of The Long Silence are the old poses on the new body.
 
 **Pass 87: The knight has legs**
 - He is no longer a row of finished pictures. The painter that bakes the sprites also runs in the game, in a thread beside it (`src/slice/knight.ts`, `knight.worker.ts`; his poses in `tools/bake/slice/knight.ts`), and paints each picture when it is needed. So any step goes with any stroke, in 16 directions instead of 8. A picture takes about 10 ms there; the last 100 are kept on a sheet of their own (`LIVE` in `gl.ts`), so the full sheet of bodies did not grow.
