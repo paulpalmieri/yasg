@@ -1,4 +1,4 @@
-# History: passes 1 to 70
+# History: passes 1 to 72
 
 How the game got here. Read it only to learn why something is the way it is.
 **It describes things that no longer exist:** three heroes ("oaths": Blade, Vigil, Ash), three looks for the Abbot, a first blessing chosen before the run. Do not test or balance for them.
@@ -663,3 +663,15 @@ How the game got here. Read it only to learn why something is the way it is.
 - One check of `nights.ts` counted a formation that rose in the same instant as the throng. It no longer does.
 - 951 older sprites unchanged. All sounds from recordings we had, no credits used. Dots .3 to .6%.
 - **Still weak:** Sister Rime and Old Sexton are 20 points apart or more. In the middle of ten foes the child is found by the bar over her head, not by herself.
+
+**Pass 72: The Shepherd, the third path**
+- **All about the miracles** (S4), and still about your hands: *Judgement plants a crook*. Your miracles go there and fight 50% harder, the lesser dead walk to its lantern for six seconds, and a dash through it takes everybody home. The first card is a miracle instead of a sword's blessing. No new miracle was added: he makes the ten there are worth more.
+- **Changed from the plan** (a sixth miracle, a sword that points): more miracles would only have been more on the screen, and a sword that points asks nothing you do not do already. Where to plant, when to stay and when to take them home are real questions. Ten gifts, three of them pairs: Homecoming, Whistle, The Fold or Night Watch, The Drove, Shelter or Shearing, Vespers, The Cord or The Tally.
+- Rounds, the rules: at first the dead simply followed the hero and the crook stood alone (14% wins against 28% without a path), so the lantern draws them. Shearing counted kills and did nothing against the Abbot: it counts blows. The last gifts did 1 to 2% of the damage and are stronger now.
+- Rounds, the art: the lantern shone half as bright as a torch and was the last light in the queue. It comes first now and lights a golden pool. The lambs looked like pigs (long dark faces, ears at the side). Stakes and ring were drawn on top of each other. The notches fall as strokes, like a tally.
+- **The Block** (Headsman) fell twice a night at twenty lines, so nobody would have seen it. Twelve lines: five to seven times. Before the change it won as often as its partner (58 and 58% of 120 nights), so only the demand changed. After it: average 41% against 53, expert 86 against 90 (72 nights a side, so 12 points can be luck; measure again).
+- **A mistake of ours corrected:** the Headsman is not 20 points stronger than the Inquisitor. See "Next, smaller things".
+- Measured, four full builds together: average 41% (88 nights, sides of a pair within 9 points), expert 89% (88), everything owned at toll 7 82% (72) and at toll 9 53% (72). Without a path 28, 81, 61 and 33. Nights without a path and as an Inquisitor are the same as before in every number.
+- `paths.ts` checks his heart, the ten gifts, the texts, the Abbot's ring, and 30 against 144 Hz. Seventeen rules broken on purpose, all seventeen noticed. `soak.ts` walks all three paths, `warnings.ts flock` listens to him: 83% or more of each foe heard, most of them 94 to 100.
+- Sounds from recordings we had, no credits used. Dots .4 to .8%.
+- **Still weak:** in The Fold's ring stakes also rise round the Abbot, whom they do not hold. In average hands a Headsman with The Long Shadow wins more than the other two paths.

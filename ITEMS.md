@@ -36,7 +36,7 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 | Holy | gold | 2 marks and a charm | rarely the first two, more often on higher tolls. The Abbot's always |
 | **Hallowed** (I-4) | ember | 2 marks, and an effect of its own that no other item has | the Abbot, always |
 
-**One Hallowed item at a time.** Choosing which one is the build. (There is only one so far: build this rule with the second.) It has the numbers of a Holy piece and its own name, never "Cruel ... of the Ox".
+**One Hallowed item at a time.** Choosing which one is the build. Putting on a second one sends the first back to the bag, and its card says so before you do it. It has the numbers of a Holy piece and its own name, never "Cruel ... of the Ox".
 
 - **Marks** are the ones relics have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. On a piece they roll 40, 50 or 55% of what they do on a relic, by quality, because you wear five pieces (`span`).
 - **Charms** (`CHARMS`, 15) are always about the slot: what a third strike, a Judgement, a Wrath, a blow or a dash does besides.
@@ -76,7 +76,7 @@ Each asks one thing of the hands, and what a god or a path adds happens once, wh
 
 **First Hallowed items**
 - *Helm*, **Crown of the Drowned Choir** (done in pass 74, `src/sim/choir.ts`): Wrath lasts as long as you feed it with your own hands, and grows thirstier every second. When it ends, all you fed it breaks over them as a wave.
-- *Mail*, **Coat of Nails**: a blow that would hurt you is thrown back at everyone near. Once every 12 seconds.
+- *Mail*, **Coat of Nails** (done in pass 75, `src/sim/coat.ts`): every third strike that lands drives a nail into it. A blow tears them out, but with twelve in it that blow does nothing to you and they all fly: harder, the harder it was, and twice as hard into whoever dealt it. The plan was "once every 12 seconds", but a clock asks nothing of your hands, and a second kind of thorns was already there as a charm (`c_spite`).
 - *Boots*, **The Pilgrim's Last Steps**: a dash leaves your likeness behind, and it strikes when you strike.
 - *Weapon*, **Vesper and Matins**: every third strike is also thrown, and comes back.
 - *Libram*, **The Unwritten Book**: Judgement has no recovery of its own. Each cast costs 6 health.
@@ -92,6 +92,6 @@ Each asks one thing of the hands, and what a god or a path adds happens once, wh
 | I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | done in pass 61 |
 | I-2 | Evensong and The Long Silence | done in pass 62 |
 | I-3 | The three Librams | done in pass 73 |
-| I-4 | The Hallowed items, one at a time. The Abbot guards one for as long as you lack one, after that something Holy | the Crown in pass 74, the Coat of Nails is next |
+| I-4 | The Hallowed items, one at a time. The Abbot guards one for as long as you lack one, after that something Holy | the Crown in pass 74, the Coat of Nails in pass 75, The Pilgrim's Last Steps is next |
 
 Sources: [Diablo III, itemization update](https://news.blizzard.com/en-gb/article/10056636/developer-journal-itemization-update), [BlizzCon 2013 panel](https://blizzplanet.substack.com/p/blizzcon-2013-diablo-iii-gameplay-systems-crusader-panel-transcript), [Diablo IV, system design part II](https://news.blizzard.com/en-us/article/23230076/system-design-in-diablo-iv-part-ii), [Death Must Die loot guide](https://gamesfuze.com/guides/death-must-die-complete-loot-guide/), [Halls of Torment item stash](https://www.gamepressure.com/newsroom/item-stash-in-halls-of-torment-explained/z95aba)

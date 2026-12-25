@@ -14,7 +14,7 @@ export class Store {
   get any() { return this.items.length + this.worn.size + this.wait.length > 0; } get kit() { return SLOTS.map(s => this.worn.get(s.id)).filter(q => !!q); } get all() { return [...this.worn.values(), ...this.items, ...this.wait]; } get full() { return this.items.length >= ROOM; }
   /** Reads the save. `old` is the reliquary from before there were items: all its relics move in, and its own save is left alone. */
   load(s: string | null, old: string | null = null) {
-    this.items = []; this.wait = []; this.worn.clear();     const list = (q: unknown) => (Array.isArray(q) ? q : []).map(real).filter(it => !!it); try { if (s) { const q = JSON.parse(s); const B = list(q.bag); this.items = B.slice(0, ROOM); this.wait.push(...B.slice(ROOM)); for (const it of list(q.worn)) if (!this.worn.has(wearOf(it))) this.worn.set(wearOf(it), it); else this.wait.push(it); this.wait.push(...list(q.wait)); } else { const q = JSON.parse(old ?? '{}'), L = Array.isArray(q.items) ? q.items : [], up = real(L[q.worn]); this.items = L.filter((_: unknown, i: number) => i !== q.worn || !up).map(real).filter((it: Item | null) => !!it).slice(0, ROOM); if (up) this.worn.set('relic', up); } } catch { /* a broken save starts over */ } this.settle(); this.fresh.clear();
+    this.items = []; this.wait = []; this.worn.clear();     const list = (q: unknown) => (Array.isArray(q) ? q : []).map(real).filter(it => !!it); try { if (s) { const q = JSON.parse(s); const B = list(q.bag); this.items = B.slice(0, ROOM); this.wait.push(...B.slice(ROOM)); for (const it of list(q.worn)) if (!this.worn.has(wearOf(it)) && !this.rival(it)) this.worn.set(wearOf(it), it); else this.wait.push(it); this.wait.push(...list(q.wait)); } else { const q = JSON.parse(old ?? '{}'), L = Array.isArray(q.items) ? q.items : [], up = real(L[q.worn]); this.items = L.filter((_: unknown, i: number) => i !== q.worn || !up).map(real).filter((it: Item | null) => !!it).slice(0, ROOM); if (up) this.worn.set('relic', up); } } catch { /* a broken save starts over */ } this.settle(); this.fresh.clear();
   }
   get save() { return JSON.stringify({ bag: this.items, worn: [...this.worn.values()], wait: this.wait }); }
   /** By slot, the best first. */
@@ -23,8 +23,10 @@ export class Store {
   add(L: Item[]) { this.fresh.clear(); this.wait.push(...L); this.settle(); }
   private settle() { while (!this.full && this.wait.length) { const it = this.wait.shift()!; this.items.push(it); this.fresh.add(it); } this.sort(); }
   /** Puts a thing on, and what was there goes into the bag. A thing you wear is taken off, if the bag has room. */
-  wear(it: Item): boolean { const s = wearOf(it), was = this.worn.get(s); if (was === it) { if (this.full) return false; this.worn.delete(s); this.items.push(it); } else { const from = this.items.includes(it) ? this.items : this.wait, i = from.indexOf(it); if (i < 0) return false; from.splice(i, 1); this.worn.set(s, it); if (was) from.push(was); } this.fresh.delete(it); this.settle(); return true; }
+  wear(it: Item): boolean { const s = wearOf(it), was = this.worn.get(s); if (was === it) { if (this.full) return false; this.worn.delete(s); this.items.push(it); } else { const from = this.items.includes(it) ? this.items : this.wait, i = from.indexOf(it); if (i < 0) return false; from.splice(i, 1); const other = this.rival(it); this.worn.set(s, it); if (was) from.push(was); /* only one Hallowed thing at a time: the other goes back into the bag, or waits outside it */ if (other) { this.worn.delete(wearOf(other)); (this.full ? this.wait : this.items).push(other); } } this.fresh.delete(it); this.settle(); return true; }
   drop(it: Item) { const i = this.items.indexOf(it); if (i >= 0) this.items.splice(i, 1); else if (this.worn.get(wearOf(it)) === it) this.worn.delete(wearOf(it)); this.fresh.delete(it); this.settle(); }
+  /** The Hallowed thing you would have to take off for this one. */
+  rival(it: Item) { return PIECE.get(it.id)?.own ? [...this.worn.values()].find(q => q !== it && wearOf(q) !== wearOf(it) && PIECE.get(q.id)?.own) : undefined; }
   /** How many pieces of the First Watch you would have on with this one. */
   watch(it: Item) { return [...this.worn.values()].filter(q => wearOf(q) !== wearOf(it) && PIECE.get(q.id)?.set).length + 1; }
   /** What a card says about a thing, line by line, against what you wear in its place. */
@@ -32,6 +34,7 @@ export class Store {
     const w = this.worn.get(wearOf(it)), d = PIECE.has(it.id) ? it.v! - (w && w !== it ? w.v! : 0) : 0, L: Line[] = [{ s: mainOf(it), c: TXT, hi: '#ffffff', ...(w && w !== it && PIECE.has(it.id) ? { b: [d > 0 ? `+${d}` : d < 0 ? `-${-d}` : 'the same', d > 0 ? UP : d < 0 ? DOWN : DIM] as [string, string] } : {}) }];
     /* what this one changes about how you fight comes before its numbers */ const rule = PIECE.get(it.id)?.rule; if (rule) L.push({ s: rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
     it.m.forEach((m, i) => L.push({ s: marked(m), c: markC(m[0]), hi: '#ffffff', k: PATRONS[m[0].slice(2) as Patron] ? 'relic' : 'virtue', gap: i ? 0 : 4 })); if (it.c) L.push({ s: charmed(it.c), c: '#ffc35c', hi: HOT, gap: 5 });
+    { const o = this.rival(it); if (o && w !== it) L.push({ s: `Only one Hallowed thing can be worn. This takes off the ${called(o).replace(/^The /, '')}.`, c: DOWN, hi: DOWN, gap: 5 }); }
     if (PIECE.get(it.id)?.set) { const n = this.watch(it), on = w === it; L.push({ s: `${FIRST.name}, ${n} of 3${on ? '' : ' with this'}`, c: QC[1], hi: QC[1], gap: 5 }, { s: n >= 3 ? FIRST.three.replace('{v}', String(FIRST.edge)) : FIRST.two.replace('{v}', String(FIRST.ward)), c: n > 1 ? TXT : DIM, hi: n > 1 ? '#ffffff' : DIM }); } return L;
   }
 }

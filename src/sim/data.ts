@@ -145,6 +145,7 @@ export const PIECES: Piece[] = [
   { id: 'g_mercy', slot: 'libram', name: 'Libram of Mercy', rule: 'Judgement falls on you. It throws foes back and heals 2 for each of them, up to 12.' },
   { id: 'g_choir', slot: 'helm', name: 'Crown of the Drowned Choir', own: true, rule: 'Wrath lasts as long as you feed it: kills by your own hand, and strikes on elites, giants and the Abbot. When it ends, all you fed it breaks over them as a wave.' },
   { id: 'g_helm', slot: 'helm', name: 'Watch Helm', set: 'watch' }, { id: 'g_hood', slot: 'helm', name: 'Choir Hood', more: 1.5 },
+  { id: 'g_coat', slot: 'mail', name: 'Coat of Nails', own: true, rule: 'Every third strike that lands drives a nail into it. A blow tears them out, but with twelve in it that blow does nothing to you and they all fly: harder, the harder it was.' },
   { id: 'g_mail', slot: 'mail', name: 'Watch Mail', set: 'watch' }, { id: 'g_robe', slot: 'mail', name: 'Choir Robe', more: 1.5 },
   { id: 'g_boots', slot: 'boots', name: 'Watch Boots', set: 'watch' }, { id: 'g_shoes', slot: 'boots', name: 'Choir Sandals', more: 1.5 },
 ];
