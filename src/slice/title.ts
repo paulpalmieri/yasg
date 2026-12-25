@@ -45,6 +45,7 @@ export class Title {
   private time = 0;
   private quick = false;
   private readonly window = { x: -7, z: NAVE - 56, h: 78, r: 113, c: [.43, .64, 1.6] as [number, number, number], i: 1, l: 0, L: 1 };
+  private readonly moon = { x: 28, z: NAVE - 148, h: 140, r: 306, c: [.43, .56, 1.05] as [number, number, number], i: .58, l: 0, L: 1 };
 
   constructor(returning: boolean, calm: boolean) {
     this.calm = calm;
@@ -57,7 +58,7 @@ export class Title {
   enter(v: View) {
     v.aim = [-25, NAVE + 60];
     v.knight.restSword(true);
-    v.lights.push(this.window);
+    v.lights.push(this.window, this.moon);
     if (this.world.camp) v.yard.tick(0, this.world, '');
   }
   play(v: View) {
@@ -66,13 +67,15 @@ export class Title {
     v.knight.restSword(false);
   }
   skip() { this.quick = true; }
-  private get duration() { return this.calm ? .32 : this.intro ? 1.85 : 1.48; }
+  private get duration() { return this.calm ? .32 : this.intro ? 1.1 : 1.35; }
   private get move() { return this.calm ? Number(this.time >= .5) : ease(.03, 1, this.time); }
 
   tick(dt: number, v: View) {
     if (this.leaving) this.time = Math.min(1, this.time + dt * (this.quick ? 7 : 1) / this.duration);
     const k = this.move;
     v.update(dt, this.world);
+    this.moon.l = 0;
+    this.moon.i = .58 * (1 - k);
     const light = this.window;
     light.l = 0;
     light.z = NAVE - 56 + 62 * k;
@@ -80,15 +83,16 @@ export class Title {
     light.i = (this.world.camp ? .56 : 1.45) * (1 - k) + 1.2 * Math.sin(Math.PI * k);
     if (this.time < 1) return false;
     light.l = light.L;
+    this.moon.l = this.moon.L;
     v.look = null;
     v.R.travel = [0, 0];
     return true;
   }
 
   zoom(w: number, h: number) {
-    const close = Math.min(h / 182, w / mix(211, 269, ease(.65, 1.08, w / h)));
+    // Start at the run's scale. Only the records view needs a closer lens.
     this.destination.fit(w, h, this.intro ? DEFAULT_ZOOM : DEFAULT_ZOOM + .4);
-    return close * (this.destination.zoom / close) ** this.move;
+    return DEFAULT_ZOOM * (this.destination.zoom / DEFAULT_ZOOM) ** this.move;
   }
 
   camera(v: View) {
@@ -100,10 +104,12 @@ export class Title {
     const dx = this.intro ? 0 : Math.round(altar.x);
     const foot = Math.round(NAVE * sp);
     const dy = (this.intro ? NAVE * sp + 14 : Math.round(altar.z * sp) - 14) - foot;
-    const aspect = view.uiW / view.uiH;
-    const right = mix(.105, .27, ease(.6, 1.08, aspect)) - .054 * ease(1.35, 2.25, aspect);
-    const x = mix(-view.uiW * right, dx * end.zoom, k) / view.zoom;
-    const y = foot + mix(-view.uiH * .299, dy * end.zoom, k) / view.zoom;
+    // A small offset balances the menu. Cap it in world pixels so the
+    // knight and the altar stay near the centre even on ultrawide screens.
+    const right = Math.round(Math.min(56, view.uiW * .09 / DEFAULT_ZOOM) * ease(.6, 1.12, view.uiW / view.uiH));
+    const down = Math.round(Math.min(56, view.uiH * .09 / DEFAULT_ZOOM));
+    const x = mix(-right * DEFAULT_ZOOM, dx * end.zoom, k) / view.zoom;
+    const y = foot + mix(-down * DEFAULT_ZOOM, dy * end.zoom, k) / view.zoom;
     v.look = { x, z: y / sp, hx: W >> 1, hy: H >> 1 };
     R.travel = [x - Math.round(x), y - Math.round(y)];
   }
@@ -155,8 +161,15 @@ export class Title {
     const shade = 1 - ease(.02, .61, t);
     const fade = 1 - ease(.015, .24, t);
     if (shade > 0) {
-      for (let x = 0; x < W * .66; x += 3)
-        v.rect(x, 0, 3, h, INK, .84 * shade * (1 - ease(.19, .66, x / W)));
+      for (let x = 0; x < W * .54; x += 3) {
+        v.rect(x, 0, 3, h, INK, .82 * shade * (1 - ease(.14, .54, x / W)));
+        v.rect(W - x - 3, 0, 3, h, INK, .56 * shade * (1 - ease(0, .30, x / W)));
+      }
+      for (let y = 0; y < h * .25; y += 3) {
+        const edge = shade * (1 - ease(0, .25, y / h));
+        v.rect(0, y, W, 3, INK, .48 * edge);
+        v.rect(0, h - y - 3, W, 3, INK, .36 * edge);
+      }
     }
     if (this.calm && this.leaving) v.rect(0, 0, W, h, INK, ease(0, .48, t) * (1 - ease(.52, 1, t)));
     if (!fade) return;

@@ -15,7 +15,7 @@ Needs a computer with a keyboard and mouse, or a gamepad. Best with sound on.
 | Reset camera | 0 | 0 |
 | Pause | Esc | Esc |
 
-Choose **Play** or **Options** with the mouse, arrow keys or gamepad. Play pulls the camera back from the altar. Press Enter again to skip the camera move.
+Choose **Play** or **Options** with the mouse, arrow keys or gamepad. The menu shows the church at the normal gameplay zoom. After choosing Play, press Enter again to skip the camera move.
 
 On your first visit, fight south, dash through an archer’s shot and cast Judgment to reach camp. Esc then G skips the tutorial. On later visits you start in the camp church with your personal bests. Press E or click **Return to camp** to go straight to the courtyard.
 

@@ -38,7 +38,7 @@ export class Intro {
   get finished() { return this.arrival >= (this.calm ? 2.85 : 3.2); }
   constructor(replay: boolean, calm: boolean) { this.replay = replay; this.calm = calm; }
   skipShot() { this.fast = true; }
-  /** Play has already framed the altar and pulled back to the aisle. */
+  /** Play has already framed the altar and panned down the aisle. */
   fromTitle() { this.time = OPEN; }
 
   // Establish the wide view, move in on the altar, then look down the aisle.

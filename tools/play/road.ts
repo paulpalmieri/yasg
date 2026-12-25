@@ -69,9 +69,9 @@ for (const x of [-55, 55]) {
 }
 
 // A long wait at the menu never advances the lesson. Follow the actual
-// projection through the pullback, including the first frame of play.
+// projection from the menu into the aisle or the personal records view.
 for (const returning of [false, true]) for (const calm of [false, true]) {
-  for (const [w, h] of [[480, 300], [641, 361], [870, 360]]) {
+  for (const [w, h] of [[480, 300], [641, 361], [870, 360], [480, 800], [1240, 360]]) {
     const title = new Title(returning, calm), world = title.world;
     const view = new Viewport(), R = { view, W: 0, H: 0, travel: [0, 0] };
     const poses: boolean[] = [];
@@ -86,15 +86,19 @@ for (const returning of [false, true]) for (const calm of [false, true]) {
     assert.equal(world.camp, returning);
     title.play(v);
     assert.deepEqual(poses, [true, false]);
-    let x = w, zoom = Infinity, frames = 0;
+    let x = w, zoom = DEFAULT_ZOOM, frames = 0;
     while (!title.tick(dt, v)) {
       assert(++frames < 120, 'control returns within two seconds');
       view.fit(w, h, title.zoom(w, h));
       R.W = view.w; R.H = view.h;
       title.camera(v);
       const next = view.hudX((R.W >> 1) - v.look!.x);
-      assert(next <= x + 1e-6 && view.zoom <= zoom, 'never reverse the pan or zoom');
-      if (frames === 1) assert(next > w * .68);
+      assert(next <= x + 1e-6 && view.zoom >= zoom, 'never reverse the pan or zoom');
+      if (frames === 1) {
+        assert.equal(view.zoom, DEFAULT_ZOOM, 'title uses the same scale as a run');
+        assert(next >= w * .5 && next <= w * .6, 'the knight stays close to centre');
+      }
+      if (!returning) assert.equal(view.zoom, DEFAULT_ZOOM, 'pan into the lesson at a constant scale');
       x = next; zoom = view.zoom;
     }
     assert.equal(v.look, null);

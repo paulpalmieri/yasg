@@ -25,6 +25,20 @@ export class Grounds extends Sim {
     this.hold = 0;
     const put = (id: string, x: number, z: number, r: number, h = 0, w = 0) =>
       this.stones.push(stone({ id, x, z, r, h, w }));
+    // The old enclosure beyond the altar. Everything is behind the north
+    // limit of the walk, so the two approaches to the church stay clear.
+    for (const sign of [-1, 1]) {
+      put('crypt_rail', sign * 114, NAVE - 114, 5, 26, 33);
+      put(sign < 0 ? 'nave_pier3' : 'nave_pier1', sign * 79, NAVE - 112, 10, sign < 0 ? 44 : 62);
+      put(sign < 0 ? 'nave_pier1' : 'nave_pier2', sign * 150, NAVE - 109, 10, sign < 0 ? 62 : 30);
+    }
+    put('pillar', -193, NAVE - 159, 11, 40);
+    put('tree', -100, NAVE - 214, 8, 70);
+    put('cross', -76, NAVE - 166, 7, 14);
+    put('tomb1', -43, NAVE - 192, 7, 14);
+    put('oak', 186, NAVE - 176, 18, 130);
+    put('oak_graves', 221, NAVE - 116, 7, 16, 15);
+    put('tomb2', 106, NAVE - 166, 7, 14);
     // A broken aisle, three small enclosures, then the lanterns outside camp.
     // Keep a clear centre line even after a dash through a crowd.
     for (const sign of [-1, 1]) {
