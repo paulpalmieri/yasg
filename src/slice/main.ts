@@ -1,4 +1,4 @@
-import { Bench } from './bench.ts';
+import { dress } from './deck'; import { Bench } from './bench.ts';
 import './terminal.css';
 import { TUNES } from './sound';
 import { Intro } from './intro';
@@ -322,7 +322,7 @@ async function boot() {
     const pointer = () => !(panel && bench.capturesInput) && inside && dev === 'mouse';
     R.hudOpacity = !panel && !museum && mode === 'camp' ? reveal : 1;
     if (tr && (mode === 'camp' || mode === 'run')) R.hudOpacity *= tr.hudOpacity;
-    size(); if (museum) { museum.draw(...px()); return; } const p = px(); H.btns = H.btns.slice(0, 0); H.sharp = []; H.dev = dev; R.trim = () => { if (!R.clean && mode === 'run' && S.state === 'play') H.trim(S); for (const f of H.sharp) f(); }; R.over = inside && dev === 'mouse' ? p : [-99, -99]; if (mode === 'tome') { K.aim(); v.look = K.look; }
+    size(); if (museum) { museum.draw(...px()); return; } const p = px(); H.btns = H.btns.slice(0, 0); H.sharp = []; void dress(R); H.dev = dev; R.trim = () => { if (!R.clean && mode === 'run' && S.state === 'play') H.trim(S); for (const f of H.sharp) f(); }; R.over = inside && dev === 'mouse' ? p : [-99, -99]; if (mode === 'tome') { K.aim(); v.look = K.look; }
     if (title) {
       const shot = title;
       shot.camera(v);

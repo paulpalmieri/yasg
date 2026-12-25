@@ -8,7 +8,7 @@ export interface Light { x: number; z: number; h: number; r: number; c: [number,
 export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
 export const hex = (s: string): [number, number, number] => { const n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 /** Sprites that take no light are on a sheet of their own, which needs no normals. Their row in the atlas starts here, so nobody who draws a sprite has to know. Letters, icons and metalwork are on a third one, further down. */
-export const FLAT = 8192, PAGE = 16384; /** And from here on come the pictures of the knight, which are painted while you play. His shadows are on the same sheet. */ export const LIVE = 24576;
+export const FLAT = 8192, PAGE = 16384; /** And from here on come the pictures of the knight, which are painted while you play. His shadows are on the same sheet. */ export const LIVE = 24576; /** The cards you choose a power from have a sheet of their own, one for each size of window. */ export const DECK = 32768;
 const V_FULL = `#version 300 es
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }`;
 const HEAD = `#version 300 es
@@ -112,7 +112,7 @@ void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-
 // misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The green of the third target marks the visible knight. The blue says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
 // mark: what a foe carries, painted on its own body so that it fits every pose. x: how many pixels of frost have climbed up from the feet, y: how many cuts it has, and 8 more if it is cursed, z: how tall it stands, w: the column its feet are on.
 const F_SPR = HEAD + `
-uniform sampler2D uC,uN,uS,uF,uI,uL,uM; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+uniform sampler2D uC,uN,uS,uF,uI,uL,uM,uQ; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
 float seep(float x){ float q=x+65., c=floor(q/4.), r=h1(c+9.); return floor(vE.z*(vE.z>45.?.92:.7))-floor((2.-abs(q-c*4.-1.5))*(.4+2.2*r)); }
 float rime(float x){ float q=x+64., c=floor(q/5.), r=h1(c); return vE.x+floor((2.5-abs(q-c*5.-2.))*(.8+1.9*r)); }
@@ -126,7 +126,7 @@ vec4 marked(vec3 raw,vec3 k,float up,float lx){ float glow=0., n=mod(vE.y,8.), l
 vec3 dust(vec3 k,float up,float lx){ float l=dot(k,vec3(.3,.59,.11)); vec3 g=l<.06?vec3(.11,.095,.095):l<.15?vec3(.27,.24,.225):l<.28?vec3(.45,.405,.365):l<.5?vec3(.68,.62,.55):vec3(.84,.79,.7); g=mix(g,k,.2); if(vE.x!=0.){ float q=lx+64., c=floor(q/2.), r=h1(c+5.), e=vE.x+floor(lx*.22)+floor(9.*r*r)-floor(abs(lx)*.12); if(up>=e) discard; /* and a few crumbs just under the break */ float cr=h1(floor(q/2.)*7.3+floor(up/2.)*3.1); if(up>=e-7.&&cr<.34*(up-e+8.)/7.) discard; } return g; }
 // What steps back (x of vE, for anything that is not a foe): colours sink the way embers cool. Cream turns amber, amber red, white goes down to slate, and green stays green. A flat colour stays flat.
 vec3 sunk(vec3 k){ if(vE.z>0.||vE.x<=0.) return k; k=max(k,vec3(0)); float q=vE.x, w=smoothstep(.0,.14,k.r-k.b)*smoothstep(-.06,.0,k.r-k.g); return pow(k,vec3(1.+q*.5))*(1.-.32*q)*mix(vec3(1),vec3(1.,1.-.28*q,1.-.6*q),w); }
-void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool live=s.y>=${LIVE}; if(live) s.y-=${LIVE}; bool flat_=!live&&m!=1&&s.y>=${FLAT},page=!live&&m!=1&&s.y>=${PAGE}; if(flat_) s.y-=page?${PAGE}:${FLAT}; vec4 t=live?texelFetch(uL,s,0):m==1?texelFetch(uS,s,0):page?texelFetch(uI,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard;
+void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool card=s.y>=${DECK}; if(card) s.y-=${DECK}; bool live=!card&&s.y>=${LIVE}; if(live) s.y-=${LIVE}; bool flat_=card||!live&&m!=1&&s.y>=${FLAT},page=!card&&!live&&m!=1&&s.y>=${PAGE}; if(flat_&&!card) s.y-=page?${PAGE}:${FLAT}; vec4 t=card?texelFetch(uQ,s,0):live?texelFetch(uL,s,0):m==1?texelFetch(uS,s,0):page?texelFetch(uI,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard;
 #if DITHER
  float A=1.; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
 #else
@@ -274,7 +274,7 @@ void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5
  }
  o=vec4(c,1); }`;
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform ivec2 uOver; uniform vec4 uDoor; uniform vec2 uRes,uScreen; uniform sampler2D uLeaf; out vec4 o;
+uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform bool uUnder; uniform ivec2 uOver; uniform vec4 uDoor; uniform vec2 uRes,uScreen; uniform sampler2D uLeaf; out vec4 o;
 // The latch shakes loose small flakes. Their paths stay in screen space
 // as the doors pull away. One fragment per row, with no particle loop.
 vec3 grit(vec2 p,float t){
@@ -327,8 +327,8 @@ vec3 closeDoors(vec3 scene){
 void main(){
  // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
  vec2 ui=gl_FragCoord.xy*uTo.x+vec2(0.,uTo.y);
- ivec2 q=ivec2(ui); vec3 c;
- if(uWorld.z==1.) c=texelFetch(uT,q,0).rgb;
+ ivec2 q=ivec2(ui); vec3 c; vec4 hud=vec4(0);
+ if(uWorld.z==1.) { c=texelFetch(uT,q,0).rgb; if(uUnder) hud=texelFetch(uHud,q,0); }
  else {
   // At integer magnifications keep exact texels. Between stops only mix
   // neighbours where a screen pixel straddles the edge of a world pixel.
@@ -346,10 +346,12 @@ void main(){
     c+=.25*texture(uT,clamp(sampleAt,vec2(.5),uWorld.xy-.5)/size).rgb;
    }
   }
-  vec4 hud=texelFetch(uHud,q,0)*uHudOpacity; c=c*(1.-hud.a)+hud.rgb;
+  hud=texelFetch(uHud,q,0)*uHudOpacity; if(!uUnder) c=c*(1.-hud.a)+hud.rgb;
  }
+ // the cards you choose from are painted in finer pixels, and the page writes on them
+ if(uUnder) { if(uFine>0){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } c=c*(1.-hud.a)+hud.rgb; }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
- if(uFine>0){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
+ if(uFine>0&&!uUnder){ ivec2 e=abs(ivec2(q.x,int(uRes.y)-1-q.y)-uOver); if(!(min(e.x,e.y)<=1&&max(e.x,e.y)>=2&&max(e.x,e.y)<=7||e.x+e.y==0)){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } }
  if(uDoor.w>.5) c=closeDoors(c);
  o=vec4(c,1); }`;
 
@@ -370,7 +372,7 @@ export class Renderer {
   clean = false;
   /** Apply the local light and contact shade to the knight. */ blendKnight = true;
   /** Ambiance: colour, mist and moonlight. All zero leaves the picture as it is painted. */ air: [number, number, number] = [0, 0, 0];
-  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; /** The size of a finer pixel on the screen, how many of them go into one pixel of the world, and how large the picture is in them. */ fine = 2; per = 1.5; FW = 0; FH = 0; /** Draws what stands in the corners in these finer pixels, if there is anything. */ trim: (() => void) | null = null; /** Where the cross is. */ over: [number, number] = [-99, -99]; private thin: any; private pg: any = {}; private fb: any; private lit: any; private scene: any; private glowA: any; private glowB: any; /** How strong the glow round bright things is. The game sets it, the early styles do without. */ glow = 0; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
+  gl: WebGL2RenderingContext; W = 0; H = 0; scale = 3; /** The size of a finer pixel on the screen, how many of them go into one pixel of the world, and how large the picture is in them. */ fine = 2; per = 1.5; FW = 0; FH = 0; /** Draws what stands in the corners in these finer pixels, if there is anything. */ trim: (() => void) | null = null; /** A page that writes over what is drawn in finer pixels, instead of being covered by it, says so while it draws. */ under = false; /** The sheet of the cards, if it is loaded. */ deck: WebGLTexture | null = null; /** Where the cross is. */ over: [number, number] = [-99, -99]; private thin: any; private pg: any = {}; private fb: any; private lit: any; private scene: any; private glowA: any; private glowB: any; /** How strong the glow round bright things is. The game sets it, the early styles do without. */ glow = 0; private mem: { f: WebGLFramebuffer; t: WebGLTexture }[] = []; private then = 0; private buf = new Float32Array(MAX * STRIDE); n = 0; private vb!: WebGLBuffer; private vao!: WebGLVertexArrayObject; cv: HTMLCanvasElement;
   /** How far what is drawn now steps back, 0 to 1. Around `hub` (the hero on the screen) it steps back by up to `clear` more. `spent` adds up how much of the screen such things take. */ calm = 0; hub: [number, number] = [-999, -999]; clear = 0; spent = 0; door: [number, number, number, number] = [0, 0, 0, 0]; /** The hero, so that he can be shown through a crowd: his frame (x, y, w, h in the sheet of bodies), where it stands on the screen, and the colour of the edge. */ own: { f: number[]; x: number; y: number; c: [number, number, number]; /** How he is bent, and the row his feet are on. */ lean?: [number, number, number] } | null = null;
   /** Fractional part of a cinematic pan, applied after the pixel grid is lit. */
   travel: [number, number] = [0, 0];
@@ -490,7 +492,7 @@ export class Renderer {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
     gl.bindVertexArray(null); this.n = 0;
   }
-  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); gl.uniform2f(u.uRes, this.W, this.H); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.instances(); gl.disable(gl.BLEND); }
+  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); this.bind(u, 'uQ', this.deck ?? col, 7); gl.uniform2f(u.uRes, this.W, this.H); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.instances(); gl.disable(gl.BLEND); }
   /** The sheet his picture is on. */ private himself(col: WebGLTexture) { return this.live && (this.own?.f[1] ?? 0) >= LIVE ? this.live[0] : col; }
   private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, (w?.f[1] ?? 0) % LIVE, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
   /** `sh` is the sheet of cast shadows, `fx` the one of effects, `ui` the one of letters and interface. The early demos keep all of it in the colour sheet. */
@@ -520,19 +522,21 @@ export class Renderer {
       gl.uniform3fv(u.uAir, this.air); gl.uniform2f(u.uRes, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     effects?.();
     const { uiW, uiH, zoom } = this.view;
-    if (zoom !== 1) {
-      this.flush(tex.col, tex.nrm, sh, fx, ui);
+    this.flush(tex.col, tex.nrm, sh, fx, ui);
+    this.W = uiW; this.H = uiH;
+    this.onHud = true; this.under = false;
+    hud();
+    const apart = zoom !== 1 || this.under;
+    if (apart) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f);
       gl.viewport(0, 0, uiW, uiH);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      this.W = uiW; this.H = uiH;
     }
-    this.onHud = true;
-    hud(); this.flush(tex.col, tex.nrm, sh, fx, ui, zoom !== 1);
+    this.flush(tex.col, tex.nrm, sh, fx, ui, apart);
     if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
     this.onHud = false;
     this.W = W; this.H = H;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); if (this.door[3]) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); gl.uniform1i(u.uUnder, this.under ? 1 : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); if (this.door[3]) {
       this.bind(u, 'uLeaf', this.leaf, 3);
       gl.uniform2f(u.uScreen, this.cv.width, this.cv.height);
     }
