@@ -2,7 +2,7 @@
 
 ## The game now
 - The **run camera** starts at 75% zoom, three steps in from the widest view. Scroll down or press `-` to pull back, scroll up or press `+` to move closer, and press `0` to return to 75%. The HUD stays the same size, and the museum has its own zoom.
-- **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. No classes.
+- **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. Choose a path in camp or take one with your first blessing.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - **Ten miracles fight by themselves** (two sets of five: `miracles.ts` and `engines.ts`, each in `src/sim/` for the rules, `src/slice/` for the looks and `tools/bake/slice/` for the art; plan in `POWERS.md`): the second card is always three of them, at most five at once, three ranks each. All obey the hero's attack speed, size, duration and damage, carry a share of the strike's blessing, and get better by something your hands do.
 - 65 blessings (ten of them miracles), up to four rolled relics a run, nine tolls (harder runs, each with a rule of its own, see below), one boss: the Hollow Abbot at 5:30 (`ABBOT` and `TURN` in `src/sim/sim.ts`, see below). First power at level 2, about 12 s in. A win takes about six minutes.
@@ -293,6 +293,15 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the new music and cards feel.
 
 ## Log
+
+**Pass 92. The first path and the Inquisitor’s hammer**
+
+- If you leave camp without a path, the first blessing offers three. R keeps the usual knight and costs no reroll. A chosen path carries over to camp.
+- A group of eight rises ahead at 21 seconds on a path. Early blessings come farther apart. The total cost to reach level 15 stays the same.
+- Cut three marked enemies for a stronger cut, dash through the lantern to trample in the direction of the dash, or trap three enemies to call the hammer. The Hammer talent calls a stronger one on every triangle.
+- The striking face is the pivot. A rotating head with recessed panels and gold ribs turns square as it hits, rocks and breaks into light. The glass holds three quarters of its damage until contact.
+- Check the fall from the museum with H and Impact. The same pose clock drives the fight and the atlas. The paths tests check the blow at 30, 60 and 144 Hz.
+
 
 **Pass 91: The knight, a last look from every side**
 - Every move laid out in all directions once more. The poses hold up. Two things were paint: his thighs and the leg behind were nearly black, so his steps went under in his own shadow, and his blade turned black at some angles.

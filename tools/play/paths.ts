@@ -1,3 +1,5 @@
+import { HAMMER, hammerPose } from '../../src/slice/hammer.ts';
+import { nextLevel } from '../../src/sim/sim.ts';
 // Checks of the paths: what may be lit, what a save may claim, and every gift at work, one at a time. usage: node tools/play/paths.ts   (exits 1 on failure)
 import fs from 'node:fs'; import { Sim, type Input } from '../../src/sim/sim.ts'; import { FLOCK, FOLD, GIFT, GIFTS, LAW, LINE, MERIT, merit, NAIL, opened, points, settle, WAY, WAYS } from '../../src/sim/ways.ts'; import { GUTTERS, SEATS, SH, SW } from '../../src/slice/pathmap.ts'; import { PathPage } from '../../src/slice/path.ts';
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 30) bad.push(s); }, dice = (s: number) => () => (s = s * 48271 % 2147483647) / 2147483647, none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false };
@@ -18,6 +20,27 @@ let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (
   for (const on of ['headsman', 'inquisitor']) { const P = page(save(on)); for (let at = -1; at < WAYS.length; at++) { if (at >= 0) P.at = at; const w = P.walk; ok(w?.way === on && w.got.length === (on === 'headsman' ? 2 : 3) && w.got.every(g => WAY.get(on)!.gifts.some(q => q.id === g)), `walking as ${on} with page ${at} open takes ${JSON.stringify(w)}`); } ok(P.seen === 1 && P.ready, 'an old save hides that there is a new path'); }
   ok(page(save('')).walk === null && page('{').walk === null, 'a run walks a path nobody chose'); const P = page(save('inquisitor')), w = P.walk!; w.got.push('zzz'); ok(!P.walk!.got.includes('zzz'), 'a run can write into the save'); ok(page(P.save).save === P.save, 'what is saved is not what is read');
 }
+{ // A path is part of the first blessing. A camp choice cannot be replaced in the field.
+  const offer = (way='') => {
+    const S = new Sim(83, 0, {}, null, way ? {way, got: []} : null);
+    S.openPaths({inquisitor:['n_shut']}); S.state='level'; S.p.lvl=2; S.makeOffers(true); return S;
+  };
+  for (const [i,id] of ['headsman','inquisitor','shepherd'].entries()) {
+    const S=offer();
+    ok(S.choosingPath && S.offers[i].calling===id,'path cards out of order');
+    S.choose(i);
+    ok(S.walk?.way===id && S.build.size===1 && S.has(['bl_strike','st_strike','mi_hounds'][i]), 'the first blessing and path must be granted together');
+    if(i===1)ok(S.p.casts===3 && S.law.has('n_shut'), 'inquisitor missing charges or a lit gift');
+    S.makeOffers();ok(!S.choosingPath && S.offers.every(o=>o.boon?.slot===(i===2?'strike':'miracle')),'wrong second blessing');
+    ok(!offer(id).choosingPath,'offered another path after choosing in camp');
+  }
+  const S=offer(), n=S.p.rerolls;
+  ok(S.reroll() && !S.choosingPath && S.p.rerolls===n && !S.walk && S.offers.every(o=>o.boon?.slot==='strike'),'staying a knight must be free');
+  const xp=(path:boolean)=>Array.from({length:13},(_,i)=>nextLevel(i+2,path)).reduce((a,b)=>a+b,0);
+  ok(xp(true)===xp(false),'level 15 costs more for a path');
+  const track=JSON.parse(fs.readFileSync('public/art/S.json','utf8')).fx.gavel;
+  ok(track.f[0].length===HAMMER.frames && track.fps===HAMMER.fps && hammerPose(HAMMER.impact).up===0 && hammerPose(HAMMER.impact-1).up>0,'museum and hammer disagree on the animation clock');
+}
 // a quiet field: nothing rises, nothing is random, and foes stand where they were put
 const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => {
   const S = new Sim(21, 0, {}, null as any, got ? { way, got } : null) as any; S.quiet = true; S.pc.clear(); S.propAt = () => null; S.t = 60; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; const seen: any[] = [], emit = S.emit.bind(S); S.emit = (k: string, x: number, z: number, o: any = {}) => { seen.push({ ...o, k, t: S.t, x, z }); emit(k, x, z, o); };
@@ -25,6 +48,11 @@ const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => 
   const step = (I: Partial<Input> = {}) => { S.spawnT = S.throngT = S.waveN = S.shrineN = S.eliteN = 99; S.p.inv = 9; if (hold) for (const e of S.en) if (e.dead < 0 && e.at) { [e.x, e.z] = e.at; e.kx = e.kz = 0; e.cd = 9; e.st = 'chase'; e.speed = 0; } S.step(1 / hz, { ...none, ax: S.p.x + 200, az: S.p.z, ...I }); };
   const run = (t: number, I: Partial<Input> = {}, each: () => void = () => {}) => { for (let k = 0; k < t * hz; k++) { step(I); each(); } }, /** Strikes until the first third strike has landed and everything it began is over. */ three = (after = 1) => { for (let k = 0; k < 4 * hz && !seen.some(q => q.k === 'slam'); k++) step({ atk: true }); run(after); };
   return { S, seen, foe, run, three, of: (k: string, src?: string) => seen.filter(q => q.k === k && (!src || q.src === src)), sum: (src: string) => seen.filter(q => q.k === 'hit' && q.src === src).reduce((a, h) => a + h.d, 0) }; };
+{
+  const q=field([]); for (let i=0;i<3;i++)q.S.axe.draw(q.foe(100,i*14));
+  q.S.axe.closed(0,0,0,40,0,15,false);q.run(.6);
+  ok(q.of('axe').filter(e=>e.sweep).length===3,'three marked foes must all receive the stronger cut');
+}
 { // the heart: cuts draw lines far ahead of the blade, the third strike cuts along them, and whoever is nearly dead loses the head
   { const q = field(null), e = q.foe(140); q.three(); ok(!e.line && !q.of('axe').length && !q.of('line').length, 'lines are drawn without a path'); }
   const q = field([]), far = q.foe(150), back = q.foe(-150), near = q.foe(40), weak = q.foe(120, 10, 1000); weak.hp = 150; const he = q.foe(160, -10, 1e6, 'boss'); he.phase = 2; he.hp = 5e4; q.S.arena = { x: q.S.p.x, z: q.S.p.z }; q.S.rim = 900; q.three();
@@ -50,6 +78,18 @@ const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => 
 }
 { // the Inquisitor. The heart: three Judgments, a nail from each, and a window on whoever stands between them
   const court = (got: string[], hold = true, hz = 60) => { const q = field(got, hold, hz, 'inquisitor'); return { ...q, /** Judgments on these spots, seen from the hero. */ cast: (at: [number, number][], after = .5) => { for (const [x, z] of at) { q.S.p.casts = Math.max(1, q.S.p.casts); q.run(1 / hz, { cast: true, ax: q.S.p.x + x, az: q.S.p.z + z }); q.run(.24, { ax: q.S.p.x + x, az: q.S.p.z + z }); } q.run(after); } }; };
+  for (const hz of [30,60,144]) {
+    const q=court([],true,hz);
+    for(const x of [115,130,145]) q.foe(x,-20);
+    const law=q.S.law;
+    law.fell(q.S.p.x+60,q.S.p.z-70,0); law.fell(q.S.p.x+200,q.S.p.z-70,0); law.fell(q.S.p.x+130,q.S.p.z+80,0);
+    for(let i=1;i<=hz;i++) {
+      law.step(1/hz);
+      if (i/hz < LAW.hammer.late) ok(!q.of('gavel').length,'hammer dealt damage in the air');
+      else ok(q.of('gavel').length===1 && q.of('hit','gavel').length===3,'one hammer blow per triangle on the contact step');
+    }
+    ok(!law.mauls[0].held.size,'hammer retains victims after impact');
+  }
   const WIDE: [number, number][] = [[60, -70], [200, -70], [130, 80]], TIGHT: [number, number][] = [[110, -26], [160, -26], [135, 26]];
   { const S = new Sim(3); ok(!S.law.on && S.maxCast === 1 && S.castLen === .32 && S.castFar === 190, 'Judgment has changed for somebody without the path'); const q = field(null), e = q.foe(130); for (let i = 0; i < 3; i++) { q.S.p.casts = 1; q.run(1 / 60, { cast: true, ax: q.S.p.x + 130, az: q.S.p.z }); q.run(.5); } ok(!q.of('nail').length && !q.of('glass').length && q.sum('cast') > 0, 'nails without the path'); void e; }
   { const q = court([]), a = q.foe(130), b = q.foe(-60), c = q.foe(130, 120); ok(q.S.maxCast === 3, 'he does not hold three'); q.cast(WIDE.slice(0, 2)); ok(q.of('nail').length === 2 && !q.of('close').length && q.S.law.nails.length === 2, 'two nails close a window'); q.cast(WIDE.slice(2), 1); const hit = q.of('hit', 'glass').map(h => h.en ?? h.id); ok(q.of('close').length === 1 && q.of('glass').length === 1 && q.of('glass')[0].n === 1 && hit.length === 1, `the window strikes ${q.of('glass')[0]?.n} of the one inside`); ok(a.hp < b.hp && !q.S.law.nails.length && !q.S.law.panes.length, 'a window stays where none should'); void c; }
@@ -75,6 +115,11 @@ const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => 
 }
 { // the Shepherd. The heart: Judgment plants a crook, the miracles go there, the lesser dead follow its light, and a dash takes it home
   const flock = (got: string[], give: string[] = [], hold = true, hz = 60) => { const q = field(got, hold, hz, 'shepherd'); for (const id of give) q.S.build.set(id, { r: 0, lv: 1 }); return { ...q, /** A Judgment here, seen from the hero. */ plant: (x: number, z: number, after = .7) => { q.S.p.casts = Math.max(1, q.S.p.casts); q.run(1 / hz, { cast: true, ax: q.S.p.x + x, az: q.S.p.z + z }); q.run(after); }, /** Dashes once, that way. */ dash: (mx: number, mz = 0, after = .5) => { q.S.p.dashN = 0; q.S.p.dashes = 2; q.run(1 / hz, { dash: true, mx, mz }); q.run(after); } }; };
+  { const q = flock([], ['mi_hounds']); q.foe(142,0); q.plant(60,0); q.dash(1);
+    ok(q.of('hit','stampede').length===1,'a dash through the lantern must trample once');
+    const a=flock([], ['mi_hounds']); a.foe(142,0); a.plant(60,0); a.run(8);
+    ok(!a.of('drove').length,'an expiring lantern cannot charge');
+  }
   const near = (a: { x: number; z: number }, b: { x: number; z: number }, m = 3) => Math.hypot(a.x - b.x, a.z - b.z) < m;
   { const S = new Sim(3) as any; ok(!S.flock.on && S.flock.x === S.p.x && S.flock.z === S.p.z && S.flock.edge('axe') === 1 && S.flock.shelter === 1 && S.flock.pace() === S.atkSpeed(), 'miracles have changed for somebody without the path'); S.flock.plant(50, 50); ok(!S.flock.crook, 'a crook without the path'); }
   { const cards = (way: string | null) => { const S = new Sim(7, 0, {}, null as any, way ? { way, got: [] } : null) as any, seen: string[] = []; for (let i = 0; i < 2; i++) { S.makeOffers(i === 0); seen.push(S.offers.every((o: any) => o.boon.id.startsWith('mi_')) ? 'miracle' : S.offers.every((o: any) => o.boon.slot === 'strike') ? 'strike' : 'mixed'); S.state = 'level'; S.choose(0); } return seen.join(); }; ok(cards('shepherd') === 'miracle,strike', `a Shepherd's first cards are ${cards('shepherd')}`); ok(cards(null) === 'strike,miracle' && cards('headsman') === 'strike,miracle', `the first cards of others are ${cards(null)}`); }

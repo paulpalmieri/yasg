@@ -2,7 +2,7 @@
 import { GREAT } from './data.ts'; import { ATK, LUNGE, RAISE, type En, type Sim } from './sim.ts'; import { GIFT, LINE, type Walk } from './ways.ts';
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** A cut on its way to a neck: `t` seconds from now, along `n` lines. `again` is how many lines the blow that sent it draws anew. */
-interface Due { e: En; n: number; t: number; again: number }
+interface Due { sweep: boolean; e: En; n: number; t: number; again: number }
 /** A head on its way to the next foe. */
 export interface Head { x0: number; z0: number; x: number; z: number; e: En; t: number; dur: number; id: string }
 /** The third strike running on along the ground (Long Shadow). */
@@ -33,7 +33,7 @@ export class Headsman {
   /** The third strike is done finding foes: now it cuts along the lines, from the nearest outward, and draws a new one on whoever it struck itself. */
   closed(x: number, z: number, a: number, r: number, big: number, hit: number, thrust: boolean) {
     if (!this.on) return; const S = this.S, p = S.p, R = this.reach(big), struck = new Set(this.fresh), L = S.en.filter(e => e.dead < 0 && !e.gate && (e.line ?? 0) > 0 && Math.hypot(e.x - p.x, e.z - p.z) < R + e.f.r).sort((u, v) => Math.hypot(u.x - p.x, u.z - p.z) - Math.hypot(v.x - p.x, v.z - p.z)), gap = Math.min(LINE.gap, LINE.late / Math.max(1, L.length)), more = 1 + Math.round(RAISE.carry * big); let lines = 0;
-    /* The Long Silence hardly ever cuts, so its slam draws the lines itself, all round */ const wide = big > 0 ? LINE.draw * S.area() * (.55 + big * .45) : 0, near = (e: En) => struck.has(e) || Math.hypot(e.x - p.x, e.z - p.z) < wide; L.forEach((e, i) => { lines += e.line!; this.due.push({ e, n: e.line!, t: .05 + i * gap, again: near(e) ? more : 0 }); e.line = 0; }); for (const e of S.en) if (e.dead < 0 && e.st !== 'rise' && near(e) && !L.includes(e)) this.draw(e, more); if (wide) S.emit('chalk', p.x, p.z, { a, half: Math.PI, r: wide }); this.fresh = [];
+    /* The Long Silence hardly ever cuts, so its slam draws the lines itself, all round */ const wide = big > 0 ? LINE.draw * S.area() * (.55 + big * .45) : 0, near = (e: En) => struck.has(e) || Math.hypot(e.x - p.x, e.z - p.z) < wide; L.forEach((e, i) => { lines += e.line!; this.due.push({ sweep: L.length >= 3, e, n: e.line!, t: .05 + i * gap, again: near(e) ? more : 0 }); e.line = 0; }); for (const e of S.en) if (e.dead < 0 && e.st !== 'rise' && near(e) && !L.includes(e)) this.draw(e, more); if (wide) S.emit('chalk', p.x, p.z, { a, half: Math.PI, r: wide }); this.fresh = [];
     if (L.length) S.emit('reckon', p.x, p.z, { n: L.length, lines, r: Math.min(R, 260) }); if (this.has('h_block') && lines >= GIFT.block.lines) { this.still = GIFT.block.still * S.last(); S.emit('still', p.x, p.z, { T: this.still }); }
     if (this.has('h_shadow')) { this.shades.push({ x: thrust ? p.x : p.x + Math.sin(a) * 30, z: thrust ? p.z : p.z + Math.cos(a) * 30, a, d: 0, far: GIFT.shadow.far * S.area() * (1 + RAISE.reach * big), w: GIFT.shadow.w * S.area() * (1 + big * .5), met: new Set() }); S.emit('shade', p.x, p.z, { a }); }
     if (this.has('h_slab')) { for (const s of this.slabs) if (s.off < 0) s.off = 0; this.slabs.push({ x: thrust ? p.x : x, z: thrust ? p.z : z, r: thrust ? ATK.atk3.r * S.area() : r, hit: hit * GIFT.slab.part, t: 0, off: -1, on: false }); }
@@ -47,7 +47,7 @@ export class Headsman {
   wrath(L: En[]) { if (this.has('h_day')) for (const e of L) this.draw(e, LINE.most); }
   /** One cut along the lines of one neck. */
   private cut(d: Due) {
-    const S = this.S, e = d.e; if (e.dead >= 0 || e.gate) return; const boss = e.f.id === 'boss'; S.emit('axe', e.x, e.z, { en: e.id, n: d.n }); S.hurtFoe(e, d.n * (LINE.hit * S.edge() + e.max * (boss ? LINE.abbot : e.elite || GREAT.has(e.f.id) ? LINE.large : LINE.of)), 'head', { stag: 1 }); if (e.dead < 0 && !boss && e.hp < e.max * LINE.head) S.kill(e, 'head'); if (e.dead >= 0 && !boss) this.head(e); else this.draw(e, d.again);
+    const S = this.S, e = d.e; if (e.dead >= 0 || e.gate) return; const boss = e.f.id === 'boss'; S.emit('axe', e.x, e.z, { en: e.id, n: d.n, sweep: d.sweep }); S.hurtFoe(e, (d.sweep ? LINE.sweep * S.edge() : 0) + d.n * (LINE.hit * S.edge() + e.max * (boss ? LINE.abbot : e.elite || GREAT.has(e.f.id) ? LINE.large : LINE.of)), 'head', { stag: 1 }); if (e.dead < 0 && !boss && e.hp < e.max * LINE.head) S.kill(e, 'head'); if (e.dead >= 0 && !boss) this.head(e); else this.draw(e, d.again);
   }
   /** A head has come off. */
   private head(e: En) {

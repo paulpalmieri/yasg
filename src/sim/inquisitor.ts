@@ -6,7 +6,7 @@ export interface Nail { x: number; z: number; t: number; foot: boolean }
 /** A closed window: its corners, its middle, how many times as hard as a plain one it strikes, and its age. `struck` counts its blows, `again` is when it strikes next, -1 for never. */
 export interface Pane { id: number; p: [Spot, Spot, Spot]; x: number; z: number; size: number; hit: number; tight: number; t: number; dur: number; struck: number; again: number; since: number; /** Seconds it still burns (The Pyre), and until its next tick. */ fire: number; tick: number }
 /** The hammer on its way to the middle of a window. */
-export interface Maul { x: number; z: number; t: number; r: number; hit: number; down: boolean }
+export interface Maul { corners: Pane['p']; x: number; z: number; t: number; r: number; hit: number; down: boolean; held: Map<En, number> }
 const side = (x: number, z: number, a: Spot, b: Spot) => (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]);
 const off = (x: number, z: number, a: Spot, b: Spot) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz, k = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0; return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k); };
 /** Whether something as wide as `r` stands in the triangle or touches its edge. */
@@ -36,20 +36,47 @@ export class Inquisitor {
     const w: Pane = { id: this.uid++, p, x, z, size, hit: hard(size), tight, t: 0, dur: stays + NAIL.shut, struck: 0, again: -1, since: 9, fire: 0, tick: 0 }; this.panes.push(w); S.emit('close', x, z, { id: w.id, tight, size });
     if (this.has('n_asyl') && within(p, S.p.x, S.p.z, 4)) { this.safe = LAW.asyl.last * S.last(); S.emit('asylum', S.p.x, S.p.z, { T: this.safe }); }
     /* the older windows ring with the new one, one after the other */ if (this.has('n_rose')) { let k = 0; for (const o of this.panes) if (o !== w && o.struck && o.dur - o.t > .1) o.again = NAIL.shut + ++k * LAW.rose.gap; while (this.panes.length > LAW.rose.most) this.panes.shift(); }
-    if (this.has('n_hammer')) this.mauls.push({ x, z, t: 0, r: LAW.hammer.r * S.area(), hit: LAW.hammer.hit * S.edge(), down: false });
   }
   private strike(w: Pane, part: number) {
-    const S = this.S, first = !w.struck++, L = S.en.filter(e => e.dead < 0 && e.st !== 'rise' && within(w.p, e.x, e.z, e.f.r + NAIL.near)); w.since = 0; S.emit('glass', w.x, w.z, { id: w.id, n: L.length, tight: w.tight, size: w.size, first }); if (first) this.most = Math.max(this.most, L.length);
-    for (const e of L) { S.hurtFoe(e, w.hit * part * (NAIL.glass * S.edge() + e.max * (e.f.id === 'boss' ? NAIL.abbot : e.elite || GREAT.has(e.f.id) ? NAIL.large : NAIL.of)), 'glass', { stag: first ? 1.5 + w.tight * 1.5 : .5 }); if (e.dead >= 0 || e.gate) continue; if (this.has('n_conf')) { e.guilt = S.t + LAW.conf.last * S.last(); S.emit('guilt', e.x, e.z, { en: e.id }); } if (first && this.has('n_rack') && e.f.id !== 'boss') this.drags.push({ e, x: w.x, z: w.z, t: 0 }); }
+    const S = this.S, first = !w.struck++, L = S.en.filter(e => e.dead < 0 && e.st !== 'rise' && within(w.p, e.x, e.z, e.f.r + NAIL.near)); w.since = 0;
+    const H = LAW.hammer, great = this.has('n_hammer');
+    // Count the bodies as the glass closes. A Rose Window echo cannot call another hammer.
+    const maul: Maul | null = first && (great || L.length >= H.foes)
+      ? { corners: w.p, x: w.x, z: w.z, t: w.t, r: H.r * S.area(), hit: (great ? H.hit : H.small) * S.edge(), down: false, held: new Map() } : null;
+    if (maul) this.mauls.push(maul);
+    S.emit('glass', w.x, w.z, { id: w.id, n: L.length, tight: w.tight, size: w.size, first, hammer: !!maul }); if (first) this.most = Math.max(this.most, L.length);
+    for (const e of L) {
+      let damage = w.hit * part * (NAIL.glass * S.edge() + e.max * (e.f.id === 'boss' ? NAIL.abbot : e.elite || GREAT.has(e.f.id) ? NAIL.large : NAIL.of));
+      // Leave the blow in the stone until contact. The corners break when the centre does.
+      if (maul && !e.gate) {
+        maul.held.set(e, damage * .75);
+        damage *= .25;
+      }
+      S.hurtFoe(e, damage, 'glass', { stag: first ? 1.5 + w.tight * 1.5 : .5 }); if (e.dead >= 0 || e.gate) continue; if (this.has('n_conf')) { e.guilt = S.t + LAW.conf.last * S.last(); S.emit('guilt', e.x, e.z, { en: e.id }); } if (first && this.has('n_rack') && e.f.id !== 'boss') this.drags.push({ e, x: w.x, z: w.z, t: 0 }); }
     if (L.length) S.grace(first ? 3 : 1); if (first && this.has('n_tithe') && L.length >= LAW.tithe.foes) S.heal(LAW.tithe.heal); if (first && this.has('n_pyre')) w.fire = LAW.pyre.last * S.last();
   }
   /** `dt` is the hero's time. */
   step(dt: number) {
     if (!this.on) return; const S = this.S, stay = NAIL.stay * S.last(); this.safe = Math.max(0, this.safe - dt);
     if (this.nails.length) { for (const n of this.nails) n.t += dt; if (this.nails[0].t > stay) this.nails = this.nails.filter(n => n.t <= stay); }
+    for (const m of this.mauls) m.t += dt;
     for (const w of this.panes) { w.t += dt; w.since += dt; if (!w.struck && w.t >= NAIL.shut) this.strike(w, 1); if (w.again > 0 && (w.again -= dt) <= 0) { w.again = -1; this.strike(w, LAW.rose.part); } if (w.fire > 0) { w.fire -= dt; if ((w.tick -= dt) <= 0) { w.tick = LAW.pyre.tick; for (const e of S.en) if (e.dead < 0 && e.st !== 'rise' && within(w.p, e.x, e.z, e.f.r)) S.hurtFoe(e, LAW.pyre.dps * LAW.pyre.tick * S.edge(), 'stake'); } } } this.panes = this.panes.filter(w => w.t < w.dur);
     if (this.drags.length) { for (const q of this.drags) { q.t += dt; const e = q.e, k = 1 - Math.exp(-dt * LAW.rack.v * (e.f.id === 'brute' ? .3 : e.elite ? .6 : 1)); if (e.dead < 0) { e.x += (q.x - e.x) * k; e.z += (q.z - e.z) * k; } } this.drags = this.drags.filter(q => q.t < LAW.rack.t && q.e.dead < 0); }
-    for (const m of this.mauls) { m.t += dt; if (!m.down && m.t >= LAW.hammer.late) { m.down = true; S.emit('gavel', m.x, m.z, { r: m.r }); S.wreck(m.x, m.z, m.r, S.p.x, S.p.z, 'heavy'); for (const e of S.around(m.x, m.z, m.r)) S.hurtFoe(e, m.hit, 'gavel', { stag: 3, push: 150, fx: m.x, fz: m.z }); } } this.mauls = this.mauls.filter(m => m.t < LAW.hammer.late + .8);
+    for (const m of this.mauls) {
+      if (m.down || m.t < LAW.hammer.late) continue;
+      m.down = true;
+      const struck = S.around(m.x, m.z, m.r);
+      S.emit('gavel', m.x, m.z, { r: m.r, landed: struck.length > 0 || [...m.held.keys()].some(e => e.dead < 0) });
+      S.wreck(m.x, m.z, m.r, S.p.x, S.p.z, 'heavy');
+      for (const e of struck) {
+        S.hurtFoe(e, m.hit + (m.held.get(e) ?? 0), 'gavel', { stag: 3, push: 150, fx: m.x, fz: m.z });
+        m.held.delete(e);
+      }
+      // A runner who escaped the footprint owes only the rest of the glass damage.
+      for (const [e, d] of m.held) if (e.dead < 0) S.hurtFoe(e, d, 'glass');
+      m.held.clear();
+    }
+    this.mauls = this.mauls.filter(m => m.t < LAW.hammer.late + .8);
   }
   /** Who is being dragged, for the chains. */
   get racked() { return this.drags; }

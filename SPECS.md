@@ -16,7 +16,7 @@ Found by reading Blizzard's own explanations of World of Warcraft's talents, a h
 7. **It must show in the first ten seconds** (ours). Early on we had three starting oaths and the user removed them, because they "don't really bring anything crazy". A path that only shifts numbers would be the same mistake again.
 
 ## How it works here
-- One hero, the same look. Between runs you choose a path, on a page of its own beside the inventory and the Ash Tree (`src/slice/path.ts`, saved as `ashen.path`). It cannot be changed during a run.
+- One hero, the same look. Between runs you choose a path, on a page of its own beside the inventory and the Ash Tree (`src/slice/path.ts`, saved as `ashen.path`). If you enter without a path, your first blessing offers one for free. R keeps the knight and shows the usual three strikes. Choosing a path here remembers it in camp. Once chosen it lasts for the run.
 - **Playing a path teaches it.** A run earns one merit for every second it lasted, 150 more for reaching the Abbot and 250 more for beating him. Points come at 150, 450, 950, 1600, 2400 and 3400 (`MERIT` in `src/sim/ways.ts`): the first after one short run, the last after about ten.
 - Each path has a heart, which is free, and ten gifts in four columns. Three pairs are either this or that, so seven can be lit at most, and there are six points: you always leave something out. A column opens when anything in the one before it is lit. Points move freely between runs.
 - The page is a stone block: blood runs from the heart along channels to everything you have lit, light on the Inquisitor's. A path you do not walk is cold and dry. Two tabs above it (Q) turn from one path to the other, and looking changes nothing: a run takes the gifts of the path you walk.
@@ -27,7 +27,7 @@ Found by reading Blizzard's own explanations of World of Warcraft's talents, a h
 Each takes one thing you do and makes it the centre.
 
 ### The Headsman: the sword (built, pass 63)
-**Heart: The Chalk Line.** Strikes draw a line on every foe in front of you, far beyond the blade, up to three each. The third strike cuts along every line near you, from the nearest outward, and whoever is left under a tenth of their health loses the head. The rules are in `src/sim/headsman.ts`, what you see in `src/slice/headsman.ts`, the art in `tools/bake/slice/chalk.ts`.
+**Heart: The Chalk Line.** Cut three or more marked foes at once for 12 extra damage each. Strikes draw a line on every foe in front of you, far beyond the blade, up to three each. The third strike cuts along every line near you, from the nearest outward, and whoever is left under a tenth of their health loses the head. The rules are in `src/sim/headsman.ts`, what you see in `src/slice/headsman.ts`, the art in `tools/bake/slice/chalk.ts`.
 
 | Column | Gift | What it does |
 |---|---|---|
@@ -45,7 +45,7 @@ Each takes one thing you do and makes it the centre.
 What we learned: the first version marked only whoever the blade touched, and took one neck a slam, because a careful player meets few foes at once. Lines that reach far ahead made it 8 to 14 at a time and about 170 a night. Evensong's lunge and the slam of The Long Silence count as third strikes. The slam of The Long Silence also draws lines all round, because that sword hardly ever cuts.
 
 ### The Inquisitor: Judgment (built, pass 64)
-**Heart: Three Nails.** You hold three Judgments, called down up to 240 away and in a fifth of a second. Each drives a nail of light into the ground, and the third nail closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Nails wait six seconds. Your sword brings Judgments back sooner. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`.
+**Heart: Three Nails.** Catch three enemies to drop a hammer. The first crack deals a quarter of the glass damage. The rest falls with the hammer, with an extra 16 damage at its centre. You hold three Judgments, called down up to 240 away and in a fifth of a second. Each drives a nail of light into the ground, and the third nail closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Nails wait six seconds. Your sword brings Judgments back sooner. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`.
 
 | Column | Gift | What it does |
 |---|---|---|
@@ -58,12 +58,12 @@ What we learned: the first version marked only whoever the blade touched, and to
 | 3, either | Asylum | close a window round yourself, and blows hurt half as much for two seconds |
 | 3, or | Tithe | a window on five foes or more heals you |
 | 4, either | The Rose Window | windows stay for six seconds, and strike again when you close another |
-| 4, or | The Hammer | a hammer falls on the middle of every window |
+| 4, or | The Hammer | every window calls the hammer, even on one foe. The centre hit rises from 16 to 60 |
 
 What we learned: the first plan had single verdicts, and one triangle as the last gift. The triangle was the only idea that asked something new of your hands, so it became the heart. It has to pay to aim: a small window strikes nearly three times as hard as a wide one, a wide one catches more. With keys or a gamepad nobody can point at the ground, so there the three nails go round the nearest foe (`NAIL.round`). Whoever walks this path for the first time is told once: "Drive three nails round them".
 
 ### The Shepherd: the miracles (built, pass 72)
-**Heart: The Crook.** Your first card is a miracle. Judgment plants your crook where you aim: your miracles go there and fight 50% harder, and for six seconds the lesser dead follow its light. Whoever is close to you still comes for you. Giants, elites, formations and the Abbot never follow it. A dash through the crook takes your miracles home. It comes home by itself when the lantern burns out, when nobody is near it, or when you leave it far behind. The rules are in `src/sim/shepherd.ts`, what you see in `src/slice/shepherd.ts`, the art in `tools/bake/slice/fold.ts`.
+**Heart: The Crook.** Dash through the crook to send a stampede 156 units ahead for 24 damage. Letting it expire sends no stampede. Your first card is a miracle. Judgment plants your crook where you aim: your miracles go there and fight 50% harder, and for six seconds the lesser dead follow its light. Whoever is close to you still comes for you. Giants, elites, formations and the Abbot never follow it. A dash through the crook takes your miracles home. It comes home by itself when the lantern burns out, when nobody is near it, or when you leave it far behind. The rules are in `src/sim/shepherd.ts`, what you see in `src/slice/shepherd.ts`, the art in `tools/bake/slice/fold.ts`.
 
 | Column | Gift | What it does |
 |---|---|---|
