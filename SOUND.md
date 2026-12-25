@@ -7,11 +7,12 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 1. **The bell belongs to the Abbot.** Nothing else in the game rings. He tolls far away during the run, closer each time, until he arrives. In the last toll great bells fall: each lands as stone, and only the third one rings. When he bursts the bell cracks and stays silent.
 2. **Bone, iron, stone, cloth, breath.** No chimes, shimmer, sparkle or magic risers. Rewards are physical too: a breath, a weight lifted, a seal pressed.
 3. **Menus are silent until you commit.** No hover sound, ever. One dry press when you choose.
-4. **Threat is louder than reward.** Order of the mix: attack warnings, being hurt, your blows, kills, everything else. Pickups are felt, barely heard.
+4. **The sword comes first.** (User request: "We need to hear sword and feel the combat a lot more".) What your own hands do has a channel of its own (`blow` in `audio.ts`) that nothing turns down and that never leaves a sound out: swings, hits, your kills, slams, dash, Judgment. Order of the mix: attack warnings, being hurt, your blows, your kills, then far below them everything the powers and the crowd do. A crowd is never more than ten sounds at once. A kill by a power is a rustle, a kill by your hand is the best sound in the game. Pickups are felt, barely heard.
+   **Keep the mix simple.** Two numbers set it (`HANDS`, `CROWD`), plus one dip of the crowd under a warning (`part`) and one of the music under a heavy blow (`duck`). Before pass 95 a formula thinned out every sound in a crowd, and a hit raised the whole mix by 0.4 dB: nobody could hear the sword.
 5. **Every foe warns in its own voice.** Skeleton: bone creak. Wraith: breath drawn in through a hollow throat, climbing. Archer: bow straining faster and faster, then one dry knock when its aim is set. Priest: a low word of two syllables. Brute: iron dragged on stone. Pallbearer: two dry knocks on wood, then the wood groaning as it goes up. Thurifer: a chain going round, faster each time. Abbot: rope and chain taking weight, the links running out slower as they tighten.
 6. **One room.** Every sound sits in the same crypt. Near is dry and full, far is wet and dull.
 7. **Never the same sound twice in a row.** Common sounds have at least four takes.
-8. **There is always music.** (User request.) A tune plays from the first second, with no foes needed. Danger, and your own killing, only bring drums closer on top: light ones, then war drums, which tire after a while so that they can come back. The one silence is the six seconds before the Abbot. In it you hear only the night, your heart and his candles catching, and the music returns when his bell bursts.
+8. **There is always music, and it is simple.** (User requests: always audible; "maybe a single or two tracks"; "this cello is not it".) One lute at rest, one piece for the run, the Abbot's own. **No cello, and no viola da gamba, which sounds like one.** In the run the drums lead and never stop: far away when it is calm, right beside you in danger or when you kill a lot. The tune is full while nothing happens and steps back in a fight. The one silence is the six seconds before the Abbot. In it you hear only the night, your heart and his candles catching, and the music returns when his bell bursts.
    The organ and the choir belong to the Abbot, like the bell. Behind his ward only the voices pray on. While he is dazed they fall silent and the rest drives on.
 9. **Shrines are stone and flame.** They rise and crumble with the low quake, each candle is one short catch of fire, and winning is a breath and a seal. Nothing rings.
 10. **The end is one seal.** It falls when the verdict starts to be carved. Numbers count and icons arrive in silence. Before it, each chest is wood and iron: a latch, a hinge, a lid (`lid`, made from recordings we had). A Holy find adds the breath of Grace. Winning a chest in the fight is one quiet seal.
@@ -43,23 +44,20 @@ One sentence: **you are alone in a dead stone place, and something with a bell i
 35. **The Pilgrim's likeness is quieter than you.** A boot in dust when he is left behind, and a lighter, higher blade than yours a moment after your own. Only when both blades meet in somebody is there a hard dry knock, so you hear that you placed him well. He goes without a sound. From recordings we had.
 36. **The book is leather and paper.** The cover falls open with a low soft weight (`book`), one leaf goes over with a dry rustle (`leaf`), and picking something on a page is the usual press, quieter. No magic sound: nothing shimmers and nothing rings. The scenes in the pictures are silent, or every page would be a fight.
 
-37. **The hands speak without a chime.** Judgment ready again is weight settling in a glove (`ready`), a dash back after having none is leather (`back`), stopping out of a run is a heel in grit (`scuff`), and the shrines' shutters are wood and iron (`doors`). A sprint's steps are lower and heavier than a run's.
-38. **The night is a place.** Wind over graves (`a_night`) lies under everything, a fire (`a_fire`) is heard from where it burns, and the crypt below (`a_crypt`) comes up late in the run. Far off, one at a time and never the same twice running: a raven, a gate, a wolf, a beam, later stone and a moan. They keep quiet while you are in danger. The air sits about 5 dB under the tune on the title and at the start of a run, and the fire about 3 dB under it in the camp.
+37. **Judgment ready again is weight settling in a glove** (`ready`), no chime. The dash coming back, the heel after a run and the sigh of a soul picked up were heard for a while and are gone: they were clutter. A sprint's steps are lower and heavier than a run's.
+38. **The night is a place.** Wind over graves (`a_night`) lies under everything, a fire (`a_fire`) is heard from where it burns, and the crypt below (`a_crypt`) comes up late in the run. Far off, one at a time and never the same twice running: a raven, a gate, a wolf, a beam, later stone and a moan. They are rare, half a minute apart, and keep quiet while you are in danger. The air sits about 5 dB under the tune on the title and at the start of a run, and the fire about 3 dB under it in the camp.
+39. **A blow has a crack, a body and a little weight.** The five sounds of a blow come from real blades and hammers (`cleave`, `clash`, `gore`, `smash`, `maul`). Each take starts within 3 ms of its hit (`snap`), so you hear it in the frame you see it. It needs as much between 500 and 6000 Hz as below 150: a rumble alone is felt on big speakers and not heard on a laptop. These sounds are levelled by what an ear hears above 170 Hz (`blow` in `foley.ts`), not by their rumble. One swing plays the first three foes it meets one after another, 22 ms apart, with a weight under a whole row. Evensong is the same steel played higher, The Long Silence lower (`PITCH`).
 
 ## The music
 | Where | Piece | What it is |
 |---|---|---|
-| Title | `title` | a lament for cello and strings |
-| Camp | `camp` | a slow old dance for lute and a small group, by the fire |
-| A run opens with | `lament` or `grave`, by turns | an aria for solo strings over 38 or 39 bars |
-| About 1:26 | `dance` | a dance of the dead, in three |
-| About 2:40 | the opening you have not heard yet | |
-| The Hearse | `hearse` | a night ride, breaks in on the next bar line |
-| After it, or from 3:52 | `storm` | far drums that come closer until the silence |
+| Title, camp, end of a run | `camp` | one lute |
+| The run | `storm` + `charge` | violins and war drums at 132, the drums louder than the tune |
 | The Abbot | `boss`, `toll` | a requiem: orchestra and voices apart, so each can fall silent |
-| Won | `dawn` | solo cello, then everyone |
 
-A piece hands over where its tune ends (`then` in `audio.ts`), so nothing is cut off. The order of a night is `NIGHTS` in `sound.ts`.
+The debug panel has a row **Run music** (`TUNES` in `sound.ts`): Storm, Dance (`dance` + `war3`, in three) and Drums only.
+
+**On the shelf, not in the game:** the title lament, `lament`, `grave`, `hearse`, `dawn`, the camp dance with its viol (`viol`) and four drum parts. Nothing was deleted (user request): their recordings are in `tools/audio/raw/music`, takes that were never used in `tools/audio/shelf`, and `node tools/audio/tracks.ts <name>` builds any of them again. The effects from before pass 95 are in commit `aa0a97b`.
 
 ## How a sound is made
 - Raw material is recorded as plain foley: one object, one action, several takes, no mood words. Never ask a generator for a finished "epic" effect.
@@ -76,8 +74,10 @@ A piece hands over where its tune ends (`then` in `audio.ts`), so nothing is cut
 | Menu sounds without a click | 0 |
 | Warning sounds audible over the mix around them | over 90% |
 | Warnings that stand out in at least one band while there is still time to move (`node tools/play/warnings.ts`) | over 85% for each foe |
+| How far a hit, a kill or a slam stands above everything else when it lands, 300 to 6000 Hz | 4 dB or more |
+| How much a hit raises the whole mix | 2 dB or more late in a run, 4 at its start |
 | Peak level | never clips |
-| Loud to quiet range over a run | at least 10 dB |
+| Loud to quiet range over a run | at least 10 dB (not reached: 7 in the first minute, 4 to 5 late) |
 | Same take twice in a row | never |
 
 Distance never muffles the warning of a foe on the screen (`check.ts` holds this): an archer always draws from far away.

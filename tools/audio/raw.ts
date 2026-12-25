@@ -59,6 +59,12 @@ const RAW: Record<string, [number, string, boolean?]> = {
   pulse: [4, 'A human heart beating slowly, heard through a stethoscope: two soft deep thuds, a pause, two soft deep thuds. Nothing else.'],
   glass: [4, `${mic} A tall old church window smashed with a hammer, one window at a time, thick glass breaking low and falling on stone.`],
   // Places. Long, quiet, and nothing in them that you would notice coming round again.
+  // What your blade does. These five carry the whole fight, so they are the hardest and driest recordings we have.
+  cleave: [5, `${mic} A heavy butcher's cleaver chopped with full force through a rack of pork ribs on a thick wooden block: six separate chops with pauses. Very hard and fast, sharp crack of bone, wet crunch, deep wooden thump.`],
+  clash: [5, `${mic} A heavy steel sword struck with full force into a leather covered steel shoulder plate: six separate hits with pauses. Hard, sharp, biting, short. Damped, no ringing, no hum.`],
+  gore: [5, `${mic} A big axe sunk with full force into a hanging side of beef: five separate hits with pauses. Heavy wet thud, meat tearing, a rib snapping.`],
+  smash: [5, `${mic} A sledgehammer smashes a dry old skeleton and a clay pot on a flagstone floor: four separate hits with pauses. Violent sharp burst, bones and shards flying and scattering on stone.`],
+  maul: [5, `${mic} An enormous sledgehammer slammed onto a thick stone slab: four separate hits with pauses. Massive low impact, the stone cracks, short burst of rubble. No ringing.`],
   a_fire: [24, 'A small camp fire at night in a stone courtyard, close by. Wood burning low, soft irregular snaps and ticks, embers settling, a log shifting now and then. Calm and warm. No wind, no voices, no insects, no music.', true],
   a_night: [30, 'Night air in an abandoned graveyard on a hill. Slow, low wind moving through bare branches and broken stone arches, rising and falling, cold and wide and lonely. No whistling, no rain, no birds, no insects, no voices, no music.', true],
   a_crypt: [30, 'The deep hollow air of an enormous stone crypt under a church. A very low distant rumble, faint drips far away, stone and dust settling, the feeling of something huge breathing in the dark. No voices, no music, no wind whistling.', true],
