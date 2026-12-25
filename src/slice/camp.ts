@@ -6,10 +6,10 @@ export type Told = Record<SpotId, { name: string; line: string; news?: boolean }
 /** Small candles people left before the saint: where they stand, and how tall. */
 const LEFT: [number, number][] = [[-34, 20], [-24, 27], [-12, 30], [30, 25], [40, 17]];
 export class Yard {
-  private v: View; /** How far each has answered to you, 0 to 1. */ private k = new Map<SpotId, number>(SPOTS.map(s => [s.id, 0])); /** Chosen with Tab, until you walk on. */ private pick = -1; near: Spot | null = null; hard = false; /** Nothing here has been used yet. */ green = true; constructor(v: View) { this.v = v; }
+  private v: View; /** How far each has answered to you, 0 to 1. */ private k = new Map<SpotId, number>(SPOTS.map(s => [s.id, 0])); /** Chosen with N, until you walk on. */ private pick = -1; near: Spot | null = null; hard = false; /** Nothing here has been used yet. */ green = true; constructor(v: View) { this.v = v; }
   /** You stand at it already: nothing has to open again. */ shown(id: SpotId) { this.k.set(id, 1); }
   reset() { this.pick = -1; this.near = null; for (const s of SPOTS) this.k.set(s.id, 0); }
-  /** What a press of the key would use: what you chose with Tab, or else what you stand at. */ get on(): Spot | null { return this.pick >= 0 ? SPOTS[this.pick] : this.near; }
+  /** What a press of the key would use: what you chose with N, or else what you stand at. */ get on(): Spot | null { return this.pick >= 0 ? SPOTS[this.pick] : this.near; }
   next() { this.pick = (this.pick + 1) % SPOTS.length; return SPOTS[this.pick]; }
   /** True once you have walked out through the gate. */
   tick(dt: number, S: Sim, hot: string): boolean { const p = S.p; if (p.moving) this.pick = -1; this.near = at(p.x, p.z); for (const s of SPOTS) { const up = this.on === s || hot === s.id, k = this.k.get(s.id)!; this.k.set(s.id, Math.max(0, Math.min(1, k + (up ? dt : -dt) / .32))); } return gone(p.x, p.z); }
@@ -28,11 +28,11 @@ export class Yard {
     const n = this.v.t * 9; for (const s of SPOTS) { const k = this.k.get(s.id)!; if (s.id === 'gate') put(s.x, s.z + 30 + k * 10, 34, 150 + k * 60, SUN, .8 + k * .4 + .03 * Math.sin(n)); else if (s.id === 'way') put(s.x, s.z + 34, 30, 130, WARM, .75 + k * .3 + .04 * Math.sin(n + 2)); else if (s.id === 'bag') put(s.x, s.z + 20, 30, 90, WARM, .45 + k * .7); else if (s.id === 'tome') put(s.x, s.z + 14, 46, 96 + k * 30, [1.05, .8, 1.5], .5 + k * .55); else if (s.id === 'tier') put(s.x, s.z + 16, this.hard ? 44 : 20, 110, this.hard ? RED : WARM, .6 + k * .3 + .05 * Math.sin(n + 4)); }
   }
   /** The names. The one you stand at, or point at, says which key uses it and one line more. */
-  words(H: Hud, T: Told) {
+  words(H: Hud, T: Told, debug = false) {
     const v = this.v, hot = SPOTS.find(s => s.id === H.hot); for (const s of SPOTS) {
       const t = T[s.id], x0 = v.sx(s.x), y = v.sy(s.z) - s.h, me = s === hot || s === this.on; H.btn(s.id, x0 - s.w / 2, y - 4, s.w, s.h + 10);
       const L = me && t.line ? H.wrap(t.line, 140) : [], Y = Math.max(8, y - 14 - (L.length ? 4 + L.length * 11 : 0)), l = s === this.on ? `{use}${t.name}` : t.name, w = H.richW(l, true), full = Math.max(w + (t.news ? 18 : 0), ...L.map(q => v.textW(q))) + 14, x = Math.max(full / 2 + 3, Math.min(H.W - full / 2 - 3, x0)); if (me) { /* a dark plate, so that it reads over anything */ const h = L.length ? 20 + L.length * 11 : 19, X = Math.round(x - full / 2); v.rect(X + 1, Y - 6, full - 2, h, '#07060c', .78); v.rect(X, Y - 5, full, h - 2, '#07060c', .78); } H.rich(l, x, Y, me ? '#fff0ae' : t.news ? '#f0bf48' : '#ece9d8', 1, true); if (t.news) { /* something waits here */ const X = Math.round(x - w / 2) - 9; [1, 3, 5, 3, 1].forEach((n, i) => { v.rect(X - (n >> 1) - 1, Y + i + 1, n + 2, 1, '#07060c'); }); [1, 3, 5, 3, 1].forEach((n, i) => v.rect(X - (n >> 1), Y + i + 1, n, 1, i < 2 ? '#fff0ae' : '#f0bf48')); } L.forEach((q, i) => v.text(q, x, Y + 14 + i * 11, '#c9c4b4', 1));
     }
-    /* the way out to the options, and one hint until it has been followed once */ const o = `{menu}Options`, w = H.richW(o) + 12, hit = H.btn('options', H.W - w - 4, H.H - 24, w, 20); H.rich(o, H.W - w + 2, H.H - 17, hit ? '#fff0ae' : '#8f8a80'); if (this.green) v.text(H.dev === 'pad' ? 'Walk up to something to use it' : 'Walk up to something, or click it', H.W >> 1, 12, '#c9c4b4', 1);
+    /* the way out to the options, and one hint until it has been followed once */ const o = `{menu}Options`, w = H.richW(o) + 12, hit = H.btn('options', H.W - w - 4, H.H - 24, w, 20); H.rich(o, H.W - w + 2, H.H - 17, hit ? '#fff0ae' : '#8f8a80'); if (this.green && !debug) v.text(H.dev === 'pad' ? 'Walk up to something to use it' : 'Walk up to something, or click it', H.W >> 1, 12, '#c9c4b4', 1);
   }
 }
