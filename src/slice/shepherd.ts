@@ -1,10 +1,12 @@
+import type { Drove } from '../sim/shepherd';
+import { behindThreats } from './impact';
 // The Shepherd on the screen: his crook and its lantern, the ring of its light, the stakes, the lambs, the cord and the notches. The rules are in src/sim/shepherd.ts, the pictures in tools/bake/slice/fold.ts.
 // Candlelight on dark wood and pale fleece. Nothing of his is red, and his ring is thin: the ground belongs to warnings.
 import { type Ev, type Sim, TAU } from '../sim/sim'; import { FLOCK } from '../sim/ways'; import type { View } from './view'; import type { Put } from './miracles'; import { late } from './librams';
 type Queue = import('./view').Queue; type RGB = [number, number, number];
 export const LAMP = ['#fff6da', '#ffd27a', '#ec9a34', '#9a5418', '#4a240e'], FLEECE = ['#fff8e4', '#e6d7b4', '#b39c7c'], AMBER: RGB = [1, .72, .34], CANDLE: RGB = [1.7, 1.02, .46], /** A little brighter than a brazier: the dead come to it. */ LANTERN: RGB = [2.7, 1.5, .62]; const WITHY = ['#120a0c', '#7a4c2c', '#b07c48'];
 const HIGH = 250, DROP = .07, POSTS = 22; /** Where the lantern hangs over its foot, and how high the cord is tied. */ const HANG = 11, KNOT = 46;
-interface Run { x0: number; z0: number; x1: number; z1: number; t: number; T: number }
+interface Run { x0: number; z0: number; x1: number; z1: number; t: number; T: number; rush: boolean }
 export class Herdsman {
   private v: View; constructor(v: View) { this.v = v; }
   private falling: { x: number; z: number; t: number }[] = []; private out: { x: number; z: number; t: number }[] = []; private runs: Run[] = []; private cuts: { x: number; z: number; t: number; h: number }[] = []; /** How long the cord still blazes from the last one it cut. */ private hot = 0; private glint = 0; private beside = 0;
@@ -19,8 +21,17 @@ export class Herdsman {
       case 'homecoming': v.blast(x, z, 62, 'gold', 'g'); v.light(x, z, 30, 210, CANDLE, 1.5, .4); v.burst(x, z, 18, 18, LAMP, 130, 40, .5); v.kick(3, .02); break;
       case 'whistle': v.light(x, z, 40, 110, CANDLE, .7, .25); for (let i = 0; i < 6; i++) v.spray(x, z, 26, i / 6 * TAU, .12, 1, 150, LAMP); break;
       case 'fold': for (let i = 0; i < POSTS; i += 2) { const a = i / POSTS * TAU; v.spray(x + Math.sin(a) * e.r, z + Math.cos(a) * e.r, 3, a, 1.2, 2, 70, ['#4c2c1c', '#7a4c2c', '#2a1712']); } v.quake(x, z, 1.6, e.r * 1.6); break;
-      case 'drove': { this.runs.push({ x0: x, z0: z, x1: e.x1, z1: e.z1, t: 0, T: FLOCK.go }); const l = Math.hypot(e.x1 - x, e.z1 - z); for (let u = 20; u < l; u += 34) v.add('puff', x + (e.x1 - x) * u / l, z + (e.z1 - z) * u / l); break; }
-      case 'trod': v.spray(x, z, 8, e.a, .7, 4, 130, FLEECE); v.add('puff', x, z + 1); break;
+      case 'drove': {
+        this.runs.push({x0:x, z0:z, x1:e.x1, z1:e.z1, t:0, T:FLOCK.go, rush:!!e.rush});
+        if(e.rush){ v.add('puff',x,z); v.light(x,z,24,110,CANDLE,1,.18); }
+        break;
+      }
+      case 'trod':
+        if(e.rush && e.first) {
+          v.kick(3.2); v.quake(x,z,2.4,86); v.light(x,z,16,104,CANDLE,1.3,.16);
+          v.spray(x,z,16,e.a,.84,8,194,LAMP);
+        }
+        v.spray(x, z, 8, e.a, .7, 4, 130, FLEECE); v.add('puff', x, z + 1); break;
       case 'notch': this.glint = .16; break;
       case 'tally': { const n = e.n as number, q = n / FLOCK.tally.most; for (let i = 0; i < n; i++) { const a = i * 2.4, d = e.r * .82 * Math.sqrt((i + .5) / n); this.cuts.push({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, t: -i * .014, h: 44 + 26 * q }); } v.blast(x, z, e.r, 'gold', 'g'); v.light(x, z, 40, 150 + 190 * q, CANDLE, 1 + .7 * q, .4); v.burst(x, z, 24, 6 + n * 2, LAMP, 90 + 90 * q, 90, .6); v.kick(2 + 5 * q, .012 + .03 * q); if (e.full) v.quake(x, z, 2.6, e.r * 2.4); break; }
       case 'corded': this.hot = .12; v.spray(x, z, 18, e.a + Math.PI / 2, 2.4, 3, 120, LAMP); break;
@@ -31,6 +42,14 @@ export class Herdsman {
   private motes(x0: number, z0: number, x1: number, z1: number) { const v = this.v, a = Math.atan2(x1 - x0, z1 - z0), l = Math.hypot(x1 - x0, z1 - z0), n = Math.min(14, Math.round(l / 14)); for (let i = 0; i < n; i++) { const u = (i + Math.random()) / n; v.spray(x0 + (x1 - x0) * u, z0 + (z1 - z0) * u, 18 + Math.random() * 14, a, .16, 1, 190, LAMP); } }
   step(dt: number, S: Sim) {
     if (!S.flock.on) return; for (const L of [this.falling, this.out, this.runs, this.cuts]) for (const q of L) q.t += dt; this.falling = this.falling.filter(f => f.t < .2); this.out = this.out.filter(o => o.t < .2); this.runs = this.runs.filter(r => r.t < r.T + .34); this.cuts = this.cuts.filter(c => c.t < .3);
+    for(const r of this.runs){
+      const u=r.t/r.T, stride=.073;
+      if(u<=1 && Math.floor(r.t/stride)!==Math.floor((r.t-dt)/stride)){
+        const x=r.x0+(r.x1-r.x0)*u, z=r.z0+(r.z1-r.z0)*u;
+        this.v.add('puff',x,z);
+        if(r.rush)this.v.light(x,z,14,76,CANDLE,.68,.12);
+      }
+    }
     this.hot = Math.max(0, this.hot - dt); this.glint = Math.max(0, this.glint - dt); this.beside += ((S.flock.beside ? 1 : 0) - this.beside) * Math.min(1, dt * 9);
   }
   /** The lantern lights what stands round it. */
@@ -39,14 +58,61 @@ export class Herdsman {
   private low(S: Sim) { return Math.min(1, S.flock.burns / 1.1); }
   ground(S: Sim, put: Put) { const c = S.flock.crook; if (!c || c.t < .05 || /* the stakes show it */ S.flock.folds.some(f => f.x === c.x && f.z === c.z)) return; const grow = 1 - (1 - Math.min(1, c.t / .22)) ** 3, watch = S.flock.has('f_watch'); put(c.x, c.z, 0, 3, S.flock.ring * grow, 0, 1, 0, AMBER, (.34 + (watch ? .16 + .5 * this.beside : 0)) * this.low(S)); }
   private crook(x: number, z: number, f: number, up: number, q: Queue, S: Sim, then?: (X: number, Y: number) => void) { const v = this.v, i = v.a.fx.crook.f[0][f], X = v.sx(x), Y = v.sy(z), p = S.p, over = z > p.z && z < p.z + 58 && Math.abs(x + 6 - p.x) < 20; q.push([z, () => { v.spr(i, X, Y - Math.round(up), 0, Y, over ? .62 : 1, 3); then?.(X, Y); }]); }
-  draw(S: Sim, q: Queue) {
+  // The collision front is eight beyond the lead. Put the horn, not the belly, there.
+  private ram(d: Drove) {
+    const dx=d.x1-d.x0, dz=d.z1-d.z0, l=Math.hypot(dx,dz)||1;
+    const u=Math.min(1,d.t/FLOCK.go), dir=(Math.round(Math.atan2(dx,dz)*8/TAU)+8)%8;
+    const k=u-(28-8)/l;
+    return { x:d.x0+dx*k, z:d.z0+dz*k, dx, l, u, dir };
+  }
+  // Numbers need to clear the horns as the ram passes under them.
+  lane(S:Sim) {
+    return S.flock.charges.flatMap(d=>{
+      if(!d.rush) return [];
+      const {x,z}=this.ram(d);
+      return [14,29].map(h=>({x,y:z*.616-h,w:64}));
+    });
+  }
+  draw(S: Sim, q: Queue, heroLayer = S.p.z) {
     const v = this.v, F = S.flock; if (!F.on) return; const c = F.crook, A = v.a.fx;
     for (const f of this.falling) this.crook(f.x, f.z, 0, HIGH * Math.max(0, 1 - f.t / DROP), q, S);
     if (c) { const t = c.t, sway = [4, 2, 5, 3], f = t < .05 ? 1 : t < 1.2 ? sway[Math.floor(t / .13) % 4] : F.burns < 1.1 ? (Math.floor(F.burns * 7) % 2 ? 6 : 7) : Math.floor(v.t * 6.5) % 7 < 2 ? 3 : 2; this.crook(c.x, c.z, f, 0, q, S, (X, Y) => { /* the notches in it, from the iron upward */ for (let i = 0; i < c.n; i++) { const y = Y - 17 - i * 2, hot = c.full >= 0 || i === c.n - 1 && this.glint > 0; v.rect(X - 2, y, 5, 1, hot ? LAMP[0] : LAMP[1]); } }); }
     for (const o of this.out) this.crook(o.x, o.z, o.t < .07 ? 8 : 9, o.t * 160, q, S);
     if (c && F.there && F.has('f_cord') && S.p.act !== 'dead') this.cord(S, q);
     for (const f of F.folds) this.pen(f.x, f.z, f.r, f.t, f.T, q);
-    for (const r of this.runs) { const dx = r.x1 - r.x0, dz = r.z1 - r.z0, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, n = Math.max(3, Math.min(8, Math.round(l / 30))), view = Math.abs(ux) > Math.abs(uz) * .8 ? (ux > 0 ? 0 : 1) : uz > 0 ? 2 : 3; for (let i = 0; i < n; i++) { const T = r.T + .06, k = (r.t - i * .034) / T; if (k <= 0 || k >= 1) continue; const s = ((i * 3) % 5 - 2) * 9, x = r.x0 + dx * k - uz * s, z = r.z0 + dz * k + ux * s, a = Math.min(1, k * 6, (1 - k) * 6), I = A.lamb.f[view][(Math.floor(r.t * 22) + i) % 4], X = v.sx(x), Y = v.sy(z); q.push([z, () => v.spr(I, X, Y, 0, Y, a, 3)]); } }
+    // The ram rides the actual swept hitbox. The falling crook, passive Drove
+    // and a timed return never summon a second leader.
+    for(const d of F.charges) if(d.rush) {
+      const {x,z,dx,l,u,dir}=this.ram(d), X=v.sx(x), Y=v.sy(z);
+      const run=A.ram, id=run.f[dir][Math.floor(l*u/108*run.n)%run.n], f=v.a.frames[id];
+      const alpha=Math.min(1,.35+d.t*16,Math.max(0,1-(d.t-FLOCK.go)*20));
+      const layer=behindThreats(S,z+56,x-f[4]+f[2]/2,z*.616-f[5]+f[3],f[2],f[3],heroLayer);
+      q.push([z-24,()=>{
+        for(let j=-5;j<=5;j++){
+          const w=Math.round((12+9*Math.abs(dx/l))*Math.sqrt(1-(j/6)**2));
+          v.rect(X-w,Y+j,w*2,1,'#0e0711',alpha*.62);
+        }
+      }]);
+      q.push([layer,()=>{
+        // A rim of lamplight keeps the horn distinct from the flock and the hit flashes.
+        v.line(id,X,Y,Y,AMBER,alpha*.5);
+        v.spr(id,X,Y,0,Y,alpha,3);
+      }]);
+    }
+    const rear=v.hushed(q,.08,.52);
+    for(const r of this.runs) {
+      const dx=r.x1-r.x0, dz=r.z1-r.z0, l=Math.hypot(dx,dz)||1, ux=dx/l, uz=dz/l;
+      const count=r.rush?4:Math.max(2,Math.min(6,Math.round(l/36)));
+      const view=Math.abs(ux)>Math.abs(uz)*.8?(ux>0?0:1):uz>0?2:3;
+      for(let i=0;i<count;i++){
+        const k=(r.t-(r.rush?.093:0)-i*.037)/r.T;
+        if(k<=0||k>=1)continue;
+        const s=(i%2?1:-1)*(i<2?14:7), x=r.x0+dx*k-uz*s, z=r.z0+dz*k+ux*s;
+        const a=Math.min(1,k*8,(1-k)*6), I=A.lamb.f[view][(Math.floor(r.t*22)+i)%4];
+        const X=v.sx(x),Y=v.sy(z);
+        rear.push([Math.min(z,S.p.z-.2),()=>v.spr(I,X,Y,0,Y,a,3)]);
+      }
+    }
     /* every notch comes down as a stroke of light */ for (const k of this.cuts) { if (k.t < 0) continue; const u = k.t / .3, X = v.sx(k.x), Y = v.sy(k.z), h = Math.round(k.h * (1 - u * u)), w = u < .22 ? 5 : u < .55 ? 3 : 1; q.push([k.z + 2, () => { v.rect(X - (w >> 1) - 1, Y - h, w + 2, h, LAMP[2], .5 * (1 - u)); v.rect(X - (w >> 1), Y - h, w, h, u < .3 ? LAMP[0] : LAMP[1], 1 - u * .6); if (u < .4) v.rect(X - 5, Y - 1, 11, 2, LAMP[1], 1 - u); }]); }
   }
   /** The cord, twisted out of two strands, from your hand to the crook. It hangs a little, and lights up where it has just cut. */

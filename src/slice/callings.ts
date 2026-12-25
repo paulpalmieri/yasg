@@ -25,8 +25,8 @@ function windowArt(H: Hud, i: number, x: number, y: number, hot: boolean) {
   } else if(i===1) {
     const beat=hot ? Math.floor(t*HAMMER.fps)%62 : 59;
     const frame=beat<=19 ? Math.max(4,beat) : 18;
-    const {up}=hammerPose(frame);
-    print(F.gavel.f[0][frame],x-14, y+98-Math.round(Math.max(0,up)*.13), .76);
+    const {up,x:shift}=hammerPose(frame);
+    print(F.gavel.f[0][frame],x-16+shift*.65, y+98-up*.65, .65);
     if(frame===HAMMER.impact || frame===HAMMER.impact+1)v.rect(x-37,y+98,48,2,ivory);
   } else {
     v.spr(F.crook.f[0][2+Math.floor(t*7)%4],x-6,y+100,0,0,1,3);

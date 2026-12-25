@@ -294,6 +294,13 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 93. The execution sword, the ram and the nails**
+
+- With three marked foes in reach, an ivory blade swings through their chalk. It lands on the slam, or at the end of Evensong’s thrust. The smaller cuts still travel from the nearest neck outward.
+- Dash through the crook to send a horned ram ahead of the flock. Its stride follows the damage front. One horn counter adds up the hits. Passive returns keep the little flock.
+- A pointed nail bites into stone, rebounds a pixel and stays lodged. When a hammer answers, the three heads sink on its blow. The handle stays on the caster’s side as the face turns down over the center.
+- Enemy warnings get space on the floor before decoration. The large sprites yield to the knight, attacks and shots. Checked both directions against 60 fps recordings, including a 57-foe field and all three weapons.
+
 **Pass 92. The first path and the Inquisitor’s hammer**
 
 - If you leave camp without a path, the first blessing offers three. R keeps the usual knight and costs no reroll. A chosen path carries over to camp.

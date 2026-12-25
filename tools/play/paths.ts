@@ -1,4 +1,5 @@
-import { HAMMER, hammerPose } from '../../src/slice/hammer.ts';
+import { EDGE, behindThreats, groundMarks } from '../../src/slice/impact.ts';
+import { HAMMER, hammerPose, SPIKE, nailDepth, nailFrame } from '../../src/slice/hammer.ts';
 import { nextLevel } from '../../src/sim/sim.ts';
 // Checks of the paths: what may be lit, what a save may claim, and every gift at work, one at a time. usage: node tools/play/paths.ts   (exits 1 on failure)
 import fs from 'node:fs'; import { Sim, type Input } from '../../src/sim/sim.ts'; import { FLOCK, FOLD, GIFT, GIFTS, LAW, LINE, MERIT, merit, NAIL, opened, points, settle, WAY, WAYS } from '../../src/sim/ways.ts'; import { GUTTERS, SEATS, SH, SW } from '../../src/slice/pathmap.ts'; import { PathPage } from '../../src/slice/path.ts';
@@ -38,8 +39,34 @@ let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (
   ok(S.reroll() && !S.choosingPath && S.p.rerolls===n && !S.walk && S.offers.every(o=>o.boon?.slot==='strike'),'staying a knight must be free');
   const xp=(path:boolean)=>Array.from({length:13},(_,i)=>nextLevel(i+2,path)).reduce((a,b)=>a+b,0);
   ok(xp(true)===xp(false),'level 15 costs more for a path');
-  const track=JSON.parse(fs.readFileSync('public/art/S.json','utf8')).fx.gavel;
+  const art=JSON.parse(fs.readFileSync('public/art/S.json','utf8')).fx, track=art.gavel;
+  for (const [name, dirs, poses] of [['gavel',2,HAMMER.frames], ['nail',1,SPIKE.frames], ['execution',2,EDGE.frames], ['ram',8,12]] as const) {
+    const f=art[name].f;
+    ok(f.length===dirs && f.every((row:number[])=>row.length===poses && row.every(Number.isInteger)), name+' is missing a pose or a direction');
+  }
+  ok(art.execution.fps===EDGE.fps && art.ram.fps===24, 'the museum uses a different playback speed');
+  ok(nailFrame(0,0)===SPIKE.contact && nailDepth[SPIKE.contact]===0 && nailDepth[nailFrame(.05,0)]>0 &&
+    nailDepth[nailFrame(.18,0)]===33 && nailDepth[SPIKE.frames-1]>75, 'nail must touch, penetrate, seat and sink');
+  const { grip, socket, yaw, impact }=HAMMER;
+  for(let i=0;i<=impact;i++) {
+    const { tilt, x, up }=hammerPose(i), c=Math.cos(tilt), s=Math.sin(tilt);
+    const along=grip*c-socket*s, above=grip*s+socket*c;
+    ok(Math.abs(x+(along-grip)*Math.cos(yaw))<=.501 &&
+      Math.abs(up+.81*(above-socket)+.58*(along-grip)*Math.sin(yaw))<=.501, 'hammer grip drift on frame '+i);
+  }
+  ok(hammerPose(0).up>.81*socket+.58*grip*Math.sin(yaw) && hammerPose(impact).tilt===0,'hammer has to start above the hand and land flat');
   ok(track.f[0].length===HAMMER.frames && track.fps===HAMMER.fps && hammerPose(HAMMER.impact).up===0 && hammerPose(HAMMER.impact-1).up>0,'museum and hammer disagree on the animation clock');
+}
+{
+  const marks = groundMarks(Array(64*12).fill(1), Array(3*12).fill(2), Array(2*12).fill(3));
+  ok(marks.length === 64*12 && marks[59*12-1]===1 && marks[59*12]===2 && marks[62*12]===3, 'a crowded field evicted warnings');
+  const S=new Sim(17), {x,z}=S.p;
+  const layer=()=>behindThreats(S,z+65,x+100,z*.616,80,74);
+  const foe=S.spawn('archer','',false,[x+100,z]);
+  foe.st='chase';
+  ok(layer()>z, 'the signature should be visible over a passive bystander');
+  foe.st='wind';
+  ok(layer()<z && behindThreats(S,z+60,x,z*.616,30,30)<z, 'the signature covers the knight or a winding archer');
 }
 // a quiet field: nothing rises, nothing is random, and foes stand where they were put
 const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => {
@@ -88,6 +115,7 @@ const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => 
       if (i/hz < LAW.hammer.late) ok(!q.of('gavel').length,'hammer dealt damage in the air');
       else ok(q.of('gavel').length===1 && q.of('hit','gavel').length===3,'one hammer blow per triangle on the contact step');
     }
+    ok(law.mauls[0].gripLeft, 'hammer handle faces away from the caster');
     ok(!law.mauls[0].held.size,'hammer retains victims after impact');
   }
   const WIDE: [number, number][] = [[60, -70], [200, -70], [130, 80]], TIGHT: [number, number][] = [[110, -26], [160, -26], [135, 26]];
@@ -116,7 +144,10 @@ const field = (got: string[] | null, hold = true, hz = 60, way = 'headsman') => 
 { // the Shepherd. The heart: Judgment plants a crook, the miracles go there, the lesser dead follow its light, and a dash takes it home
   const flock = (got: string[], give: string[] = [], hold = true, hz = 60) => { const q = field(got, hold, hz, 'shepherd'); for (const id of give) q.S.build.set(id, { r: 0, lv: 1 }); return { ...q, /** A Judgment here, seen from the hero. */ plant: (x: number, z: number, after = .7) => { q.S.p.casts = Math.max(1, q.S.p.casts); q.run(1 / hz, { cast: true, ax: q.S.p.x + x, az: q.S.p.z + z }); q.run(after); }, /** Dashes once, that way. */ dash: (mx: number, mz = 0, after = .5) => { q.S.p.dashN = 0; q.S.p.dashes = 2; q.run(1 / hz, { dash: true, mx, mz }); q.run(after); } }; };
   { const q = flock([], ['mi_hounds']); q.foe(142,0); q.plant(60,0); q.dash(1);
+    ok(q.of('trod').filter((e:any)=>e.first && e.rush).length===1 && !q.S.flock.charges.length,'one contact accent and no lingering ram');
     ok(q.of('hit','stampede').length===1,'a dash through the lantern must trample once');
+    const b=flock(['f_home','f_fold','f_drove']); b.foe(92,0); b.plant(60,0);
+    ok(b.of('drove').length && !b.of('drove').some((e:any)=>e.rush), 'a passive crossing called the ram');
     const a=flock([], ['mi_hounds']); a.foe(142,0); a.plant(60,0); a.run(8);
     ok(!a.of('drove').length,'an expiring lantern cannot charge');
   }

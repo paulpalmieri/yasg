@@ -5,7 +5,7 @@
 export interface Hit { x: number; z: number; d: number; src: string; id: number; crit: boolean; big: boolean; elite?: boolean; foe?: string }
 /** One blow. `x, y` is the middle of its foot, in pixels on the flat floor, so the camera does not matter. */
 export interface Note { x: number; y: number; w: number; v: number; s: string; c: string; crit: boolean; t: number; big: boolean; id: number; src: string }
-export type Kind = 'head' | 'fire' | 'storm' | 'frost' | 'blood' | 'grave' | 'dash' | 'glass' | 'beam';
+export type Kind = 'head' | 'fire' | 'storm' | 'frost' | 'blood' | 'grave' | 'dash' | 'glass' | 'beam' | 'flock';
 /** Something that keeps hurting: it counts up while it is fed, then lifts off. `id` is the Abbot's, or -1 for a crowd, giants and all. */
 export interface Run { kind: Kind; id: number; x: number; y: number; tx: number; ty: number; w: number; v: number; shown: number; quiet: number; age: number; out: number; clear: boolean; put: boolean }
 /** What the screen looks like now. `cost` says how bad it would be to write there: 0 is free. */
@@ -13,7 +13,7 @@ export interface Run { kind: Kind; id: number; x: number; y: number; tx: number;
 export type Hand = 'great' | 'blow' | 'run';
 export interface Page { width(s: string, hand: Hand): number; hero: [number, number]; aim: [number, number]; /** Words already standing there, such as STAGGERED. */ words: { x: number; y: number; w: number }[]; /** Left, top and right edge of what is on screen, clear of the clock. */ edge: [number, number, number]; warned(x: number, y: number): boolean }
 
-export const KINDS: Record<string, Kind> = { burn: 'fire', field: 'fire', coals: 'fire', burst: 'fire', tongue: 'fire', zap: 'storm', ice: 'frost', steam: 'frost', bleed: 'blood', spirit: 'grave', ferry: 'grave', curse: 'grave', dash: 'dash', axe: 'blood', wheel: 'fire', spark: 'fire', fist: 'storm', splinter: 'frost', star: 'frost', likeness: 'blood', hands: 'grave', moth: 'fire', phoenix: 'fire', halo: 'storm', breath: 'frost', hound: 'grave', hunt: 'grave', head: 'head', skull: 'head', shade: 'head', twin: 'head', stake: 'fire', glass: 'glass', beam: 'beam' };
+export const KINDS: Record<string, Kind> = { burn: 'fire', field: 'fire', coals: 'fire', burst: 'fire', tongue: 'fire', zap: 'storm', ice: 'frost', steam: 'frost', bleed: 'blood', spirit: 'grave', ferry: 'grave', curse: 'grave', dash: 'dash', axe: 'blood', wheel: 'fire', spark: 'fire', fist: 'storm', splinter: 'frost', star: 'frost', likeness: 'blood', hands: 'grave', moth: 'fire', phoenix: 'fire', halo: 'storm', breath: 'frost', hound: 'grave', hunt: 'grave', head: 'head', skull: 'head', shade: 'head', twin: 'head', stake: 'fire', glass: 'glass', beam: 'beam', stampede: 'flock' };
 /** Seconds a blow stays, how far it rises, when a run is over, how long it may count, how long it takes to leave. */
 export const NOTE = { stay: .75, great: 1.1, rise: 9, still: .5, most: 2.6, leave: .45, least: 10, crowd: 3, reach: 95 };
 const MARK = 9, MERGE = .22, /* the height of a blow in the name face */ BLOW = 10;

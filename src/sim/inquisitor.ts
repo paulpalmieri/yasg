@@ -6,7 +6,7 @@ export interface Nail { x: number; z: number; t: number; foot: boolean }
 /** A closed window: its corners, its middle, how many times as hard as a plain one it strikes, and its age. `struck` counts its blows, `again` is when it strikes next, -1 for never. */
 export interface Pane { id: number; p: [Spot, Spot, Spot]; x: number; z: number; size: number; hit: number; tight: number; t: number; dur: number; struck: number; again: number; since: number; /** Seconds it still burns (The Pyre), and until its next tick. */ fire: number; tick: number }
 /** The hammer on its way to the middle of a window. */
-export interface Maul { corners: Pane['p']; x: number; z: number; t: number; r: number; hit: number; down: boolean; held: Map<En, number> }
+export interface Maul { gripLeft: boolean; corners: Pane['p']; x: number; z: number; t: number; r: number; hit: number; down: boolean; held: Map<En, number> }
 const side = (x: number, z: number, a: Spot, b: Spot) => (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]);
 const off = (x: number, z: number, a: Spot, b: Spot) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz, k = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0; return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k); };
 /** Whether something as wide as `r` stands in the triangle or touches its edge. */
@@ -42,7 +42,7 @@ export class Inquisitor {
     const H = LAW.hammer, great = this.has('n_hammer');
     // Count the bodies as the glass closes. A Rose Window echo cannot call another hammer.
     const maul: Maul | null = first && (great || L.length >= H.foes)
-      ? { corners: w.p, x: w.x, z: w.z, t: w.t, r: H.r * S.area(), hit: (great ? H.hit : H.small) * S.edge(), down: false, held: new Map() } : null;
+      ? { gripLeft: S.p.x < w.x, corners: w.p, x: w.x, z: w.z, t: w.t, r: H.r * S.area(), hit: (great ? H.hit : H.small) * S.edge(), down: false, held: new Map() } : null;
     if (maul) this.mauls.push(maul);
     S.emit('glass', w.x, w.z, { id: w.id, n: L.length, tight: w.tight, size: w.size, first, hammer: !!maul }); if (first) this.most = Math.max(this.most, L.length);
     for (const e of L) {

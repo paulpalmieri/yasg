@@ -4,36 +4,20 @@ import { Img } from '../png.ts';
 import { HAMMER, hammerPose } from '../../../src/slice/hammer.ts';
 import type { Fx } from '../fx.ts';
 import { GILT } from './court.ts';
-type V = [number,number,number];
+import { relief, type V } from './solid.ts';
 const iron=['#0a0810','#191725','#323142','#53586e','#8d93a4','#dfe4ea'];
 const wood=['#120a0c','#291418','#512324','#77372b','#b96939','#ffd989'];
 const brass=['#120a0c','#3d2214','#78411c','#b57529','#f2bf57','#fff1a4'];
 const gold=GILT;
-export function gavel(frame:number):Fx {
+export function gavel(frame:number, side=0):Fx {
   const {tilt,yaw,fade}=hammerPose(frame), d=frame-HAMMER.impact;
-  const W=200,H=176,ox=86,oy=138,col=new Img(W,H);
-  const depth=new Float32Array(W*H).fill(-Infinity), ink:string[]=[];
+  const W=216,H=213,ox=108,oy=106,col=new Img(W,H);
   const cg=Math.cos(tilt),sg=Math.sin(tilt),cy=Math.cos(yaw),sy=Math.sin(yaw);
   const project=([x,h,z]:V):V=>{
     const a=x*cg-h*sg,b=x*sg+h*cg,c=z*cy-a*sy;
-    return [ox+a*cy+z*sy,oy-.81*b+.58*c,.58*b+.81*c];
+    return [ox+(side?-1:1)*(a*cy+z*sy),oy-.81*b+.58*c,.58*b+.81*c];
   };
-  function face(color:string,...points:V[]) {
-    const p=points.map(project),[ax,ay,az]=p[0];
-    for(let i=2;i<p.length;i++){
-      const [bx,by,bz]=p[i-1],[cx,cy,cz]=p[i], det=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);
-      if(Math.abs(det)<.01)continue;
-      const r=Math.ceil(Math.max(ax,bx,cx)), bottom=Math.ceil(Math.max(ay,by,cy));
-      for(let y=Math.floor(Math.min(ay,by,cy));y<bottom;y++)
-        for(let x=Math.floor(Math.min(ax,bx,cx));x<r;x++){
-          const u=((x+.5-ax)*(cy-ay)-(y+.5-ay)*(cx-ax))/det;
-          const v=((y+.5-ay)*(bx-ax)-(x+.5-ax)*(by-ay))/det;
-          if(u<-.00001||v<-.00001||u+v>1.00001)continue;
-          const j=x+y*W,z=az+(bz-az)*u+(cz-az)*v;
-          if(z>=depth[j]-.0001){depth[j]=z;ink[j]=color;}
-        }
-    }
-  }
+  const {face,ink}=relief(W,H,project);
   // Loft between two bevelled squares. Along the haft the rings are octagonal.
   function band(h:number,t:number,r:number,s:number,pal:string[],haft=false) {
     const section=(b:number,a:number):V[]=>{

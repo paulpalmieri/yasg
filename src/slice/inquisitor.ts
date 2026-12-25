@@ -1,11 +1,12 @@
+import { behindThreats } from './impact';
 // The Inquisitor on the screen. The rules are in src/sim/inquisitor.ts, his nail and hammer in tools/bake/slice/{court,hammer}.ts, and the glass is drawn on the floor by the ground shader in src/gl.ts.
 // His colours are gold for what he drives into the ground and jewels for what closes over it. Nothing of his is red: red is a warning.
 import { type En, type Ev, type Sim, TAU } from '../sim/sim'; import { LAW, NAIL } from '../sim/ways'; import { within, type Pane, type Spot } from '../sim/inquisitor'; import type { View } from './view'; import type { Put } from './miracles'; import { late } from './librams';
-import { HAMMER, hammerPose } from './hammer';
+import { HAMMER, hammerPose, SPIKE, nailFrame } from './hammer';
 type Queue = import('./view').Queue; type RGB = [number, number, number];
 export const GOLD = ['#fffbe6', '#ffe08a', '#eab040', '#a8641c', '#5a3410'], GLASS = ['#ffffff', '#8fb0ff', '#ffd77a', '#e58ac0', '#7fd6e0'], SUN: RGB = [1.75, 1.3, .6], THREAD: RGB = [1, .8, .38];
 /** What the light of the window makes of whoever stands under it: sapphire, gold, rose, teal. */ const STAIN: RGB[] = [[.36, .56, 1.45], [1.35, .9, .32], [1.1, .38, .74], [.28, 1.05, 1]], SOAK = .36;
-const LINKS = ['#3a2410', '#eab040', '#fffbe6']; /** Seconds a nail takes to come down, and from how high. */ const DROP = .06, HIGH = 230;
+const LINKS = ['#3a2410', '#eab040', '#fffbe6']; /** Seconds a nail takes to come down, and from how high. */ const DROP = NAIL.hit, HIGH = 88;
 /** How bright the glass is: it fills, blazes when it strikes, then glows for as long as the window stays. */
 const heat = (w: Pane) => w.t < NAIL.shut ? .25 * w.t / NAIL.shut : Math.max(0, 1 - w.since / (w.struck > 1 ? .22 : .34));
 export class Glazier {
@@ -22,7 +23,7 @@ export class Glazier {
   event(e: Ev, S: Sim) {
     if (!S.law.on) return; const v = this.v, { x, z } = e; switch (e.k) {
       case 'cast': this.falling.push({ x: S.p.cx, z: S.p.cz, t: -late(S) }); break;
-      case 'nail': if (e.foot) { v.light(x, z, 18, 90, SUN, .8, .25); v.spray(x, z, 3, 0, 3.1, 5, 110, GOLD); } break;
+      case 'nail': this.falling = this.falling.filter(f => f.x !== x || f.z !== z); if (e.foot) { v.light(x, z, 18, 90, SUN, .8, .25); v.spray(x, z, 3, 0, 3.1, 5, 110, GOLD); } break;
       case 'close': v.light(x, z, 30, 120 + e.size, SUN, .8, .2); break;
       case 'glass': {
         const w = S.law.panes.find(q => q.id === e.id); if (!w) break; const k = e.hammer ? .36 : e.first ? .55 + e.tight * .45 : .35; this.walls.push({ p: w.p, t: 0, k }); for (const f of S.en) if (f.dead < 0 && f.st !== 'rise' && within(w.p, f.x, f.z, f.f.r + NAIL.near)) this.stained.set(f.id, { c: STAIN[Math.floor((Math.atan2(f.x - w.x, f.z - w.z) / TAU + 1) * 6 + w.id) % 4], t: 0, k: e.first ? 1 : .6 }); v.light(x, z, 34, 130 + e.size * 1.5, SUN, .55 + k * .5, e.first ? .4 : .22); if (!e.first || e.hammer) break;
@@ -69,19 +70,28 @@ export class Glazier {
   private nail(x: number, z: number, f: number, up: number, q: Queue) { const v = this.v, i = v.a.fx.nail.f[0][f], X = v.sx(x), Y = v.sy(z); q.push([z, () => v.spr(i, X, Y - Math.round(up), 0, Y, 1, 3)]); }
   draw(S: Sim, q: Queue) {
     const v = this.v, F = v.a.fx, L = S.law; if (!L.on) return;
-    for (const f of this.falling) this.nail(f.x, f.z, 0, HIGH * Math.max(0, 1 - f.t / DROP), q);
-    /* standing: white for a moment, then a glint runs down it now and then */ for (const n of L.nails) { const g = (n.t * .9 + Math.abs(n.x) * .013) % 1; if (n.foot && n.t < .05) this.nail(n.x, n.z, 0, 60 * (1 - n.t / .05), q); else this.nail(n.x, n.z, n.t < .05 ? 1 : n.t > .2 && g < .18 ? 3 + Math.floor(g / .06) : 2, 0, q); }
-    for (const o of this.out) this.nail(o.x, o.z, o.t < .12 ? 6 : 7, 0, q);
-    for (const w of L.panes) { const a = w.t - NAIL.shut, f = a < 0 ? (w.t < .05 ? 3 : 1) : a < .07 ? 1 : a < .2 ? 2 : a < .28 ? 6 : a < .36 ? 7 : -1; if (f >= 0) for (const [x, z] of w.p) this.nail(x, z, f, 0, q); if (w.fire > 0) this.pyre(w, q); }
+    for (const f of this.falling) if (f.t>=0 && f.t<DROP) {
+      this.nail(f.x, f.z, SPIKE.air, HIGH*(1-(f.t/DROP)**2), q);
+    }
+    for (const n of L.nails) this.nail(n.x, n.z, nailFrame(n.t,n.x), 0, q);
+    for (const o of this.out) this.nail(o.x,o.z,SPIKE.sink+Math.min(5,Math.floor(o.t*25)),0,q);
+    for (const w of L.panes) {
+      // Only the last nail is still moving. The first pair stay seated until the glass breaks.
+      const hammer=L.mauls.find(m => m.corners === w.p);
+      const sink=hammer ? hammer.t-LAW.hammer.late : w.t-NAIL.shut-.16;
+      if(sink<.21) w.p.forEach(([x,z],i)=>{
+        const f=sink>=0 ? SPIKE.sink+Math.min(5,Math.floor(sink*29)) : i===2 ? nailFrame(w.t,x) : SPIKE.seated;
+        this.nail(x,z,f,0,q);
+      });
+      if(w.fire>0)this.pyre(w,q);
+    }
     /* light stands up over the edges, in the colours of the glass */ for (const w of this.walls) { const k = w.t / .36, tall = (30 + 46 * w.k) * (1 - (1 - Math.min(1, k * 5)) ** 2), a = (1 - k) * .62; for (let i = 0; i < 3; i++) { const [ax, az] = w.p[i], [bx, bz] = w.p[(i + 1) % 3], n = Math.max(3, Math.round(Math.hypot(v.sx(bx) - v.sx(ax), v.sy(bz) - v.sy(az)) / 9)); for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = ax + (bx - ax) * u, z = az + (bz - az) * u, h = Math.abs(Math.sin(j * 12.9 + i * 4.1)), H = Math.round(tall * (.45 + .55 * h) * (1 - k * h)), X = v.sx(x), Y = v.sy(z), c = GLASS[1 + (j + i) % 4]; if (H > 2) q.push([z + 1, () => { v.rect(X - 2, Y - H, 5, H, c, a * .55); v.rect(X - 1, Y - H, 3, H, c, a * .7); v.rect(X, Y - Math.round(H * .8), 1, Math.round(H * .8), '#fffbe6', a); }]); } } }
     /* the chains of the Rack, from the middle to whoever is being dragged there */ for (const d of L.racked) { if (d.e.dead >= 0) continue; const x0 = v.sx(d.x), y0 = v.sy(d.z, 6), x1 = v.sx(d.e.x), y1 = v.sy(d.e.z, 18), l = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(l / 5); q.push([Math.max(d.z, d.e.z) + 1, () => { for (let i = 0; i <= n; i++) { const u = i / Math.max(1, n), X = Math.round(x0 + (x1 - x0) * u), Y = Math.round(y0 + (y1 - y0) * u), flat = i % 2; v.rect(X - 2, Y - 2, flat ? 5 : 4, flat ? 3 : 5, LINKS[0]); v.rect(X - 1, Y - 1, flat ? 3 : 2, flat ? 1 : 3, LINKS[flat ? 2 : 1]); } }]); }
     for (const m of L.mauls) {
       const frame = Math.floor((m.t - LAW.hammer.late) * HAMMER.fps + HAMMER.impact);
       if (frame < 0 || frame >= HAMMER.frames) continue;
-      const {x, up: height, fade} = hammerPose(frame), X = v.sx(m.x), Y = v.sy(m.z);
-      // Shorten the windup near the upper edge. Keep the impact point fixed.
-      const room = Math.min(1,Math.max(.55,(Y-94)/90));
-      const up = height>3 ? Math.round(height*room) : height;
+      const pose=hammerPose(frame), dir=m.gripLeft?-1:1, x=dir*pose.x;
+      const {up,fade}=pose, X=v.sx(m.x), Y=v.sy(m.z);
       const lift = Math.max(0,up / HAMMER.height), r = Math.round(30 - lift*11);
       // The soft penumbra contracts into the contact shadow. It belongs under the feet.
       q.push([m.z - 32, () => {
@@ -107,17 +117,21 @@ export class Glazier {
           }
         }
       }]);
-      const p = S.p, near = Math.abs(p.x-m.x-18)<81 && p.z>m.z-126-up*1.5 && p.z<m.z+32;
-      q.push([near ? p.z-.1 : m.z+18, () => {
+      const id=F.gavel.f[m.gripLeft?1:0][frame], f=v.a.frames[id];
+      const layer=behindThreats(S,m.z+18,m.x+x-f[4]+f[2]/2,m.z*.616-up-f[5]+f[3],f[2],f[3]);
+      q.push([layer, () => {
         if (frame >= 8 && frame < HAMMER.impact) {
           const prev = hammerPose(frame-1);
-          // Glancing streaks off the gilded corners, ending exactly at the blow.
-          for (const i of [-23,-14,8,19]) {
-            const h = Math.round((prev.up*room-up)*(i<0?1.8:1.4));
-            for (let j=0; j<4; j++) v.rect(X+x+i-j, Y-up-22-Math.round((j+1)*h/4), 2, Math.ceil(h/4), GOLD[j], .9-j*.18);
+          // Follow the head around the grip, rather than drawing a vertical drop.
+          for(const i of [-17,16]){
+            for(let j=0;j<10;j++){
+              const u=j/10;
+              const a=X+x+dir*(i+(prev.x-pose.x)*u), b=Y-up-9+(up-prev.up)*u;
+              v.rect(a,b,2,3,GOLD[j<4?1:2],.72*(1-u));
+            }
           }
         }
-        v.spr(F.gavel.f[0][frame], X+x, Y-up, 0, Y, 1, 3);
+        v.spr(id, X+x, Y-up, 0, Y, 1, 3);
       }]);
     }
   }

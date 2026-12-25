@@ -1,16 +1,25 @@
-// The strike face is the pivot. The artist, museum and fight share this clock.
-// The fall is held back for two beats, then has most of its travel in the last four poses.
-export const HAMMER = { fps: 30, impact: 11, frames: 31, height: 81 };
+// The iron face is the sprite origin. In the air the pivot is the grip, 80 units
+// along the handle and 28 above the face. The handle points back toward the knight.
+export const HAMMER = { fps: 30, impact: 10, frames: 31, height: 109, grip: 80, socket: 28, yaw: .59 };
+const angles = [-1.12,-1.25,-1.35,-1.40,-1.41,-1.37,-1.26,-1.08,-.83,-.47,
+  0,.018,-.061,-.113,-.128,-.092,-.041,0,-.015,-.023,-.01,0];
 export function hammerPose(frame: number) {
-  const d=frame-HAMMER.impact;
-  const u=Math.min(1,frame/HAMMER.impact), swing=1-u**3;
-  // The head bites in, rocks on the far edge and comes to rest.
-  const rock=[0,-.074,.042,.065,.037,.01,-.018,-.012,0];
+  const d=frame-HAMMER.impact, tilt=angles[frame]??0, yaw=HAMMER.yaw;
+  const c=Math.cos(tilt), s=Math.sin(tilt);
+  const a=HAMMER.grip*(1-c)+HAMMER.socket*s;
+  const b=HAMMER.socket*(1-c)-HAMMER.grip*s;
   return {
-    tilt: d<0 ? .98*swing + .09*Math.sin(u*Math.PI) : rock[d]??0,
-    yaw: .87-.54*swing + .07*Math.sin(Math.PI*u),
-    x: Math.round(-28*swing),
-    up: d<0 ? Math.round(HAMMER.height*swing + 10*Math.sin(Math.PI*u)) : [0,-3,1,3,2,0,-1][d]??0,
-    fade: Math.max(0,(d-9)/10),
+    tilt,yaw,x:Math.round(a*Math.cos(yaw)),
+    up:Math.round(.81*b+.58*a*Math.sin(yaw)),
+    fade:Math.max(0,(d-10)/10),
   };
+}
+
+// The point touches on the Judgment event. It then buries itself up to the ferrule.
+export const SPIKE = { air: 0, contact: 1, seated: 6, gleam: 7, sink: 11, frames: 17 };
+export const nailDepth = [0, 0, 11, 24, 34, 32, 33, 33, 33, 33, 33, 37, 46, 57, 66, 75, 82];
+export function nailFrame(age: number, x: number) {
+  if (age<.13) return Math.min(SPIKE.seated,SPIKE.contact+Math.floor(age*42));
+  const glint=(age*.83+Math.abs(x)*.013)%1;
+  return glint<.17 ? SPIKE.gleam+Math.floor(glint*22) : SPIKE.seated;
 }
