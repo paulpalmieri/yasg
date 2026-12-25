@@ -1,6 +1,4 @@
 // Checks of what you wear and bring home: rolls, saving, the bag, chests, and every charm at work. usage: node tools/play/items.ts   (exits 1 on failure)
-import { miniatures } from '../../src/slice/miniatures.ts';
-import type { View } from '../../src/slice/view.ts';
 import { ATK, BOSS_AT, EVEN, LONG, LUNGE, RAISE, Sim, type En, type Input } from '../../src/sim/sim.ts'; import { called, charmed, CHARMS, FIRST, mainOf, marked, MARK, MARKS, PIECES, QUALITY, real, RELICS, rollItem, rollPiece, SLOT, SLOTS, unpack, wearOf, worthAsh, type Haul, type Item, type Wear } from '../../src/sim/data.ts'; import { Bag, Store } from '../../src/slice/bag.ts'; import { compare } from '../../src/slice/chest.ts'; import { FRAMES, METAL } from '../../src/slice/sizes.ts'; import { ROOM, WARDS } from '../../src/slice/bagmap.ts'; import { readFileSync } from 'node:fs';
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 30) bad.push(s); }, dice = (s: number) => () => (s = s * 48271 % 2147483647) / 2147483647, near = (a: number, b: number, e = .012) => Math.abs(a - b) <= Math.abs(b) * e; const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false }, copy = <T>(q: T): T => JSON.parse(JSON.stringify(q)); const wear = SLOTS.filter(s => s.id !== 'relic').map(s => s.id);
 { // every roll is written well, lies in its range and survives saving
@@ -9,16 +7,6 @@ let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (
   const g = rollPiece(dice(3), 'helm', 2), w = rollPiece(dice(4), 'weapon', 1); for (const [o, why] of [[{ ...g, v: 99 }, 'too strong'], [{ ...g, v: undefined }, 'no number'], [{ ...g, c: 'c_reap' }, 'a charm of another slot'], [{ ...g, c: undefined }, 'Holy without a charm'], [{ ...g, m: [g.m[0], g.m[0]] }, 'one mark twice'], [{ ...w, m: [['k_cruel', 40]] }, 'a mark out of range'], [{ ...w, q: 0 }, 'too fine for Worn'], [{ id: 'nail', q: 0, m: [], c: 'c_reap' }, 'a relic with a charm'], [{ ...g, id: 'g_nope' }, 'no such piece'], [{ ...g, m: 'x' }, 'no marks'], [null, 'nothing'], [7, 'a number']] as [unknown, string][]) ok(!real(o), `a save can hold ${why}`);
 }
 ok(QUALITY.every((_, q) => !!METAL[FRAMES[q]]), 'a quality has no frame: every page that shows such an item breaks');
-for (const { id } of [...PIECES, ...RELICS]) {
-  const pic = miniatures[id];
-  const pixels = new Map<number, string>();
-  const v = { rect(x: number, y: number, w: number, h: number, color: string) {
-    for (let j = y; j < y+h; j++) for (let i = x; i < x+w; i++) pixels.set(j*16+i, color);
-  } } as View;
-  pic?.draw(v, 8, 8);
-  ok(pic && pic.w <= 16 && pic.h <= 16 && pixels.size && [...pixels.values()].every(c => /^#[0-9a-f]{6}$/.test(c)),
-    id + ' is missing its miniature, has an unknown pigment or exceeds 16 pixels');
-}
 { // chests: never two things for one slot, his is Holy at least, and they lean towards what you lack
   const rnd = dice(11), Q: Record<Haul, number[]> = { elite: [0, 0, 0, 0], gate: [0, 0, 0, 0], abbot: [0, 0, 0, 0] }, K: Haul[] = ['elite', 'gate', 'abbot']; const by: Record<string, number> = {}, have = [...wear.filter(s => s !== 'boots').map(s => rollPiece(rnd, s, 2)), ...['g_even', 'g_hush'].map(id => rollPiece(rnd, 'weapon', 2, id)), /* what he guards for who lacks it is in choir.ts */ ...PIECES.filter(p => p.own).map(p => rollPiece(rnd, p.slot, 3, p.id))]; for (let i = 0; i < 6000; i++) { { const first = unpack(rnd, 'elite', 0, have.filter(q => wearOf(q) !== 'boots')); by[wearOf(first)] = (by[wearOf(first)] ?? 0) + 1; } const got: Item[] = []; for (const k of K) got.push(unpack(rnd, k, 0, have, got)); got.forEach((it, j) => Q[K[j]][it.q]++); ok(new Set(got.map(wearOf)).size === 3, 'one run brings two things for one slot'); ok(got.every(it => !!real(copy(it))), 'a chest holds something that cannot be saved'); }
   ok(Q.abbot[2] + Q.abbot[3] === 6000 && Q.abbot[3] > 1200 && Q.abbot[3] < 2300 && !Q.elite[3] && !Q.gate[3], `his chest is not Holy, and Hallowed one time in three: ${JSON.stringify(Q.abbot)}`); ok(Q.elite[2] / 6000 < .09 && Q.gate[2] / 6000 > .12 && Q.gate[2] / 6000 < .2 && Q.elite[0] > Q.gate[0], `odds ${JSON.stringify(Q)}`); ok(by.boots > by.helm * 2.5 && by.relic > by.helm * 2.5 && by.helm > 100, `chests do not lean: ${JSON.stringify(by)}`);
@@ -57,14 +45,9 @@ for (const { id } of [...PIECES, ...RELICS]) {
   const first = L.it!, twin = L.items[1];
   ok(L.use() && L.it === first && L.worn.get('weapon') === first && L.items.includes(twin), 'wrong copy equipped');
   ok(L.use() && L.it === first && L.items.length === 107 && L.kit.length === 0, 'cannot unequip into a large chest');
-  L.navigate(L.key('f')); L.hover('choice1');
-  ok(L.describe() === 'Weapons, 2 stored.', 'filter counts include equipped gear or miss duplicates');
-  L.key('arrowdown'); L.navigate(L.key(' '));
-  ok(L.filterName === 'Librams' && !L.results.length && !L.it, 'empty filter selects a hidden item');
-  L.navigate('clearFilter');
-  ok(L.results.length === 107 && L.it === first, 'clearing a filter lost items');
-  L.navigate('filter'); L.navigate('choice1');
-  ok(L.pages === 1 && L.results.length === 2 && L.it === first, 'weapon filter');
+  ok(L.results.slice(0, 2).every(it => wearOf(it) === 'weapon') &&
+    L.results.slice(2).every(it => wearOf(it) === 'relic'), 'wardrobe slot order');
+  ok(L.pointer('burn', 0) === 'burn', 'sell button ignored');
   ok(!L.burn() && L.confirming, 'sold without confirmation');
   L.hover('place7');
   ok(L.it === first && L.pointer('place7', 0) === 'dismiss', 'hover changed the sale target');
@@ -72,15 +55,10 @@ for (const { id } of [...PIECES, ...RELICS]) {
   ok(!L.confirming && L.items.length === 107, 'cancel sold the item');
   L.burn();
   ok(L.burn() === worthAsh(first) && L.it === twin && !L.items.includes(first), 'sold the wrong copy');
-  L.browse('filter', -1); L.browse('sort');
-  ok(L.results.every((q,i) => !i || q.q <= L.results[i-1].q), 'rarity sort');
-  L.browse('sort');
-  ok(wearOf(L.results[0]) === 'weapon' && L.results.slice(1).every(q => wearOf(q) === 'relic'), 'type sort');
-  L.browse('sort');
   L.look = 5 + ROOM; L.move(1,0);
-  ok(L.page === 1 && L.it === L.items[ROOM], 'next page from the keyboard');
-  L.move(-1,0); ok(L.page === 0 && L.it === L.items[ROOM-1], 'previous page from the keyboard');
-  L.wheel(100, 10); ok(L.page === 1 && L.it === L.items[ROOM], 'wheel page');
+  ok(L.page === 1 && L.it === L.results[ROOM], 'next page from the keyboard');
+  L.move(-1,0); ok(L.page === 0 && L.it === L.results[ROOM-1], 'previous page from the keyboard');
+  L.wheel(100, 10); ok(L.page === 1 && L.it === L.results[ROOM], 'wheel page');
   L.key('end'); ok(L.page === 4 && L.tray.length === 10, 'last page');
   for (let i=0; i<10; i++) { L.burn(); L.burn(); }
   ok(L.page === 3 && L.it && L.pages === 4 && L.tray.length === ROOM, 'last sale left an empty page');
@@ -91,46 +69,24 @@ for (const { id } of [...PIECES, ...RELICS]) {
   ok(rows[0].value === 5 && rows[0].old === 3 && rows[1].old === 0 && rows[2].value === 0 && rows[2].unit === '', 'stat totals or lost bonuses');
 }
 const piece = (s: Wear, v: number, c?: string, id = PIECES.find(p => p.slot === s && !p.set)?.id ?? ''): Item => ({ id, q: 2, m: [], v, ...(c ? { c } : {}) });
-{ // The sheet reflects the next run. Inspecting gear never changes it.
-  const L = new Bag(null!), talents = { m_hardy: 1, m_edge: 1 }, walk = { way: 'inquisitor', got: [] };
-  const boots = { ...piece('boots', 4), m: [['k_fleet', 2]] as Item['m'] };
-  const armor = { ...piece('mail', 11), m: [['k_ox', 6]] as Item['m'] };
-  L.add([boots, armor, piece('weapon', 10), piece('libram', 15), piece('helm', 8)]);
-  L.enter(talents, walk);
-  const number = (name: string) => L.hero.rows.find(r => r.label === name)?.value;
-  const start = L.hero;
-  const facts = L.facts(armor, true, false);
-  ok(facts.filter(line => line.s.startsWith('+')).length === 1 && facts[0].s === '+17 Health', 'tooltip splits the health roll or counts the mark twice');
-  ok(start.name === 'The Inquisitor' && number('Max health') === '108', 'missing talents or class');
-  ok(number('Cast cooldown') === new Sim(1, 0, talents, [], walk).castCd + 's', 'class cooldown');
-  L.hover('place7');
-  ok(L.it === armor && L.hero === start && !L.facts(armor, true, false).some(q => q.b), 'hover equipped an item');
-  L.use();
-  ok(number('Max health') === '125' && L.look === 3, 'armor and its health mark');
-  L.use();
-  ok(number('Max health') === '108', 'taking armor off left stats behind');
-  L.hover('place7'); L.use();
-  ok(number('Move speed') === '106%' && L.it === boots, 'movement with boots and mark');
-  L.burn(); L.burn();
-  ok(number('Move speed') === '100%', 'selling worn boots left stats behind');
-  for (const it of [...L.items]) L.wear(it);
-  ok(number('Strike damage') === '114%' && number('Judgment dmg') === '120%' && number('Wrath charge') === '108%', 'weapon, libram and helm stats');
-  const second = piece('weapon', 4);
-  L.add([second]); L.enter({}, null);
-  ok(L.hero.name === 'Knight' && number('Strike damage') === '110%', 'sheet carried over the previous class or talents');
-  ok(!L.facts(second, true, false).some(q => q.b) && !L.tell().includes('Replaces'), 'chest tooltip compares items');
-  L.key('arrowleft'); ok(L.look === 5, 'cannot move from chest to equipment');
-  L.key('arrowdown'); ok(L.look === 0, 'wrong slot under relic');
-  L.key('arrowleft'); ok(L.look === 3, 'wrong slot beside weapon');
-  L.key('arrowup'); ok(L.look === 2, 'wrong slot above armor');
-  L.move(0, 1, true); L.move(0, 1, true); L.move(0, 1, true);
-  ok(L.it === second, 'cannot reach items from stacked equipment');
-  const fast = piece('weapon', 7, undefined, 'g_even');
-  L.add([fast]); L.enter(); L.use();
-  ok(number('Attack speed') === Math.round(100 * ATK.atk1.T / EVEN.atk1.T) + '%', 'weapon swing speed');
-  const tune = { ...new Sim().tuning, castTime: .5, attackRate: 1.5 };
-  L.enter({}, null, 0, tune);
-  ok(number('Cast cooldown') === '2.5s' && number('Attack speed') === Math.round(150 * ATK.atk1.T / EVEN.atk1.T) + '%', 'gameplay tuning missing from sheet');
+{ // The six slots sit above the six columns of the original wardrobe.
+  const L = new Bag(null!), rnd = dice(58), finds = Array.from({ length: 55 }, () => rollItem(rnd));
+  L.add(finds); L.enter();
+  for (let col = 0; col < 6; col++) {
+    L.look = 6 + col;
+    L.key('arrowup'); ok(L.look === col, 'wrong equipment slot above column ' + col);
+    L.key('arrowdown'); ok(L.look === col + 6, 'cannot move down into column ' + col);
+  }
+  L.navigate(L.key('pagedown'));
+  const current = L.it!;
+  L.hover('place6');
+  ok(L.page === 1 && current === L.results[ROOM] && L.it === current, 'wrong item on second page');
+  ok(L.use() && L.it === current && L.look === 5, 'cannot equip from second page');
+  ok(L.use() && L.it === current && L.items.length === 55, 'unequipping lost a find');
+  L.key('end'); L.navigate(L.key('pageup'));
+  ok(L.page === 1 && L.tray.length === ROOM, 'previous page from the last page');
+  const copy = new Store(); copy.load(L.save);
+  ok(copy.all.length === 55 && copy.save === L.save, 'wardrobe truncated a save');
 }
 /** A quiet field: nothing rises, nothing is random, and foes hold still. */
 const field = (kit: Item[] = []) => { const S = new Sim(21, 0, {}, kit) as any; S.quiet = true; S.pc.clear(); S.propAt = () => null; S.t = 60; S.en.length = 0; S.p.xp = -1e9; S.crit = () => 0; /* the first rolls are all even, so that blows can be compared; later ones are real, because some searches only end by chance */ const roll = S.rnd.bind(S); let k = 0; S.rnd = () => (k++ < 300 ? .5 : roll()); S.spawnT = 1e9; return S; }, foe = (S: any, x: number, z: number, id = 'skel', hp = 1e6): En => { const e = S.spawn(id, '', true); e.x = S.p.x + x; e.z = S.p.z + z; e.st = 'chase'; e.hp = e.max = hp; return e; };

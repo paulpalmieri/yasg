@@ -1,6 +1,6 @@
 // The chest has no capacity limit. Only its visible tray is six by four.
-// Storage order is most recently put away first. Filters and sorting never
-// change that order, even after saving and loading.
+// Storage order is most recently put away first. Sorting the wardrobe never
+// changes that order, even after saving and loading.
 import { called, charmed, FIRST, mainOf, marked, PATRONS, PIECE, QUALITY, real, SLOT, SLOTS, wearOf, worthAsh, type Item, type Patron, type Wear } from '../sim/data.ts';
 import { COLS, ROOM } from './bagmap.ts';
 
@@ -9,11 +9,7 @@ export const QC = ['#c5c6cb', '#80b7ff', '#d39bff', '#ffa354'];
 export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';
 export const WHY: Record<Wear, string> = { weapon: 'Weapons add strike damage.', libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
 export const six = SLOTS.length;
-// Rows either side of the knight in visual order.
-export const equipment = [[2,5], [3,0], [4,1]];
 const slot = (it: Item) => SLOTS.findIndex(s => s.id === wearOf(it));
-export const filters = ['All', 'Weapons', 'Librams', 'Helms', 'Armor', 'Boots', 'Relics'];
-export const orders = ['Recent', 'Rarity', 'Type'];
 const stat: Record<string, string> = {
   weapon: 'Strike damage', libram: 'Judgment damage',
   k_grace: 'Wrath charge', k_ox: 'Health', k_fleet: 'Movement speed',
@@ -127,24 +123,17 @@ export class Store {
   facts(it: Item, brief = false, compareRoll = true): Line[] {
     const slot = wearOf(it), p = PIECE.get(it.id), equipped = this.worn.get(slot);
     const worn = equipped === it ? undefined : equipped;
-    const rows = compare(it, compareRoll ? worn : undefined);
+    const rows = compare(it, worn);
     const lines: Line[] = [];
-    const tooltip = brief && !compareRoll;
-    if (tooltip) {
-      // List the rolls together before any special rules. A mark that
-      // boosts the primary roll is already part of that number.
-      for (const { key, label, value, unit } of rows) {
-        lines.push({ s: '+' + value + unit + ' ' + label, c: key.startsWith('k_') && key !== primary[slot] ? markC(key) : TXT });
-      }
-    } else if (p) {
+    if (!p) lines.push({ s: mainOf(it), c: TXT, hi: '#ffffff' });
+    else {
       const row = rows[0], d = row.value - row.old;
       const line: Line = { s: SLOT.get(slot)!.text.replace('{v}', String(row.value)), c: TXT, hi: '#ffffff' };
       if (compareRoll && worn) line.b = [d > 0 ? '+' + d : d < 0 ? String(d) : 'same', d > 0 ? UP : d < 0 ? DOWN : DIM];
       lines.push(line);
+      if (p.rule) lines.push({ s: (brief && short[it.id]) || p.rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
     }
-    if (!p) lines.push({ s: mainOf(it), c: TXT, hi: '#ffffff', gap: tooltip ? 4 : 0 });
-    else if (p.rule) lines.push({ s: (brief && short[it.id]) || p.rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
-    if (!tooltip) for (const [i, m] of it.m.entries()) {
+    for (const [i, m] of it.m.entries()) {
       if (p && m[0] === primary[slot]) continue; // already included in the total
       const patron = PATRONS[m[0].slice(2) as Patron];
       lines.push({ s: marked(m), c: markC(m[0]), hi: '#ffffff', k: patron ? 'relic' : 'virtue', gap: i ? 0 : 4 });
@@ -169,27 +158,19 @@ export class Store {
 export class Chest extends Store {
   look = 0;
   page = 0;
-  protected filter = 0;
-  protected order = 0;
   private cached = -1;
   private list: Item[] = [];
   private sure: Item | null = null;
   private wheelTravel = 0;
   private lastWheel = -Infinity;
 
-  get filterName() { return filters[this.filter]; }
-  get orderName() { return orders[this.order]; }
   get confirming() { return !!this.sure; }
+  // The original wardrobe groups like pieces together, best rolls first.
+  // Leave the stored list alone, including the order of identical finds.
   get results() {
     if (this.cached !== this.revision) {
-      const id = SLOTS[this.filter - 1]?.id;
-      this.list = id ? this.items.filter(it => wearOf(it) === id) : this.items;
-      if (this.order) {
-        const byType = (a: Item, b: Item) => slot(a) - slot(b);
-        const byQuality = (a: Item, b: Item) => b.q - a.q;
-        this.list = this.list.slice().sort((a, b) => (this.order === 1 ?
-          byQuality(a, b) || byType(a, b) : byType(a, b) || byQuality(a, b)) || (b.v ?? 0) - (a.v ?? 0));
-      }
+      this.list = this.items.slice().sort((a,b) => slot(a) - slot(b) || b.q - a.q ||
+        (b.v ?? 0) - (a.v ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
       this.cached = this.revision;
     }
     return this.list;
@@ -206,23 +187,16 @@ export class Chest extends Store {
   }
   enter() {
     this.sure = null;
-    this.page = this.filter = this.order = this.wheelTravel = 0;
+    this.page = this.wheelTravel = 0;
     this.cached = -1;
-    const find = this.items.find(it => this.fresh.has(it)) ?? this.items[0] ?? this.kit[0];
+    const find = this.results.find(it => this.fresh.has(it)) ?? this.results[0] ?? this.kit[0];
     if (find) this.locate(find);
     else this.look = 0;
   }
-  browse(which: 'filter' | 'sort' | 'page', d = 1) {
+  turn(d: number) {
     this.cancel();
-    if (which === 'page') {
-      this.page = Math.min(this.pages - 1, Math.max(0, this.page + d));
-    } else {
-      if (which === 'filter') this.filter = (this.filter + filters.length + d) % filters.length;
-      else this.order = (this.order + orders.length + d) % orders.length;
-      this.cached = -1;
-      this.page = 0;
-    }
-    this.look = this.results.length ? six : Math.max(0, this.filter - 1);
+    this.page = Math.min(this.pages - 1, Math.max(0, this.page + d));
+    this.look = this.results.length ? six : 0;
   }
   wheel(pixels: number, time: number) {
     if (this.confirming || this.pages < 2) return false;
@@ -231,7 +205,7 @@ export class Chest extends Store {
     this.wheelTravel += pixels;
     if (Math.abs(this.wheelTravel) < 70) return false;
     const prev = this.page;
-    this.browse('page', Math.sign(this.wheelTravel));
+    this.turn(Math.sign(this.wheelTravel));
     this.wheelTravel = 0;
     return prev !== this.page;
   }
@@ -239,8 +213,6 @@ export class Chest extends Store {
     const it = this.it;
     this.cancel();
     if (!it || !this.wear(it)) return false;
-    // A helmet taken off while viewing boots must still be visible.
-    if (this.filter && this.filter !== slot(it) + 1 && this.items.includes(it)) this.filter = 0;
     this.locate(it);
     return true;
   }
@@ -257,33 +229,17 @@ export class Chest extends Store {
     }
     return worthAsh(it);
   }
-  move(dx: number, dy: number, stacked = false) {
+  move(dx: number, dy: number) {
     this.cancel();
-    const index = this.look - six;
-    if (index < 0) {
-      const row = equipment.findIndex(r => r.includes(this.look)), col = equipment[row].indexOf(this.look);
-      const into = stacked ? dy > 0 && row === 2 : dx > 0 && col === 1;
-      if (into && this.results.length) {
-        this.look = six + Math.min(stacked ? col * (COLS - 1) : row * COLS, this.tray.length - 1);
-      } else {
-        this.look = equipment[(row + dy + 3) % 3][(col + dx + 2) % 2];
-      }
-      return;
+    // Six worn slots form the top row, directly above the six columns.
+    if (dx === 1 && this.look === six + ROOM - 1 && this.page + 1 < this.pages) this.turn(1);
+    else if (dx === -1 && this.look === six && this.page) {
+      this.turn(-1);
+      this.look = six + ROOM - 1;
+    } else {
+      const col = this.look % COLS + dx, row = Math.floor(this.look / COLS) + dy;
+      if (col >= 0 && col < COLS && row >= 0 && row * COLS < six + ROOM) this.look = row * COLS + col;
     }
-    const i = this.page * ROOM + index;
-    if (dy < 0 && index < COLS) {
-      this.look = equipment[stacked ? 2 : 0][index < COLS / 2 ? 0 : 1];
-      return;
-    }
-    if (!stacked && dx < 0 && index % COLS === 0 && (!this.page || index !== 0)) {
-      this.look = equipment[Math.min(2, Math.floor(index / COLS))][1];
-      return;
-    }
-    let next = i + dx + dy * COLS;
-    if (next >= this.results.length && dy && Math.floor(i / COLS) === Math.floor((this.results.length - 1) / COLS)) return;
-    next = Math.max(0, Math.min(this.results.length - 1, next));
-    this.page = Math.floor(next / ROOM);
-    this.look = six + next % ROOM;
   }
   kind(it: Item) { return `${QUALITY[it.q]} ${SLOT.get(wearOf(it))!.name.toLowerCase()}`; }
   tell() {

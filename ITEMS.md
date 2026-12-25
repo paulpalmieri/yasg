@@ -52,11 +52,8 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 
 ## The inventory
 - Open the chest at camp between runs. It holds every find, including items that used to wait outside and relics from the old Reliquary.
-- Six equipped slots surround the knight. Click an empty slot to filter the chest. Each page holds 24 items. There is no limit on pages. Browse with the wheel or page arrows, filter by slot and sort by recent finds, rarity or type.
-- Rest the pointer on an item to read its bonuses, effects and ash value. Only items have tooltips. A warning tells you if you would break a set or take off another Legendary.
-- The stats under the knight use your equipped gear, talents and chosen class at the start of the next run. Changing gear updates them immediately.
-- Click an item to equip it or take it off. Right-click to sell for ash, then confirm. On a keyboard use arrows to move, Space to swap, B to sell and Esc to cancel. No sound on hover.
-- The chest uses hand-drawn miniatures up to 16 pixels across in `src/slice/miniatures.ts`. Add one for each new piece or relic. Keep the larger illustrations for reward cards.
+- The six arches hold equipped items. The wardrobe groups finds by slot and quality, with 24 items on each page. There is no page limit. Use the wheel, page arrows or Page Up and Page Down to browse.
+- Hover over a slot to read its card. Click an item to equip it or take it off. Use Sell or right-click an item, then confirm. On a keyboard use arrows to move, Space to swap, B to sell and Esc to cancel.
 
 ## The first items
 Nothing is drawn on the hero, and the hero always carries a greatsword. So the weapons are swords that differ in how they swing and in the light they leave, and they use the swings we have drawn.
