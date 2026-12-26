@@ -1,7 +1,7 @@
-// What Evensong and The Long Silence leave in the air and on the floor.
+// What the Rapier and The Claymore leave in the air and on the floor.
 import { Img } from '../png.ts'; import { Cel, type P } from '../cel.ts'; import { clamp, lerp, rng, TAU } from '../math.ts'; import { type Fx, FXR } from '../fx.ts';
 const done = (col: Img, ox: number, oy: number): Fx => ({ col, ox, oy }), SP = .616, SLAB = ['#0d0b14', '#262a37', '#3b4252', '#596273', '#868f97', '#b3b8b6'];
-/** Bone, for the overhead arc of The Long Silence, and the same for its crater: from cold stone to white hot. */
+/** Bone, for the overhead arc of The Claymore, and the same for its crater: from cold stone to white hot. */
 export const BONE = FXR.L.slash; const COOL = ['#08060d', '#2a2934', '#5b5a64', '#a19e95', '#dcd7c6', '#fffdf2', '#ffffff'];
 /** The lunge: a needle of dusk along the way you went, `d` one of 16 headings. The point runs ahead, then the light splits from the back and closes up behind you. */
 export function lance(d: number, f: number, m = 1): Fx {
@@ -15,7 +15,7 @@ export function lance(d: number, f: number, m = 1): Fx {
   return done(c.img(), ox, oy);
 }
 const SEEDS = [118, 124, 113];
-/** The floor under a slam of The Long Silence, as far as the blow reaches. The paving breaks into plates: wide gaps and sunken pieces where the blade struck, hairlines at the rim. White for an instant, then cold. */
+/** The floor under a slam of The Claymore, as far as the blow reaches. The paving breaks into plates: wide gaps and sunken pieces where the blade struck, hairlines at the rim. White for an instant, then cold. */
 export function crater(v: number, f: number, R: number): Fx {
   const S = Math.ceil(R + 8) * 2, H = Math.ceil((R + 8) * SP + 4) * 2, im = new Img(S, H), ox = S / 2, oy = H / 2, r = rng(v = SEEDS[v] ?? v), m = Math.sqrt(R / 88), reach = [.55, 1, 1, 1, 1, 1, .78, .5][f];
   // the middles of the plates, in rings that widen outwards, so the pieces are small where the blow was hardest

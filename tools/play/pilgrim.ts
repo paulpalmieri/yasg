@@ -4,7 +4,7 @@ let n = 0; const bad: string[] = [], ok = (c: boolean, m: string) => { n++; if (
 const near = (a: number, b: number, m = .05) => Math.abs(a - b) <= Math.max(.05, Math.abs(b) * m), SHOD: Item = { id: 'g_steps', q: 3, m: [], v: 0 };
 /** An empty field and a hero in the boots, or without them. Foes stand still. */
 const field = (o: { boots?: boolean; hz?: number; arm?: string; give?: [string, number][] } = {}) => {
-  const kit: Item[] = [...(o.boots === false ? [] : [SHOD]), ...(o.arm ? [{ id: o.arm, q: 0 as const, m: [], v: 0 }] : [])], S = new Sim(3, 0, {}, kit) as any, hz = o.hz ?? 60, L: any[] = [];
+  const kit: Item[] = [...(o.boots === false ? [] : [SHOD])], S = new Sim(3, 0, {}, kit, null, o.arm) as any, hz = o.hz ?? 60, L: any[] = [];
   S.en = []; S.director = S.orders = () => {}; S.hearse.came = true; S.haunts.late = true; S.shrines = []; S.props = () => []; S.p.xp = -1e9; S.p.x = 40; S.p.z = 40; S.crit = () => 0; for (const [id, lv] of o.give ?? []) S.build.set(id, { r: 0, lv }); let t = 0;
   const run = (T: number, i: Partial<Input> = {}) => { for (let k = 0; k < Math.max(1, Math.round(T * hz)); k++) { S.p.inv = 1; if (S.state !== 'play') S.state = 'play'; for (const e of S.en) if (e.at0) { [e.x, e.z] = e.at0; e.kx = e.kz = 0; } S.step(1 / hz, { ...none, ax: S.p.x, az: S.p.z + 40, ...i }); t += 1 / hz; for (const e of S.ev) L.push({ ...e, t }); S.ev.length = 0; } };
   return { S, L, run, of: (k: string) => L.filter(e => e.k === k), now: () => t, foe: (x: number, z = 0, hp = 1e6, id = 'skel') => { S.spawn(id, '', true); const e = S.en[S.en.length - 1]; e.x = 40 + x; e.z = 40 + z; e.hp = e.max = hp; e.st = 'rec'; e.t = 0; e.T = 1e9; e.poise = 1e9; e.f = { ...e.f, speed: 0 }; e.at0 = [e.x, e.z]; return e; },
@@ -20,7 +20,7 @@ const field = (o: { boots?: boolean; hz?: number; arm?: string; give?: [string, 
 for (const hz of [30, 60, 144]) { // he stays so long, and longer with what lengthens
   for (const more of [1, 1.5]) { const q = field({ hz }); q.S.last = () => more; q.leave(60); q.run(STEPS.dur * more - .15); ok(!!q.S.pilgrim.at, `at ${hz} Hz he goes too soon`); q.run(.3); ok(!q.S.pilgrim.at && q.of('gone').length === 1, `at ${hz} Hz he does not go, or it is told ${q.of('gone').length} times`); const k = q.of('mimed').length; q.run(.8, { atk: true }); ok(q.of('mimed').length === k, 'he strikes after he has gone'); }
 }
-for (const hz of [30, 60, 144]) for (const arm of ['g_sword', 'g_even', 'g_hush']) { // one blow for each of yours, a moment later, with every weapon
+for (const hz of [30, 60, 144]) for (const arm of ['g_sword', 'g_even', 'g_hush']) { // one blow for each of yours, a moment later, with every sword
   const hold = arm === 'g_hush', q = field({ arm, hz }), T: { t: number; act: string }[] = [], was = q.S.pilgrim.strike.bind(q.S.pilgrim); q.S.pilgrim.strike = (...a: any[]) => { T.push({ t: q.now(), act: a[0] }); return was(...a); }; q.foe(0, 26); q.leave(-90); for (let i = 0; i < 50; i++) { q.S.pilgrim.at.t = 1; q.S.p.x = q.S.p.z = 40; q.run(.1, { atk: hold ? i % 12 < 9 : true }); } q.S.p.x = q.S.p.z = 40; q.run(.6); const b = q.of('mimed'), hit = q.L.filter(e => e.k === 'hit' && e.src === 'strike'); ok(T.length >= 4 && T.length === b.length && T.length === q.of('swing').length, `${arm} at ${hz} Hz: ${q.of('swing').length} strikes, ${b.length} of his`); ok(b.every((e, i) => e.act === T[i].act && e.t - T[i].t > STEPS.late - 1e-6 && e.t - T[i].t <= STEPS.late + 2.5 / hz), `${arm} at ${hz} Hz: he strikes at the wrong time, or another blow than yours`); if (arm !== 'g_even') ok(b.every(e => hit.some(h => Math.abs(e.t - h.t - STEPS.late) <= 2.5 / hz)), `${arm} at ${hz} Hz: his blow does not follow the one that lands`);
 }
 { // how hard: a little less than you, three times as hard on whoever you struck too, and nobody who is behind him
@@ -38,7 +38,7 @@ for (const hz of [30, 60, 144]) for (const arm of ['g_sword', 'g_even', 'g_hush'
 { // half of your god's fire on whoever he alone struck, all of it between you
   const q = field({ give: [['em_strike', 1]] }); q.leave(0, 120); const mid = q.foe(0, 60), his = q.foe(10, 98), mine = q.foe(-6, 28); q.run(.02, { atk: true }); for (let i = 0; i < 60 && !q.of('mimed').length; i++) q.run(.01); ok(his.burn > 0 && mine.burn > 0 && his.burn < mine.burn * .62 && mid.burn > his.burn * 1.5, `fire: ${his.burn.toFixed(2)} from him, ${mine.burn.toFixed(2)} from you, ${mid.burn.toFixed(2)} between`);
 }
-{ // Evensong: he runs his line through, and only what is on it
+{ // the Rapier: he runs his line through, and only what is on it
   const q = field({ arm: 'g_even' }); q.S.p.combo = 2; q.S.p.comboT = 9; q.leave(0, 160); const on = q.foe(0, 110), off = q.foe(60, 110); q.run(.02, { atk: true, az: 80 }); q.run(.9); ok(q.of('mimed')[0]?.far > 0 && q.his(on).length === 1 && !q.his(off).length, `on his line ${q.his(on).length}, beside it ${q.his(off).length}`);
 }
 { // nobody who is dead or still climbing out of the ground, and he feeds what your hands feed

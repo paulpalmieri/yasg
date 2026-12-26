@@ -13,7 +13,7 @@ interface Track { p: number[]; seen: number; heat: number; k: Bolt['k'] }
 /** A flight that is over. */ interface Trace { p: number[]; t: number; heat: number; T: number; /** How much of it is shown, back from its end. */ most: number }
 /** A piece of glass or iron on its way to the floor. */ interface Piece { n: string; k: number; x: number; z: number; h: number; vx: number; vz: number; vh: number; f: number; w: number; t: number; L: number; down: boolean }
 /** How hot a bolt is, 0 to 2. */
-const heat = (b: Bolt) => (b.k === 'comet' ? 2 : b.k === 'home' ? 0 : Math.min(2, b.n + (b.lit ? 1 : 0)));
+const heat = (b: Bolt) => (b.k === 'comet' ? 2 : b.k === 'home' ? 0 : Math.min(2, b.n + (b.lit ? 1 : 0) + (b.heavy ? 1 : 0)));
 export class Silversmith {
   private v: View; constructor(v: View) { this.v = v; }
   private tracks = new Map<number, Track>(); private traces: Trace[] = []; private pieces: Piece[] = []; private bursts: { n: string; d: number; x: number; z: number; h: number; t: number; loud: boolean }[] = [];
@@ -31,13 +31,15 @@ export class Silversmith {
   private glass(x: number, z: number, n: number, a: number, wide: number, v: number, big: boolean) { for (let i = 0; i < n && this.pieces.length < 150; i++) { const h = PANE.low + Math.random() * (PANE.top - PANE.low), q = a + (Math.random() + Math.random() - 1) * wide, s = v * (.3 + Math.random()); this.pieces.push({ n: big && i % 3 ? 'ag_shard' : 'ag_chip', k: i % 3, x: x + (Math.random() - .5) * 14, z: z + 1, h, vx: Math.sin(q) * s, vz: Math.cos(q) * s, vh: v < 40 ? Math.random() * 24 : 20 + Math.random() * (big ? 130 : 50), f: Math.random() * 8, w: (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 12), t: 0, L: .8 + Math.random() * .7, down: false }); } }
   /** A Judgment of his comes down: the pane hits the floor and stays standing. */
   land(x: number, z: number, r: number, paid: boolean) {
-    const v = this.v; this.panes = []; if (paid) v.blast(x, z, r, 'martyr', 'g'); v.add('crack', x, z, 0, 0, 'g'); v.fx[v.fx.length - 1].c = paid ? [1.2, .45, .7] : [.5, .9, 2.5]; this.rings.push({ x, z, r: r * 1.25, t: 0, T: .26, k: 1 }, { x, z, r: r * .9, t: -.05, T: .26, k: .6 });
-    v.light(x, z, 34, 190, GLEAM, 1.5, .34); v.spray(x, z, 3, 0, 3.1, 14, 210, SILVERY); v.kick(3, .02); for (let i = 0; i < 4; i++) v.add('puff', x + (i - 1.5) * 12, z + 2 + (i % 3));
+    const v = this.v; this.panes = []; if (paid) v.blast(x, z, r, 'martyr', 'g'); /* a wall of iron and glass as heavy as a church door */ v.weigh(x, z, r, { hue: paid ? 'martyr' : 'silver', heavy: .9 }); this.rings.push({ x, z, r: r * 1.35, t: 0, T: .26, k: 1 });
+    v.light(x, z, 34, 190, GLEAM, 1.1, .34); v.spray(x, z, 3, 0, 3.1, 12, 210, SILVERY);
   }
   event(e: Ev, S: Sim) {
     if (!S.silver.on) return; const v = this.v, { x, z } = e; switch (e.k) {
       case 'cast': this.panes.push({ x: S.p.cx, z: S.p.cz, t: -late(S) }); break;
-      case 'silverthrow': { const s = Math.sin(e.a), c = Math.cos(e.a); this.burst('ag_kink', x + s * 17, z + c * 17, HIGH + 4, e.third ? 1 : 0, true); v.spray(x + s * 16, z + c * 16, HIGH + 2, e.a, e.third ? .5 : .2, e.third ? 7 : 3, 220, SILVERY); if (e.third) v.light(x + s * 20, z + c * 20, 20, 90, GLEAM, .8, .14); break; }
+      case 'silverthrow': { const s = Math.sin(e.a), c = Math.cos(e.a); this.burst('ag_kink', x + s * 17, z + c * 17, HIGH + 4, e.third ? 1 : 0, true); v.spray(x + s * 16, z + c * 16, HIGH + 2, e.a, e.third ? .5 : .2, e.third ? 7 : 3, 220, SILVERY); if (e.third) v.light(x + s * 20, z + c * 20, 20, 90, GLEAM, .8, .14);
+        /* Heavy Throw goes off like a shot, Shatter Ring all round you */ if (e.heavy) { v.shove(e.a, 3); v.spray(x + s * 18, z + c * 18, HIGH, e.a, .3, 8, 300, SILVERY); }
+        if (e.ring) { this.rings.push({ x, z, r: 64, t: 0, T: .24, k: 1 }); v.light(x, z, 24, 170, GLEAM, 1.3, .24); for (let i = 0; i < 8; i++) this.burst('ag_kink', x + Math.sin(e.a + (i + .5) / 8 * TAU) * 24, z + Math.cos(e.a + (i + .5) / 8 * TAU) * 24, HIGH, 1, true); } break; }
       case 'silverhit': v.spray(x, z, HIGH, e.a, .5, e.of === 'comet' ? 5 : e.crit ? 4 : 1, e.of === 'comet' ? 210 : 150, SILVERY); if (e.of === 'comet') this.burst('ag_kink', x, z, HIGH, 1); break;
       case 'bounce': this.corner(e.id, x, z); if (e.of === 'shard') { this.burst('ag_kink', x, z); break; } this.burst('ag_kink', x, z, HIGH, e.n > 1 || e.lit ? 1 : 0); v.spray(x, z, HIGH, e.a, .3, 2, 200, SILVERY); this.shine(x, z, HIGH, 52 + 12 * Math.min(4, e.n), .55, .13); break;
       case 'boltgone': this.burst('ag_kink', x, z); break;

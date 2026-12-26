@@ -22,7 +22,7 @@ export const HOLD = { w: 72, h: 81, x: 36, y: 36, stud: 69.5 };
 /** What stands in the corners while you play is drawn in finer pixels than the world, so that small things can be small and still carry detail. `u` is how large the globe is painted, `icon` the picture of a skill, `niche` the metal round it, `chart` the map and the slate in it. Which size is used depends on how many finer pixels go into one of the world's: two (a), one and a half (b), or one (c, in a very small window). */
 export interface Trim { id: 'a' | 'b' | 'c'; u: number; glass: number; hold: { w: number; h: number; x: number; y: number; stud: number }; icon: number; niche: number; seal: { u: number; n: number }; chart: { n: number; r: number; /** How large the signs are. */ sign: number } }
 const trim = (id: Trim['id'], glass: number, icon: number, niche: number, n: number, r: number, sign: number): Trim => { const u = glass / GLASS, w = Math.round(HOLD.w * u / 2) * 2; return { id, u, glass, hold: { w, h: Math.round(HOLD.h * u), x: w / 2, y: w / 2, stud: HOLD.stud * u }, icon, niche, seal: { u: icon / 24, n: Math.round(46 * icon / 48) * 2 }, chart: { n, r, sign } }; };
-export const TRIMS: Record<Trim['id'], Trim> = { a: trim('a', 44, 32, 42, 124, 52, 21), b: trim('b', 34, 24, 34, 96, 40, 17), c: trim('c', 24, 24, 34, 62, 25, 13) }; export const trimFor = (per: number) => TRIMS[per > 1.8 ? 'a' : per > 1.2 ? 'b' : 'c'];
+export const TRIMS: Record<Trim['id'], Trim> = { a: trim('a', 44, 24, 34, 124, 52, 21), b: trim('b', 34, 24, 34, 96, 40, 17), c: trim('c', 24, 24, 34, 62, 25, 13) }; export const trimFor = (per: number) => TRIMS[per > 1.8 ? 'a' : per > 1.2 ? 'b' : 'c'];
 /** How far the map reaches, in units: a little further than where a place comes up, so that you see it come closer. */
 export const REACH = 620;
 /** The surface of what the globe holds: far edge, middle, near edge. */
@@ -37,13 +37,11 @@ export const METAL: Record<string, string[]> = {
 };
 /** How many screen pixels one drawn pixel takes. `page` is for menus full of things: a window that is both narrow and low shows them smaller, so they fit. */
 export const zoomFor = (w: number, h: number, target: number, zoom = 0, page = false) => { let s = Math.max(1, Math.round(Math.min(h / target, w / (target * .92))) + zoom); while (page && s > 1 && w / s < 440 && h / s < 500) s--; return s; };
-/** The same for the arcs of Evensong and The Long Silence. */
+/** The same for the arcs of the Rapier and The Claymore. */
 export const ARC = [1, 1.28, 1.62];
 /** How long the light of a lunge is drawn, as a part of 142 units. */
 export const LANCE = [1, 1.35];
-/** How far the floor breaks under The Long Silence, in units. */
+/** How far the floor breaks under The Claymore, in units. */
 export const CRATER = [52, 78, 116];
-/** Half the width of the Long Shadow. */
-export const SHADE = [20, 27, 35];
 /** Burning Wheel and The Heavy Hand: the sizes they are drawn in, as how far they reach in the rules. */
 export const WHEELS = [15, 20, 26], PALMS = [40, 54, 74, 100];

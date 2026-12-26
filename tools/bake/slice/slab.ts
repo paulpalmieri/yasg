@@ -1,49 +1,85 @@
-// The stone the talents of a class are cut into: a tall slab, seen from above, the heart at its top. Light runs from the heart along its channels to whatever you have learned.
-// Dressed stone in flat tones, light from the upper left. The channels are cut here and empty: the screen fills them. Every class has its own stone, its own outline and its own signs, all of them carved.
-import { Img } from '../png.ts'; import { rng } from '../math.ts'; import { GATE, WAY } from '../../../src/sim/ways.ts'; import { GAUGE, markY, NETS, ROADS, SEATS, SH, SW } from '../../../src/slice/pathmap.ts'; import { INK, METAL, Work } from './frames.ts';
-type XY = [number, number]; const TAU = Math.PI * 2, C = SW / 2;
-/** Six tones of each stone, from its deepest shadow to its worn edge. */
-const STONE: Record<string, string[]> = {
-  headsman: ['#121118', '#1f1c24', '#2b2830', '#38343d', '#504b52', '#6f6a6e'], inquisitor: ['#0f121b', '#1a1f2c', '#262c3b', '#323a4a', '#485162', '#69727f'],
-  gravecaller: ['#0b1111', '#151e1d', '#1f2a28', '#2a3734', '#3f4f49', '#61716a'], exorcist: ['#100e19', '#1b1829', '#262237', '#322d47', '#4a4463', '#726c8e'],
+// The page of the talents: what is carved into the stone behind each tree, the small frames its talents sit in, and their pictures in the smallest sizes there are.
+// The carving is there to tell the four trees apart from the corner of your eye. It has five flat tones, all of them close to the stone, and lies under everything else.
+import { Img } from '../png.ts'; import { WAYS } from '../../../src/sim/ways.ts'; import { NOOKS, SMALL } from '../../../src/slice/pathmap.ts'; import { METAL } from './frames.ts'; import { icon } from './icons.ts';
+type XY = [number, number]; type Test = (x: number, y: number) => boolean;
+const TAU = Math.PI * 2, INK = '#07060c';
+/** The grid the carvings are written on. They are painted twice, for windows with few pixels and with many. */
+const GW = 120, GH = 190, SCALE: [string, number][] = [['', 1.5], ['_l', 2.1]];
+/** From the deepest cut to the lit edge. */
+const TONE: Record<string, string[]> = {
+  headsman: ['#0e090d', '#1b1015', '#28161c', '#361d24', '#4e2a31'], inquisitor: ['#0c0a0d', '#191512', '#252017', '#332b1d', '#4b3f28'],
+  gravecaller: ['#080c0d', '#0f1919', '#162523', '#1f332f', '#2f4c44'], exorcist: ['#0b0912', '#161223', '#211c35', '#2d2748', '#443c68'],
 };
-/** Where the edge of each stone runs. */
-const EDGE: Record<string, XY[]> = {
-  /* a block, square and thick, with the bites of the axe in it */ headsman: [[3, 6], [58, 3], [62, 9], [67, 3], [196, 2], [202, 12], [209, 3], [270, 4], [280, 9], [281, 120], [275, 126], [281, 133], [281, 278], [270, 287], [158, 286], [151, 281], [136, 287], [14, 286], [3, 276], [3, 176], [8, 169], [3, 162]],
-  /* cut like the foot of a church window: two steps on either side */ inquisitor: [[3, 44], [3, 26], [13, 26], [13, 14], [27, 14], [27, 4], [257, 4], [257, 14], [271, 14], [271, 26], [281, 26], [281, 284], [268, 284], [268, 288], [16, 288], [16, 284], [3, 284]],
-  /* an old gravestone: round shoulders, one of them broken */ gravecaller: [[3, 62], [4, 40], [9, 27], [18, 17], [31, 11], [52, 9], [52, 5], [80, 2], [204, 2], [232, 5], [232, 9], [248, 11], [254, 20], [262, 22], [266, 31], [275, 34], [280, 48], [281, 64], [281, 206], [277, 214], [281, 222], [281, 287], [3, 287], [3, 130], [7, 122], [3, 116]],
-  /* split along straight planes, like glass */ exorcist: [[3, 30], [30, 3], [96, 3], [112, 6], [172, 6], [188, 3], [254, 3], [281, 30], [281, 150], [276, 160], [281, 170], [281, 262], [256, 287], [28, 287], [3, 262], [3, 96], [7, 88], [3, 80]],
-};
-export function slab(way: string): Img {
-  const w = WAY.get(way)!, ST = STONE[way], k = new Work(SW, SH), c = k.c, r = rng(41 + way.length * 7), inside = (P: XY[], x: number, y: number) => { let q = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if (b > y !== e > y && x < (d - a) * (y - b) / (e - b) + a) q = !q; } return q; };
-  const on = new Uint8Array(SW * SH); for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (inside(EDGE[way], x + .5, y + .5)) on[y * SW + x] = 1; const at = (x: number, y: number) => x >= 0 && y >= 0 && x < SW && y < SH && on[y * SW + x] === 1, set = (x: number, y: number, col: string, tag = 1) => { const i = c.at(x, y); if (i >= 0) { c.c[i] = col; c.tag[i] = tag; c.keep[i] = 1; } };
-  /* the face was worked in broad flat strokes, each a little lighter or darker than its neighbour */ for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (at(x, y)) set(x, y, ST[2]); const plane = (col: string, P: XY[]) => { for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (at(x, y) && inside(P, x + .5, y + .5)) set(x, y, col); }; const soft = (a: string, b: string, t: number) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-  for (let i = 0; i < 26; i++) { const x = 6 + r() * 230, y = 8 + r() * 262, a = 28 + r() * 46, h = 10 + r() * 20, s = way === 'exorcist' ? 26 : 8, l = way === 'exorcist' ? 0 : 3; plane(soft(ST[2], i % 3 ? ST[1] : ST[3], i % 3 ? .55 : .5), [[x + s, y - l], [x + a + s, y], [x + a, y + h], [x, y + h + l]]); }
-  /* the edge: a bevel that is lit where it looks at the light */ for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (at(x, y)) { const near = (d: number) => !at(x - d, y) || !at(x, y - d) ? 1 : !at(x + d, y) || !at(x, y + d) ? 2 : 0, a = near(1), b = near(2), d = near(3), e = near(5); if (a) set(x, y, INK, 9); else if (b) set(x, y, ST[b === 1 ? 5 : 3], 9); else if (d) set(x, y, ST[d === 1 ? 4 : 1], 9); else if (e === 2) set(x, y, ST[1], 9); }
-  /** Sunk into the stone: dark on the side of the light, with a lit lip on the other. */ const sink = (f: (x: number, y: number) => boolean, x0: number, y0: number, x1: number, y1: number, deep = ST[1]) => { const q = (x: number, y: number) => f(x + .5, y + .5) && at(x, y); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (q(x, y)) set(x, y, !q(x - 1, y) || !q(x, y - 1) ? ST[0] : deep, 3); else if (at(x, y) && (q(x - 1, y) || q(x, y - 1)) && c.tag[c.at(x, y)] === 1) set(x, y, ST[4], 2); } };
-  const cutout = (P: XY[], mir = false) => { const Q = mir ? P.map(([x, y]) => [SW - x, y] as XY) : P, X = Q.map(p => p[0]), Y = Q.map(p => p[1]); sink((x, y) => inside(Q, x, y), Math.floor(Math.min(...X)) - 1, Math.floor(Math.min(...Y)) - 1, Math.ceil(Math.max(...X)) + 1, Math.ceil(Math.max(...Y)) + 1); }, both = (P: XY[]) => { cutout(P); cutout(P, true); };
-  const rod = (a: XY, b: XY, h: number, h2 = h): XY[] => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = -(b[1] - a[1]) / l, v = (b[0] - a[0]) / l; return [[a[0] + u * h, a[1] + v * h], [b[0] + u * h2, b[1] + v * h2], [b[0] - u * h2, b[1] - v * h2], [a[0] - u * h, a[1] - v * h]]; }, disc = (x: number, y: number, a: number, b = a): XY[] => Array.from({ length: 20 }, (_, i) => [x + Math.sin(i / 20 * TAU) * a, y + Math.cos(i / 20 * TAU) * b]);
-  const scratch = (pts: XY[]) => { c.line(ST[4], pts.map(([x, y]) => [x + 1, y + 1])); c.line(ST[0], pts); };
-  const bone = (a: XY, b: XY, h = 1.6) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l, K = [disc(a[0] - v * h, a[1] + u * h, h + .7), disc(a[0] + v * h, a[1] - u * h, h + .7), disc(b[0] - v * h, b[1] + u * h, h + .7), disc(b[0] + v * h, b[1] - u * h, h + .7), rod(a, b, h)]; const X = [a[0], b[0]], Y = [a[1], b[1]]; return { f: (x: number, y: number) => K.some(P => inside(P, x, y)), box: [Math.floor(Math.min(...X)) - 6, Math.floor(Math.min(...Y)) - 6, Math.ceil(Math.max(...X)) + 6, Math.ceil(Math.max(...Y)) + 6] as [number, number, number, number] }; }, lay = (B: { f: (x: number, y: number) => boolean; box: [number, number, number, number] }[]) => sink((x, y) => B.some(b => b.f(x, y)), Math.min(...B.map(b => b.box[0])), Math.min(...B.map(b => b.box[1])), Math.max(...B.map(b => b.box[2])), Math.max(...B.map(b => b.box[3])));
-  if (way === 'headsman') { /* his axe stands on either side, and above it are the strokes he counts with */
-    for (const m of [false, true]) { cutout([[13, 92], [17, 92], [17, 262], [13, 262]], m); cutout([[18, 104], [25, 103], [36, 94], [40, 106], [40, 122], [36, 135], [25, 125], [18, 124]], m); cutout([[12, 105], [6, 109], [6, 119], [12, 123]], m); cutout([[11, 262], [19, 262], [21, 268], [15, 273], [9, 268]], m); for (let i = 0; i < 4; i++) cutout(rod([40 + i * 11, 18 + i % 2], [38 + i * 11, 43 - i % 2], 1.5, 1), m); cutout(rod([28, 38], [86, 23], 1.5, 1), m); }
-  } else if (way === 'inquisitor') { /* a pair of scales hangs from the heart, and a nail is driven in at either side */
-    both([[C, 9], [44, 13], [38, 17], [44, 18], [C, 14]]); for (const m of [false, true]) { const X = (x: number) => (m ? SW - x : x); for (const s of [-15, 15]) scratch([[X(48), 18], [X(48 + s), 44]]); cutout([[30, 45], [66, 45], [61, 52], [53, 55], [43, 55], [35, 52]], m); const n = 24; cutout([[n - 9, 92], [n - 5, 86], [n + 5, 86], [n + 9, 92], [n + 5, 97], [n - 5, 97]], m); cutout([[n - 4, 100], [n + 4, 100], [n + 3, 200], [n, 236], [n - 3, 200]], m); for (const y of [246, 254, 262]) cutout(disc(n, y, 1.8), m); }
-  } else if (way === 'gravecaller') { /* two hands of bone reach for the heart, and a spine runs down the edge */
-    for (const m of [false, true]) { const Q = (x: number, y: number): XY => [m ? SW - x : x, y]; lay([bone(Q(27, 25), Q(56, 22), 1.5), bone(Q(27, 32), Q(56, 29), 1.5)]); const wrist = Q(63, 26); lay([{ f: (x, y) => inside(disc(wrist[0], wrist[1], 4.4, 5), x, y), box: [wrist[0] - 6, 18, wrist[0] + 6, 34] }]); for (const [a, b] of [[[69, 20], [83, 13]], [[71, 24], [91, 20]], [[71, 28], [91, 28]], [[69, 32], [84, 36]]] as [XY, XY][]) { const M: XY = [(a[0] + b[0]) / 2 + 1, (a[1] + b[1]) / 2 - 1]; cutout(rod(a, [M[0] - 1.4, M[1]], 1.5), m); cutout(rod([M[0] + 1.4, M[1]], b, 1.4, .8), m); } }
-    for (let i = 0; i < 16; i++) { const x = 267 + Math.round(Math.sin(i / 2.6) * 1.4), y = 76 + i * 12; cutout([[x - 3, y], [x + 3, y], [x + 4, y + 3], [x + 9, y + 5], [x + 8, y + 7], [x + 3, y + 7], [x + 2, y + 10], [x - 2, y + 10], [x - 3, y + 7], [x - 8, y + 7], [x - 9, y + 5], [x - 4, y + 3]]); }
-    const skull = (x: number, y: number) => { sink((a, b) => (((a - x) / 9) ** 2 + ((b - y + 2) / 8.5) ** 2 < 1 || Math.abs(a - x) < 5.5 && b > y && b < y + 10) && !(((Math.abs(a - x) - 3.9) / 2.3) ** 2 + ((b - y + 1) / 2.4) ** 2 < 1) && !(Math.abs(a - x) < 1 && b > y + 2.4 && b < y + 5) && !(b > y + 7 && Math.abs(a - x) % 3 > 2), x - 12, y - 14, x + 12, y + 14); }; skull(223, 60); lay([bone([215, 158], [231, 174], 1.7), bone([231, 158], [215, 174], 1.7)]); /* somebody comes up */ for (let i = 0; i < 4; i++) { const x = 215 + i * 5; cutout(rod([x, 268], [x - 2 + i, 255 + Math.abs(i - 1.5) * 2], 1.5, 1)); } cutout([[213, 268], [232, 268], [230, 276], [216, 276]]); cutout(rod([236, 270], [232, 262], 1.5, 1)); scratch([[205, 279], [214, 277], [233, 278], [241, 276]]);
-  } else { /* two mirrors, a bolt that goes from one to the other through the heart, and a silver spike down the edge */
-    for (const m of [false, true]) { const x = 34; cutout([[x, 8], [x + 10, 18], [x + 10, 34], [x, 46], [x - 10, 34], [x - 10, 18]], m); cutout([[x + 24, 10], [x + 42, 25], [x + 60, 14], [x + 80, 24], [x + 60, 19], [x + 42, 31], [x + 22, 15]], m); }
-    for (const m of [false, true]) { const X = (q: number) => (m ? SW - q : q); for (const [a, b] of [[[28, 34], [40, 18]], [[31, 38], [42, 24]]] as [XY, XY][]) scratch([[X(a[0]), a[1]], [X(b[0]), b[1]]]); }
-    const n = 268; cutout([[n - 6, 76], [n, 68], [n + 6, 76], [n, 84]]); cutout([[n - 3, 88], [n + 3, 88], [n + 2, 226], [n, 262], [n - 2, 226]]); for (const y of [104, 112]) cutout([[n - 8, y], [n + 8, y], [n + 6, y + 3], [n - 6, y + 3]]);
-    const shard = (x: number, y: number, s: number, a: number) => cutout(([[0, -9], [4, 0], [0, 8], [-3, 1]] as XY[]).map(([u, v]) => [x + (u * Math.cos(a) - v * Math.sin(a)) * s, y + (u * Math.sin(a) + v * Math.cos(a)) * s] as XY)); shard(115, 96, 1.1, .7); shard(106, 88, .6, -.5); shard(125, 105, .6, 1.4); shard(169, 62, 1, -.4); shard(178, 54, .55, .9); for (const [x, y, s, a] of [[115, 268, 1.1, .2], [105, 262, .8, -.7], [125, 262, .8, 1], [108, 277, .6, .9], [123, 278, .6, -.6]]) shard(x, y, s, a);
+
+const inside = (P: XY[]): Test => (x, y) => { let q = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) q = !q; } return q; };
+const disc = (x: number, y: number, a: number, b = a): Test => (X, Y) => ((X - x) / a) ** 2 + ((Y - y) / b) ** 2 <= 1;
+const rod = (a: XY, b: XY, w: number, w2 = w): XY[] => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = -(b[1] - a[1]) / l / 2, v = (b[0] - a[0]) / l / 2; return [[a[0] + u * w, a[1] + v * w], [b[0] + u * w2, b[1] + v * w2], [b[0] - u * w2, b[1] - v * w2], [a[0] - u * w, a[1] - v * w]]; };
+const any = (...L: Test[]): Test => (x, y) => L.some(f => f(x, y)), not = (f: Test, g: Test): Test => (x, y) => f(x, y) && !g(x, y);
+/** Turned round a point. */ const spin = (P: XY[], x: number, y: number, a: number): XY[] => P.map(([u, v]) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)]);
+
+class Carving {
+  T: string[]; K: number; W: number; H: number; c: (string | null)[];
+  constructor(T: string[], K: number) { this.T = T; this.K = K; this.W = Math.round(GW * K); this.H = Math.round(GH * K); this.c = Array(this.W * this.H).fill(null); }
+  /** A flat body, lit along the edge that looks at the light and dark along the other. `t` is the tone of its face, `lip` how wide its edges are. */
+  body(f: Test, t = 2, lip = 1) {
+    const { W, H, K, T } = this, m = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (f((x + .5) / K, (y + .5) / K)) m[y * W + x] = 1;
+    const at = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x] === 1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!m[i]) { /* it throws a thin shadow */ if ((at(x - 1, y) || at(x, y - 1) || at(x - 1, y - 1) || at(x + 1, y) || at(x, y + 1)) && this.c[i] !== T[0]) this.c[i] = T[0]; continue; } let e = 0; for (let d = 1; d <= lip && !e; d++) e = !at(x - d, y) || !at(x, y - d) ? 1 : !at(x + d, y) || !at(x, y + d) ? 2 : 0; this.c[i] = e === 1 ? T[Math.min(4, t + 2)] : e === 2 ? T[Math.max(0, t - 1)] : T[t]; }
+    return this;
   }
-  /* cracks, from the broken edges inward */ const crack: Record<string, XY[][]> = { headsman: [[[202, 12], [198, 24], [201, 34], [194, 44]], [[151, 281], [155, 272], [149, 262]], [[274, 126], [266, 130], [262, 140]]], inquisitor: [[[270, 14], [260, 22], [254, 34]], [[16, 286], [26, 276], [28, 262]]], gravecaller: [[[254, 20], [244, 28], [242, 42], [232, 44]], [[276, 214], [266, 218], [258, 232]], [[7, 122], [18, 126], [24, 136]]], exorcist: [[[276, 160], [258, 146], [252, 128]], [[7, 88], [22, 100], [24, 118], [32, 126]], [[256, 286], [248, 272], [254, 260]]] }; for (const p of crack[way]) scratch(p);
-  /* the channels: three deep, dark on the side of the light, with a lit lip on the other */ const cut = (x0: number, y0: number, x1: number, y1: number) => { const dx = x1 !== x0; for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let q = -3; q <= 3; q++) for (const e of [-1, 0, 1]) { const X = dx ? x + e : x + q, Y = dx ? y + q : y + e; if (!at(X, Y)) continue; const i = c.at(X, Y), t = c.tag[i]; if (Math.abs(q) <= 2) { c.c[i] = INK; c.tag[i] = 7; } else if (t !== 7) { c.c[i] = q > 0 ? ST[4] : ST[1]; c.tag[i] = 6; } } };
-  for (const N of NETS[way]) { const X = [...N.from, ...N.to].map(id => SEATS[id][0]); cut(Math.min(...X), N.y, Math.max(...X), N.y); for (const id of N.from) cut(SEATS[id][0], SEATS[id][1], SEATS[id][0], N.y); for (const id of N.to) cut(SEATS[id][0], N.y, SEATS[id][0], SEATS[id][1]); } for (const R of ROADS[way]) for (let i = 0; i + 1 < R.pts.length; i++) cut(...R.pts[i], ...R.pts[i + 1]);
-  /* the channel that counts, with a notch for every point */ if (w.deep) { cut(GAUGE.x, GAUGE.top - 6, GAUGE.x, GAUGE.end); for (let n = 1; n < GATE * 6; n++) if (n % GATE) { const y = markY(n); for (let i = 0; i < 3; i++) { set(GAUGE.x + 3 + i, y, INK); set(GAUGE.x + 3 + i, y + 1, ST[4]); } } }
-  /* the ends of a deep class wear small wings */ if (w.deep) for (const g of w.gifts) if (g.row === 7) { const [x, y] = SEATS[g.id]; for (const s of [-1, 1]) { cutout([[x + s * 17, y - 7], [x + s * 26, y - 9], [x + s * 21, y - 3], [x + s * 17, y - 2]]); cutout([[x + s * 17, y], [x + s * 24, y], [x + s * 20, y + 5], [x + s * 17, y + 5]]); } }
-  /* iron holds what might still break */ const M = METAL.iron; if (way === 'headsman') for (const [x, y, a, b] of [[6, 8, 1, 1], [277, 10, -1, 1], [8, 280, 1, -1], [275, 280, -1, -1]]) { k.tube(M, [[x + a * 18, y], [x + a * 2, y], [x, y + b * 2], [x, y + b * 16]], 5); k.ball(M, x + a * 2, y + b * 2, 3.2); k.ball(M, x + a * 18, y, 2.4); k.ball(M, x, y + b * 16, 2.4); } else if (way === 'inquisitor') for (const [x, y] of [[20, 21], [264, 21], [11, 34], [273, 34], [11, 277], [273, 277]]) k.ball(M, x, y, 2.8); else if (way === 'gravecaller') for (const x of [274]) k.tube(M, [[x, 38], [x - 12, 30]], 3.4); else for (const [x, y, u, v] of [[11, 27, 27, 11], [273, 27, 257, 11], [11, 265, 26, 280], [273, 265, 258, 280]]) { k.tube(METAL.steel.map((_, i) => ['#17151f', '#34313f', '#676579', '#a4a2b8', '#e4e3f4'][i]), [[x, y], [u, v]], 4); k.ball(['#17151f', '#34313f', '#676579', '#a4a2b8', '#e4e3f4'], x, y, 2.4); k.ball(['#17151f', '#34313f', '#676579', '#a4a2b8', '#e4e3f4'], u, v, 2.4); }
-  return k.img();
+  p(P: XY[], t = 2, lip = 1) { return this.body(inside(P), t, lip); }
+  /** Cut in: dark, with light on its lower lip. */
+  cut(f: Test) { const { W, H, K, T, c } = this, hit = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && f((x + .5) / K, (y + .5) / K), L: [number, string][] = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (hit(x, y)) L.push([i, T[0]]); else if (c[i] && (hit(x - 1, y) || hit(x, y - 1))) L.push([i, T[4]]); } for (const [i, q] of L) c[i] = q; return this; }
+  /** A face of another tone, without an edge. */
+  tint(P: XY[], t: number) { const { W, H, K, T, c } = this, f = inside(P); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (c[i] && c[i] !== T[0] && f((x + .5) / K, (y + .5) / K)) c[i] = T[t]; } return this; }
+  img() { const o = new Img(this.W, this.H); this.c.forEach((q, i) => { if (q) o.hex(i % this.W, i / this.W | 0, q); }); return o; }
 }
+
+/** His blade, as large as a man, driven into the ground. */
+const blade = (k: Carving) => {
+  for (const [a, b, w] of [[[60, 164], [14, 178], 5], [[60, 166], [106, 180], 5], [[58, 160], [30, 160], 3], [[62, 160], [92, 162], 3]] as [XY, XY, number][]) k.p(rod(a, b, w, .6), 0);
+  k.p([[31, 50], [89, 50], [89, 150], [80, 160], [70, 156], [60, 166], [50, 157], [40, 161], [31, 150]], 2, 2).tint([[34, 53], [60, 53], [60, 160], [50, 153], [40, 157], [34, 148]], 3).p(rod([60, 58], [60, 134], 7), 1).cut(disc(60, 145, 4));
+  /* a bite out of the edge */ k.cut(inside([[89, 92], [83, 96], [85, 101], [89, 104]])).cut(inside([[31, 118], [36, 121], [31, 125]]));
+  k.p([[18, 42], [24, 37], [96, 37], [102, 42], [102, 47], [96, 51], [24, 51], [18, 47]], 2, 2).p(rod([60, 10], [60, 38], 9), 1); for (const y of [15, 21, 27, 33]) k.cut(inside(rod([55, y + 2], [65, y - 1], 1.4))); k.body(disc(60, 8, 8), 2, 2).body(disc(60, 8, 3.4), 3);
+  k.p([[2, 170], [16, 163], [34, 168], [46, 160], [58, 168], [72, 161], [88, 168], [104, 163], [118, 170], [112, 180], [90, 177], [70, 183], [44, 178], [24, 183], [8, 179]], 1, 2); for (const [x, y, s] of [[14, 154, 5], [102, 152, 6], [24, 146, 3], [95, 142, 3]]) k.p([[x - s, y + s * .4], [x - s * .2, y - s], [x + s, y - s * .2], [x + s * .4, y + s]], 2);
+};
+/** Three nails and the triangle they make. */
+const nails = (k: Carving) => {
+  const tri: XY[] = [[60, 12], [112, 116], [8, 116]], inn: XY[] = [[60, 29], [99, 109], [21, 109]]; k.body(not(inside(tri), inside(inn)), 1, 2);
+  const nail = (x: number, y: number, a: number, l: number, s = 1) => { const P = (Q: XY[]) => spin(Q.map(([u, v]) => [u * s, v * s]), x, y, a); k.p(P([[-5, 0], [5, 0], [3.4, l * .62], [0, l], [-3.4, l * .62]]), 2, 2).tint(P([[-3.6, 2], [0, 2], [0, l * .9], [-2.4, l * .6]]), 3).p(P([[-13, -3], [-9, -9], [9, -9], [13, -3], [9, 3], [-9, 3]]), 2, 2).tint(P([[-9, -7], [7, -7], [10, -3], [-10, -3]]), 3); };
+  nail(20, 62, -.62, 96); nail(100, 62, .62, 96); nail(60, 38, 0, 132, 1.12);
+  for (const [x, y, s] of [[24, 172, 4], [97, 170, 5], [44, 184, 3], [80, 185, 3]]) k.p([[x - s, y + s * .4], [x - s * .2, y - s], [x + s, y - s * .2], [x + s * .4, y + s]], 1);
+};
+/** A skull, and two hands that come up below it. */
+const skull = (k: Carving) => {
+  const X = (P: XY[]) => P.map(([x, y]) => [120 - x, y] as XY);
+  k.p([[60, 8], [80, 10], [97, 22], [104, 42], [101, 62], [93, 72], [95, 84], [84, 92], [82, 108], [38, 108], [36, 92], [25, 84], [27, 72], [19, 62], [16, 42], [23, 22], [40, 10]], 2, 3).tint([[60, 12], [40, 14], [26, 25], [20, 42], [22, 58], [34, 50], [46, 48], [60, 52]], 3);
+  for (const m of [false, true]) { const f = (P: XY[]) => (m ? X(P) : P); k.cut(inside(f([[30, 56], [38, 50], [50, 53], [54, 63], [50, 74], [38, 77], [29, 70]]))); k.p(f([[25, 48], [38, 43], [55, 51], [54, 55], [38, 49], [27, 54]]), 2); k.cut(inside(f([[59, 74], [53, 86], [59, 87]]))); }
+  for (let i = -3; i <= 3; i++) k.cut(inside(rod([60 + i * 6, 95], [60 + i * 6, 107], 1.5))); k.cut(inside(rod([39, 96], [81, 96], 1.2)));
+  /* the crack */ k.cut(any(inside(rod([72, 11], [69, 24], 1.8)), inside(rod([69, 24], [76, 33], 1.6)), inside(rod([76, 33], [73, 42], 1.4, .6))));
+  for (const m of [false, true]) { const f = (P: XY[]) => (m ? X(P) : P), bone = (a: XY, b: XY, w = 5) => { k.p(f(rod(a, b, w, w * .82)), 2); const [x, y] = f([b])[0]; k.body(disc(x, y, w * .62), 2); }; bone([24, 186], [26, 164], 10); for (const [a, b, c] of [[[17, 160], [7, 148], [6, 134]], [[22, 156], [17, 138], [19, 122]], [[28, 156], [30, 136], [33, 120]], [[34, 158], [42, 143], [46, 130]], [[36, 166], [47, 160], [53, 150]]] as [XY, XY, XY][]) { bone(a, b, 5); bone(b, c, 4.2); } k.p(f([[14, 166], [17, 156], [35, 154], [38, 166], [31, 172], [20, 172]]), 2, 2); }
+  k.p([[2, 184], [14, 177], [30, 182], [46, 176], [60, 181], [76, 176], [92, 182], [106, 177], [118, 184], [112, 189], [8, 189]], 1, 2);
+};
+/** A mirror that breaks where the bolt goes through it. */
+const mirror = (k: Carving) => {
+  const out: XY[] = [[60, 4], [94, 38], [98, 112], [82, 150], [38, 150], [22, 112], [26, 38]], inn: XY[] = [[60, 17], [86, 43], [89, 110], [76, 141], [44, 141], [31, 110], [34, 43]];
+  k.p([[34, 146], [86, 146], [92, 158], [28, 158]], 2, 2).p(rod([60, 156], [60, 176], 12), 1, 2).p([[32, 176], [88, 176], [98, 187], [22, 187]], 2, 2);
+  k.p(out, 2, 2).p(inn, 1).tint([[36, 44], [60, 20], [70, 30], [36, 78]], 2).tint([[36, 96], [84, 48], [87, 62], [38, 112]], 2);
+  const C: XY = [60, 84]; for (const P of [[C, [48, 66], [50, 44], [42, 34]], [C, [74, 70], [78, 50]], [C, [80, 92], [88, 104]], [C, [68, 106], [62, 124], [68, 140]], [C, [44, 96], [34, 112]], [C, [40, 80], [33, 70]], [[74, 70], [86, 66]], [[68, 106], [80, 122]], [[44, 96], [48, 118], [44, 138]]] as XY[][]) for (let i = 0; i + 1 < P.length; i++) k.cut(inside(rod(P[i], P[i + 1], 1.5, 1.1)));
+  /* the bolt, down and to the right */ const a = Math.PI * .75, B = (Q: XY[]) => spin(Q, 60, 84, a); k.p(B([[0, -58], [9, -34], [4.4, -30], [4.4, 30], [10, 50], [0, 43], [-10, 50], [-4.4, 30], [-4.4, -30], [-9, -34]]), 3, 2);
+  for (const [x, y, s, r] of [[14, 128, 9, .5], [106, 60, 7, -.6], [110, 150, 10, .9], [10, 64, 6, -.3], [104, 22, 5, .4]]) k.p(spin([[0, -s], [s * .42, 0], [0, s * .8], [-s * .36, s * .1]], x, y, r), 2);
+};
+const CARVE: Record<string, (k: Carving) => void> = { headsman: blade, inquisitor: nails, gravecaller: skull, exorcist: mirror };
+export function slab(way: string, K = SCALE[0][1]): Img { const k = new Carving(TONE[way], K); CARVE[way](k); return k.img(); }
+
+/** A point can go in here. */ const GREEN = ['#121c10', '#2c4424', '#52803a', '#8dbb58', '#dcf0a0'];
+/** The frame of one talent: a thin line of metal, lit from above, with its corners cut off. The picture stands three pixels in. */
+export function nook(m: string, n: number): Img {
+  const M = m === 'green' ? GREEN : METAL[m], o = new Img(n, n), e = n - 1; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.min(x, y, e - x, e - y), corner = Math.min(x, e - x) + Math.min(y, e - y); if (d > 2 || corner < 1) continue; if (d !== 1) { o.hex(x, y, INK); continue; } o.hex(x, y, corner === 2 ? M[4] : y === 1 ? M[4] : x === 1 ? M[3] : y === e - 1 ? M[1] : M[2]); } return o;
+}
+/** Everything the page is made of. Small pictures only of what stands on it. */
+export const SLABS: Record<string, () => Img> = {
+  ...Object.fromEntries(WAYS.flatMap(w => SCALE.map(([n, K]) => [`slab_${w.id}${n}`, () => slab(w.id, K)]))),
+  ...Object.fromEntries(Object.entries(NOOKS).flatMap(([s, n]) => ['bare', 'iron', 'steel', 'gold', 'green'].map(m => [`slab_nook_${s}_${m}`, () => nook(m, n)]))),
+  ...Object.fromEntries(WAYS.flatMap(w => [w.heart, ...w.gifts].flatMap(g => Object.entries(SMALL).map(([s, n]) => [`slab_${s}_${g.id}`, () => icon(g.id, false, n)])))),
+};

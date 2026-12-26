@@ -1,5 +1,5 @@
 // Checks of the three Librams: what is written, what falls where, what the gods and the paths add to it, and the same on every screen. usage: node tools/play/librams.ts   (exits 1 on failure)
-import fs from 'node:fs'; import { Sim, type Input, STAY } from '../../src/sim/sim.ts'; import { BOOK } from '../../src/sim/librams.ts'; import { NAIL } from '../../src/sim/ways.ts'; import { PIECE, PIECES, real, unpack, type Item } from '../../src/sim/data.ts';
+import fs from 'node:fs'; import { Sim, type Input, STAY } from '../../src/sim/sim.ts'; import { BOOK } from '../../src/sim/librams.ts'; import { NAIL } from '../../src/sim/ways.ts'; import { PIECE, PIECES, real, unpack, wearOf, type Item } from '../../src/sim/data.ts';
 let n = 0; const bad: string[] = [], ok = (c: boolean, m: string) => { n++; if (!c) bad.push(m); }; const none: Input = { mx: 0, mz: 0, ax: 0, az: 9, atk: false, dash: false, cast: false, wrath: false };
 const near = (a: number, b: number, m = .06) => Math.abs(a - b) <= Math.max(1, Math.abs(b) * m), NAMES = { pillar: 'g_pillar', swords: 'g_swords', mercy: 'g_mercy', book: 'g_book' } as const; type Book = keyof typeof NAMES;
 /** An empty field with one of the books in your hand. Foes stand still and cannot die unless told to. */
@@ -56,9 +56,16 @@ const lost = (e: any) => e.max - e.hp;
 { // the same on a slow and a fast screen
   for (const b of ['pillar', 'swords', 'mercy'] as const) { const go = (hz: number) => { const q = field(b, { hz }); q.S.p.hp = 40; const L = Array.from({ length: 6 }, (_, i) => q.foe(b === 'mercy' ? 14 + i * 5 : 60 + i * 24)); q.cast(180, 0, 2.6, [60, 0]); return [L.reduce((s, e) => s + lost(e), 0), q.S.p.hp]; }, a = go(30), z = go(144); ok(near(a[0], z[0], .12) && Math.abs(a[1] - z[1]) <= 1, `${b}: at 30 Hz ${a}, at 144 Hz ${z}`); }
 }
-{ // you meet one as soon as both strange weapons are yours, never at the first elite, and after that chance decides
-  let s = 41; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, own = (id: string): Item => ({ id, q: 0, m: [], v: 4 }), arms = ['g_sword', 'g_even', 'g_hush'].map(own), kind = (i: Item) => PIECE.get(i.id)?.slot === 'libram' && !!PIECE.get(i.id)!.rule, by: Record<string, number> = {}; let gate = 0, first = 0, twice = 0, later = 0; for (let i = 0; i < 400; i++) { const a = unpack(rnd, 'gate', 0, arms, []); gate += +kind(a); by[a.id] = (by[a.id] ?? 0) + 1; first += +kind(unpack(rnd, 'elite', 0, arms, [])); twice += +(PIECE.get(unpack(rnd, 'abbot', 0, [...arms, a], [a]).id)?.slot === 'libram'); later += +kind(unpack(rnd, 'gate', 0, [...arms, own('g_mercy')], [])); }
-  ok(gate === 400 && first < 140 && !twice && later < 140 && PIECES.filter(p => p.slot === 'libram' && p.rule).every(p => by[p.id] > 90), `Librams: at the gate ${gate}, from an elite ${first}, two in a run ${twice}, later ${later}, ${JSON.stringify(by)}`);
+{ // your first chest holds one of the three, whichever chest it is, and so does every later one until you own one. After that chance decides
+  let s = 41; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, own = (id: string): Item => ({ id, q: 0, m: [], v: 6 }), kind = (i: Item) => PIECE.get(i.id)?.slot === 'libram' && !!PIECE.get(i.id)!.rule, by: Record<string, number> = {}, RUNS = 400;
+  let first = 0, plain = 0, gate = 0, twice = 0, later = 0;
+  for (let i = 0; i < RUNS; i++) {
+    const a = unpack(rnd, 'elite', 0, [], []); first += +kind(a); by[a.id] = (by[a.id] ?? 0) + 1;
+    /* the Psalter changes nothing, so it does not count */ plain += +kind(unpack(rnd, 'elite', 0, [own('g_book')], [])); gate += +kind(unpack(rnd, 'gate', 0, [], []));
+    twice += +(wearOf(unpack(rnd, 'gate', 0, [a], [a])) === 'libram'); later += +kind(unpack(rnd, 'elite', 0, [own('g_mercy')], []));
+  }
+  ok(first === RUNS && plain === RUNS && gate === RUNS, `Librams in the first chest: ${first}, with a Psalter ${plain}, at the gate ${gate}, of ${RUNS}`); ok(!twice, `${twice} runs brought two`); ok(later < RUNS * .35, `${later} of ${RUNS} later chests still hold one`);
+  ok(PIECES.filter(p => p.slot === 'libram' && p.rule).every(p => by[p.id] > RUNS * .22), `one is rarer than the others: ${JSON.stringify(by)}`);
 }
 { // one name, one thing: two rules that emit the same event would each set off the other's sound and light, and so would two cases of one name
   const src = (d: string) => fs.readdirSync(d).filter(f => f.endsWith('.ts')).map(f => [f, fs.readFileSync(`${d}/${f}`, 'utf8')] as const), who = new Map<string, Set<string>>(); for (const [f, s] of src('src/sim')) for (const m of s.matchAll(/emit\('(\w+)'/g)) who.set(m[1], (who.get(m[1]) ?? new Set()).add(f));

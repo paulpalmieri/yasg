@@ -22,7 +22,7 @@ export class Spoils {
       if (a > 0 && q.it.q) { const R = v.a.fx.find.f[0], g = R[Math.floor(v.t * 9) % R.length]; v.spr(g, cx, base - 62, 0, base - 90, (q.it.q >= 2 ? .3 : .15) * a, 4, K[0], K[1], K[2]); }
       if (open && q.it.q) this.burst(cx, base - 34, q.t - OPEN.lid, QC[q.it.q], q.it.q >= 2);
       if (hot || !open && i === this.next && !one) v.line(f, cx, base, base, hot ? [1, 1, 1] : ink(LT), hot ? 1 : .55); v.spr(f, cx, base, 0, base, 1, 3);
-      if (open && q.t > OPEN.lid) { const u = Math.min(1, (q.t - OPEN.lid) / (OPEN.up - OPEN.lid)), e = 1 - (1 - u) ** 3, y = base - 26 - Math.round(e * 38); const young = q.t < OPEN.lid + .1, { per } = v.R; H.sharp.push(() => { const X = Math.round(cx * per), Y = Math.round(y * per); if (young) v.spr(H.fx('J_' + q.it.id), X - 16, Y - 16, 0, Y, 1, 4, 1, 1, 1); else B.icon(q.it, X, Y); }); }
+      if (open && q.t > OPEN.lid) { const u = Math.min(1, (q.t - OPEN.lid) / (OPEN.up - OPEN.lid)), e = 1 - (1 - u) ** 3, y = base - 26 - Math.round(e * 38); const young = q.t < OPEN.lid + .1, { per } = v.R; H.sharp.push(() => { const X = Math.round(cx * per), Y = Math.round(y * per); if (young) v.spr(H.fx('J_' + q.it.id), X - 16, Y - 16, 0, Y, 1, 4, 1, 1, 1); else B.icon(q.it, X, Y, true); }); }
       const tx = side ? cx + 72 : 0; if (!open) { v.text(HAULS[q.from].name, cx, base + 17, hot || i === this.next ? TXT : DIM, 1); return; } if (q.t < OPEN.tell) return;
       const iw = side ? Math.min(210, W - 8 - tx) : cw - 16;
       const left = side ? tx : cx - (iw >> 1);

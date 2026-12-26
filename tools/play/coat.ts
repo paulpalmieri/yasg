@@ -4,7 +4,7 @@ let n = 0; const bad: string[] = [], ok = (c: boolean, m: string) => { n++; if (
 const near = (a: number, b: number, m = .05) => Math.abs(a - b) <= Math.max(.05, Math.abs(b) * m), COATED: Item = { id: 'g_coat', q: 3, m: [], v: 0 }, CROWN: Item = { id: 'g_choir', q: 3, m: [], v: 0 };
 /** An empty field and a hero in the coat, or without it. Foes stand still. */
 const field = (o: { coat?: boolean; hz?: number; arm?: string; full?: boolean; give?: [string, number][] } = {}) => {
-  const kit: Item[] = [...(o.coat === false ? [] : [COATED]), ...(o.arm ? [{ id: o.arm, q: 0 as const, m: [], v: 0 }] : [])], S = new Sim(3, 0, {}, kit) as any, hz = o.hz ?? 60, L: any[] = [];
+  const kit: Item[] = [...(o.coat === false ? [] : [COATED])], S = new Sim(3, 0, {}, kit, null, o.arm) as any, hz = o.hz ?? 60, L: any[] = [];
   S.en = []; S.director = S.orders = () => {}; S.hearse.came = true; S.haunts.late = true; S.shrines = []; S.p.xp = -1e9; S.p.x = 40; S.p.z = 40; S.crit = () => 0; for (const [id, lv] of o.give ?? []) S.build.set(id, { r: 0, lv }); if (o.full) S.coat.n = COAT.most; let t = 0;
   const take = () => { for (const e of S.ev) L.push({ ...e, t }); S.ev.length = 0; }, run = (T: number, i: Partial<Input> = {}) => { for (let k = 0; k < Math.round(T * hz); k++) { S.p.inv = 1; if (S.state !== 'play') S.state = 'play'; for (const e of S.en) if (e.at0) { [e.x, e.z] = e.at0; e.kx = e.kz = 0; } S.step(1 / hz, { ...none, ax: S.p.x, az: S.p.z + 40, ...i }); t += 1 / hz; take(); } };
   return { S, L, run, of: (k: string) => L.filter(e => e.k === k), foe: (x: number, z = 0, hp = 1e6, id = 'skel') => { S.spawn(id, '', true); const e = S.en[S.en.length - 1]; e.x = 40 + x; e.z = 40 + z; e.hp = e.max = hp; e.st = 'rec'; e.t = 0; e.T = 1e9; e.f = { ...e.f, speed: 0 }; e.at0 = [e.x, e.z]; return e; },
@@ -13,7 +13,7 @@ const field = (o: { coat?: boolean; hz?: number; arm?: string; full?: boolean; g
 { // the card says what it does
   const r = PIECE.get('g_coat')!.rule!, word = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][COAT.most]; ok(new RegExp(`With ${word} nails`).test(r) && /third strike that hits adds a nail/.test(r) && /Getting hit removes them all/.test(r) && /does no damage to you/.test(r), 'the card of the Coat does not say what the Coat does');
 }
-for (const arm of ['g_sword', 'g_even', 'g_hush']) { // every third strike that lands, with every weapon, and nothing else
+for (const arm of ['g_sword', 'g_even', 'g_hush']) { // every third strike that lands, with every sword, and nothing else
   const hold = arm === 'g_hush', q = field({ arm }); q.foe(0, 26); const third = () => q.of('swing').filter(e => e.n === 3).length; for (let i = 0; i < 400 && q.S.coat.n < 3; i++) q.run(.1, { atk: hold ? i % 12 < 9 : true, ax: 40, az: 66 }); ok(q.S.coat.n === 3 && third() >= 3 && third() <= 4, `${arm}: ${q.S.coat.n} nails from ${third()} third strikes`); ok(q.of('stud').length === 3 && q.of('stud').every((e, i) => e.n === i + 1 && !e.full), `${arm}: the nails are told wrongly`);
   const air = field({ arm }); for (let i = 0; i < 80; i++) air.run(.1, { atk: hold ? i % 12 < 9 : true }); ok(air.of('swing').some(e => e.n === 3) && !air.S.coat.n, `${arm}: ${air.S.coat.n} nails from strikes at nothing`);
   const bare = field({ arm, coat: false }); bare.foe(0, 26); for (let i = 0; i < 80; i++) bare.run(.1, { atk: hold ? i % 12 < 9 : true, ax: 40, az: 66 }); ok(!bare.S.coat.n && !bare.of('stud').length, `${arm}: nails without the coat`);

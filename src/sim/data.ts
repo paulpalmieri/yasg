@@ -121,11 +121,10 @@ export const MARKS: Mark[] = [
 export const MARK = new Map(MARKS.map(q => [q.id, q])); export const QUALITY = ['Common', 'Rare', 'Epic', 'Legendary'] as const;
 /** One thing as it was found: a relic, or a piece you wear. `q` is its quality. `v` is the main number of a piece, `c` the charm on it. */
 export interface Item { id: string; q: 0 | 1 | 2 | 3; m: [string, number][]; v?: number; c?: string }
-// What a hero wears. Chosen between runs, never during one (ITEMS.md).
-export type Wear = 'weapon' | 'libram' | 'helm' | 'mail' | 'boots' | 'relic';
+// What a hero wears. Chosen between runs, never during one (ITEMS.md). The sword is not among it: see arms.ts.
+export type Wear = 'libram' | 'helm' | 'mail' | 'boots' | 'relic';
 /** Each slot belongs to one thing you do. `text` is what it always gives, `of` the lowest and highest roll by quality: the worst is about two thirds of the best. */
 export const SLOTS: { id: Wear; name: string; act: string; text: string; of: [number, number][] }[] = [
-  { id: 'weapon', name: 'Weapon', act: 'Strike', text: '{v}% more strike damage', of: [[3, 5], [6, 8], [9, 12]] },
   { id: 'libram', name: 'Libram', act: 'Judgment', text: '{v}% more Judgment damage', of: [[5, 8], [9, 14], [15, 21]] },
   { id: 'helm', name: 'Helm', act: 'Wrath', text: '{v}% faster Wrath charge', of: [[4, 6], [7, 10], [11, 14]] },
   { id: 'mail', name: 'Armor', act: 'Health', text: '{v} more health', of: [[3, 5], [6, 9], [10, 13]] },
@@ -136,9 +135,6 @@ export const SLOT = new Map(SLOTS.map(q => [q.id, q]));
 /** Pieces to wear. `set` pieces help each other, the others give half as much again of their main number. */
 export interface Piece { id: string; slot: Wear; name: string; set?: 'watch'; /** Hallowed: one of its kind. Only the Abbot guards it, and what it does stands in the place of a charm. */ own?: true; more?: number; /** What it changes about the thing you do. */ rule?: string }
 export const PIECES: Piece[] = [
-  { id: 'g_sword', slot: 'weapon', name: 'Greatsword' },
-  { id: 'g_even', slot: 'weapon', name: 'Evensong', rule: 'Your strikes are 40% faster and narrower. Every third strike is a lunge through the crowd.' },
-  { id: 'g_hush', slot: 'weapon', name: 'The Long Silence', rule: 'Hold to charge, release to slam: a third strike up to twice as wide. Release when it flashes for 35% more damage.' },
   { id: 'g_book', slot: 'libram', name: 'Psalter' },
   { id: 'g_pillar', slot: 'libram', name: 'Libram of the Pillar', rule: 'Judgment stays for 2 seconds and follows your aim.' },
   { id: 'g_swords', slot: 'libram', name: 'Libram of Swords', rule: 'Judgment becomes five swords in a line from you to where you aim.' },
@@ -156,21 +152,21 @@ export const FIRST = { name: 'The First Watch', two: 'With two: a perfect dash g
 /** Charms change what the thing you do does. Every Holy piece has one, and some Blessed ones. */
 export interface Charm { id: string; slot: Wear; text: string; v: number }
 export const CHARMS: Charm[] = [
-  { id: 'c_reap', slot: 'weapon', text: 'A third strike that kills three or more gives back a dash.', v: 3 },
-  { id: 'c_duel', slot: 'weapon', text: 'Strikes deal {v}% more to elites, giants and the Abbot.', v: 40 },
-  { id: 'c_spree', slot: 'weapon', text: 'Every kill gives 1% attack speed, up to {v}%. Getting hit resets it.', v: 20 },
   { id: 'c_crowd', slot: 'libram', text: 'Judgment deals {v}% more for each enemy it hits.', v: 5 },
   { id: 'c_alms', slot: 'libram', text: 'Judgment heals 1 for each enemy it hits, up to {v}.', v: 5 },
   { id: 'c_verse', slot: 'libram', text: 'Each third strike that hits makes Judgment ready {v} seconds sooner.', v: .6 },
   { id: 'c_vesper', slot: 'helm', text: 'Wrath lasts {v} seconds longer.', v: 2 },
   { id: 'c_vow', slot: 'helm', text: 'Each perfect dash charges Wrath by {v}% more.', v: 10 },
   { id: 'c_embers', slot: 'helm', text: 'When Wrath ends, you keep {v}% of its charge.', v: 30 },
+  { id: 'c_duel', slot: 'helm', text: 'Strikes deal {v}% more to elites, giants and the Abbot.', v: 40 },
   { id: 'c_spite', slot: 'mail', text: 'Whoever hits you is pushed back, with all around it, for {v} damage.', v: 60 },
   { id: 'c_last', slot: 'mail', text: 'Below a third of your health you take {v}% less damage.', v: 30 },
   { id: 'c_feast', slot: 'mail', text: 'Flasks heal {v}% more and give back a dash.', v: 50 },
+  { id: 'c_spree', slot: 'mail', text: 'Every kill gives 1% attack speed, up to {v}%. Getting hit resets it.', v: 20 },
   { id: 'c_wind', slot: 'boots', text: 'For 2 seconds after a dash you move {v}% faster.', v: 25 },
   { id: 'c_again', slot: 'boots', text: 'A perfect dash gives back every dash.', v: 2 },
   { id: 'c_trample', slot: 'boots', text: 'Enemies you dash through are stunned and take {v} damage.', v: 25 },
+  { id: 'c_reap', slot: 'boots', text: 'A third strike that kills three or more gives back a dash.', v: 3 },
 ];
 export const CHARM = new Map(CHARMS.map(q => [q.id, q]));
 export const wearOf = (it: Item): Wear => PIECE.get(it.id)?.slot ?? 'relic';
@@ -183,7 +179,7 @@ export const charmed = (id: string) => CHARM.get(id)!.text.replace('{v}', String
 export const titled = (it: Item): [string, string, string] => { const f = it.m.find(q => MARK.get(q[0])!.front), b = it.m.find(q => !MARK.get(q[0])!.front), n = plain(it); /* there is only one of each Hallowed thing, so it goes by its own name */ if (it.q === 3) return ['', n, '']; return [f ? MARK.get(f[0])!.name : '', f ? n.replace(/^The /, '') : n, b ? MARK.get(b[0])!.name : '']; };
 export const called = (it: Item) => titled(it).filter(Boolean).join(' ');
 export const marked = ([id, v]: [string, number]) => MARK.get(id)!.text.replace('{v}', String(v));
-/** How far a mark can roll. You wear five pieces and one relic, so a mark on a piece is smaller, and smallest on a Worn one. */
+/** How far a mark can roll. You wear four pieces and one relic, so a mark on a piece is smaller, and smallest on a Worn one. */
 const span = (k: Mark, piece: Item['q'] | null): [number, number] => { const f = piece === null ? 1 : [.4, .5, .55, .55][piece]; return [Math.max(1, Math.round(k.lo * f)), Math.max(1, Math.round(k.hi * f))]; };
 const some = (rnd: () => number, front: boolean, piece: Item['q'] | null): [string, number] => { const L = MARKS.filter(k => k.front === front), k = L[Math.floor(rnd() * L.length)], [lo, hi] = span(k, piece); return [k.id, lo + Math.floor(rnd() * (hi - lo + 1))]; };
 /** `luck` moves the odds: 0 is one Holy relic in eight, 1 is always Holy. */
@@ -202,11 +198,12 @@ export function rollPiece(rnd: () => number, slot: Wear, q: Item['q'], id?: stri
 export type Haul = 'elite' | 'gate' | 'abbot' | /** The chest from his gate, once you have beaten him with his own candle. */ 'tithe'; export const HAULS: Record<Haul, { name: string; holy: number; toll: number; blessed: number }> = { elite: { name: 'First elite killed', holy: .06, toll: .02, blessed: .4 }, gate: { name: 'Reached the Abbot', holy: .16, toll: .03, blessed: .6 }, abbot: { name: 'Beat the Abbot', holy: 1, toll: 0, blessed: 0 }, tithe: { name: 'Beat the Abbot with his candle', holy: 1, toll: 0, blessed: 0 } };
 /** What is in a chest. It leans towards slots where you have nothing good, and one run never brings two things for the same slot. */
 export function unpack(rnd: () => number, from: Haul, tier: number, have: Item[], out: Item[] = []): Item {
-  /* the two weapons that change how you fight are worth meeting early: your first chest holds one of them, and the other waits at the Abbot's gate */
-  const miss = PIECES.filter(p => p.slot === 'weapon' && p.rule && !have.some(i => i.id === p.id)), arms = !out.some(o => wearOf(o) === 'weapon') && (miss.length > 1 || miss.length === 1 && from !== 'elite');
   const H = HAULS[from], r = rnd(), holy = H.holy + H.toll * tier, q = r < holy ? 2 : r < holy + H.blessed ? 1 : 0, L = SLOTS.filter(s => !out.some(o => wearOf(o) === s.id)).map(s => ({ s, w: Math.max(1, 3 - Math.max(-1, ...have.filter(i => wearOf(i) === s.id).map(i => i.q))) })); let k = rnd() * L.reduce((a, b) => a + b.w, 0); const slot = (L.find(l => (k -= l.w) < 0) ?? L[L.length - 1]).s.id;
   /* what the Abbot guards is Hallowed for as long as you lack one, whatever else the night brought. After that he guards something Holy, and one time in three one of them again with other numbers, however many there are */ if (from === 'abbot') { const O = PIECES.filter(p => p.own), none = O.filter(p => ![...have, ...out].some(i => i.id === p.id)), /* one for a slot the night has brought nothing for, if there is one */ fresh = none.filter(p => !out.some(o => wearOf(o) === p.slot)), again = O.filter(p => !out.some(o => wearOf(o) === p.slot)), lack = fresh.length ? fresh : none, p = lack.length ? lack[Math.floor(rnd() * lack.length)] : rnd() < 1 / 3 ? again[Math.floor(rnd() * again.length)] : undefined; if (p) return rollPiece(rnd, p.slot, 3, p.id); }
-  if (arms) return rollPiece(rnd, 'weapon', q, miss[Math.floor(rnd() * miss.length)].id); /* and after them one of the three Librams that change what Judgment is */ const books = PIECES.filter(p => p.slot === 'libram' && p.rule); if (from !== 'elite' && !out.some(o => wearOf(o) === 'libram') && !have.some(i => books.some(b => b.id === i.id))) return rollPiece(rnd, 'libram', q, books[Math.floor(rnd() * books.length)].id); if (slot !== 'relic') return rollPiece(rnd, slot, q); const it = rollItem(rnd); return { id: it.id, q, m: (q === 2 ? [true, false] : q === 1 ? [rnd() < .5] : []).map(f => some(rnd, f, null)) };
+  /* the three Librams that change what Judgment is are worth meeting early: your first chest holds one of them, and so does every later one until you own one */
+  const books = PIECES.filter(p => p.slot === 'libram' && p.rule);
+  if (!out.some(o => wearOf(o) === 'libram') && !have.some(i => books.some(b => b.id === i.id))) return rollPiece(rnd, 'libram', q, books[Math.floor(rnd() * books.length)].id);
+  if (slot !== 'relic') return rollPiece(rnd, slot, q); const it = rollItem(rnd); return { id: it.id, q, m: (q === 2 ? [true, false] : q === 1 ? [rnd() < .5] : []).map(f => some(rnd, f, null)) };
 }
 /** An item from a save, or null when it could never have been rolled. */
 export const real = (o: unknown): Item | null => {

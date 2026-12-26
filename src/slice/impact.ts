@@ -26,5 +26,3 @@ export function groundMarks(decor: number[], danger: number[], attacks: number[]
   for(let i=0;i<n;i++)out[k+m+i]=attacks[i];
   return out;
 }
-
-export const EDGE={ fps:36, strike:5, frames:21 };

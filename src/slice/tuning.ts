@@ -19,8 +19,8 @@ const choice = (id: Setting, label: string, tip: string, choices = ['Off', 'On']
 export const PAGES = {
   Looks: [],
   Talents: [
-    choice('points', 'Class points', 'All points for every class. Spend them at Class in camp. Your own talents wait untouched.', ['Earned', 'All']),
-    choice('ash', 'Ash', 'Enough ash for every talent in the tree. Spend it at Talents in camp. Your own ash waits untouched.', ['Earned', 'All']),
+    choice('points', 'Class points', 'All points for every class. Spend them at Talents in camp. Your own talents wait untouched.', ['Earned', 'All']),
+    choice('ash', 'Ash', 'Enough ash for every upgrade. Spend it at Upgrades in camp. Your own ash waits untouched.', ['Earned', 'All']),
   ],
   Light: [
     choice('palette', 'Palette', 'Base colours for stone, fire and fog.', MOODS.map(m => m.name)),

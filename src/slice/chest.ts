@@ -1,17 +1,19 @@
-// The chest has no capacity limit. Only its visible tray is six by four.
+// The chest has no capacity limit. Only its visible tray is limited, to five by four.
 // Storage order is most recently put away first. Sorting the wardrobe never
 // changes that order, even after saving and loading.
 import { called, charmed, FIRST, mainOf, marked, PATRONS, PIECE, QUALITY, real, SLOT, SLOTS, wearOf, worthAsh, type Item, type Patron, type Wear } from '../sim/data.ts';
+import { ARM, type ArmId } from '../sim/arms.ts';
 import { COLS, ROOM } from './bagmap.ts';
 
 export const DIM = '#a29ca8', HOT = '#fff0ae', TXT = '#ece9d8', UP = '#a9db88', DOWN = '#ff8876';
 export const QC = ['#c5c6cb', '#80b7ff', '#d39bff', '#ffa354'];
 export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';
-export const WHY: Record<Wear, string> = { weapon: 'Weapons add strike damage.', libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
-export const six = SLOTS.length;
+export const WHY: Record<Wear, string> = { libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
+/** How many places there are for what you wear. They come first, then the tray. */
+export const seats = SLOTS.length;
 const slot = (it: Item) => SLOTS.findIndex(s => s.id === wearOf(it));
 const stat: Record<string, string> = {
-  weapon: 'Strike damage', libram: 'Judgment damage',
+  libram: 'Judgment damage',
   k_grace: 'Wrath charge', k_ox: 'Health', k_fleet: 'Movement speed',
   k_cruel: 'All damage', k_keen: 'Critical chance', k_vast: 'Attack size', k_quick: 'Attack speed',
   k_long: 'Effect duration', k_breath: 'Cooldown speed', k_mercy: 'Healing', k_ember: 'Fire damage',
@@ -39,8 +41,6 @@ export function compare(it: Item, worn?: Item) {
 
 // Short descriptions for reward cards in a small window.
 export const short: Record<string, string> = {
-  g_hush: 'Hold for up to double slam width. Release on flash for +35% damage.',
-  g_even: '40% faster, narrower strikes. Every third strike lunges through enemies.',
   g_mercy: 'Judgment hits around you, pushes enemies back and heals 2 per hit, up to 12.',
   g_choir: 'Your kills and hits on elites, giants and the Abbot extend Wrath and strengthen its final wave.',
   g_coat: 'Third strikes add nails. A hit clears them. At 12, block the hit and fire the nails.',
@@ -53,6 +53,9 @@ export class Store {
   items: Item[] = [];
   worn = new Map<Wear, Item>();
   fresh = new Set<Item>();
+  /** Swords were items once. Those an old save still holds are sold while it loads: the ash they gave, and the one that was worn. Both are gone the next time, because no sword is ever saved again. */
+  sold = 0;
+  oldArm: ArmId | null = null;
   protected revision = 0;
   get any() { return this.items.length + this.worn.size > 0; }
   get kit() { return SLOTS.map(s => this.worn.get(s.id)).filter(q => !!q); }
@@ -63,13 +66,21 @@ export class Store {
     this.items = [];
     this.worn.clear();
     this.fresh.clear();
+    this.sold = 0;
+    this.oldArm = null;
     this.revision++;
-    const list = (q: unknown): Item[] => (Array.isArray(q) ? q : []).map(real).filter(it => !!it);
+    const sword = (it: Item) => ARM.has(it?.id) && [0, 1, 2].includes(it.q) && Array.isArray(it.m);
+    const list = (q: unknown): Item[] => {
+      const found: Item[] = Array.isArray(q) ? q : [];
+      for (const it of found) if (sword(it)) this.sold += worthAsh(it);
+      return found.map(real).filter(it => !!it);
+    };
     try {
       if (s) {
         const q = JSON.parse(s), waiting = list(q.wait).reverse();
         this.items = waiting.concat(list(q.bag));
         this.fresh = new Set(waiting);
+        if (Array.isArray(q.worn)) this.oldArm = (q.worn as Item[]).find(sword)?.id as ArmId ?? null;
         for (const it of list(q.worn)) {
           if (!this.worn.has(wearOf(it)) && !this.rival(it)) this.worn.set(wearOf(it), it);
           else this.items.push(it);
@@ -153,7 +164,7 @@ export class Store {
   }
 }
 
-/** A place is 0..5 for equipped slots, then 6..29 for the visible page.
+/** A place is 0..4 for equipped slots, then 5..24 for the visible page.
  * Keep actions bound to item identity, including copies with identical rolls. */
 export class Chest extends Store {
   look = 0;
@@ -178,11 +189,11 @@ export class Chest extends Store {
   get pages() { return Math.max(1, Math.ceil(this.results.length / ROOM)); }
   get tray() { return this.results.slice(this.page * ROOM, (this.page + 1) * ROOM); }
   get it(): Item | null {
-    return this.look < six ? this.worn.get(SLOTS[this.look].id) ?? null : this.results[this.page * ROOM + this.look - six] ?? null;
+    return this.look < seats ? this.worn.get(SLOTS[this.look].id) ?? null : this.results[this.page * ROOM + this.look - seats] ?? null;
   }
   private locate(it: Item) {
     const index = this.results.indexOf(it);
-    if (index >= 0) { this.page = Math.floor(index / ROOM); this.look = six + index % ROOM; }
+    if (index >= 0) { this.page = Math.floor(index / ROOM); this.look = seats + index % ROOM; }
     else { this.page = Math.min(this.page, this.pages - 1); this.look = slot(it); }
   }
   enter() {
@@ -196,7 +207,7 @@ export class Chest extends Store {
   turn(d: number) {
     this.cancel();
     this.page = Math.min(this.pages - 1, Math.max(0, this.page + d));
-    this.look = this.results.length ? six : 0;
+    this.look = this.results.length ? seats : 0;
   }
   wheel(pixels: number, time: number) {
     if (this.confirming || this.pages < 2) return false;
@@ -223,28 +234,28 @@ export class Chest extends Store {
     if (this.sure !== it) { this.sure = it; return 0; }
     this.cancel();
     if (!this.drop(it)) return 0;
-    if (this.look >= six) {
+    if (this.look >= seats) {
       this.page = Math.min(this.page, this.pages - 1);
-      this.look = this.results.length ? Math.min(this.look, six + this.tray.length - 1) : slot(it);
+      this.look = this.results.length ? Math.min(this.look, seats + this.tray.length - 1) : slot(it);
     }
     return worthAsh(it);
   }
   move(dx: number, dy: number) {
     this.cancel();
-    // Six worn slots form the top row, directly above the six columns.
-    if (dx === 1 && this.look === six + ROOM - 1 && this.page + 1 < this.pages) this.turn(1);
-    else if (dx === -1 && this.look === six && this.page) {
+    // The five worn slots form the top row, directly above the five columns.
+    if (dx === 1 && this.look === seats + ROOM - 1 && this.page + 1 < this.pages) this.turn(1);
+    else if (dx === -1 && this.look === seats && this.page) {
       this.turn(-1);
-      this.look = six + ROOM - 1;
+      this.look = seats + ROOM - 1;
     } else {
       const col = this.look % COLS + dx, row = Math.floor(this.look / COLS) + dy;
-      if (col >= 0 && col < COLS && row >= 0 && row * COLS < six + ROOM) this.look = row * COLS + col;
+      if (col >= 0 && col < COLS && row >= 0 && row * COLS < seats + ROOM) this.look = row * COLS + col;
     }
   }
   kind(it: Item) { return `${QUALITY[it.q]} ${SLOT.get(wearOf(it))!.name.toLowerCase()}`; }
   tell() {
     const it = this.it;
-    if (!it) return this.look < six ? `${SLOTS[this.look].name} empty. ${WHY[SLOTS[this.look].id]}` : 'Empty slot.';
+    if (!it) return this.look < seats ? `${SLOTS[this.look].name} empty. ${WHY[SLOTS[this.look].id]}` : 'Empty slot.';
     const worn = this.worn.get(wearOf(it));
     const status = worn === it ? 'Equipped.' : '';
     return [called(it), this.kind(it), ...this.facts(it, false, false).map(l => l.s), status].filter(Boolean).join('. ').replaceAll('..', '.');

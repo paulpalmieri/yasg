@@ -2,12 +2,12 @@
 
 The user's wish of 24 December: "I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
-Read this before touching specializations. `LOOP.md` says where the work stands. All four are built: two short ones and two deep ones.
+Read this before touching specializations. `LOOP.md` says where the work stands. All four are built, and since pass 103 all four have a deep tree.
 
 ## What makes them great
 Found by reading Blizzard's own explanations of World of Warcraft's talents, a history of how the system changed five times, and its critics. What is marked (ours) is our own judgment.
 
-1. **Never let strength and play compete for the same point.** Whenever a plain bonus stands beside something that changes how you play, people take the bonus. World of Warcraft now keeps two separate pools. We have the first already: the **Ash Tree is for strength**, and specializations are for how you fight. No node here is a plain number.
+1. **Never let strength and play compete for the same point.** Whenever a plain bonus stands beside something that changes how you play, people take the bonus. World of Warcraft now keeps two separate pools. We have the first already: the **Ash Tree is for strength**, and specializations are for how you fight. (Bent since: small numbers may stand below something that changes how you play.)
 2. **The heart of a path is free.** Its first power is yours the moment you choose it. Points only decide what grows from it.
 3. **Either this or that.** Pairs of which you can have only one make two players of the same path different.
 4. **Few points, every one felt.** World of Warcraft has about 61. A run here is six minutes, so six is plenty.
@@ -16,60 +16,51 @@ Found by reading Blizzard's own explanations of World of Warcraft's talents, a h
 7. **It must show in the first ten seconds** (ours). Early on we had three starting oaths and the user removed them, because they "don't really bring anything crazy". A path that only shifts numbers would be the same mistake again.
 
 ## How it works here
-- One hero, the same look. Between runs you choose a path, on a page of its own beside the inventory and the Ash Tree (`src/slice/path.ts`, saved as `ashen.path`). If you enter without a path, your first blessing offers one for free. R keeps the knight and shows the usual three strikes. Choosing a path here remembers it in camp. Once chosen it lasts for the run.
-- **Playing a path teaches it.** A run earns one merit for every second it lasted, 150 more for reaching the Abbot and 250 more for beating him. Points come at 150, 450, 950, 1600, 2400 and 3400 (`MERIT` in `src/sim/ways.ts`): the first after one short run, the last after about ten.
-- Each path has a heart, which is free. The two short ones have ten gifts in four rows, the two deep ones are described below. Three pairs are either this or that, so seven can be lit at most, and there are six points: you always leave something out. A row opens when anything in the one before it is lit. Points move freely between runs.
-- The page is a stone slab, read from top to bottom: blood runs from the heart along channels to everything you have lit, light on the others. A path you do not walk is cold and dry. Four tabs above it (Q) turn from one to the next, and looking changes nothing: a run takes the gifts of the path you walk.
-- The gods, their blessings and the miracles stay open to every path. A path changes what your own hands do, so every blessing plays differently on each.
-- Without a path the game is as it was, step by step. The page opens after the first run that brings ash or an item home, like the Ash Tree.
+The user's wish of 26 December: "I want judgment to feel heavy", "the class identity to be around judgment", "tied to the weapon used", "at the start of each run, you choose your class", "you can fill out trees in parrallel".
 
-## Two short classes
-Each takes one thing you do and makes it the centre.
+- **A class is what Judgment is.** Four classes, four Judgments: a giant blade, three nails, the dead that rise, a mirror. The gods, their blessings and the auto powers stay open to all of them.
+- **You choose class and sword on one screen, at the gate** (`src/slice/ready.ts`), on every run. What you played last is already chosen, so Enter starts at once. Nothing is chosen in the camp. Saved as `ashen.path` and `ashen.arm`.
+- **Playing a class teaches it.** A run earns one merit for every second it lasted, 150 more for reaching the Abbot and 250 more for beating him, all for the class you played. So the trees fill beside each other. Two points after one run, 15 after about ten, all 30 after about 25 (`DEPTHS` in `src/sim/ways.ts`). Everything can be taken back between runs, for nothing.
+- **Every tree has the same shape:** seven rows, four columns, 30 points. A talent has one to three ranks. A row opens with every 4 points spent above it (`GATE`). Some talents need the full ranks of one before them (`needs`, the arrows on the page). Three ends, and 30 points never pay for all three.
+- **Small numbers are allowed below something that changes how you play.** Every row also holds something new to do.
+- **Two elements each** (`kin`). The class strikes with the first one and deals 10% more damage of it (`KIN`), its god is always among your first blessings, and both gods come a little more often. Two or three talents in each tree add damage of an element (`el`). `affinity` in `sim.ts` adds it up. What the class itself strikes with counts too (`CRAFT`), but the gods' own bonuses do not touch it.
+- **The trees stand beside each other on one page**, like the old World of Warcraft pages (`src/slice/path.ts`, measures in `pathmap.ts`): small icons, no text until you point at one, wide windows show them all and narrow ones scroll sideways.
+- A rank is the same name once more in the save (`got`). `settle` throws out whatever cannot be true, so points in talents that are gone come back by themselves. Merit earned as a Shepherd counts for the Gravecaller (`ONCE`).
 
-### The Headsman: the sword (built, pass 63)
-**Heart: The Chalk Line.** Cut three or more marked foes at once for 12 extra damage each. Strikes draw a line on every foe in front of you, far beyond the blade, up to three each. The third strike cuts along every line near you, from the nearest outward, and whoever is left under a tenth of their health loses the head. The rules are in `src/sim/headsman.ts`, what you see in `src/slice/headsman.ts`, the art in `tools/bake/slice/chalk.ts`.
+## A class and a sword
+Three swords, which everyone has from the start (`src/sim/arms.ts`): the **Greatsword** (two cuts and a slam), the **Rapier** (fast cuts and a lunge) and the **Claymore** (hold, then a huge slam). They are no items any more. In the camp a sword stands in a stone, and there you look at the three. Below them is an empty place for runes, which come later.
 
-| Row | Gift | What it does |
-|---|---|---|
-| 1 | Rolling Heads | a head flies at another foe, hits it and draws a line |
-| 1 | No Rest | a dash keeps your row of three and draws lines on everyone you pass through |
-| 2, either | Long Shadow | the third strike runs on along the ground and draws lines |
-| 2, or | The Hanging Blade | a blade hangs where it fell, and drops when you step away |
-| 3 | Follow Through | take a head, and the next strike is a third strike |
-| 3 | Day of Reckoning | Wrath draws three lines on all it reaches, and third strikes find every line in sight |
-| 3, either | Steady Hands | blows during the third strike hurt half as much |
-| 3, or | Last Rites | three heads in one strike heal you |
-| 4, either | The Block | twenty lines in one strike, and every foe stands still for a second |
-| 4, or | The Second Headsman | your shadow strikes beside you, a beat later |
+Each class does something of its own with each sword (`PAIRS`, numbers in `DUET`; the book in the camp prints them from there), and one sword suits it best:
 
-What we learned: the first version marked only whoever the blade touched, and took one neck a slam, because a careful player meets few foes at once. Lines that reach far ahead made it 8 to 14 at a time and about 170 a night. Evensong's lunge and the slam of The Long Silence count as third strikes. The slam of The Long Silence also draws lines all round, because that sword hardly ever cuts.
+| | Greatsword | Rapier | Claymore |
+|---|---|---|---|
+| Executioner | Clean Swing: thrown blade hits 25% harder | Keep It Moving: the first two strikes throw it too | **Home Run**: a full slam throws it twice as far, 50% harder |
+| Inquisitor | Fourth Hand: the slam leaves a nail | **Speedy Trial**: strikes refill Judgment 50% faster | Hammer and Nail: a full slam on a nail calls the hammer |
+| Gravecaller | **Wake Up**: the slam raises a body | Quick March: soldiers 25% faster | War Drum: soldiers hit 50% harder after a full slam |
+| Exorcist | **Heavy Throw**: third strike bolts hit 30% harder | Handful of Silver: the lunge throws two more bolts | Shatter Ring: a full slam throws eight bolts all round |
 
-### The Inquisitor: Judgment (built, pass 64)
-**Heart: Three Nails.** Catch three enemies to drop a hammer. The first crack deals a quarter of the glass damage. The rest falls with the hammer, with an extra 16 damage at its centre. You hold three Judgments, called down up to 240 away and in a fifth of a second. Each drives a nail of light into the ground, and the third nail closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Nails wait six seconds. Your sword brings Judgments back sooner. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`.
+The best match is a hint, not a must. A pair changes what your hands do. A pair that only makes the class stronger is a mistake.
 
-| Row | Gift | What it does |
-|---|---|---|
-| 1 | Witness | a dash leaves a nail where you stood |
-| 1 | Open and Shut | a Judgment that kills three comes straight back |
-| 2, either | The Rack | a closing window drags everyone to its middle |
-| 2, or | The Pyre | a closed window burns for three seconds |
-| 3 | Confession | whoever lives through a window takes a quarter more harm for five seconds |
-| 3 | Last Judgment | while Wrath lasts, Judgment has no end |
-| 3, either | Asylum | close a window round yourself, and blows hurt half as much for two seconds |
-| 3, or | Tithe | a window on five foes or more heals you |
-| 4, either | The Rose Window | windows stay for six seconds, and strike again when you close another |
-| 4, or | The Hammer | every window calls the hammer, even on one foe. The centre hit rises from 16 to 60 |
+## The four classes
+Every talent and its numbers stand in `ways.ts` (`BLADE`, `NAIL` and `LAW`, `GRAVE`, `SILVER`), and in the book in the camp.
 
-What we learned: the first plan had single verdicts, and one triangle as the last gift. The triangle was the only idea that asked something new of your hands, so it became the heart. It has to pay to aim: a small window strikes nearly three times as hard as a wide one, a wide one catches more. With keys or a gamepad nobody can point at the ground, so there the three nails go round the nearest foe (`NAIL.round`). Whoever walks this path for the first time is told once: "Drive three nails round them".
+### The Executioner: a giant blade (built, pass 103)
+Blood and fire. **Heart: The Great Blade.** Judgment drops a giant blade. It kills enemies under 15% health and stays in the ground for 8 seconds. Your third strike sends it flying through everyone in its way, up to three times. The rules are in `src/sim/headsman.ts`, what you see in `src/slice/headsman.ts`, the art in `tools/bake/slice/greatblade.ts`, the checks in `tools/play/executioner.ts`. The id stays `headsman`, for the saves.
 
-## Two deep classes
-The user's wish of 25 December: a 4th class of projectiles that split and bounce, and the 3rd one about summons, because the Shepherd "doesn't really work". Both "deep", with "more points, more passive, kind of like wow classic", on a tree that runs **from top to bottom**. So these two follow other rules than the Headsman and the Inquisitor:
+- **The Guillotine** (left): one huge blade that falls late and hits twice as hard.
+- **Harvest** (middle): every execution drops a smaller blade on the next enemy, which can execute too.
+- **Blade Storm** (right): a thrown blade comes back and circles you before it stands again.
 
-- **Seven rows, up to four columns, 30 points** (`deep` in `src/sim/ways.ts`). A talent has one to three ranks. A row opens with every 4 points spent above it (`GATE`). Some talents also need the full ranks of one before them (`needs`, the arrows on the page).
-- **Small numbers are allowed here, below something that changes how you play.** Rule 1 above still holds for the two short classes. In a deep tree the passives are what you walk through and choose between, and every row also holds something new to do.
-- **Three ends, never all three.** 44 and 45 ranks for 30 points. Each end hangs off its own column, and what suits it stands on the way.
-- **The first points come fast.** Two after one run, 15 after about ten, all 30 after about 25 (`DEPTHS`). Everything can be taken back at any time between runs, for nothing.
-- A rank is the same name once more in the save (`got`). `settle` throws out whatever cannot be true. Merit earned as a Shepherd counts for the Gravecaller (`ONCE`).
+What was there before (pass 63 to 102): the Headsman, whose strikes drew chalk lines on enemies and whose third strike cut along them. His Judgment was the plain one, and the lines asked nothing of your hands but the strike you were making anyway.
+
+### The Inquisitor: three nails (pass 64, deep tree in pass 103)
+Lightning and fire. **Heart: Three Nails.** You hold three Judgments. Each drives a nail of light into the ground, and the third closes a window of stained glass between them: everyone inside is struck, harder the smaller the window is. Catch three enemies to drop a hammer. The rules are in `src/sim/inquisitor.ts`, what you see in `src/slice/inquisitor.ts`, the art in `tools/bake/slice/court.ts`, the checks in `tools/play/inquisitor.ts`.
+
+- **The Rose Window** (left): windows stay, and strike again when you close another.
+- **The Great Hammer** (middle): every window calls it, even on one enemy, and it hits far harder.
+- **No Escape** (right): the last nail of a window is the first of the next, so windows follow each other round the field.
+
+What we learned: the triangle asks something new of your hands, so it is the heart. It has to pay to aim: a small window strikes nearly three times as hard as a wide one, a wide one catches more. With keys or a gamepad nobody can point at the ground, so there the three nails go round the nearest enemy (`NAIL.round`).
 
 ### The Gravecaller: an army (built, pass 100)
 **Heart: Raise the Dead.** Enemies you kill leave bodies. Judgment raises up to three of them as soldiers for 16 seconds. Small enemies fight your soldiers before you, and your third strike sends them all at whoever you hit. With no body near, Judgment still brings one. The rules are in `src/sim/gravecaller.ts`, what you see in `src/slice/gravecaller.ts`, the art in `tools/bake/slice/gravecaller.ts`, the checks in `tools/play/gravecaller.ts`.
@@ -100,7 +91,7 @@ What we learned building them:
 | Exorcist, average | 19% | 25% | comet 65%, splinters 54%, echo 52% |
 | Exorcist, expert | 73% | 75% | comet 93%, splinters 88%, echo 94% |
 
-28 runs swing by nine points either way, so never trim after one measurement. All 30 points are far above a class with six: a whole deep tree is meant for the harder runs.
+28 runs swing by nine points either way, so never trim after one measurement. A whole tree is meant for the harder runs.
 
 ### What was there before: the Shepherd (pass 72 to 99)
 Judgment planted a crook, miracles went there, the lesser dead followed its light. It asked you to look after a place while the fight was elsewhere, it was only as good as the miracles you happened to find, and its own power was nothing you did with your hands. What was worth keeping went into the Gravecaller: enemies that follow somebody else than you.
@@ -109,9 +100,9 @@ A fifth, **the Warden**, could be built around the perfect dash. First these fou
 
 ## Balance
 - An expert wins within 15 points of the same on each path, and no path is needed for any toll.
-- Each pair is taken by somebody: in the hands of a bot that knows both, neither side wins more than 10 points more often.
+- The best sword of a class wins a little more often with it than the other two, never by more than 15 points.
 - The hands must stay busy, on the Gravecaller too: a bot that never strikes loses.
-- Each of the three ends of a deep class wins about as often as the others, within 25 points in average hands and 10 in an expert's (`GRAVES` and `SILVERS` in `tools/play/builds.ts`, `playtest.ts dead` and `silver`).
+- Each of the three ends of a class wins about as often as the others, within 25 points in average hands and 10 in an expert's (`GRAVES` and `SILVERS` in `tools/play/builds.ts`, `playtest.ts dead` and `silver`).
 
 ## Order of work
 | Pass | What | State |
@@ -120,5 +111,7 @@ A fifth, **the Warden**, could be built around the perfect dash. First these fou
 | S-2 | The Inquisitor | done, pass 64 |
 | S-3 | The Shepherd | done in pass 72, replaced in pass 100 |
 | S-4 | Deep trees from top to bottom, the Gravecaller and the Exorcist | done, pass 100 |
+| S-5 | Class and sword at the gate, the Executioner for the Headsman, deep trees for all, two elements each, twelve pairs | pass 103 |
+| S-6 | Runes for the swords | later, the place for them stands in the camp |
 
 Sources: [Dragonflight talent preview](https://www.warcrafttavern.com/wow/news/world-of-warcraft-dragonflight-talent-preview/), [interview with the game director](https://www.laptopmag.com/features/wow-dragonflight-game-director-ion-hazzikostas-discusses-new-talent-trees-and-the-fate-of-covenant-abilities), [talents have come full circle](https://www.engadget.com/2014/04/11/wow-archivist-talents-have-come-full-circle/), [no-brainer talents](https://www.engadget.com/2012-07-10-the-no-brainer-talent-and-cookie-cutter-builds.html), [criticism from 2011](https://pcgamer.com/opinion-why-world-of-warcrafts-new-talent-system-doesnt-go-far-enough), [developer interview](https://mein-mmo.de/en/the-wow-developers-explain-to-us-the-new-talents-in-dragonflight-are-the-greatest-hits-of-the-last-6-years,890701)

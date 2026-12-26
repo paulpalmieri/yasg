@@ -25,7 +25,7 @@ export class Librams {
   get pillar() { return this.id === 'g_pillar'; } get swords() { return this.id === 'g_swords'; } get mercy() { return this.id === 'g_mercy'; }
   /** It changes what Judgment is. The Psalter does not. */
   get on() { return this.pillar || this.swords || this.mercy; }
-  private get part() { return 42 * (this.S.law.on ? NAIL.part : 1) * (1 + this.S.val('bl_cast') / 100); }
+  private get part() { return 42 * this.S.castPart * (1 + this.S.val('bl_cast') / 100); }
   /** Where a Judgment called down there would fall, and how wide: for the ring under your aim, the mark before it lands, and whoever plans one. */
   plan(x: number, z: number): [number, number, number][] {
     const S = this.S, p = S.p, R = S.castR; if (this.mercy) return [[p.x, p.z, R * BOOK.mercy.wide]]; if (this.pillar) return [[x, z, R * BOOK.pillar.wide]]; if (!this.swords) return [[x, z, R]];

@@ -1,14 +1,24 @@
-// Paths: which knight you are for a run. A path changes what your own hands do. Its heart is free, its gifts cost a point each, and playing it earns the points. See SPECS.md.
-export interface Gift { id: string; name: string; /** `{}` stands for the number of the rank you have, or of the first one. */ text: string; /** On a short path something in the row before must be lit, on a deep one enough points must lie in the rows before it (`GATE`). */ row: number; /** You can hold this one or that one, never both. */ or?: string;
-  /** Deep paths only. Where it stands in its row, 0 to 3 from the left. */ col?: number; /** What each rank is worth: as many ranks as numbers. The card and the rules both read them here. */ v?: number[]; /** This one must have all its ranks first. */ needs?: string }
-export interface Way { id: string; name: string; /** Said of it in one line. */ says: string; /** Seven rows of ranks and up to `DEEP` points, instead of ten gifts and six. */ deep?: boolean; heart: { id: string; name: string; text: string }; gifts: Gift[] }
-/** What a line pays when it is cut, and what each gift does. The cards say these numbers, so both read them here. */
-export const LINE = { most: 3, hit: 5, sweep: 12, /** And this share of the foe's health: anybody's, that of the large ones, and the Abbot's. */ of: .04, large: .015, abbot: .002, /** How far in front of you a cut draws lines, and how far around you a third strike finds them. */ draw: 190, reach: 230, /** Whoever is left with less than this loses the head anyway. */ head: .1, /** Seconds between one cut and the next, from the nearest outward, and the longest the last one waits. */ gap: .024, late: .3 } as const;
-export const GIFT = { roll: { hit: 16, see: 150, v: 330, most: 12 }, shadow: { hit: 15, far: 190, w: 20, v: 560 }, slab: { part: .5, last: 2.4, still: .3, /** Seconds the blade needs to come down. */ drop: .11 }, calm: .5, rite: { heads: 3, heal: 3 }, block: { lines: 12, still: 1 }, twin: { late: .26, part: .4, /** How far beside you he stands. */ side: 24 }, far: 460 } as const;
+// Classes: which knight you are for a run. A class decides what Judgment is. Its heart is free, its talents cost a point each, and playing it earns the points. See SPECS.md.
+import type { Patron } from './data.ts';
+export interface Gift { id: string; name: string; /** `{}` stands for the number of the rank you have, or of the first one. */ text: string; /** A row opens once enough points lie in the rows before it (`GATE`). */ row: number;
+  /** Where it stands in its row, 0 to 3 from the left. */ col: number; /** What each rank is worth: as many ranks as numbers. The card and the rules both read them here. */ v?: number[]; /** This one must have all its ranks first. */ needs?: string; /** Each rank is this much more damage of one element. */ el?: Patron }
+export interface Way { id: string; name: string; /** Said of it in one line. */ says: string; /** The two elements it is good with. The first one also counts for everything the class itself strikes with, and its god is always among the first blessings. */ kin: [Patron, Patron]; heart: { id: string; name: string; text: string }; gifts: Gift[] }
+/** What every class gives for nothing: so many percent more damage of its first element. */
+export const KIN = 10;
+/** The Executioner: Judgment is a great blade that falls, stays in the ground, and flies when you strike it. */
+export const BLADE = {
+  /** Seconds between two, how long the hand is up before it falls, and how long it is busy with one. It is the slowest Judgment there is, and the heaviest. */ cd: 5, hit: .3, T: .46, /** How much harder it falls than a plain Judgment. */ part: 1.5, stag: 5, push: 120,
+  /** Whoever is left with less than this is executed: anybody, and the large ones. The Abbot never is. */ kill: .15, large: .08,
+  /** Seconds it stands, and how many can stand at once. */ stay: 8, most: 1, /** How near it your third strike has to land, beyond the reach of the blow itself. */ reach: 16,
+  /** Thrown: its hit, how wide it is, how fast and how far it goes. It hits everybody once on each way, and stands again where it stops. */ fly: { hit: 46, r: 26, v: 380, far: 190, stag: 3, push: 110 },
+  /** It can be thrown so often before it breaks. */ throws: 3,
+  /** Fear of it (Dread), and safety beside it (In Its Shadow): how far they reach. */ near: 95,
+  skull: { hit: 24, see: 170, v: 330, most: 12 }, bleed: 3, rite: 6, hunger: .4, shock: { r: 1.7, stun: .8, hit: 22 }, trail: { r: 18, dps: 16, last: 2.2 }, day: { n: 5, r: 260, gap: .09 }, /** The Guillotine: twice as large, twice as hard, and slower to fall. */ great: { size: 1.6, part: 2, late: .28 }, /** Harvest: the smaller blade an execution calls. */ reap: { part: .5, size: .7, see: 210, late: .22, most: 8 }, /** Blade Storm: it circles you before it stands again. */ storm: { last: 4, r: 58, turn: 5.2, part: .5, again: .45 },
+} as const;
 /** The Inquisitor. */
 export const NAIL = { holds: 3, /** Seconds until a Judgment comes back, without help. */ cd: 3.9, /** It falls at once, and for this share of a plain one. */ hit: .07, T: .2, /** And with Last Judgment, when nothing else holds you back. */ free: .34, /** Where the three go when nobody aims by hand, round the nearest foe. */ round: [[-42, -24], [42, -24], [0, 46]], pace: .8, part: .6, stag: 1.5, /** How far away you can call it down. */ far: 240, /** Seconds a nail waits for the others. */ stay: 6, /** Seconds each foe under your sword takes off, and the most one blow can. */ back: .25, most: .75,
   /** A window strikes for this, times `hard` when it is tight and `soft` when it is wide. Sizes are the side of a square with the same floor. */ glass: 26, /** And this share of the health of anybody, of the large ones, and of the Abbot. */ of: .075, large: .025, abbot: .003, tight: 40, wide: 170, hard: 2.4, soft: .9, near: 8, /** Seconds between the third nail and the blow, and how long the glass takes to go. */ shut: .14, fade: .75 } as const;
-export const LAW = { shut: 3, rack: { v: 11, t: .32 }, pyre: { last: 3, dps: 16, tick: .5 }, conf: { more: .25, last: 5 }, asyl: { part: .5, last: 2 }, tithe: { foes: 5, heal: 2 }, rose: { last: 6, part: .5, gap: .09, most: 5 }, hammer: { late: .46, r: 40, hit: 60, small: 16, foes: 3 } } as const;
+export const LAW = { shut: 3, rack: { v: 11, t: .32 }, pyre: { last: 3, dps: 16, tick: .5 }, conf: 5, asyl: { part: .5, last: 2 }, tithe: 5, rose: { last: 6, part: .5, gap: .09, most: 5 }, hammer: { late: .46, r: 40, hit: 60, small: 16, foes: 3 }, /** Swift Justice. */ swift: 4, /** Chain Lightning: how far each corner sees. */ arc: 150, /** Aftershock: how much later, how much wider, and how much of the hammer. */ after: { late: .5, r: 1.6, part: .5 } } as const;
 /** The Gravecaller: who you kill gets up again and fights for you. */
 export const GRAVE = {
   /** A Judgment raises so many, and so many can serve you at once. With no body in reach one climbs out anyway. */ rise: 3, most: 5, least: 1,
@@ -32,34 +42,65 @@ export const SILVER = {
   ring: { n: 8 }, skin: 3, beam: { w: 7, hit: 9, every: .3 }, comet: { bounces: 3, more: 2, v: 520, r: 18, /** So far it goes before it turns for home. */ far: 260 }, /** Never more than this in the air. */ cap: 110,
 } as const;
 export const WAYS: Way[] = [
-  { id: 'headsman', name: 'The Headsman', says: 'All about the sword', heart: { id: 'h_line', name: 'The Chalk Line', text: 'Strikes leave up to three marks each. Your third strike cuts all nearby marks and beheads foes under 10% health. Cut three foes for 12 extra damage each.' }, gifts: [
-    { id: 'h_roll', row: 1, name: 'Rolling Heads', text: 'A cut-off head flies at another enemy, hits it and marks it.' },
-    { id: 'h_rest', row: 1, name: 'No Rest', text: 'A dash no longer resets your three strikes, and marks every enemy you pass through.' },
-    { id: 'h_shadow', row: 2, or: 'h_slab', name: 'Long Shadow', text: 'Your third strike sends a wave along the ground that hits and marks enemies.' },
-    { id: 'h_slab', row: 2, or: 'h_shadow', name: 'The Hanging Blade', text: 'A blade hangs where your third strike hit. Step away and it drops for half the damage.' },
-    { id: 'h_follow', row: 3, name: 'Follow Through', text: 'Behead an enemy, and your next strike is a third strike.' },
-    { id: 'h_calm', row: 3, or: 'h_rite', name: 'Steady Hands', text: 'You take half damage during your third strike.' },
-    { id: 'h_rite', row: 3, or: 'h_calm', name: 'Last Rites', text: 'Behead three enemies with one strike to heal 3.' },
-    { id: 'h_day', row: 3, name: 'Day of Reckoning', text: 'Wrath puts three marks on everyone it hits. During Wrath, your third strike hits every mark on screen.' },
-    { id: 'h_block', row: 4, or: 'h_twin', name: 'The Block', text: 'Hit twelve marks with one strike and every enemy stops for a second.' },
-    { id: 'h_twin', row: 4, or: 'h_block', name: 'The Second Headsman', text: 'Your shadow repeats your strikes for 40% of the damage. It marks enemies too.' },
+  { id: 'headsman', name: 'The Executioner', kin: ['martyr', 'ember'], says: 'Judgment is a giant blade', heart: { id: 'h_blade', name: 'The Great Blade', text: 'Judgment drops a giant blade. It kills enemies under 15% health and stays in the ground for 8 seconds. Your third strike sends it flying through everyone in its way, up to 3 times.' }, gifts: [
+    { id: 'h_edge', row: 1, col: 0, v: [8, 16, 24], name: 'Heavy Blade', text: 'The falling blade deals {}% more damage.' },
+    { id: 'h_blood', row: 1, col: 1, v: [5, 10, 15], el: 'martyr', name: 'Bloodlust', text: '{}% more blood damage. Your blade deals blood damage.' },
+    { id: 'h_far', row: 1, col: 3, v: [15, 30], name: 'Long Throw', text: 'The blade flies {}% further.' },
+    { id: 'h_wide', row: 2, col: 0, v: [12, 24], name: 'Broad Blade', text: 'The falling blade hits {}% wider.' },
+    { id: 'h_doom', row: 2, col: 1, v: [3, 6], name: 'Death Sentence', text: 'The blade kills enemies with {}% more health left.' },
+    { id: 'h_open', row: 2, col: 2, name: 'Open Wounds', text: 'Everyone the blade hits takes 3 Bleed.' },
+    { id: 'h_quick', row: 2, col: 3, v: [6, 12, 18], name: 'Quick Sentence', text: 'Judgment recharges {}% faster.' },
+    { id: 'h_dread', row: 3, col: 0, v: [15, 30], name: 'Dread', text: 'Enemies near the standing blade move {}% slower.' },
+    { id: 'h_roll', row: 3, col: 1, needs: 'h_doom', name: 'Rolling Heads', text: 'The head of an executed enemy flies at another enemy for 24 damage.' },
+    { id: 'h_fire', row: 3, col: 2, v: [6, 12, 18], el: 'ember', name: 'Hot Iron', text: '{}% more fire damage.' },
+    { id: 'h_back', row: 3, col: 3, needs: 'h_far', name: 'Come Back', text: 'A thrown blade flies back to where you struck it, and hits everyone again.' },
+    { id: 'h_shade', row: 4, col: 0, needs: 'h_dread', v: [8, 16], name: 'In Its Shadow', text: 'You take {}% less damage near the standing blade.' },
+    { id: 'h_rite', row: 4, col: 1, v: [2, 4], name: 'Last Rites', text: 'Every 6 enemies you execute heal you for {}.' },
+    { id: 'h_hunger', row: 4, col: 2, needs: 'h_open', name: 'Hunger', text: 'Each Bleeding enemy the blade hits makes Judgment ready 0.4 seconds sooner.' },
+    { id: 'h_step', row: 4, col: 3, name: 'Pull It Free', text: 'Dash through the standing blade: your next strike is a third strike. You get the dash back.' },
+    { id: 'h_shock', row: 5, col: 0, needs: 'h_wide', name: 'Shockwave', text: 'The falling blade breaks the ground. Enemies around it are stunned for 0.8 seconds and take 22 damage.' },
+    { id: 'h_follow', row: 5, col: 1, needs: 'h_roll', name: 'Follow Through', text: 'Execute an enemy, and your next strike is a third strike.' },
+    { id: 'h_trail', row: 5, col: 2, name: 'Burning Trail', text: 'A flying blade leaves fire behind it for 2.2 seconds.' },
+    { id: 'h_gain', row: 5, col: 3, v: [3, 6, 9], name: 'Momentum', text: 'A thrown blade hits {}% harder for each enemy it has already hit.' },
+    { id: 'h_weight', row: 6, col: 0, v: [10, 20, 30], name: 'Dead Weight', text: 'The blade deals {}% more damage to elites, giants and the Abbot.' },
+    { id: 'h_day', row: 6, col: 1, needs: 'h_follow', name: 'Day of Reckoning', text: 'Wrath drops a blade on the five strongest enemies around you.' },
+    { id: 'h_two', row: 6, col: 3, needs: 'h_back', name: 'Second Blade', text: 'Two blades can stand at once, and you can hold two Judgments.' },
+    { id: 'h_great', row: 7, col: 0, needs: 'h_shock', name: 'The Guillotine', text: 'The blade is 60% larger and deals double damage. It falls a moment later.' },
+    { id: 'h_reap', row: 7, col: 1, needs: 'h_day', name: 'Harvest', text: 'Each execution drops a smaller blade on the nearest enemy. That one can execute too.' },
+    { id: 'h_storm', row: 7, col: 3, needs: 'h_two', name: 'Blade Storm', text: 'A thrown blade comes back to you and circles you for 4 seconds before it stands again.' },
   ] },
-  { id: 'inquisitor', name: 'The Inquisitor', says: 'All about Judgment', heart: { id: 'n_nail', name: 'Three Nails', text: 'Your strikes refill three Judgments. Cast all three to hit a triangle. Tight triangles hit harder. Catch three enemies to drop a hammer.' }, gifts: [
-    { id: 'n_wit', row: 1, name: 'Witness', text: 'Your dash leaves a nail where you stood.' },
-    { id: 'n_shut', row: 1, name: 'Open and Shut', text: 'A Judgment that kills three enemies recharges at once.' },
-    { id: 'n_rack', row: 2, or: 'n_pyre', name: 'The Rack', text: 'A triangle pulls everyone inside to its middle.' },
-    { id: 'n_pyre', row: 2, or: 'n_rack', name: 'The Pyre', text: 'A triangle burns everyone inside for three seconds.' },
-    { id: 'n_conf', row: 3, name: 'Confession', text: 'Enemies hit by a triangle take 25% more damage for five seconds.' },
-    { id: 'n_asyl', row: 3, or: 'n_tithe', name: 'Asylum', text: 'Make a triangle around yourself to take half damage for two seconds.' },
-    { id: 'n_tithe', row: 3, or: 'n_asyl', name: 'Tithe', text: 'A triangle that hits five enemies or more heals 2.' },
-    { id: 'n_last', row: 3, name: 'Last Judgment', text: 'During Wrath, Judgment never runs out.' },
-    { id: 'n_rose', row: 4, or: 'n_hammer', name: 'The Rose Window', text: 'Triangles stay for six seconds. Each new one makes the others hit again for half damage.' },
-    { id: 'n_hammer', row: 4, or: 'n_rose', name: 'The Hammer', text: 'Every triangle calls the hammer, even on one enemy. Its blow deals 60 damage instead of 16.' },
+  { id: 'inquisitor', name: 'The Inquisitor', kin: ['storm', 'ember'], says: 'Judgment is three nails', heart: { id: 'n_nail', name: 'Three Nails', text: 'Your strikes refill three Judgments. Cast all three to hit a triangle. Tight triangles hit harder. Catch three enemies to drop a hammer.' }, gifts: [
+    { id: 'n_firm', row: 1, col: 0, v: [6, 12, 18], name: 'Firm Hand', text: 'Triangles deal {}% more damage.' },
+    { id: 'n_storm', row: 1, col: 1, v: [5, 10, 15], el: 'storm', name: 'Static', text: '{}% more lightning damage. Your triangles and hammers deal lightning damage.' },
+    { id: 'n_long', row: 1, col: 3, v: [2, 4], name: 'Long Nails', text: 'Nails wait {} seconds longer for the others.' },
+    { id: 'n_rack', row: 2, col: 0, name: 'The Rack', text: 'A triangle pulls everyone inside to its middle.' },
+    { id: 'n_fed', row: 2, col: 1, v: [10, 20, 30], name: 'Zeal', text: 'Your strikes refill Judgment {}% faster.' },
+    { id: 'n_heavy', row: 2, col: 2, v: [15, 30, 45], name: 'Heavy Hammer', text: 'The hammer deals {}% more damage.' },
+    { id: 'n_wit', row: 2, col: 3, name: 'Witness', text: 'Your dash leaves a nail where you stood.' },
+    { id: 'n_conf', row: 3, col: 0, v: [10, 20], name: 'Confession', text: 'Enemies hit by a triangle take {}% more damage from everything for 5 seconds.' },
+    { id: 'n_shut', row: 3, col: 1, name: 'Open and Shut', text: 'A Judgment that kills three enemies recharges at once.' },
+    { id: 'n_fire', row: 3, col: 2, v: [6, 12, 18], el: 'ember', name: 'Holy Fire', text: '{}% more fire damage.' },
+    { id: 'n_four', row: 3, col: 3, name: 'Fourth Nail', text: 'You can hold four Judgments.' },
+    { id: 'n_asyl', row: 4, col: 0, needs: 'n_rack', name: 'Asylum', text: 'Make a triangle around yourself to take half damage for 2 seconds.' },
+    { id: 'n_tithe', row: 4, col: 1, v: [1, 2], name: 'Tithe', text: 'A triangle that hits five enemies or more heals {}.' },
+    { id: 'n_pyre', row: 4, col: 2, needs: 'n_fire', name: 'The Pyre', text: 'A triangle burns everyone inside for 3 seconds.' },
+    { id: 'n_swift', row: 4, col: 3, v: [8, 16], name: 'Swift Justice', text: 'Make a triangle to attack {}% faster for 4 seconds.' },
+    { id: 'n_tight', row: 5, col: 0, v: [10, 20, 30], name: 'Tight Court', text: 'The tightest triangles hit {}% harder.' },
+    { id: 'n_arc', row: 5, col: 1, v: [18, 36], name: 'Chain Lightning', text: 'Each corner of a triangle strikes the nearest enemy outside it with lightning for {}.' },
+    { id: 'n_broad', row: 5, col: 2, needs: 'n_heavy', v: [15, 30], name: 'Broad Hammer', text: 'The hammer hits {}% wider.' },
+    { id: 'n_step', row: 5, col: 3, needs: 'n_wit', name: 'Footwork', text: 'Make a triangle to get a dash back.' },
+    { id: 'n_last', row: 6, col: 1, name: 'Last Judgment', text: 'During Wrath, Judgment never runs out.' },
+    { id: 'n_after', row: 6, col: 2, needs: 'n_broad', name: 'Aftershock', text: 'Half a second after the hammer, the ground breaks in a wider circle for half its damage.' },
+    { id: 'n_reach', row: 6, col: 3, v: [15, 30], name: 'Long Arm', text: 'You can cast Judgment {}% further away.' },
+    { id: 'n_rose', row: 7, col: 0, needs: 'n_tight', name: 'The Rose Window', text: 'Triangles stay for 6 seconds. Each new one makes the others hit again for half damage.' },
+    { id: 'n_hammer', row: 7, col: 2, needs: 'n_after', name: 'The Great Hammer', text: 'Every triangle calls the hammer, even on one enemy. Its blow deals 60 damage instead of 16.' },
+    { id: 'n_chain', row: 7, col: 3, needs: 'n_step', name: 'No Escape', text: 'The last nail of a triangle is also the first nail of the next one.' },
   ] },
-  { id: 'gravecaller', deep: true, name: 'The Gravecaller', says: 'All about raising the dead', heart: { id: 'u_rise', name: 'Raise the Dead', text: 'Enemies you kill leave bodies. Judgment raises up to three of them as soldiers for 16 seconds. Small enemies attack your soldiers first. Your third strike sends them all at whoever you hit.' }, gifts: [
+  { id: 'gravecaller', name: 'The Gravecaller', kin: ['grave', 'pale'], says: 'Judgment raises the dead', heart: { id: 'u_rise', name: 'Raise the Dead', text: 'Enemies you kill leave bodies. Judgment raises up to three of them as soldiers for 16 seconds. Small enemies attack your soldiers first. Your third strike sends them all at whoever you hit.' }, gifts: [
     { id: 'u_bone', row: 1, col: 0, v: [15, 30, 45], name: 'Strong Bones', text: 'Soldiers last {}% longer and take {}% more hits.' },
     { id: 'u_edge', row: 1, col: 1, v: [10, 20, 30], name: 'Sharp Bones', text: 'Soldiers deal {}% more damage.' },
     { id: 'u_fresh', row: 1, col: 2, v: [4, 8], name: 'Fresh Graves', text: 'Bodies can be raised for {} more seconds.' },
+    { id: 'u_grave', row: 1, col: 3, v: [5, 10, 15], el: 'grave', name: 'Old Debts', text: '{}% more spirit damage. Your soldiers deal spirit damage.' },
     { id: 'u_wall', row: 2, col: 0, v: [7, 14], name: 'Shield Wall', text: 'While three or more soldiers are near you, you take {}% less damage.' },
     { id: 'u_more', row: 2, col: 1, v: [1, 2], name: 'Bigger Army', text: 'You can have {} more soldiers at once.' },
     { id: 'u_burst', row: 2, col: 2, name: 'Bone Burst', text: 'A soldier that falls explodes and hits every enemy near it for 34 damage.' },
@@ -71,6 +112,7 @@ export const WAYS: Way[] = [
     { id: 'u_stead', row: 4, col: 0, needs: 'u_wall', name: 'In Your Place', text: 'Every 12 seconds, a soldier takes a third of a hit on you and breaks.' },
     { id: 'u_twice', row: 4, col: 1, v: [12, 24, 36], name: 'Twice Dead', text: 'A soldier that falls has a {}% chance to leave a body you can raise again.' },
     { id: 'u_rot', row: 4, col: 2, needs: 'u_give', v: [10, 20], name: 'Grave Rot', text: 'Enemies hit by an explosion take {}% more damage from everything for 4 seconds.' },
+    { id: 'u_cold', row: 4, col: 3, v: [6, 12, 18], el: 'pale', name: 'Cold Hands', text: '{}% more frost damage.' },
     { id: 'u_banner', row: 5, col: 0, needs: 'u_drill', name: 'The Banner', text: 'Judgment plants a banner for 5 seconds. Soldiers near it attack 30% faster and can take twice as many hits.' },
     { id: 'u_bless', row: 5, col: 1, v: [20, 40], name: 'Blessed Bones', text: 'Soldiers pass on {}% more of your strike blessing.' },
     { id: 'u_big', row: 5, col: 2, needs: 'u_burst', v: [15, 30], name: 'Big Bang', text: 'Explosions are {}% bigger.' },
@@ -82,11 +124,13 @@ export const WAYS: Way[] = [
     { id: 'u_legion', row: 7, col: 1, needs: 'u_day', name: 'The Legion', text: 'Every third enemy your army kills gets up as a soldier by itself. You can have two more soldiers at once.' },
     { id: 'u_chain', row: 7, col: 2, needs: 'u_pull', name: 'Mass Burial', text: 'An explosion also sets off every body it touches, and those set off the next.' },
   ] },
-  { id: 'exorcist', deep: true, name: 'The Exorcist', says: 'All about bolts that bounce and split', heart: { id: 'a_bolt', name: 'Silver Bolts', text: 'Every strike throws a silver bolt that bounces to a second enemy. Your third strike throws three. Judgment leaves a mirror for 6 seconds: a bolt that flies through it splits into three.' }, gifts: [
+  { id: 'exorcist', name: 'The Exorcist', kin: ['pale', 'storm'], says: 'Judgment is a mirror for your bolts', heart: { id: 'a_bolt', name: 'Silver Bolts', text: 'Every strike throws a silver bolt that bounces to a second enemy. Your third strike throws three. Judgment leaves a mirror for 6 seconds: a bolt that flies through it splits into three.' }, gifts: [
     { id: 'a_heavy', row: 1, col: 0, v: [3, 6, 9], name: 'Heavy Silver', text: 'Bolts deal {}% more damage.' },
     { id: 'a_quick', row: 1, col: 1, v: [2, 4, 6], name: 'Quick Wrist', text: 'You attack {}% faster.' },
+    { id: 'a_frost', row: 1, col: 2, v: [5, 10, 15], el: 'pale', name: 'Cold Silver', text: '{}% more frost damage. Your bolts deal frost damage.' },
     { id: 'a_far', row: 1, col: 3, v: [20, 40], name: 'Long Throw', text: 'Bolts fly {}% further.' },
     { id: 'a_bounce', row: 2, col: 0, v: [1, 2], name: 'Ricochet', text: 'Bolts bounce {} more times.' },
+    { id: 'a_spark', row: 2, col: 1, v: [6, 12, 18], el: 'storm', name: 'Live Wire', text: '{}% more lightning damage.' },
     { id: 'a_split', row: 2, col: 2, v: [2, 3], name: 'Splinters', text: 'A bolt that kills breaks into {} splinters.' },
     { id: 'a_glass', row: 2, col: 3, v: [2, 4], name: 'Lasting Mirror', text: 'Mirrors stand {} seconds longer.' },
     { id: 'a_gain', row: 3, col: 0, needs: 'a_bounce', v: [4, 8, 12], name: 'Momentum', text: 'Each bounce makes a bolt {}% stronger.' },
@@ -113,26 +157,23 @@ export const WAYS: Way[] = [
 export const WAY = new Map(WAYS.map(w => [w.id, w])), GIFTS = new Map(WAYS.flatMap(w => w.gifts.map(g => [g.id, g] as [string, Gift])));
 /** Whether this is the heart or a gift of a path, and not a blessing, a virtue or a thing you wear. */
 export const ofWay = (id: string) => GIFTS.has(id) || WAYS.some(w => w.heart.id === id);
-/** Merit at which each point is earned. A run brings a point for each second it lasted, more for reaching the Abbot and more again for beating him. */
-export const MERIT = [150, 450, 950, 1600, 2400, 3400];
-/** The same for a deep path: thirty points, two after a short first run, five after a first win. Each costs a little more than the one before. */
+/** Merit at which each of the thirty points is earned: two after a short first run, five after a first win. Each costs a little more than the one before. A run brings a point of merit for each second it lasted, more for reaching the Abbot and more again for beating him. */
 export const DEEP = 30, DEPTHS = Array.from({ length: DEEP }, (_, i) => 120 * (i + 1) + 6 * (i + 1) * (i + 2));
-/** Points in the rows before it that open each further row of a deep path. */ export const GATE = 4;
-export const meritOf = (w: Way): number[] => (w.deep ? DEPTHS : MERIT);
-export const points = (merit: number, w: Way) => meritOf(w).filter(m => merit >= m).length;
+/** Points in the rows before it that open each further row. */ export const GATE = 4; /** Rows and columns of every tree. */ export const ROWS = 7, COLUMNS = 4;
+export const points = (merit: number) => DEPTHS.filter(m => merit >= m).length;
 export const merit = (t: number, reached: boolean, won: boolean) => Math.floor(t) + (reached ? 150 : 0) + (won ? 250 : 0);
 /** How many ranks a gift has, and how many of them are among these. A rank is one more of the same name in the list. */
 export const ranks = (g: Gift) => g.v?.length ?? 1; export const rankOf = (got: readonly string[], id: string) => { let n = 0; for (const q of got) if (q === id) n++; return n; };
 /** Points lying in the rows before this one. */
 export const above = (got: readonly string[], row: number, w: Way) => w.gifts.reduce((n, g) => n + (g.row < row ? rankOf(got, g.id) : 0), 0);
 /** Whether a gift may be lit beside these. */
-export const opened = (got: readonly string[], g: Gift, w: Way) => (w.deep ? above(got, g.row, w) >= GATE * (g.row - 1) && (!g.needs || rankOf(got, g.needs) >= ranks(w.gifts.find(q => q.id === g.needs)!)) : g.row === 1 || w.gifts.some(q => q.row === g.row - 1 && got.includes(q.id)));
+export const opened = (got: readonly string[], g: Gift, w: Way) => above(got, g.row, w) >= GATE * (g.row - 1) && (!g.needs || rankOf(got, g.needs) >= ranks(w.gifts.find(q => q.id === g.needs)!));
 /** What the card says at a rank: the number of the first one until you have it. */
 export const says = (g: { text: string; v?: number[] }, rank = 1) => (g.v ? g.text.replaceAll('{}', String(g.v[Math.max(1, Math.min(g.v.length, rank)) - 1])) : g.text);
-/** What of this can be true: gifts of this path, in reach, never both of a pair, no more ranks than there are and no more points than earned. */
+/** What of this can be true: gifts of this path, in reach, no more ranks than there are and no more points than earned. */
 export const settle = (w: Way, got: unknown, n: number): string[] => {
   const o: string[] = []; if (!Array.isArray(got)) return o; const L = [...w.gifts].sort((a, b) => a.row - b.row);
-  for (const g of L) { if (!opened(o, g, w) || g.or && o.includes(g.or)) continue; for (let k = Math.min(ranks(g), rankOf(got, g.id)); k > 0 && o.length < n; k--) o.push(g.id); }
+  for (const g of L) { if (!opened(o, g, w)) continue; for (let k = Math.min(ranks(g), rankOf(got, g.id)); k > 0 && o.length < n; k--) o.push(g.id); }
   return o;
 };
 /** What you take into a run. */

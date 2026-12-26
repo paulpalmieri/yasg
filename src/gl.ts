@@ -43,7 +43,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); p.y=uH-1-p.y;
     if(fract((float(wp.x)+float(wp.y))/19.+h)<.3) col*=1.28; // light lies across the glass in bands
     w2=lit?.66:.12; if(going) col=mix(col,vec3(1.),.55); col=mix(col,mix(col*1.5,vec3(1.,.95,.8),.35+.4*float(row==2)),min(1.,C.r*1.4)); w2=max(w2,C.r*.96)*C.w; if(!lit) w2=.12; }
    if(w2>0.){ a=vec4(mix(a.rgb,col,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1); } continue; }
-  if(k==10){ // a thread of light from nail to nail, and in strokes to where the next would stand
+  if(k==10){ // a line on the floor, whole or in strokes, in the colour C: from nail to nail, a bolt's beam, and where the great blade would fly
    if(al<0.||al>B.y||of>B.z) continue; float w2=(B.w>=1.?1.:fract((al-B.x)/11.)<.5?1.:0.)*C.w; a=vec4(mix(a.rgb,C.rgb,w2),1); b=vec4(b.rg,mix(b.b,1.,w2),1); continue; }
   if(k==0){ s=l-B.x; g=l/B.x; } else if(k==1){ float an=abs(atan(q.x*f.y-q.y*f.x,al)); s=max(l-B.x,(an-B.y)*max(l,1.)); g=l/B.x; } else if(k==2){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==3){ s=abs(l-B.x)-B.z; g=0.; } else if(k==6){ s=max(max(-al,al-B.y),of-B.z); g=al/B.y; } else if(k==13){ float u=clamp(al/B.y,0.,1.); s=max(max(-al,al-B.y),of-B.z*(u<.68?.56+.44*u/.68:1.-.4*(u-.68)/.32)); g=al/B.y; } else if(k==14){ s=max(l-B.x,B.y-l); g=(l-B.y)/(B.x-B.y); } else { s=l-B.x; g=2.; }
   if(s>0.) continue; bool edge=s>-1.5;

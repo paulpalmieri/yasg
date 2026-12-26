@@ -2,10 +2,12 @@
 // South is down. Coordinates are also used by the painters and hit targets.
 import type { Place, Part } from './places.ts';
 export const NAVE = -32, CLOISTER = { x: 80, z: -130 }, BELL = { x: -118, z: -119 };
-export type SpotId = 'gate' | 'tree' | 'way' | 'bag' | 'tier' | 'tome' | 'nave';
+export type SpotId = 'gate' | 'arms' | 'tree' | 'way' | 'bag' | 'tier' | 'tome' | 'nave';
 export interface Spot { id: SpotId; x: number; z: number; r: number; w: number; h: number; /** Clickable paving in front, in projected pixels. */ front?: number }
 export const SPOTS: Spot[] = [
   { id: 'gate', x: 296, z: -48, r: 84, w: 108, h: 116, front: 24 },
+  // Between the church and the gate, so you pass it on the way into a run.
+  { id: 'arms', x: 186, z: 128, r: 58, w: 58, h: 88, front: 20 },
   { id: 'way', x: -162, z: 43, r: 77, w: 103, h: 74, front: 17 },
   { id: 'tree', x: -378, z: -110, r: 79, w: 146, h: 131 },
   { id: 'bag', x: -306, z: 317, r: 55, w: 76, h: 44, front: 29 },
@@ -25,6 +27,7 @@ function station(name: SpotId, id: string, r: number, h = 0, w = 0, d = 0) {
   put(id, x, z, r, h, w, d);
 }
 station('tree', 'oak', 18, 130);
+station('arms', 'camp_blade', 22, 44);
 station('way', 'camp_rose', 19, 44, 8);
 station('bag', 'camp_chest', 10, 0, 13, 5);
 station('tier', 'camp_altar', 14, 0, 10);

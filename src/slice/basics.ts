@@ -32,6 +32,8 @@ export const SOUNDS: Sound[] = [
     shelf: shelf('heavy_armour heavy_earth mix_armour', 'first_hurt old_hurt v3_hitb old_heart', 'raw_grunt raw_plate raw_clash raw_gore raw_breath2 raw_pulse old_ward first_stagger raw_bassdrum') },
   { id: 'bolt', name: 'Judgment', db: -7, pick: 'old_bell', set: { pitch: 3, tone: .2, room: .04, late: 10 }, as: 'blow', hear: 'It comes down from the sky where you point. It should feel like a sentence.',
     shelf: shelf('mix_earth mix_drum', 'first_bolt old_bolt old_quake old_split old_pound old_blast first_blast', 'raw_crack raw_thunder raw_maul raw_slab raw_taiko old_zap raw_spark raw_glass raw_whip', 'old_bell first_bell raw_bell old_bellFar old_bellEnd') },
+  { id: 'body', name: 'Judgment, its weight', db: -9, pick: '', none: 'only the sound above', set: { pitch: -4, tone: -.6, room: .06, late: 10 }, as: 'blow', hear: 'Under the sound of Judgment, at the same instant: the floor taking the blow. You should feel it in your chest and still hear the other one.',
+    shelf: shelf('heavy_earth mix_earth heavy_drum mix_deep', 'old_quake old_pound v2_slam old_s_boss v2_d_brute', 'raw_earth raw_maul raw_slab raw_bassdrum raw_taiko') },
   { id: 'wrath', name: 'Wrath', db: -2, pick: 'old_wrath', hear: 'The biggest thing you can do. Everything else may wait for it.',
     shelf: shelf('long_pull', 'old_wrath old_reveal3 old_quake old_wreck', 'raw_thunder raw_choir raw_monks raw_organ raw_grand2 shelf_boom raw_taiko') },
   { id: 'soul', name: 'Soul', db: -22, pick: '', hear: 'You pick up hundreds. It should be felt like a grain of sand, or not at all.',
@@ -212,6 +214,7 @@ export class Basics {
   private now(id: string, gap: number, o: Parameters<Basics['play']>[1] = {}) { const t = this.a.now; if (!this.has(id) || t - (this.at.get(id) ?? -9) < gap) return; this.at.set(id, t); this.play(id, o); }
   /** The third swing has its own sound, or is the normal one, deeper. */
   third(o: { in?: number; lands: number; rate?: number }) { if (this.has('swing3')) this.play('swing3', o); else this.play('swing', { ...o, rate: (o.rate ?? 1) * .82, db: 2 }); }
+  /** Judgment, and the floor under it. */ private verdict() { this.now('bolt', .1); this.now('body', .1); }
   event(e: Ev, S: Sim) {
     if (!this.on) return;
     switch (e.k) {
@@ -224,8 +227,19 @@ export class Basics {
       case 'vigil': this.now('vigil', .3); break;
       case 'hurt': this.now('hurt', .12); break;
       /* what falls from the sky is Judgment, whatever Libram you wear. The small ones after it are not */
-      case 'bolt': if (!(e.r <= 30)) this.now('bolt', .1); break;
-      case 'pillar': case 'mercy': this.now('bolt', .1); break; case 'sword': if (!e.n) this.now('bolt', .1); break;
+      case 'bolt': if (!(e.r <= 30)) this.verdict(); break;
+      case 'pillar': case 'mercy': this.verdict(); break; case 'sword': if (!e.n) this.verdict(); break;
+      /* the great blade: every one that Judgment did not bring lands like a heavy blow, a strike sends it off like an anvil, and stone breaks where it stands again */
+      case 'blade': if (e.of !== 'judge') this.now('slam', .06, e.of === 'reap' ? { rate: 1.2, db: -8 } : { rate: .86, db: -3 }); break;
+      case 'bladefly': this.play('slam', { rate: e.full ? .62 : .72, db: e.light ? -7 : 0 }); break;
+      case 'bladestand': this.now('smash', .1, { rate: .62, db: 5 }); break; case 'bladegone': if (e.broke) this.now('smash', .1, { rate: .8, db: 8 }); break;
+      /* the Inquisitor: glass breaks when the triangle closes, and the hammer and what comes after it are heavier blows than yours */
+      case 'glass': if (e.first) this.now('smash', .1, { rate: .74, db: 6 + e.tight * 3 }); break;
+      case 'gavel': this.now('slam', .1, e.landed ? { rate: .62, db: 2 } : { rate: .9, db: -7 }); break; case 'aftershock': this.now('slam', .1, { rate: .72, db: -3 }); break;
+      case 'nail': if (e.foot) this.now('smash', .1, { rate: 1.1, db: 2 }); break;
+      /* the Gravecaller's sword pairs: the floor splits for the one who is got up, and the drum answers your blow once */
+      case 'slamraise': this.now('smash', .1, { rate: .6, db: 5 }); break; case 'wardrum': this.play('slam', { in: .17, rate: .6, db: -4 }); break;
+      /* a ring of silver breaks out all round you */ case 'silverthrow': if (e.ring) this.now('smash', .1, { rate: 1.25, db: 3 }); break;
       case 'wrath': this.play('wrath'); break;
       case 'soul': this.now('soul', .1); break;
       case 'lvlup': this.now('level', .5); break;

@@ -4,13 +4,16 @@ import { TUNES } from './sound';
 import { Intro } from './intro';
 import { Title } from './title';
 import { Doors } from './doors.ts';
+import { Ready } from './ready.ts';
+import { Armory } from './armory.ts';
+import { ARM, armOf, bestArm, type ArmId } from '../sim/arms.ts';
 import { Museum } from './museum';
 import { DEFAULT_ZOOM, RunZoom } from './zoom.ts';
 import { TOLLS } from '../sim/data';
 import { Grounds } from '../sim/road.ts';
-import { YARD, confine } from '../sim/camp.ts'; import type { Told } from './camp'; import { Tome } from './tome'; import { TOME } from '../sim/tome.ts'; import { Renderer } from '../gl'; import type { Atlas } from '../game'; import { Sim, type Input } from '../sim/sim'; import { Bot, SKILLS } from '../sim/bot'; import { View } from './view'; import { Hud } from './hud'; import { called, marked, unpack, wearOf, type Item } from '../sim/data'; import { better, earned, NONE, Recap, verdict, type Best, type End } from './recap'; import { AshTree } from './ashtree'; import { PathPage } from './path'; import { merit, WAY, WAYS } from '../sim/ways'; import { Lesson } from './lesson'; import { Bag } from './bag'; import { Spoils } from './spoils'; import { Audio2 } from './audio'; import { grain } from './grain'; import { board, boardName, cap, findBoard, learn, makeOf, TYPES, typed, type Board, type Dev } from './pads'; import './slice.css';
+import { YARD, confine, gone } from '../sim/camp.ts'; import type { Told } from './camp'; import { Tome } from './tome'; import { TOME } from '../sim/tome.ts'; import { Renderer } from '../gl'; import type { Atlas } from '../game'; import { Sim, type Input } from '../sim/sim'; import { Bot, SKILLS } from '../sim/bot'; import { View } from './view'; import { Hud } from './hud'; import { called, marked, unpack, wearOf, type Item } from '../sim/data'; import { better, earned, NONE, Recap, verdict, type Best, type End } from './recap'; import { AshTree } from './ashtree'; import { PathPage } from './path'; import { merit, WAY, WAYS } from '../sim/ways'; import { Lesson } from './lesson'; import { Bag } from './bag'; import { Spoils } from './spoils'; import { Audio2 } from './audio'; import { grain } from './grain'; import { board, boardName, cap, findBoard, learn, makeOf, TYPES, typed, type Board, type Dev } from './pads'; import './slice.css';
 const cv = document.querySelector<HTMLCanvasElement>('#game')!, live = document.querySelector<HTMLElement>('#live')!, stat = document.querySelector<HTMLElement>('#status')!; const say = (s: string) => { if (live.textContent !== s) live.textContent = s; };
-type Mode = 'title' | 'options' | 'tree' | 'bag' | 'way' | 'camp' | 'tome' | 'run' | 'pause' | 'loot' | 'over';
+type Mode = 'title' | 'options' | 'ready' | 'arms' | 'tree' | 'bag' | 'way' | 'camp' | 'tome' | 'run' | 'pause' | 'loot' | 'over';
 async function loadAtlas(R: Renderer): Promise<Atlas> {
   const [m, col, nrm, g, gn, sh, fx, ui] = await Promise.all([
     fetch('art/S.json').then(r => {
@@ -32,6 +35,18 @@ async function boot() {
   /** For whoever listens instead of looking: the keys as they are printed here. */ const named = () => cv.setAttribute('aria-label', `Judgment. Move with ${['W', 'A', 'S', 'D'].map(cap).join(' ')}, attack with J, dash with Space, Judgment with K, Wrath with L. Zoom with the wheel or plus and minus. Press 0 to reset the view.`); try { const kb = localStorage.getItem('ashen.keys'); if (kb === 'qwerty' || kb === 'azerty') board.pick = kb; } catch { /* storage may be blocked */ } void findBoard().then(named);
   const keys = new Set<string>(); let mx = innerWidth / 2, my = innerHeight / 3, mb = 0, dashQ = false, castQ = false, wrathQ = false, atkQ = false, inside = true, /** A blade that was raised when a card came up stays raised this long afterwards, until your hand is back on the button. */ aloft = 0;
   let reveal = 1;
+  /** The sword of the next run. Empty until one was chosen: then it is the one that suits the class. */
+  let arm: ArmId | null = null;
+  try { const q = localStorage.getItem('ashen.arm'); if (q) arm = armOf(q); } catch { /* storage may be blocked */ }
+  // Swords were items once. The old ones are paid for in ash, a single time, and the one that was worn is still yours.
+  if (L.sold) { T.gain(L.sold); save('ashen.tree', T.save); save('ashen.bag', L.save); }
+  if (!arm && L.oldArm) { arm = L.oldArm; save('ashen.arm', arm); }
+  const ready = new Ready(H, { free: way => P.free(way) });
+  /** The page of the sword in the stone, in the camp. */
+  const armory = new Armory(H);
+  const carried = () => arm ?? bestArm(P.on);
+  /** Where the screen at the gate goes back to. */
+  let gateFrom: Mode = 'camp';
   let intro: Intro | null = null, title: Title | null = null, arrived = false, pointerMoved = false;
   try { arrived = !!(localStorage.getItem('ashen.intro') || localStorage.getItem('ashen.camp')); } catch { /* in-memory progress */ }
   const clearScene = () => { title = null; intro = null; v.look = null; R.travel = [0, 0]; };
@@ -40,7 +55,7 @@ async function boot() {
     clearScene(); v.reset(); bot = null; end = null;
     title = new Title(calm); S = title.world;
     v.bare = v.aiming = false; v.quiet = true;
-    v.yard.remember(bests); v.yard.hard = tier > 0; title.enter(v); announceTitle();
+    v.yard.remember(bests); v.yard.hard = tier > 0; v.yard.arm = carried(); title.enter(v); announceTitle();
   };
   // Earlier versions stored either a completed walk or a first interaction.
   const been = () => arrived || T.any || L.any || bests.time > 0 || best > 0 || !!P.on;
@@ -52,13 +67,14 @@ async function boot() {
     const [x, z, a] = YARD[from];
     S = new Grounds(); Object.assign(S.p, { x, z, a });
     v.reset(); v.bare = v.quiet = v.aiming = pointerMoved = false; v.aim = [x, z + 60];
-    v.yard.remember(bests); v.yard.hard = tier > 0; v.yard.tick(0, S, '');
+    v.yard.remember(bests); v.yard.hard = tier > 0; v.yard.arm = carried(); v.yard.tick(0, S, '');
     open('camp'); snd.muffle(0); snd.music('camp'); say(campHint());
   };
   /** What is written in the camp. */
-  const told = (): Told => { const n = L.fresh.size, q = tier ? TOLLS[tier - 1] : null, way = P.on ? WAY.get(P.on)!.name : ''; return {
-    nave: { name: 'Church', line: 'Personal bests' }, gate: { name: 'Start run', line: '' }, tome: { name: 'Book', line: 'Powers, items and enemies' }, tree: { name: 'Talents', line: `${T.ash} ash to spend`, news: T.ready }, bag: { name: 'Inventory', line: n ? `${n} new ${n > 1 ? 'items' : 'item'}` : 'Change your gear', news: n > 0 },
-    way: { name: way ? `Class: ${way}` : 'Class', line: P.waiting ? `${P.waiting} talent ${P.waiting > 1 ? 'points' : 'point'} to spend` : !way ? 'Choose a class' : P.ready ? 'New classes to try' : 'Change class or talents', news: P.ready },
+  const told = (): Told => { const n = L.fresh.size, q = tier ? TOLLS[tier - 1] : null; return {
+    nave: { name: 'Church', line: 'Personal bests' }, gate: { name: 'Start run', line: '' }, tome: { name: 'Book', line: 'Powers, items and enemies' }, tree: { name: 'Upgrades', line: `${T.ash} ash to spend`, news: T.ready }, bag: { name: 'Inventory', line: n ? `${n} new ${n > 1 ? 'items' : 'item'}` : 'Change your gear', news: n > 0 },
+    way: { name: 'Talents', line: P.waiting ? `${P.waiting} ${P.waiting > 1 ? 'points' : 'point'} to spend` : 'One tree for each class', news: P.ready },
+    arms: { name: 'Swords', line: arm ? ARM.get(arm)!.name : 'Choose your sword' },
     tier: { name: tier ? `Difficulty ${tier}` : 'Difficulty', line: !best ? 'Beat the Abbot to unlock' : q ? q.text : `Normal. You can go up to ${best}` } }; };
   /** The book lies open over the camp, which waits behind it exactly as you left it. */ let yard: Sim | null = null;
   const read = () => { yard = S; open('tome'); K.enter(); S = K.S; v.reset(); v.quiet = true; v.aiming = false; dashQ = castQ = wrathQ = atkQ = false; snd.play('book', { bus: 'ui' }); say(`Book. ${K.tell()}`); };
@@ -88,14 +104,29 @@ async function boot() {
   /** The gamepad in use: the first one plugged in, whichever slot the browser gave it. */
   const gamepad = () => navigator.getGamepads?.().find(q => q?.connected) ?? null;
   const down = (c: string): boolean => { const g = dev === 'pad' ? gamepad() : null; return g ? c === 'stick' ? Math.hypot(g.axes[0], g.axes[1]) > .25 : !!g.buttons[+c.slice(1)]?.pressed : c === 'lmb' ? !!(mb & 1) : c === 'rmb' ? !!(mb & 4) : keys.has(c === 'Space' ? c : 'Key' + c) || keys.has('Arrow' + ({ W: 'Up', A: 'Left', S: 'Down', D: 'Right' }[c] ?? '')); };
-  const start = () => { clearScene(); S = new Sim((Math.random() * 2 ** 31) | 0, tier, { ...T.got }, L.kit, P.walk); S.openPaths(P.got); Q.begin(S); bot = null; mode = 'run'; H.in = 0; H.sel = -1; over = 0; end = null; v.reset(); v.bare = v.quiet = false; snd.muffle(0); v.sound.begin(); say('Run started. Kill enemies to earn your first blessing.'); };
+  const start = () => { clearScene(); S = new Sim((Math.random() * 2 ** 31) | 0, tier, { ...T.got }, L.kit, P.on ? P.walkAs(P.on) : null, carried()); Q.begin(S); bot = null; mode = 'run'; H.in = 0; H.sel = -1; over = 0; end = null; v.reset(); v.bare = v.quiet = false; snd.muffle(0); v.sound.begin(); say('Run started. Kill enemies to earn your first blessing.'); };
   /** The run is over, one way or another: remember the best of it, and work out what this one opened. Bots leave no records. */
   const close = (how: End['how']) => { end = { how, old: { ...bests }, opened: 0, ash: 0, finds: 0, merit: 0, points: 0 }; if (bot) return; const got: Item[] = []; for (const k of S.hoard) got.push(unpack(Math.random, k, S.tier, [...L.all, ...got], got)); L.add(got); end.finds = got.length; end.ash = S.ash(); T.gain(end.ash); if (S.walk) { end.merit = merit(S.t, !!S.boss, how === 'won'); end.points = P.earn(end.merit); save('ashen.path', P.save); } O.begin(S.hoard, got); save('ashen.bag', L.save); save('ashen.tree', T.save); bests = better(S, how === 'won', bests); save('ashen.best', JSON.stringify(bests)); if (how === 'won' && tier >= best && best < 9) { best = tier + 1; end.opened = best; save('ashen.toll', String(best)); } };
+  /** Class and sword, the last thing before a run. */
+  const prepare = () => {
+    if (busy()) return;
+    const page = mode === 'tree' || mode === 'bag' || mode === 'way' || mode === 'arms';
+    if (!page) gateFrom = mode; else if (from !== 'ready') gateFrom = from;
+    // Coming back from the talents keeps what was chosen here.
+    if (!(page && from === 'ready')) ready.enter(P.on, arm);
+    clearInput(); open('ready'); snd.play('open', { bus: 'ui', rate: .9, vary: 0, db: -6 });
+    say(`Class and sword. ${ready.tell()} Press ${H.say('ok')} to start.`);
+  };
+  const depart = () => {
+    P.on = ready.way; arm = ready.arm;
+    save('ashen.path', P.save); save('ashen.arm', arm);
+    snd.play('seal', { bus: 'ui' }); go(start);
+  };
   const recap = () => { mode = 'over'; H.in = calm ? 9 : 0; H.sel = -1; mb = 0; snd.muffle(0); snd.music('camp', 1.2); if (end) say([...verdict(S, end), earned(S, end)].filter(Boolean).join('. ')); };
   /** First what you won, if anything, then how it went. */
   const homeward = () => { if (bot || !O.any) { recap(); return; } mode = 'loot'; H.in = calm ? 9 : 0; H.sel = -1; mb = 0; snd.muffle(0); snd.music('camp', 1.2); say(`Rewards. ${O.L.length} ${O.L.length > 1 ? 'chests' : 'chest'}. Press ${H.say('ok')} to open.`); };
   const lift = (i?: number) => { if (H.in < .35 || !O.open(i)) return false; snd.play('lid', { bus: 'ui' }); if (O.L[O.sel].it.q >= 2) snd.play('grace', { bus: 'ui', vary: 0, db: -2, at: .3 }); say(O.tell()); return true; };
-  /** The three pages between runs, one behind the other. */ const NEXT: Record<string, [string, string]> = { tree: ['bag', 'Inventory'], bag: ['way', 'Class'], way: ['tree', 'Talents'] }; /** What a player would change. */ const OPT = ['snd', 'mus', 'shake', 'full', 'keys'], rows = (): [string, string, string | number][] => [['snd', 'Sound effects', snd.vol.sfx], ['mus', 'Music', snd.vol.music], ['shake', 'Screen shake', v.shakeOn > .7 ? 'Full' : v.shakeOn ? 'Half' : 'Off'], ['full', 'Full screen', document.fullscreenElement ? 'On' : 'Off'], ['keys', 'Keyboard', board.pick === 'auto' ? `Auto: ${boardName()}` : boardName()]];
+  /** The three pages between runs, one behind the other. */ const NEXT: Record<string, [string, string]> = { tree: ['bag', 'Inventory'], bag: ['way', 'Talents'], way: ['tree', 'Upgrades'], arms: ['way', 'Talents'] }; /** What a player would change. */ const OPT = ['snd', 'mus', 'shake', 'full', 'keys'], rows = (): [string, string, string | number][] => [['snd', 'Sound effects', snd.vol.sfx], ['mus', 'Music', snd.vol.music], ['shake', 'Screen shake', v.shakeOn > .7 ? 'Full' : v.shakeOn ? 'Half' : 'Off'], ['full', 'Full screen', document.fullscreenElement ? 'On' : 'Off'], ['keys', 'Keyboard', board.pick === 'auto' ? `Auto: ${boardName()}` : boardName()]];
   const canDebug = () => !museum && !tr && (mode === 'camp' || (mode === 'run' && S.state === 'play'));
   const showing = () => bench.open && canDebug();
   let museum: Museum | null = null;
@@ -156,13 +187,23 @@ async function boot() {
     if (mode === 'camp') v.yard.showingBests = false;
     if (id === 'begin' && title) {
       clearInput(); title.play(v); snd.play('seal', { bus: 'ui' });
-    } else if (id === 'gate') { go(start); } else if (id === 'options') { from = mode; open('options'); snd.play('press', { bus: 'ui' }); say('Options. Up and down to choose, left and right to change, ' + H.say('back') + ' to go back.'); } else if (id === 'tome') read(); else if (mode === 'tome') { if (id === 'back') shut(); else if (id.startsWith('tab')) leaf(() => K.open(+id.slice(3))); else if (id.startsWith('leaf')) leaf(() => K.over(id === 'leaf+' ? 1 : -1)); else if (id.startsWith('e_')) leaf(() => K.show(id.slice(2))); } else if (id === 'bag') { if (mode !== 'tree' && mode !== 'way') from = mode; open('bag'); L.enter(); snd.play('press', { bus: 'ui' }); say(`Inventory. ${L.tell()}`); } else if (id === 'way') { if (mode !== 'tree' && mode !== 'bag') from = mode; open('way'); P.enter(); save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && (id === 'use' || id.startsWith('way'))) { if (id !== 'use') P.look = +id.slice(3); /* only the button chooses a path: a click on its stone is a question */ const done = id !== 'use' && !P.here ? '' : P.use(); if (done) { save('ashen.path', P.save); snd.play('seal', { bus: 'ui', db: done === 'walk' ? 0 : -4, rate: done === 'walk' ? .8 : 1 }); } say(P.tell()); } else if (mode === 'way' && id.startsWith('turn')) { P.turn(+id.slice(4)); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && (id === 'undo' || id === 'reset')) { if (id === 'undo' ? P.undo() : P.reset()) save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'bag' && L.navigate(id)) {
+    } else if (id === 'gate') { prepare(); } else if (mode === 'ready' && ready.choose(id)) { snd.play('press', { bus: 'ui' }); say(ready.tell()); } else if (mode === 'ready' && id === 'go') { if (H.in > .25) depart(); } else if (id === 'options') { from = mode; open('options'); snd.play('press', { bus: 'ui' }); say('Options. Up and down to choose, left and right to change, ' + H.say('back') + ' to go back.'); } else if (id === 'tome') read(); else if (mode === 'tome') { if (id === 'back') shut(); else if (id.startsWith('tab')) leaf(() => K.open(+id.slice(3))); else if (id.startsWith('leaf')) leaf(() => K.over(id === 'leaf+' ? 1 : -1)); else if (id.startsWith('e_')) leaf(() => K.show(id.slice(2))); } else if (id === 'bag') { if (mode !== 'tree' && mode !== 'way') from = mode; open('bag'); L.enter(); snd.play('press', { bus: 'ui' }); say(`Inventory. ${L.tell()}`); } else if (id === 'way') { const to = mode === 'ready' ? ready.way : undefined; if (mode !== 'tree' && mode !== 'bag') from = mode; open('way'); P.enter(to); save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && /^(use|undo|reset\d?|(un)?way\d+|turn\d)$/.test(id)) {
+      const did = P.act(id);
+      if (did === 'lit' || did === 'back') save('ashen.path', P.save);
+      if (did === 'lit') snd.play('seal', { bus: 'ui', db: -4 }); else if (did) snd.play('press', { bus: 'ui' });
+      say(P.tell());
+    } else if (mode === 'bag' && L.navigate(id)) {
       say(L.describe());
-    } else if (id.startsWith('place') || id === 'use') { if (id !== 'use') L.look = +id.slice(5); if (L.use()) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(L.tell()); } else say(L.tell()); } else if (id === 'next') { if (!lift() && O.done && H.in > .5) { snd.play('press', { bus: 'ui' }); recap(); } } else if (id.startsWith('lid')) lift(+id.slice(3)); else if (mode === 'loot' && id.startsWith('see')) { O.sel = +id.slice(3); say(O.tell()); } else if (id.startsWith('don')) { if (id !== 'don') O.sel = +id.slice(3); const it = O.it; if (it && L.worn.get(wearOf(it)) !== it && L.wear(it)) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(`${called(it)} equipped.`); } } else if (id === 'burn') { const n = L.burn(); if (n) { T.gain(n); save('ashen.tree', T.save); save('ashen.bag', L.save); snd.play('fire', { bus: 'ui', rate: 1.1, vary: 0, db: -3 }); say(`Sold for ${n} ash. ${L.tell()}`); } else { snd.play('press', { bus: 'ui' }); if (L.it) say(`Sell ${called(L.it)}? Press ${H.say('b')} to sell or ${H.say('back')} to cancel.`); } } else if (id === 'tree') { if (mode !== 'bag' && mode !== 'way') from = mode; open('tree'); T.enter(); snd.play('press', { bus: 'ui' }); say(`Talents. ${T.ash} ash. ${T.tell()}`); } else if (id.startsWith('lit') || id === 'light') { if (id !== 'light') T.look = +id.slice(3); if (T.light(T.look)) { save('ashen.tree', T.save); snd.play('seal', { bus: 'ui', db: -5 }); snd.play('fire', { bus: 'ui', rate: 1.25, vary: 0, db: -3 }); } say(T.tell()); } else if (id === 'undo') { snd.play('press', { bus: 'ui' }); if (T.undo()) { save('ashen.tree', T.save); say(`Talents reset. ${T.ash} ash.`); } else if (T.sure) say(`Press ${H.say('t')} again to reset all talents and get the ash back.`); } else if (id === 'back') { open(from); if (from === 'title') announceTitle(); if (from === 'camp') say(campHint()); if (from === 'over') H.in = 9; snd.play('press', { bus: 'ui' }); } else if (id.includes(':')) set(...(id.split(':') as [string, string])); else if (id === 'tier') { snd.play('press', { bus: 'ui' }); if (best) { tier = (tier + 1) % (best + 1); snd.play('fire', { bus: 'ui', rate: tier ? 1.25 : .8, vary: 0, db: -4 }); } const q = told().tier; say(`${q.name}. ${q.line}`); } else if (id.startsWith('card')) pick(+id[4]); else if (id === 'reroll') { if (H.ready && S.reroll()) { H.in = .3; H.again = true; snd.play('press', { bus: 'ui' }); snd.play('open', { bus: 'ui', db: -5, rate: 1.12, at: .03 }); say(offers()); } } else if (id === 'resume') { mode = 'run'; } else if (id === 'again') { if (H.in > .5) go(start); } else if (id === 'quit') { if (mode === 'pause' && S.t > 20) { if (!H.sure) { H.sure = true; snd.play('press', { bus: 'ui' }); say(`Press ${H.say('g')} again to give up this run.`); return; } H.sure = false; close('left'); v.left = true; homeward(); snd.play('press', { bus: 'ui' }); } else if (mode !== 'over' || H.in > .5) go(() => (been() ? camp('run') : home())); } };
-  const offers = () => S.offers.map((o, i) => `${i + 1}: ${o.gild ? 'Make Epic: ' : ''}${(o.calling ? WAY.get(o.calling)!.name + ' with ' + o.boon!.name : o.boon?.name) ?? (o.item ? `${called(o.item)}: ${o.relic!.text} ${o.item.m.map(marked).join(', ')}` : '')}`).join('. '); const pick = (i: number) => { if ((S.state === 'level' || S.state === 'relic') && S.offers[i] && H.ready) {
-    const path = S.offers[i].calling;
+    } else if (id.startsWith('place') || id === 'use' && mode !== 'arms') { if (id !== 'use') L.look = +id.slice(5); if (L.use()) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(L.tell()); } else say(L.tell()); } else if (id === 'next') { if (!lift() && O.done && H.in > .5) { snd.play('press', { bus: 'ui' }); recap(); } } else if (id.startsWith('lid')) lift(+id.slice(3)); else if (mode === 'loot' && id.startsWith('see')) { O.sel = +id.slice(3); say(O.tell()); } else if (id.startsWith('don')) { if (id !== 'don') O.sel = +id.slice(3); const it = O.it; if (it && L.worn.get(wearOf(it)) !== it && L.wear(it)) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(`${called(it)} equipped.`); } } else if (id === 'burn') { const n = L.burn(); if (n) { T.gain(n); save('ashen.tree', T.save); save('ashen.bag', L.save); snd.play('fire', { bus: 'ui', rate: 1.1, vary: 0, db: -3 }); say(`Sold for ${n} ash. ${L.tell()}`); } else { snd.play('press', { bus: 'ui' }); if (L.it) say(`Sell ${called(L.it)}? Press ${H.say('b')} to sell or ${H.say('back')} to cancel.`); } } else if (id === 'tree') { if (mode !== 'bag' && mode !== 'way') from = mode; open('tree'); T.enter(); snd.play('press', { bus: 'ui' }); say(`Upgrades. ${T.ash} ash. ${T.tell()}`); } else if (id.startsWith('lit') || id === 'light') { if (id !== 'light') T.look = +id.slice(3); if (T.light(T.look)) { save('ashen.tree', T.save); snd.play('seal', { bus: 'ui', db: -5 }); snd.play('fire', { bus: 'ui', rate: 1.25, vary: 0, db: -3 }); } say(T.tell()); } else if (id === 'undo') { snd.play('press', { bus: 'ui' }); if (T.undo()) { save('ashen.tree', T.save); say(`Upgrades reset. ${T.ash} ash.`); } else if (T.sure) say(`Press ${H.say('t')} again to reset all upgrades and get the ash back.`); } else if (id === 'arms') {
+      if (mode !== 'tree' && mode !== 'bag' && mode !== 'way') from = mode;
+      armory.load(carried()); open('arms'); armory.enter(); snd.play('press', { bus: 'ui' }); say(`Swords. ${armory.tell()}`);
+    } else if (mode === 'arms' && (id === 'use' || /^arm\d$/.test(id))) {
+      if (id !== 'use') armory.look = +id[3];
+      if (armory.use()) { arm = armory.arm; save('ashen.arm', arm); snd.play('seal', { bus: 'ui' }); }
+      say(armory.tell());
+    } else if (id === 'back' && mode === 'ready') { if (S.camp && gone(S.p.x, S.p.z)) Object.assign(S.p, { x: YARD.run[0], z: YARD.run[1] - 50, a: YARD.run[2] }); from = gateFrom; open(gateFrom); if (from === 'camp') say(campHint()); if (from === 'over') H.in = 9; snd.play('press', { bus: 'ui' }); } else if (id === 'back') { open(from); if (from === 'ready') say(ready.tell()); if (from === 'title') announceTitle(); if (from === 'camp') say(campHint()); if (from === 'over') H.in = 9; snd.play('press', { bus: 'ui' }); } else if (id.includes(':')) set(...(id.split(':') as [string, string])); else if (id === 'tier') { snd.play('press', { bus: 'ui' }); if (best) { tier = (tier + 1) % (best + 1); snd.play('fire', { bus: 'ui', rate: tier ? 1.25 : .8, vary: 0, db: -4 }); } const q = told().tier; say(`${q.name}. ${q.line}`); } else if (id.startsWith('card')) pick(+id[4]); else if (id === 'reroll') { if (H.ready && S.reroll()) { H.in = .3; H.again = true; snd.play('press', { bus: 'ui' }); snd.play('open', { bus: 'ui', db: -5, rate: 1.12, at: .03 }); say(offers()); } } else if (id === 'resume') { mode = 'run'; } else if (id === 'again') { if (H.in > .5) prepare(); } else if (id === 'quit') { if (mode === 'pause' && S.t > 20) { if (!H.sure) { H.sure = true; snd.play('press', { bus: 'ui' }); say(`Press ${H.say('g')} again to give up this run.`); return; } H.sure = false; close('left'); v.left = true; homeward(); snd.play('press', { bus: 'ui' }); } else if (mode !== 'over' || H.in > .5) go(() => (been() ? camp('run') : home())); } };
+  const offers = () => S.offers.map((o, i) => `${i + 1}: ${o.gild ? 'Make Epic: ' : ''}${o.boon?.name ?? (o.item ? `${called(o.item)}: ${o.relic!.text} ${o.item.m.map(marked).join(', ')}` : '')}`).join('. '); const pick = (i: number) => { if ((S.state === 'level' || S.state === 'relic') && S.offers[i] && H.ready) {
     S.choose(i);
-    if (path) { P.on = path; P.at = WAYS.findIndex(w => w.id === path); save('ashen.path', P.save); }
     H.in = 0; H.sel = -1; mb = 0; atkQ = false; aloft = S.p.load >= 0 ? S.t + .7 : 0; } };
   const toggle = () => { if (mode === 'run' && S.state === 'play') { mode = 'pause'; H.sure = false; H.sel = -1; H.look = 0; say('Paused'); } else if (mode === 'pause') mode = 'run'; };
   const zoom = new RunZoom();
@@ -198,6 +239,27 @@ async function boot() {
       const action = L.key(k);
       if (action) act(action);
       else say(L.describe());
+      return;
+    }
+    if (mode === 'arms') {
+      if (dev !== 'pad') { dev = 'keys'; H.hot = ''; }
+      const x = k === 'arrowright' || k === 'd' ? 1 : k === 'arrowleft' || k === 'a' ? -1 : 0;
+      if (x) { armory.move(x, 0); snd.play('press', { bus: 'ui', db: -5 }); say(armory.tell()); }
+      else if (k === 'enter' || k === ' ') act('use');
+      else if ('123'.includes(k)) act('arm' + (+k - 1));
+      else if (k === 'e') act(NEXT.arms[0]);
+      else if (k === 'r') act('again');
+      else if (k === 'escape') act('back');
+      return;
+    }
+    if (mode === 'ready') {
+      if (dev !== 'pad') { dev = 'keys'; H.hot = ''; }
+      const x = k === 'arrowright' || k === 'd' ? 1 : k === 'arrowleft' || k === 'a' ? -1 : 0, y = k === 'arrowdown' || k === 's' ? 1 : k === 'arrowup' || k === 'w' ? -1 : 0;
+      if (x || y) { ready.move(x, y); snd.play('press', { bus: 'ui', db: -5 }); say(ready.tell()); }
+      else if (k === 'enter' || k === ' ') act('go');
+      else if ('1234'.includes(k)) act('class' + (+k - 1));
+      else if (k === 'e') act('way');
+      else if (k === 'escape') act('back');
       return;
     }
     if (mode === 'tree' || mode === 'way') { const x = k === 'arrowright' || k === 'd' ? 1 : k === 'arrowleft' || k === 'a' ? -1 : 0, y = k === 'arrowdown' || k === 's' ? 1 : k === 'arrowup' || k === 'w' ? -1 : 0; const pg = mode === 'way' ? P : T; if (mode === 'way' && dev !== 'pad') { dev = 'keys'; H.hot = ''; } if (x || y) { pg.move(x, y); say(pg.tell()); } else if (k === 'enter') act(mode === 'tree' ? 'light' : 'use'); else if (k === 't') act('undo'); else if (k === 'x' && mode === 'way') act('reset'); else if (k === 'q' && mode === 'way') act('turn' + (P.at + 1) % WAYS.length); else if (k === 'e') act(NEXT[mode][0]); else if (k === 'r') act('again'); else if (k === 'escape') act('back'); return; } if (mode === 'tome') { const x = k === 'arrowright' || k === 'd' ? 1 : k === 'arrowleft' || k === 'a' ? -1 : 0, y = k === 'arrowdown' || k === 's' ? 1 : k === 'arrowup' || k === 'w' ? -1 : 0; if (x || y) leaf(() => K.move(x, y)); else if (k === 'e' || k === 'tab') leaf(() => K.open(K.ch + 1)); else if (k === 'q') leaf(() => K.open(K.ch - 1)); else if (k === 'escape') act('back'); return; }
@@ -237,14 +299,14 @@ async function boot() {
       if (L.wheel(e.deltaY * unit, e.timeStamp)) say(L.describe());
       return;
     }
-    if (mode === 'way' && !museum && !e.ctrlKey && !e.metaKey && !e.altKey) { if (P.wheel(e.deltaY * unit / R.scale)) e.preventDefault(); return; }
+    if (mode === 'way' && !museum && !e.ctrlKey && !e.metaKey && !e.altKey) { if (P.wheel((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit / R.scale)) e.preventDefault(); return; }
     if (!museum && (!canZoom() || e.ctrlKey || e.metaKey || e.altKey || !e.deltaY)) return;
     e.preventDefault(); mx = e.clientX; my = e.clientY;
     if (museum) museum.wheel(...px(), e.deltaY * unit);
     else zoom.wheel(e.deltaY * unit, e.timeStamp);
   }, { passive: false });
   cv.addEventListener('pointercancel', () => { museum?.cancel(); bench.release(); P.drop(); });
-  cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; pointerMoved = true; if (museum) { museum.move(...px()); return; } if (P.held) P.pull(px()[1]); if (e.movementX || e.movementY) { dev = 'mouse'; H.sel = -1;
+  cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; pointerMoved = true; if (museum) { museum.move(...px()); return; } if (P.held) P.pull(px()[0]); if (e.movementX || e.movementY) { dev = 'mouse'; H.sel = -1;
       if (mode === 'bag') L.hover(H.hit(...px()));
     } }); cv.addEventListener('pointerdown', e => { snd.start(); mx = e.clientX; my = e.clientY; dev = 'mouse';
     if (museum) {
@@ -259,7 +321,7 @@ async function boot() {
     const p = px(), id = H.hit(p[0], p[1]);
     if (mode === 'bag') { act(L.pointer(id, e.button)); return; }
     /* the right button takes a rank back, and what may become a pull is only a press once it is let go */
-    if (mode === 'way') { H.hot = id; if (e.button === 2 && +id.slice(3) > 0 && id.startsWith('way')) { P.look = +id.slice(3); act('undo'); } if (e.button) return; if (P.grab(id, p[0], p[1], e.pointerType === 'touch')) { if (e.isTrusted) cv.setPointerCapture(e.pointerId); return; } }
+    if (mode === 'way') { H.hot = id; if (e.button === 2 && id.startsWith('way')) act('un' + id); if (e.button) return; if (P.grab(id, p[0], p[1], e.pointerType === 'touch')) { if (e.isTrusted) cv.setPointerCapture(e.pointerId); return; } }
     if (mode === 'camp' && (id === 'recordsPanel' || e.button !== 0)) return;
     if (mode === 'camp' && !id && v.yard.showingBests) { act('bests'); return; }
     if (showing() && (bench.capturesInput || bench.frozen)) return;
@@ -294,7 +356,7 @@ async function boot() {
     }
     const card = S.state === 'level' || S.state === 'relic'; if (v.bare) { v.aiming = false; v.update(dt, S); v.sound.rest(dt, false); return; } if (mode === 'tome') { /* the scene in the window plays by the rules of a run, without its sounds */ if (v.stop > 0) v.stop -= dt; else K.step(dt); S = K.S; if (K.fresh()) v.reset(); v.quiet = true; v.update(dt, S); v.sound.rest(dt, true); return; } if (S.camp) {
       const o = mode === 'camp' && !busy() ? input() : null;
-      v.aiming = false; v.yard.hard = tier > 0;
+      v.aiming = false; v.yard.hard = tier > 0; v.yard.arm = carried();
       S.step(dt, {
         mx: o?.mx ?? 0, mz: o?.mz ?? 0, dash: o?.dash ?? false,
         ax: S.p.x + Math.sin(S.p.a) * 60, az: S.p.z + Math.cos(S.p.a) * 60,
@@ -349,11 +411,11 @@ async function boot() {
     v.draw(S, () => { if (!R.clean) { if (mode === 'camp') {
         v.yard.words(H, told(), panel);
         if (!panel) intro?.draw(H, down, S.p);
-      } else if (mode === 'tome') { K.draw(); H.row([['tab' + (K.ch + TOME.length - 1) % TOME.length, '{prev}Previous'], ['back', '{back}Back'], ['tab' + (K.ch + 1) % TOME.length, '{next}Next']]); } else if (mode === 'loot') O.draw(); else if (mode === 'tree' || mode === 'bag' || mode === 'way') { if (mode === 'bag') L.draw(); else (mode === 'way' ? P : T).draw(); const [to, name] = NEXT[mode]; H.row([['back', '{back}Back'], [to, `{e}${name}`], ['again', '{r}Start run']]); } else if (mode === 'options') H.options(rows(), '{back}Back'); else { if (mode === 'run' && S.state === 'play') { H.play(S); Q.draw(H, down); } else if (mode === 'run' && end) Z.fall(S, end, over); if (mode === 'pause') H.build(S, 'PAUSED', `${S.tier ? `Difficulty ${S.tier}   ` : ''}Level ${S.p.lvl}   ${S.p.kills} kills   ${S.m.perfect} perfect dashes`, [['resume', '{menu}Resume'], ['options', '{o}Options'], ['quit', H.sure ? '{g}Sure? Give up' : '{g}Give up', H.sure]]); else if (mode === 'over' && end) { Z.foot = H.W < 440 ? 64 : 40; Z.draw(S, end); if (H.in > .3) { const n = Math.round(end.ash * Math.max(0, Math.min(1, (H.in - .9) / .8))), glow = T.ready || P.ready || L.fresh.size > 0, s = end.ash ? `{back}Camp\t+${n}` : '{back}Camp', B = H.row([['again', '{ok}Play again'], ['quit', '', glow]])[1], tw = H.richW(s, B.bold) + (end.ash ? 17 : 0), x = B.x + ((B.w - tw) >> 1); H.rich(s, x, B.y + 7, H.hot === 'quit' || glow ? '#fff0ae' : '#ece9d8', 0, B.bold); if (end.ash) H.put('ash', x + tw - 13, B.y + 4); } } else if ((S.state === 'level' || S.state === 'relic') && !tr) H.cards(S); } }
+      } else if (mode === 'ready') ready.draw(); else if (mode === 'arms') { armory.draw(); H.row([['back', '{back}Back'], [NEXT.arms[0], `{e}${NEXT.arms[1]}`], ['again', '{r}Start run']]); } else if (mode === 'tome') { K.draw(); H.row([['tab' + (K.ch + TOME.length - 1) % TOME.length, '{prev}Previous'], ['back', '{back}Back'], ['tab' + (K.ch + 1) % TOME.length, '{next}Next']]); } else if (mode === 'loot') O.draw(); else if (mode === 'tree' || mode === 'bag' || mode === 'way') { if (mode === 'bag') L.draw(); else (mode === 'way' ? P : T).draw(); const [to, name] = NEXT[mode]; H.row([['back', '{back}Back'], [to, `{e}${name}`], ['again', '{r}Start run']]); } else if (mode === 'options') H.options(rows(), '{back}Back'); else { if (mode === 'run' && S.state === 'play') { H.play(S); Q.draw(H, down); } else if (mode === 'run' && end) Z.fall(S, end, over); if (mode === 'pause') H.build(S, 'PAUSED', `${S.tier ? `Difficulty ${S.tier}   ` : ''}Level ${S.p.lvl}   ${S.p.kills} kills   ${S.m.perfect} perfect dashes`, [['resume', '{menu}Resume'], ['options', '{o}Options'], ['quit', H.sure ? '{g}Sure? Give up' : '{g}Give up', H.sure]]); else if (mode === 'over' && end) { Z.foot = H.W < 440 ? 64 : 40; Z.draw(S, end); if (H.in > .3) { const n = Math.round(end.ash * Math.max(0, Math.min(1, (H.in - .9) / .8))), glow = T.ready || P.ready || L.fresh.size > 0, s = end.ash ? `{back}Camp\t+${n}` : '{back}Camp', B = H.row([['again', '{ok}Play again'], ['quit', '', glow]])[1], tw = H.richW(s, B.bold) + (end.ash ? 17 : 0), x = B.x + ((B.w - tw) >> 1); H.rich(s, x, B.y + 7, H.hot === 'quit' || glow ? '#fff0ae' : '#ece9d8', 0, B.bold); if (end.ash) H.put('ash', x + tw - 13, B.y + 4); } } else if ((S.state === 'level' || S.state === 'relic') && !tr) H.cards(S); } }
       const active = pointer() && (mode !== 'camp' || pointerMoved);
       H.hot = active ? H.hit(p[0], p[1]) : ''; if (!panel) H.rate(); if (active) H.cursor(p[0], p[1], !!H.hot || !!(mb & 1)); }); };
   const size = () => {
-    const page = !!museum || mode === 'pause' || mode === 'tree' || mode === 'bag' || mode === 'way' || mode === 'loot' || mode === 'tome';
+    const page = !!museum || mode === 'ready' || mode === 'arms' || mode === 'pause' || mode === 'tree' || mode === 'bag' || mode === 'way' || mode === 'loot' || mode === 'tome';
     const inRun = mode === 'run' || mode === 'pause' || (mode === 'options' && from === 'pause');
     const camera = title ? title.zoom() : S.camp ? DEFAULT_ZOOM : inRun ? zoom.value : 1;
     R.resize(360, 0, page, museum ? 1 : camera);
@@ -368,6 +430,6 @@ async function boot() {
   // Reveal the whole menu together, once its first frame has been drawn.
   loop(await new Promise<number>(resolve => requestAnimationFrame(resolve)));
   cv.classList.add('ready');
-  if (import.meta.env.DEV) Object.assign(window, { dbg: { bench, intro: replayIntro, get prologue() { return intro; }, get museum() { return museum; }, get held() { return held; }, Z, T, L, O, P, K, camp, set best(q: number) { best = q; }, set tier(q: number) { tier = q; }, homeward, get end() { return end; }, set end(q: End | null) { end = q; }, set over(q: number) { over = q; }, get S() { return S; }, set S(q: Sim) { S = q; }, v, H, R, Q, snd, act, /** Straight into the night. `teach()` starts one as a new player gets it. */ start: () => { start(); Q.on = false; S.hold = 1e9; }, teach: () => { Q.known.clear(); start(); }, press: (c: string, on = true) => { if (c === 'lmb' || c === 'rmb') mb = on ? mb | (c === 'lmb' ? 1 : 4) : 0; else if (on) keys.add(c); else keys.delete(c); }, get mode() { return mode; }, set mode(q: Mode) { mode = q; }, bot: (n: string, patron?: import('../sim/data').Patron) => { bot = n ? new Bot({ ...SKILLS[n], patron }, 5) : null; }, sim: (s: number) => { for (let i = 0; i < s * 60; i++) step(1 / 60); v.knight.sync = !v.knight.lazy; draw(); v.knight.sync = false; }, tick: step, draw, grain: () => grain(R), hear: () => { rec = true; v.quiet = false; }, strip: async (o: any) => (await import('./strip')).strip(R, cv, (window as any).dbg.sim, o), ship: async (o: any, n: string, port?: number) => (await import('./record')).ship(o, n, port) } });
+  if (import.meta.env.DEV) Object.assign(window, { dbg: { bench, ready, armory, get arm() { return arm; }, set arm(q: ArmId | null) { arm = q; }, intro: replayIntro, get prologue() { return intro; }, get museum() { return museum; }, get held() { return held; }, Z, T, L, O, P, K, camp, set best(q: number) { best = q; }, set tier(q: number) { tier = q; }, homeward, get end() { return end; }, set end(q: End | null) { end = q; }, set over(q: number) { over = q; }, get S() { return S; }, set S(q: Sim) { S = q; }, v, H, R, Q, snd, act, /** Straight into the night. `teach()` starts one as a new player gets it. */ start: () => { start(); Q.on = false; S.hold = 1e9; }, teach: () => { Q.known.clear(); start(); }, press: (c: string, on = true) => { if (c === 'lmb' || c === 'rmb') mb = on ? mb | (c === 'lmb' ? 1 : 4) : 0; else if (on) keys.add(c); else keys.delete(c); }, get mode() { return mode; }, set mode(q: Mode) { mode = q; }, bot: (n: string, patron?: import('../sim/data').Patron) => { bot = n ? new Bot({ ...SKILLS[n], patron }, 5) : null; }, sim: (s: number) => { for (let i = 0; i < s * 60; i++) step(1 / 60); v.knight.sync = !v.knight.lazy; draw(); v.knight.sync = false; }, tick: step, draw, grain: () => grain(R), hear: () => { rec = true; v.quiet = false; }, strip: async (o: any) => (await import('./strip')).strip(R, cv, (window as any).dbg.sim, o), ship: async (o: any, n: string, port?: number) => (await import('./record')).ship(o, n, port) } });
 }
 boot().catch(e => { stat.textContent = `The game did not load: ${e.message}. Reload the page to try again.`; console.error(e); });

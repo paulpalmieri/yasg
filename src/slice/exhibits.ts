@@ -52,7 +52,7 @@ export function exhibits(a: Atlas): Hall[] {
     for(const [move,track] of Object.entries(tracks)) {
       const title=pretty(id);
       const label=move==='idle' && !c ? title : title+' '+pretty(move).toLowerCase();
-      put(wing,title,id+'.'+move,label,track, id==='blade'?'hero actor Evensong':c?'monster actor':'');
+      put(wing,title,id+'.'+move,label,track, id==='blade'?'hero actor greatsword rapier claymore':c?'monster actor':'');
     }
   }
   // The first aisle compares the whole cast in motion, with the remaining

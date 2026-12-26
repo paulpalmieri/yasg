@@ -1,4 +1,4 @@
-// The dead are solid. You walk round them or cut them down, never through them. Only a dash goes through, and Evensong's lunge, so a crowd can close round you but never lock you in.
+// The dead are solid. You walk round them or cut them down, never through them. Only a dash goes through, and the Rapier's lunge, so a crowd can close round you but never lock you in.
 //   Whoever walks into the other gives way: you stop at a foe, and a foe stops at you. So a crowd never pushes you about, and nobody trembles.
 //   A small foe can be shoved aside, slowly. A great one, a frozen one and one that is about to strike stand like stone.
 //   The Abbot has a rule of his own (`ABBOT.body`), because his arms count too while he whirls.

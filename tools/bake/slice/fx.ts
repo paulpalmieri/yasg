@@ -13,14 +13,47 @@ function chop(away: boolean, f: number, m: number, pal = EMB): Fx {
 }
 const JUD = ['#3a2a6e', '#5b6fd0', '#a9c8ff', '#eaf3ff', '#ffffff'], GILT = ['#80501b', '#eabd4f', '#fff0ae'];
 /** Judgment: a sword of light is driven into the ground, stands for a blink and breaks. */
+/** How long the sword of a plain Judgment is, from the point to the pommel, and how much of that goes into the floor. */ export const VERDICT = { long: 160, deep: 21 };
+/** The sword of a plain Judgment, as tall as three men and made of light. 0: it falls, whole, and the anchor is its point. From 1 on the anchor is where it went into the floor. 1: the white moment. 2: it stands, steel with light burning in the groove. 3: that light runs out through cracks. 4 to 6: it breaks under its own weight, and the pieces come down. */
 export function verdict(f: number): Fx {
-  const W = 150, H = 250, gx = 75, gy = H - 34, c = new Cel(W, H), r = rng(17); if (f === 0) { c.part(1, JUD[2], [[gx - 2, 0, 1], [gx + 2, 0, 1], [gx + 1, gy, 1], [gx - 1, gy, 1]], 1).line(JUD[4], [[gx, 0], [gx, gy]]); c.part(1, JUD[3], [[gx - 11, gy, 1], [gx, gy - 4, 1], [gx + 11, gy, 1], [gx, gy + 4, 1]], 1); return done(c.img(), gx, gy); }
-  const top = gy - 104, hot = f < 3, E = hot ? JUD[4] : JUD[3], M = hot ? JUD[3] : JUD[2], D = hot ? JUD[2] : JUD[1];
-  if (f < 3) { for (const [x, w, h] of [[-15, 3, 118], [14, 4, 150], [-6, 3, 60], [24, 2, 88], [-25, 2, 70]] as number[][]) if (f === 1 || w > 2) c.part(1, f === 1 ? JUD[2] : JUD[1], [[gx + x - (f === 1 ? w : 1), top - 18 - (f - 1) * 30, 1], [gx + x, top - 2 - (f - 1) * 30, 1], [gx + x + (f === 1 ? w : 1), top - 18 - (f - 1) * 30, 1], [gx + x, Math.max(0, top - 18 - h), 1]], 1); }
-  if (f < 5) {
-    const cut = f < 4 ? [[0, 1]] : [[0, .24], [.29, .5], [.56, .74], [.8, .97]]; cut.forEach(([a, b], n) => { const y0 = lerp(top, gy + 2, a), y1 = lerp(top, gy + 2, b), ox = f < 4 ? 0 : [-3, 4, -4, 2][n], hw = (y: number) => { const t = (y - top) / (gy + 2 - top); return lerp(8.6, 6, t); }, X = gx + ox, sk = f < 4 ? 0 : 4; c.part(10 + n, M, [[X - hw(y0), y0, 1], [X + hw(y0), y0 + sk, 1], [X + hw(y1), y1, 1], [X - hw(y1), y1 - sk, 1]], 1); c.on(10 + n, D, [[X + 1, y0 - 4, 1], [X + 14, y0 - 4, 1], [X + 14, y1 + 4, 1], [X + 1, y1 + 4, 1]], 1); c.on(10 + n, E, [[X - 1.5, y0 - 4, 1], [X + 1.5, y0 - 4, 1], [X + 1.5, lerp(y0, y1, .9), 1], [X - 1.5, lerp(y0, y1, .9), 1]], 1); c.rim(10 + n, E, -1, 0); if (hot) c.on(10 + n, JUD[4], [[X - 10, y1 - 13, 1], [X + 10, y1 - 17, 1], [X + 10, y1 + 4, 1], [X - 10, y1 + 4, 1]], 1); });
-    const G = f < 4 ? 0 : 2; c.part(20, GILT[1], [[gx - 27, top + 5 - G, 1], [gx - 28, top - 1 - G, 1], [gx - 20, top - 6 - G, 1], [gx, top - 6 - G, 1], [gx + 20, top - 6 - G, 1], [gx + 28, top - 1 - G, 1], [gx + 27, top + 5 - G, 1], [gx + 21, top + 1 - G, 1], [gx, top + 2 - G, 1], [gx - 21, top + 1 - G, 1]], 1).rim(20, GILT[2], 0, -1).rim(20, GILT[0], 0, 1); c.part(21, GILT[0], [[gx - 2.5, top - 24 - G, 1], [gx + 2.5, top - 24 - G, 1], [gx + 2.5, top - 5 - G, 1], [gx - 2.5, top - 5 - G, 1]], 1).disc(22, GILT[1], gx, top - 27 - G, 4.4).part(23, JUD[2], [[gx, top - 8 - G, 1], [gx + 4, top - 2 - G, 1], [gx, top + 5 - G, 1], [gx - 4, top - 2 - G, 1]], 1).rim(23, JUD[4], -1, 0).rim(22, GILT[2], -1, 0).rim(22, GILT[2], 0, -1); if (f === 3) c.line(JUD[1], [[gx - 8, top + 26], [gx - 1, top + 31], [gx + 3, top + 25], [gx + 9, top + 34]]).line(JUD[1], [[gx - 7, top + 58], [gx + 1, top + 54], [gx + 7, top + 61]]).line(JUD[1], [[gx - 6, top + 80], [gx + 6, top + 74]]);
-  } else for (let i = 0; i < 15; i++) { const y = lerp(top - 20, gy - 6, (i + .5) / 15), s = i % 2 ? 1 : -1, d = (f - 4) * (4 + r() * 9), L = Math.max(1.5, (f === 5 ? 6 : 3.4) * (.6 + r() * .6)), x = gx + s * d + (r() - .5) * 6, gold = i < 4; c.part(30 + i, gold ? GILT[1] : f === 5 ? JUD[3] : JUD[2], [[x, y - L - (f - 5) * 6, 1], [x + L * .4, y - (f - 5) * 6, 1], [x, y + L * .8 - (f - 5) * 6, 1], [x - L * .4, y - (f - 5) * 6, 1]], 1); }
+  const W = 168, H = 186, gx = 84, up = f ? VERDICT.deep : 0, gy = f ? 152 : 180, c = new Cel(W, H), hot = f < 2, blade = 116, r = rng(23);
+  /** `t` up the sword from its point, `w` to its right. */ const at = (t: number, w: number, dx = 0, dy = 0): P => [gx + w + dx, gy + up - t + dy, 1];
+  const wide = (t: number) => (t < 20 ? lerp(0, 10, t / 20) : lerp(10, 12.6, (t - 20) / (blade - 20)));
+  const INKY = hot ? JUD[1] : '#1a1440', LEFT = hot ? '#ffffff' : JUD[2], RIGHT = hot ? JUD[3] : JUD[1], DEEP = hot ? '#ffffff' : '#2a2260';
+  /** A length of the blade, both faces, the groove and the edge that catches the light. */
+  const piece = (tag: number, a: number, b: number, dx = 0, dy = 0, skew = 0) => {
+    const ring = (o: number, l: number, r: number): P[] => { const L: P[] = []; for (let i = 0; i <= 4; i++) { const t = lerp(a, b, i / 4); L.push(at(t + (i === 0 ? -skew : i === 4 ? skew : 0), Math.max(-wide(t) - o, l), dx, dy)); } for (let i = 4; i >= 0; i--) { const t = lerp(a, b, i / 4); L.push(at(t + (i === 0 ? skew : i === 4 ? -skew : 0), Math.min(wide(t) + o, r), dx, dy)); } return L; };
+    c.part(tag, INKY, ring(1.3, -99, 99), 1).part(tag + 1, LEFT, ring(0, -99, 99), 1).on(tag + 1, RIGHT, [at(a - 9, .6, dx, dy), at(b + 9, .6, dx, dy), at(b + 9, 20, dx, dy), at(a - 9, 20, dx, dy)], 1);
+    const g0 = Math.max(a, 26), g1 = Math.min(b, blade - 7); if (g1 > g0) { c.on(tag + 1, DEEP, [at(g0, -3, dx, dy), at(g0 - 5, 0, dx, dy), at(g0, 3, dx, dy), at(g1, 3, dx, dy), at(g1, -3, dx, dy)], 1); c.on(tag + 1, hot ? '#ffffff' : JUD[4], [at(g0, -1, dx, dy), at(g0, 1, dx, dy), at(g1, 1, dx, dy), at(g1, -1, dx, dy)], 1); }
+    c.rim(tag + 1, hot ? '#ffffff' : JUD[3], -1, 0);
+  };
+  const hilt = (dx: number, dy: number) => {
+    const G = hot ? [JUD[2], JUD[3], '#ffffff'] : GILT, dark = hot ? JUD[1] : '#2a160d', p = (t: number, w: number) => at(blade + t, w, dx, dy);
+    c.part(40, dark, [p(-4.6, -9), p(-2.4, -25), p(-8.6, -32), p(-8.6, -39.6), p(13, -39.6), p(13, -32), p(8.6, -25), p(9.6, -9), p(9.6, 9), p(8.6, 25), p(13, 32), p(13, 39.6), p(-8.6, 39.6), p(-8.6, 32), p(-2.4, 25), p(-4.6, 9)], 1);
+    c.part(41, G[1], [p(-3.2, -9), p(-1, -25), p(-7.2, -32), p(-7.2, -38.2), p(11.6, -38.2), p(11.6, -32), p(7.2, -25), p(8.2, -9), p(8.2, 9), p(7.2, 25), p(11.6, 32), p(11.6, 38.2), p(-7.2, 38.2), p(-7.2, 32), p(-1, 25), p(-3.2, 9)], 1).on(41, G[0], [p(1.6, -31), p(1.6, 31), p(-9, 40), p(-9, -40)], 1).rim(41, G[2], 0, -1).rim(41, G[2], -1, 0);
+    c.part(42, dark, [p(7, -4.4), p(30, -3.8), p(30, 3.8), p(7, 4.4)], 1).part(43, hot ? JUD[3] : '#6d4a2a', [p(8, -3), p(30, -2.6), p(30, 2.6), p(8, 3)], 1); if (!hot) for (let i = 0; i < 4; i++) c.on(43, '#3f2718', [p(12 + i * 5, -4), p(15 + i * 5, 4), p(13.4 + i * 5, 4), p(10.4 + i * 5, -4)], 1);
+    const [px, py] = p(35, 0); c.disc(44, dark, px, py, 7.4).disc(45, G[1], px, py, 6).disc(46, G[0], px + 1.4, py + 1.4, 4).disc(47, G[1], px, py, 3.6).rim(45, G[2], -1, 0).rim(45, G[2], 0, -1);
+    c.part(48, dark, [p(12, 0), p(2.5, 8.6), p(-7, 0), p(2.5, -8.6)], 1).part(49, hot ? '#ffffff' : JUD[2], [p(9.6, 0), p(2.5, 6.4), p(-4.6, 0), p(2.5, -6.4)], 1); if (!hot) c.on(49, JUD[4], [p(9.6, 0), p(2.5, 0), p(2.5, -6.4)], 1);
+  };
+  /** Paving it threw up where it went in, in front of the blade. */
+  const collar = (k: number) => { for (const [x, w, h, lean] of [[-15, 6, 9, -5], [14, 7, 11, 5], [-7, 6, 6, -2], [5, 6, 7, 2], [-24, 5, 4, -4], [23, 5, 5, 4]] as number[][]) { const y = gy + 5 - Math.abs(x) * .12, q = h * k; c.part(60, '#0d0b14', [[gx + x - w - 1, y + 1, 1], [gx + x + lean - 3, y - q - 1, 1], [gx + x + lean + 4, y - q + 1, 1], [gx + x + w + 1, y + 1, 1]], 1).part(61, '#3b4252', [[gx + x - w, y, 1], [gx + x + lean - 2, y - q, 1], [gx + x + lean + 3, y - q + 2, 1], [gx + x + w, y, 1]], 1).on(61, f < 3 ? JUD[2] : '#868f97', [[gx + x - w, y, 1], [gx + x + lean - 2, y - q, 1], [gx + x + lean + 3, y - q + 2, 1], [gx + x - w + 4, y, 1]], 1); } };
+  // the clap of light it goes in with: low, wide and flat on the floor, so that nobody is hidden by it
+  const clash = () => {
+    const star = (R: number, q: number): P[] => Array.from({ length: 26 }, (_, i) => { const a = i / 26 * TAU + .12, k = i % 2 ? q : R * (.66 + r() * .4); return [gx + Math.cos(a) * k, gy + 1 + Math.sin(a) * k * SP * .7, 1] as P; });
+    c.part(1, JUD[1], star(80, 30), 1).part(2, JUD[2], star(64, 25), 1).part(3, '#ffffff', star(46, 19), 1);
+  }; if (f === 1) clash();
+  if (f > 1 && f < 5) c.part(5, '#08060d', [[gx - 19, gy + 2], [gx - 8, gy - 4], [gx + 8, gy - 4], [gx + 19, gy + 2], [gx + 6, gy + 7], [gx - 6, gy + 7]], 4);
+  if (f < 4) {
+    piece(10, 0, blade); hilt(0, 0);
+    if (f === 3) for (const L of [[[-11, 40], [-2, 47], [3, 41], [12, 52]], [[-11, 74], [0, 68], [5, 76], [12, 70]], [[-10, 97], [1, 104], [6, 98], [12, 101]]]) c.line(JUD[4], L.map(([w, t]) => { const q = at(t, w); return [q[0], q[1]] as [number, number]; }), 2, [11]);
+  } else if (f === 4) { piece(10, up, 46, 0, 0, 3); piece(20, 50, 76, -5, 7, 4); piece(30, 80, blade, 5, 11, 3); hilt(7, 14); }
+  else { // pieces on their way down, then lying about
+    const low = f === 6; for (let i = 0; i < 13; i++) { const s = i % 2 ? 1 : -1, t = low ? 0 : 6 + i * 7.4, x = gx + s * (low ? 7 + i * 3 : 4 + r() * 13), y = low ? gy + 3 - (i % 4) * 2.4 + r() * 4 : gy - t, l = (low ? 3.4 : 6.6) * (.6 + r() * .6), gold = !low && i > 9, a = low ? .2 : (r() - .5) * 1.4, sn = Math.sin(a), cs = Math.cos(a), q = (u: number, w: number): P => [x + u * cs - w * sn, y + (u * sn + w * cs) * (low ? .6 : 1), 1]; c.part(70, gold ? '#2a160d' : '#1a1440', [q(-l - 1.4, 0), q(0, -l * .8 - 1.4), q(l + 1.4, 0), q(0, l * .8 + 1.4)], 1).part(71, gold ? GILT[1] : low ? JUD[1] : JUD[2], [q(-l, 0), q(0, -l * .8), q(l, 0), q(0, l * .8)], 1).on(71, gold ? GILT[2] : low ? JUD[2] : JUD[4], [q(-l, 0), q(0, -l * .8), q(0, 0)], 1); }
+  }
+  // what is in the floor is not seen
+  if (f) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (y > gy + 3 - ((x - gx) / 12) ** 2 * 2 && c.tag[y * W + x] >= 10 && c.tag[y * W + x] < 50) c.c[y * W + x] = null;
+  if (f === 1) c.part(4, '#ffffff', [[gx - 40, gy + 3, 1], [gx - 17, gy + 1, 1], [gx - 13, gy - 9, 1], [gx - 6, gy + 1, 1], [gx, gy - 5, 1], [gx + 7, gy + 1, 1], [gx + 14, gy - 11, 1], [gx + 18, gy + 1, 1], [gx + 42, gy + 4, 1], [gx + 16, gy + 9, 1], [gx, gy + 21, 1], [gx - 15, gy + 9, 1]], 1);
+  if (f > 1 && f < 6) collar(1);
   return done(c.img(), gx, gy);
 }
 /** Final Verdict: a sword that hangs point down over somebody's head. `v` leans it, 3 is upright; the anchor is its point, so a fan of them all aim at the same skull. Frame 0 and 1 it is drawn out of the light, 2 it hangs, 3 to 5 a gleam runs down it, 6 it has been let go. */

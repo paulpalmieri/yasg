@@ -5,6 +5,16 @@ const make = (id: Leaves['id'], w: number, h: number, rim: number, pad: number, 
 export const LEAVES: Leaves[] = [make('l', 700, 386, 9, 17, 22, 192, 46, { w: 26, h: 28, step: 40, y: 58 }), make('m', 556, 306, 8, 13, 17, 140, 38, { w: 23, h: 25, step: 32, y: 44 }), make('s', 370, 226, 6, 8, 11, 78, 20, { w: 12, h: 22, step: 28, y: 26 })];
 /** The largest that fits, with its tongues and the buttons under it. */
 export const leavesFor = (W: number, H: number) => LEAVES.find(q => W >= q.w + q.tab.w * 2 + 2 && H >= q.h + 32) ?? LEAVES[2];
+/** Lines that are read as a list, one word or two before a colon: levels, classes. They stand closer together. */
+const listed = (s: string) => /^(Level \d|[A-Z]\w+( \(best\))?):/.test(s);
+/** The space under one of the texts on the right leaf. */
+const gapAfter = (M: Leaves, text: string[], i: number) => (M.id !== 's' && i < text.length - 1 && !listed(text[i]) ? 4 : 1);
+/** What stands on the right leaf from `y` down: as much as fits above `end`, where each text begins, and where they end. The smallest leaves leave the levels out where they would run off the page. */
+export function telling(M: Leaves, e: { text: string[]; less?: string[][] }, y: number, end: number, wrap: (s: string, w: number) => string[]) {
+  const lay = (text: string[]) => { let Y = y; const at = text.map((s, i) => { const top = Y; Y += wrap(s, M.R.w).length * 11 + gapAfter(M, text, i); return top; }); return { text, at, foot: Y }; };
+  const all = [e.text, ...(e.less ?? []), ...(M.id === 's' ? [e.text.filter(s => !s.startsWith('Level'))] : [])].map(lay);
+  /* a line is eleven high and its letters are eight */ return all.find(q => q.foot <= end + 3) ?? all[all.length - 1];
+}
 export interface Leaf<T> { names: { x: number; y: number; w: number; s: string }[]; at: { x: number; y: number; e: T }[] }
 type Group<T> = { name: string; of: T[] }; const NAME = 12;
 /** Two columns of rows, an icon and its name in each. A group stays in one column where it can. One that is too long for that takes both, side by side. */

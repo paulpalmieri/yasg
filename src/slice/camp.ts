@@ -1,7 +1,9 @@
 // What the camp looks like: the gate that opens as you come near, the chest that lifts its lid, the altar whose candle burns when the next run is a hard one, the book that opens and turns its own leaves, and a prompt for the active station. Layout in src/sim/camp.ts.
 import { roseWindow } from '../../tools/bake/slice/rose.ts';
 import { belfry, register, standard } from '../../tools/bake/slice/vestments.ts';
+import { drawMonolith, monolithLamps, paveMonolith } from './monolith.ts';
 import { drawPortal } from './portal.ts';
+import type { ArmId } from '../sim/arms.ts';
 import { firelight } from './flames.ts';
 import { drawBivouac } from './bivouac.ts';
 import type { Best } from './recap';
@@ -18,6 +20,7 @@ const VOTIVES: Partial<Record<SpotId, [number, number][]>> = {
   way: LEFT, bag: [[-33, 24], [-28, 27], [31, -8]],
   tier: [[-30, -12], [-34, -6], [-28, -3], [28, -15], [33, -9], [28, -6]],
   tome: [[36, 4], [39, 10]],
+  arms: [[-33, 12], [-27, 21], [-20, 27], [31, 20]],
 };
 export class Yard {
   private v: View;
@@ -25,6 +28,8 @@ export class Yard {
   private pick = -1;
   near: Spot | null = null;
   hard = false;
+  /** The sword you have chosen: the one in the stone shines in its colour. */
+  arm: ArmId = 'g_sword';
   constructor(v: View) { this.v = v; }
   atAltar = false;
   showingBests = false;
@@ -42,6 +47,7 @@ export class Yard {
       this.stones = (x, y) => layer(x - ox, y - oy);
     }
     this.stones(v.sx(0), v.sy(0));
+    paveMonolith(v, spot('arms').x, spot('arms').z);
   }
   remember(b: Best) {
     this.records = [
@@ -119,6 +125,7 @@ export class Yard {
         continue;
       }
       if (s.id === 'gate') { drawPortal(v, q, s.x, s.z, e); continue; }
+      if (s.id === 'arms') { drawMonolith(v, q, s.x, s.z, e, this.arm, i => edge(s, i, x, y)); continue; }
       const lift = ALTAR_STEP;
       const i = (this.hard ? A.altar.lit : A.altar.bare).f[0][0];
       const base = y - lift;
@@ -153,8 +160,13 @@ export class Yard {
   /** The book opens as you come near. Then its leaves turn by themselves from time to time, and signs rise out of it. */
   private tome(s: Spot, x: number, y: number, e: number, q: Queue, edge: (s: Spot, i: number, x: number, y: number) => void) { const v = this.v, A = v.a.chars.tome, turn = v.t % 3.4 * A.leaf.fps, i = e >= 1 && turn < A.leaf.n ? A.leaf.f[0][Math.floor(turn)] : A.open.f[0][Math.round(e * (A.open.n - 1))]; v.shad(i, x, y); v.mass(i, x, y);
     q.push([s.z + 3, () => { edge(s, i, x, y); v.spr(i, x, y, 0, y, 1, 0, .92, .92, .78 + e * .22, 4); if (e < .6) return; const R = v.a.fx.rune; for (let n = 0; n < 5; n++) { const T = 3.2, t = (v.t + n * T / 5) % T / T, a = Math.min(1, t * 5, (1 - t) * 2.5) * (e - .6) / .4; if (a > .02) v.spr(R.f[0][(n * 2 + Math.floor(v.t / T + n / 5)) % R.n], x + Math.round([-19, 11, -6, 21, 2][n] + Math.sin(t * 5 + n) * 2), y - 38 - Math.round(t * 34), 0, y, a, 3, .95, .72, 1.25); } }]); }
-  lamps(put: (x: number, z: number, h: number, r: number, c: RGB, i: number) => void) {
-    const n = this.v.t * 9, flicker = this.v.R.rig.flicker;
+  lamps(give: (x: number, z: number, h: number, r: number, c: RGB, i: number) => void) {
+    const n = this.v.t * 9, flicker = this.v.R.rig.flicker, { W, H } = this.v.R;
+    // There is room for 32 lights in the whole picture. Those that reach nothing on the screen take none.
+    const put: typeof give = (x, z, h, r, c, i) => {
+      const X = this.v.sx(x), Y = this.v.sy(z);
+      if (X > -r && X < W + r && Y > -r && Y < H + r + h) give(x, z, h, r, c, i);
+    };
     put(spot('tree').x + 8, spot('tree').z + 56, 78, 161, [.74,.75,1.35], .94);
     put(spot('bag').x - 20, spot('bag').z - 21, 56, 144, [1.32,.93,.69], .76);
     put(4, 119, 71, 183, [.73,.82,1.31], .72);
@@ -166,6 +178,7 @@ export class Yard {
     for (const s of SPOTS) {
       const k = this.k.get(s.id)!;
       const pulse = .04 * Math.sin(n + s.x) * flicker;
+      if (s.id === 'arms') monolithLamps(this.v, put, s.x, s.z, k, this.arm);
       if (s.id === 'gate') put(s.x, s.z + 29, 40, 145 + k * 24, [2.4,1.05,.34], .72 + k * .52 + pulse);
       if (s.id === 'tree') put(s.x, s.z + 24, 37, 112, WARM, .32 + k * .2 + pulse);
       if (s.id === 'way') put(s.x, s.z + 34, 30, 130, WARM, .81 + k * .3 + pulse);

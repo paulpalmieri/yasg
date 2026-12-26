@@ -28,7 +28,7 @@ export function foot(q: number, g: Gait): [number, number, number] {
 }
 
 /** What his body does above the belt. Hands are given for a man who stands straight: his rise and fall is added later. */
-interface Upper { lean: number; yaw: number; roll: number; hp: number; hy: number; hR: V3; hL: V3; eR: V3; eL: V3; wdir: V3; wup: V3; ry: number; rz: number; cape: number; wave: number; side: number; ph: number; /** Where his feet stand when he goes nowhere: front, back, how wide. */ st: [number, number, number]; /** How much his hips turn with the blow. */ hips: number; /** Where the blade came from, for the streak it leaves. */ was?: V3; /** Where his feet are when it matters more than a stance: how wide, how high, how far forward and how steep, the leading one and the other. */ legs?: [number, number, number, number, number, number, number, number]; /** Light in his free hand: a spark, then a star. */ palm?: number }
+interface Upper { lean: number; yaw: number; roll: number; hp: number; hy: number; hR: V3; hL: V3; eR: V3; eL: V3; wdir: V3; wup: V3; ry: number; rz: number; cape: number; wave: number; side: number; ph: number; /** Where his feet stand when he goes nowhere: front, back, how wide. */ st: [number, number, number]; /** How much his hips turn with the blow. */ hips: number; /** Where the blade came from, for the streak it leaves. */ was?: V3; /** Where his feet are when it matters more than a stance: how wide, how high, how far forward and how steep, the leading one and the other. */ legs?: [number, number, number, number, number, number, number, number]; }
 const E0: V3 = [1, -.2, -.6], swap = (v: V3): V3 => [-v[0], v[1], v[2]];
 const up = (o: Partial<Upper>): Upper => ({ lean: 0, yaw: 0, roll: 0, hp: 0, hy: 0, hR: [-11, 27, 4], hL: [9.5, 28, 6], eR: swap(E0), eL: E0, wdir: [0, -1, .2], wup: [1, 0, 0], ry: 0, rz: 0, cape: .16, wave: .11, side: 0, ph: 0, st: [3.4, -3.4, 4.8], hips: .3, ...o });
 
@@ -60,9 +60,50 @@ const SKID = [
   [.3, .46, -.32, -.46, -6.4, .6, 0, 9, 0, .4, -9.6, .5, -13.4, 27.4, -4, -.7, -.12, -.6, 10.4, 26.4, 9.6, .8],
   [.65, .2, -.06, -.42, -3.8, 0, 0, 6.4, 0, 0, -6.4, .3, -12.4, 27.4, 3, -.6, -.44, .6, 9.8, 27.6, 7.8, .24],
   [1, .07, .04, -.36, -1.9, 0, 0, 3.6, 0, 0, -3.5, 0, -11.2, 26.8, 5, -.4, -.62, .78, 9.6, 27.6, 6.4, .14]];
-/** Judgment: the free hand goes up, and brings it down. It is all the way down in the middle, when the light strikes. The free hand (side, height, forward), lean, chin, how deep, how far forward, the chest, the cape, the sword hand (height, forward), and where the blade points. */
-const CAST = [[0, 9.6, 28, 6, .07, .02, -1.6, 0, -.3, .25, 27, 3, -.3, -.7, .5], [.13, 12.5, 32, -1, 0, -.1, -2.4, -1, -.5, .2, 27, 5, -.25, -.85, .4], [.31, 10.6, 52.5, 2, -.2, -.5, .2, -1.6, -.34, .12, 26.5, 5, -.2, -1, .15], [.41, 10, 53.5, 4.6, -.17, -.46, .4, -1, -.25, .12, 26.5, 4, -.2, -1, .05], [.5, 5, 32, 17, .4, .04, -5.2, 4, .42, 1.05, 27, -6, -.5, -.42, -.8], [.62, 5.2, 29, 16.4, .44, .02, -5.6, 4.2, .46, .9, 27.5, -7, -.52, -.34, -.9], [.8, 7.2, 28.6, 12, .28, 0, -3.8, 2.2, .1, .5, 27, -2, -.45, -.55, -.2], [1, 9.6, 28, 7, .1, .02, -2, .4, -.26, .3, 26.8, 3, -.4, -.62, .6]];
-function cast(t: number): Upper { const [lx, lh, lz, le, hp, ry, rz, yw, cp, rh, rf, wx, wy, wz] = curve(t, CAST); return up({ lean: le, yaw: yw, hp, hy: -yw * .8, hR: [-11.4, rh, rf], hL: [lx, lh, lz], eL: [1, .1, -.1], eR: [-1, -.1, -.6], wdir: dir(wx, wy, wz), wup: [1, 0, .2], ry, rz, cape: cp, wave: .26, ph: t, st: [6, -6, 5.2], hips: .35, palm: t > .16 && t < .5 ? (t < .3 ? 1 : 2) : 0 }); }
+/** Judgment is a verdict. He plants his feet, lifts the sword straight up in both hands, holds it there for a beat, and goes down on one knee with it: the point is on the floor when the light is. Then he gets up again, slowly. It lands at `LANDS.cast`.
+ *  Time, the blade in degrees from level, how high and how far out the hands are, lean, chin, how deep and how far forward he goes, the cape, and how much of him kneels (0 to 1). */
+const VERDICT = [
+  [0, -24, 27, 11, .2, 0, -3.4, 0, .3, 0],
+  [.1, 34, 37, 12.5, .12, .05, -5, -.4, .3, 0],
+  [.22, 84, 48.5, 5.5, -.08, -.12, -1.6, -1.2, .1, 0],
+  [.36, 95, 53, 3.4, -.2, -.3, 1, -1.8, .03, 0],
+  [.43, 101, 53.4, 2.6, -.24, -.3, 1.3, -1.6, .02, 0],
+  [.47, 52, 47, 12, .24, .1, -4, 2.6, .8, .5],
+  [.5, -34, 34, 17, .62, .3, -11.2, 5, 1.5, 1],
+  [.56, -41, 32.4, 16.8, .74, .44, -12.6, 5.4, 1.35, 1],
+  [.68, -40, 32.6, 16.6, .7, .42, -12.2, 5.2, .5, 1],
+  [.8, -36, 32.4, 15.4, .54, .2, -9.6, 4, .26, .7],
+  [.91, -22, 29.6, 12.6, .3, .06, -5.6, 1.8, .22, .2],
+  [1, 0, 28, 10.6, .16, 0, -3, .4, .24, 0]];
+function verdict(t: number): Upper {
+  const [el, h, z, le, hp, ry, rz, cp, kn] = curve(t, VERDICT), e = el * D, d = norm([.05, Math.sin(e), Math.cos(e)] as V3), hR: V3 = [-1.4, h, z], k = clamp(kn);
+  return up({ lean: le, yaw: -.1, hp, hR, hL: [hR[0] + .5 - d[0] * 5.5, h - d[1] * 5.5, z - d[2] * 5.5], eR: [-1, -.4, -.3], eL: [1, -.4, -.3], wdir: d, wup: [1, 0, 0], ry, rz, cape: cp, wave: .24, ph: t,
+    legs: [5.6, 0, lerp(7.5, 12, k), 0, 6, lerp(0, .3, k), lerp(-7.5, -10.5, k), 1.25 * k + .2], hips: .4 });
+}
+/** The sword turned over: up beside his face with the point down, and into the floor. `PLANT` is how the Gravecaller calls, down on one knee behind it. `STAB` is a nail: quick, from the shoulder, and he hardly breaks his stride.
+ *  Time, how high and how far out the hands are, how far the point swings forward, lean, chin, how deep, how far forward, the cape, how much of him kneels. */
+const PLANT = [
+  [0, 32, 11, .5, .1, 0, -2.6, 0, .26, 0],
+  [.14, 42, 13, .3, .02, -.1, -3.4, -.6, .2, 0],
+  [.34, 57, 9.5, .02, -.2, -.36, .8, -1.6, .04, 0],
+  [.43, 58, 9, 0, -.24, -.38, 1.4, -1.4, .02, 0],
+  [.5, 45.6, 14.6, .04, .4, .3, -10.4, 3, 1.4, 1],
+  [.58, 47, 14.8, .04, .48, .56, -12.6, 3.2, 1.2, 1],
+  [.76, 46.6, 14.6, .04, .42, .5, -12.2, 3, .3, 1],
+  [.9, 42, 13.6, .12, .24, .1, -7, 1.4, .22, .3],
+  [1, 38, 12, .3, .12, 0, -3.2, .2, .24, 0]];
+const STAB = [
+  [0, 36, 10, .3, .1, 0, -2.4, 0, .24, 0],
+  [.16, 50, 9, .1, -.06, -.16, -1, -.6, .14, 0],
+  [.35, 41.6, 15, .1, .42, .2, -6.4, 3, .9, .15],
+  [.5, 42, 15.2, .1, .46, .26, -7, 3.2, .8, .15],
+  [.72, 41, 14, .16, .3, .1, -5, 2, .34, 0],
+  [1, 35, 11.4, .5, .12, 0, -2.6, .2, .24, 0]];
+function plant(t: number, ks: number[][]): Upper {
+  const [h, z, out, le, hp, ry, rz, cp, kn] = curve(t, ks), d = norm([-.04, -1, out] as V3), hR: V3 = [-1.2, h, z], k = clamp(kn);
+  return up({ lean: le, yaw: -.12, hp, hR, hL: [1.2, h + 3.6, z - .4], eR: [-1, .2, -.4], eL: [1, .2, -.4], wdir: d, wup: [1, 0, .2], ry, rz, cape: cp, wave: .24, ph: t,
+    legs: [5.4, 0, lerp(6, 10.5, k), 0, 5.8, lerp(0, .3, k), lerp(-5.5, -10.5, k), 1.25 * k + .1], hips: .35 });
+}
 /** Struck from the front (`HURT`) or from behind (`LURCH`). The first picture is the worst, the last nearly how he stands. How deep, how far forward, lean, chin, chest, sword hand, free hand (side, height, forward each), cape, the blade, and his feet: leading (height, forward), the other (height, forward). */
 const HURT = [[0, -1.6, -4, -.44, -.95, .42, -17, 34, -4, 16, 37, 1, .04, -.8, .34, -.1, 3.4, 9, 0, -7], [.16, -2.4, -6, -.52, -.8, .46, -17.5, 35, -5, 16.5, 38, 0, .02, -.84, .42, -.1, 3, 8, 1.6, -10], [.42, -4.8, -5, -.22, -.3, .24, -15.5, 29.5, -1, 14, 32, 5, .3, -.72, -.1, .3, 0, 5, 0, -14], [.7, -4, -2, .2, .12, -.14, -13, 26, 3.6, 11, 27, 7.4, .36, -.55, -.42, .6, 0, 5.4, 0, -10], [1, -2.2, 0, .1, .06, -.34, -11.4, 26.8, 5, 9.6, 27.6, 6.4, .18, -.4, -.62, .78, 0, 3.6, 0, -4]];
 const LURCH = [[0, -1.4, 4, -.24, -.9, -.26, -15, 31, -9, 14, 32, -8, 1.2, -.55, -.3, -.6, 2.8, 8, 1, -9], [.16, -3, 6, .1, -.5, -.3, -15.5, 28, -2, 14, 28, 2, 1.3, -.6, -.36, -.1, 1.6, 12, 1, -8], [.42, -5.4, 6, .56, .16, -.1, -14, 24.5, 8, 13, 23.5, 11, .9, -.5, -.6, .6, 0, 13, 0, -6], [.7, -4, 3, .34, -.04, -.18, -12.4, 25.6, 6, 11, 26, 8, .45, -.44, -.6, .7, 0, 9, 0, -5], [1, -2.2, .4, .12, .04, -.34, -11.4, 26.8, 5, 9.6, 27.6, 6.4, .2, -.4, -.62, .78, 0, 3.8, 0, -3.8]];
@@ -73,11 +114,11 @@ function halt(t: number): Upper { const [le, hp, yw, ry, rz, rx, rh, rf, wx, wy,
 /** The end: he staggers, goes down on one knee behind his sword, holds on to it for a moment, and falls. How deep, how far forward, lean, chin, chest, the hands (side, height, forward), the blade, cape, leading foot (forward, how steep), the other. */
 const DIE = [[0, -1.4, -3, -.34, -.7, .34, -15, 32, 0, -.7, -.1, .3, .06, 7, 0, -6, .2], [.09, -3, -1, .04, -.1, .1, -11, 32, 7, -.4, -.7, .5, .3, 9, 0, -7, .4], [.22, -10.5, 1, .24, .1, -.05, -2, 42, 12.5, -.06, -1, .05, .5, 9.5, 0, -11, 1.25], [.32, -12.4, 1.4, .34, .5, -.06, -1.6, 43, 13, -.02, -1, .02, .22, 9.5, 0, -12, 1.3], [.56, -12.8, 1.6, .4, .82, -.04, -1.6, 43, 13, 0, -1, .04, .16, 9.5, 0, -12, 1.3], [.68, -13.6, 3, .74, .8, -.12, -3.4, 37, 15, -.3, -.8, .5, .3, 6, .4, -12, 1.3], [.82, -17, 4, 1.26, .62, -.28, -9, 21, 17, -.5, -.1, .96, .7, -5, 1.2, -11.6, 1.3], [.9, -17.6, 4, 1.38, .5, -.3, -11, 24.4, 17.6, -.5, -.02, 1.08, .86, -9, 1.3, -11.4, 1.3], [1, -17.5, 4, 1.35, .55, -.3, -11, 24.5, 17.5, -.5, -.03, 1.1, .8, -9, 1.3, -11, 1.3]];
 function die(t: number): Upper { const [ry, rz, le, hp, yw, x, h, z, wx, wy, wz, cp, ff, fp, bf, bp] = curve(t, DIE), k = smooth((t - .62) / .2), d = dir(wx, wy, wz), l: V3 = [x + 2.6, h + 1.6, z + .4], q = smooth((t - .06) / .12); return up({ lean: le, yaw: yw, hp, hR: [x, h, z], hL: mix(mix([15, 34, 0], l, q), [8, h - 1, 17], k), eR: [-1, .1, -.3], eL: [1, .1, -.3], wdir: d, wup: [1, 0, .2], ry, rz, cape: cp, wave: .16 * (1 - t), ph: t * .8, legs: [5, .2, ff, fp, 5.2, .3, bf, bp], hips: .3 }); }
-/** The Long Silence. `LIFT` runs with how far the blade is raised: up over his head at once, then slowly further back while he winds himself up. `FELL` is what comes of it, and is down at .3. Columns as in `A3`. */
+/** The Claymore. `LIFT` runs with how far the blade is raised: up over his head at once, then slowly further back while he winds himself up. `FELL` is what comes of it, and is down at .3. Columns as in `A3`. */
 const LIFT = [[0, -30, 25, 12.5, .36, -4.6, 1, .35], [.1, 28, 36, 13.5, .12, -3.4, 0, .15], [.2, 104, 48.5, 6, -.16, -.4, -1.4, 0], [.28, 118, 49.8, 3.4, -.16, -.8, -1.4, .12], [1, 134, 48.4, .2, -.31, -3.6, -2.8, .04]];
 const FELL = [[0, 134, 48.8, .2, -.31, -3, -2.8, .04], [.1, 140, 50, .4, -.34, .6, -2.4, .02], [.19, 100, 47.5, 6, -.04, -.4, 2, .9], [.26, 24, 32, 16, .46, -6, 6.4, 1.45], [.3, -14, 21, 17, .74, -9, 8, 1.5], [.36, -20, 18.4, 17, .82, -10, 8.4, 1], [.52, -18, 19, 17, .77, -9.4, 8.1, .42], [.72, -17, 19.6, 16.6, .72, -9, 7.8, .34], [.86, -7, 25, 13.4, .44, -5.4, 4.8, .3], [1, 30, 30.4, 9.6, .16, -2.6, 1, .25]];
 const lift = (t: number, b = 0): Upper => { const U = slam(Math.min(1, t), LIFT, .06, 9), k = smooth((t - .28) / .72); return { ...U, ry: U.ry + b * .35, hR: add(U.hR, [0, b * .3, 0]), hL: add(U.hL, [0, b * .3, 0]), cape: U.cape + b * .03, wave: .14, st: [lerp(6, 7.6, k), lerp(-7, -9.4, k), 5.8] }; };
-/** Evensong's third: he draws the sword back beside his face, throws himself after the point, and gathers himself again. The way he goes is in the rules: it begins at .17 and ends at .5. How far forward, how deep, lean, chest, the sword hand (side, height, forward), how steep the blade is, the free hand, cape, and his feet as in a dash. */
+/** The Rapier's third: he draws the sword back beside his face, throws himself after the point, and gathers himself again. The way he goes is in the rules: it begins at .17 and ends at .5. How far forward, how deep, lean, chest, the sword hand (side, height, forward), how steep the blade is, the free hand, cape, and his feet as in a dash. */
 const LUNGE = [[0, -2, -3, .1, -.5, -11, 33, -2, -.12, 8, 33, 12, .3, 0, 5, 0, 0, -7, .2], [.07, -5, -5.6, .06, -1, -10, 38, -9, -.05, 7, 36, 17, .14, 0, 5, 0, 0, -9, 0], [.15, -5.4, -6.4, .16, -1.05, -10, 38, -10, -.04, 7, 36, 17, .35, 3, 8, -.3, 0, -10, .3], [.21, 4, -5, .58, .5, -5, 37, 20, -.02, 12, 31, -6, 1.35, 5, 16, -.3, 1, -15, 1.2], [.3, 6, -5.4, .68, .85, -3.4, 37, 26, -.02, 14, 31, -14, 1.55, 4.6, 20, -.45, 4, -18, 1.5], [.46, 6, -7, .66, .88, -3.2, 36, 26.4, -.02, 14.5, 30, -14.5, 1.5, 1, 18, -.2, 2, -17, 1.4], [.53, 8, -9.8, .6, .85, -3.4, 35.4, 26, -.03, 14.5, 29.6, -14, 1.1, 0, 16, 0, 0, -15, 1.1], [.66, 8, -9.3, .54, .8, -3.6, 34.6, 25, -.04, 14, 29.6, -13, .35, 0, 16, 0, 0, -14.5, 1], [.75, 7, -7.4, .42, .4, -6, 33, 19, -.1, 12.6, 29, -7, .28, 0, 13, 0, 0, -11, .7], [.88, 3, -4, .2, -.1, -9.4, 30, 10, -.3, 10.6, 28.4, 1, .28, 0, 8, 0, 1.2, -6, .4], [1, 0, -2, .09, -.33, -11, 27.2, 5.6, -.56, 9.7, 27.8, 6, .2, 0, 4, 0, 0, -3.6, 0]];
 function lunge(t: number): Upper { const [rz, ry, le, tw, rx, rh, rf, we, lx, lh, lf, cp, fy, fz, fp, by, bz, bp] = curve(t, LUNGE); return up({ lean: le, yaw: tw, hp: -le * .5, hy: -tw * .75, hR: [rx, rh, rf], hL: [lx, lh, lf], eR: [-1, -.1, -.6], eL: [1, .1, -.3], wdir: dir(.02, we, 1), wup: [0, 1, 0], ry, rz, cape: cp, wave: .2, ph: t, side: tw * .4, legs: [4, Math.max(0, fy), fz, fp, 4, Math.max(0, by), bz, bp], hips: .4 }); }
 /** Everything he does with his arms: how many pictures it has and how each looks. `ph` is where his legs are in their cycle. */
@@ -128,16 +169,17 @@ export const UPPER: Record<string, { n: number; pose: (t: number, ph: number) =>
     });
   } },
   atk1: { n: 24, pose: t => cut(t + .5 / 24, A1, .075) }, atk2: { n: 24, pose: t => cut(t + .5 / 24, A2, .075) }, atk3: { n: 19, pose: t => slam(t + .5 / 19, A3, .05) },
-  dash: { n: 9, pose: t => glide(t + .5 / 9, DASH, .2) }, skid: { n: 9, pose: t => glide(t + .5 / 9, SKID, .24) }, cast: { n: 18, pose: t => cast(t + .5 / 18) }, lunge: { n: 20, pose: t => lunge(t + .5 / 20) }, raise: { n: 18, pose: t => lift(t + .5 / 18) }, loft: { n: 8, pose: t => lift(1, Math.sin(TAU * t)) }, fell: { n: 20, pose: t => slam(t + .5 / 20, FELL, .035, .22, 16.5) }, halt: { n: 14, pose: t => halt(t + .5 / 14) }, hurt: { n: 7, pose: t => reel(t, HURT) }, lurch: { n: 7, pose: t => reel(t, LURCH) }, die: { n: 26, pose: t => die(t * 26 / 25) },
+  dash: { n: 9, pose: t => glide(t + .5 / 9, DASH, .2) }, skid: { n: 9, pose: t => glide(t + .5 / 9, SKID, .24) }, cast: { n: 22, pose: t => verdict(t + .5 / 22) }, plant: { n: 22, pose: t => plant(t + .5 / 22, PLANT) }, stab: { n: 12, pose: t => plant(t + .5 / 12, STAB) }, lunge: { n: 20, pose: t => lunge(t + .5 / 20) }, raise: { n: 18, pose: t => lift(t + .5 / 18) }, loft: { n: 8, pose: t => lift(1, Math.sin(TAU * t)) }, fell: { n: 20, pose: t => slam(t + .5 / 20, FELL, .035, .22, 16.5) }, halt: { n: 14, pose: t => halt(t + .5 / 14) }, hurt: { n: 7, pose: t => reel(t, HURT) }, lurch: { n: 7, pose: t => reel(t, LURCH) }, die: { n: 26, pose: t => die(t * 26 / 25) },
 };
-/** How far into each of its pictures a blow lands. Whatever the weapon and however fast, the blade is there when it hits. */ export const LANDS: Record<string, number> = { atk1: .352, atk2: .352, atk3: .425, fell: .3 }; /** The picture in which it holds for an instant if it met something. */ export const BITES: Record<string, number> = { atk1: .39, atk2: .39, atk3: .474, lunge: .3, fell: .33 };
+/** How far into each of its pictures a blow lands. Whatever the weapon and however fast, the blade is there when it hits. */ export const LANDS: Record<string, number> = { atk1: .352, atk2: .352, atk3: .425, fell: .3, cast: .5, plant: .5, stab: .35 }; /** The picture in which it holds for an instant if it met something. */ export const BITES: Record<string, number> = { atk1: .39, atk2: .39, atk3: .474, lunge: .3, fell: .33 };
 
 /** One picture of him, in whole numbers, so that it can be kept and shown again. */
-export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (in PH parts), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number }
+export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (in PH parts), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number; }
 export const PH = 32;
 
+/** Where the point goes down to the floor and must stop there. */ const LOW = new Set(['cast', 'plant', 'stab', 'lurch', 'walk']);
 export function pose(s: Shot): Pose {
-  const ph = s.ph / PH, U = UPPER[s.up].pose(s.f / UPPER[s.up].n, ph), g = GAITS[s.g], k = s.k / 3, p = heroBase();
+  const ph = s.ph / PH, at = s.f / UPPER[s.up].n, U = UPPER[s.up].pose(at, ph), g = GAITS[s.g], k = s.k / 3, p = heroBase();
   const psi = (s.rel > 4 ? s.rel - 8 : s.rel) * Math.PI / 4, back = Math.abs(psi) > Math.PI / 2 + .1, ly = clamp(back ? psi - Math.sign(psi) * Math.PI : psi, -1.1, 1.1) * .85 * k, c = Math.cos(TAU * ph), lead = c >= -1e-6;
   const L = U.legs, stand = (left: boolean): V3 => { const fore = left === lead, i = left ? 1 : -1; return L ? fore ? [i * L[0], L[1], L[2]] : [i * L[4], L[5], L[6]] : [i * U.st[2], 0, fore ? U.st[0] : U.st[1]]; }, tilt = (left: boolean) => (L ? L[left === lead ? 3 : 7] : 0) * (1 - k);
   const go = (left: boolean): [V3, number] => { const [z, y, r] = foot(ph + (left ? 0 : .5), g), w = (left ? 1 : -1) * g.width; return [[Math.cos(ly) * w + Math.sin(psi) * z, y, -Math.sin(ly) * w + Math.cos(psi) * z], back ? -r * .5 : r]; };
@@ -146,8 +188,8 @@ export function pose(s: Shot): Pose {
   if (k < 1 && !L) for (const left of [true, false]) if (left !== lead) { const h = clamp((-U.st[1] - 6) / 8) * (1 - k); if (left) { p.pL += h * .8; p.fL[1] += h * 1.6; } else { p.pR += h * .8; p.fR[1] += h * 1.6; } }
   const bob = -g.drop - g.bob * Math.cos(TAU * 2 * (ph - g.low)), fight = UPPER[s.up].n > 1 && s.up !== 'idle' && s.up !== 'rest', ry = lerp(U.ry, fight ? Math.min(U.ry, bob) : bob, k);
   p.root = [Math.sin(TAU * ph) * .5 * k, ry, U.rz * (1 - k * .5)]; p.pyaw = ly - c * g.yaw * k + U.yaw * U.hips * (1 - k * .55); p.twist = U.yaw - p.pyaw; p.lean = U.lean; p.roll = U.roll; p.hp = U.hp; p.hy = U.hy + (s.look ?? 0) * .42;
-  const lift: V3 = [0, ry, U.rz * (1 - k * .5) - U.rz]; p.hR = add(U.hR, lift); p.hL = add(U.hL, lift); p.eR = U.eR; p.eL = U.eL; p.wdir = U.wdir; p.wup = U.wup; p.cape = U.cape; p.wave = U.wave; p.ph = U.ph; p.x.capeSide = U.side; p.x.step = k; p.x.leg = ph; if (U.palm) p.x.palm = U.palm; if (U.was) { p.x.wx = U.was[0]; p.x.wy = U.was[1]; p.x.wz = U.was[2]; }
-  if (s.up === 'cast' || s.up === 'lurch' || s.up === 'walk') clearGround(p);
+  const lift: V3 = [0, ry, U.rz * (1 - k * .5) - U.rz]; p.hR = add(U.hR, lift); p.hL = add(U.hL, lift); p.eR = U.eR; p.eL = U.eL; p.wdir = U.wdir; p.wup = U.wup; p.cape = U.cape; p.wave = U.wave; p.ph = U.ph; p.x.capeSide = U.side; p.x.step = k; p.x.leg = ph; if (U.was) { p.x.wx = U.was[0]; p.x.wy = U.was[1]; p.x.wz = U.was[2]; }
+  if (LOW.has(s.up)) clearGround(p);
   return p;
 }
 // Keep the point above the ground even as the arm straightens. Use the
@@ -192,7 +234,6 @@ export function knight(p: Pose, yaw = 0): Model {
   armour(m, J);
   hood(m, J, yaw);
   mantle(m, J);
-  if (p.x.palm) { const q = add(J.ha[0], [0, 2.8, 0]), big = p.x.palm > 1; m.ball('holy', { ...P, o: q }, big ? 2.7 : 1.5, { group: 95 }); if (big) for (const [a, b] of [[1, 0], [-1, 0], [0, 1.25], [0, -1]]) m.limb('holy', q, add(q, [a * 5, b * 5, 0]), 1, .35, { group: 95 }); }
   longsword(m, J); return m;
 }
 const GREY = ['#12131c', '#262b3b', '#414b60', '#64728a', '#8d9baa', '#bcc6c9', '#f0eedf'];
@@ -211,7 +252,7 @@ export const KNIGHT: { style: Style; size: number; anchor: number } = { size: 15
 /** Halfway between two poses. */
 function between(a: Pose, b: Pose, q: number): Pose {
   const n = (x: number, y: number) => lerp(x, y, q), v = (x: V3, y: V3) => mix(x, y, q), u = (x: V3, y: V3) => { const m = mix(x, y, q); return Math.hypot(...m) < .2 ? (q < .5 ? x : y) : norm(m); }, x: Record<string, number> = { ...b.x };
-  for (const k of ['toe', 'capeSide', 'step', 'palm']) if (a.x[k] !== undefined || b.x[k] !== undefined) x[k] = n(a.x[k] ?? 0, b.x[k] ?? 0);
+  for (const k of ['toe', 'capeSide', 'step']) if (a.x[k] !== undefined || b.x[k] !== undefined) x[k] = n(a.x[k] ?? 0, b.x[k] ?? 0);
   return { root: v(a.root, b.root), pyaw: n(a.pyaw, b.pyaw), lean: n(a.lean, b.lean), twist: n(a.twist, b.twist), roll: n(a.roll, b.roll), hp: n(a.hp, b.hp), hy: n(a.hy, b.hy), hr: n(a.hr, b.hr), fL: v(a.fL, b.fL), fR: v(a.fR, b.fR), pL: n(a.pL, b.pL), pR: n(a.pR, b.pR), hL: v(a.hL, b.hL), hR: v(a.hR, b.hR), eL: v(a.eL, b.eL), eR: v(a.eR, b.eR), wdir: u(a.wdir, b.wdir), wup: u(a.wup, b.wup), cape: n(a.cape, b.cape), wave: n(a.wave, b.wave), sway: n(a.sway, b.sway), ph: b.ph, x };
 }
 /** The playable knight uses the long stride from his first step. */
@@ -278,6 +319,6 @@ const still = (n: number, fps: number, s: (i: number) => Omit<Shot, 'd'>) => ({ 
 export const BAKED: Record<string, { n: number; fps: number; pose: (t: number) => Pose }> = {
   idle: still(8, 6, i => ({ up: 'idle', f: i * UPPER.idle.n / 8, ...stand })), run: still(8, 8, i => ({ up: RUN_GAIT, f: 0, g: RUN_GAIT, ph: i * PH / 8, rel: 0, k: 3 })),
   atk1: still(8, 15, i => ({ up: 'atk1', f: [0, 4, 6, 8, 10, 12, 15, 21][i], ...stand })), atk2: still(8, 15, i => ({ up: 'atk2', f: [0, 4, 6, 8, 10, 12, 15, 21][i], ...stand, ph: PH / 2 })), atk3: still(10, 12, i => ({ up: 'atk3', f: [0, 2, 4, 7, 8, 9, 11, 13, 15, 17][i], ...stand })),
-  dash: still(4, 18, i => ({ up: 'dash', f: [1, 3, 5, 8][i], ...stand })), cast: still(6, 18, i => ({ up: 'cast', f: i * 3 + 1, ...stand })), hurt: still(3, 14, i => ({ up: 'hurt', f: [0, 3, 5][i], ...stand })), lurch: still(3, 14, i => ({ up: 'lurch', f: [0, 3, 5][i], ...stand })), die: still(10, 11, i => ({ up: 'die', f: [0, 2, 5, 8, 13, 17, 19, 21, 23, 25][i], ...stand })),
+  dash: still(4, 18, i => ({ up: 'dash', f: [1, 3, 5, 8][i], ...stand })), cast: still(6, 15, i => ({ up: 'cast', f: [2, 7, 9, 11, 14, 19][i], ...stand })), hurt: still(3, 14, i => ({ up: 'hurt', f: [0, 3, 5][i], ...stand })), lurch: still(3, 14, i => ({ up: 'lurch', f: [0, 3, 5][i], ...stand })), die: still(10, 11, i => ({ up: 'die', f: [0, 2, 5, 8, 13, 17, 19, 21, 23, 25][i], ...stand })),
   lunge: still(8, 18, i => ({ up: 'lunge', f: [1, 3, 6, 8, 11, 13, 16, 18][i], ...stand, ph: PH / 2 })), raise: still(6, 20, i => ({ up: 'raise', f: i, ...stand })), loft: still(8, 7, i => ({ up: 'loft', f: i, ...stand })), bear: still(8, 10, i => ({ up: 'loft', f: i, g: 'walk', ph: i * PH / 8, rel: 0, k: 3 })), fell: still(9, 16, i => ({ up: 'fell', f: [1, 5, 7, 9, 11, 13, 15, 17, 19][i], ...stand })),
 };

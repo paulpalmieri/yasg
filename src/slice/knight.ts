@@ -1,12 +1,14 @@
 // The knight while you play. He is not a row of finished pictures: each one is painted when it is needed, by the painter that bakes the sprites (`tools/bake/slice/knight.ts`), and kept for a while. So his legs can follow the ground he covers while his body follows the sword.
 import { BITES, GAITS, LANDS, RUN_GAIT, runningCut, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl.ts'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim.ts';
 const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100;
-// Keep two shelves of permanent scenery between the pose cache and its shadows.
+// Keep permanent scenery between the pose cache and its shadows, on two shelves:
+// a low one, and a tall one for the great sword in the camp.
 const STILL = Math.ceil(N / COLS) * CH, SHELVES = [160, 288], LOW = STILL + SHELVES[0] + SHELVES[1];
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, /* stepping out of a dash and staying */ SKID = .24, EASE = 2.6, LOOK = 1;
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
 /** The name a picture is kept under. */
 const shotName = (s: Shot) => `${s.d} ${s.up} ${s.f} ${s.k ? `${s.g} ${s.ph} ${s.rel}` : s.ph} ${s.k} ${s.look ?? 0}`, name = (q: Ask): string => shotName(q) + (q.from && q.b ? ` < ${name(q.from)} ${q.b}` : '');
+/** How he calls a Judgment. */ export const verdictOf = (S: Sim) => (S.law.on ? 'stab' : S.grave.on || S.book.mercy ? 'plant' : 'cast');
 export class Knight {
   /** Paint at once and wait for it: for tests and films, where no time passes between two pictures. */ sync = false; /** Tests that do not look at him leave him as he is. */ lazy = false; /** How many pictures were painted, and how long the last ones took, in milliseconds. */ made = 0; cost = 0;
   private R: Renderer; private a: Atlas; private base: number; private w: Worker | null = null; private at = new Map<string, number>(); private key: string[] = Array(N).fill(''); private used: number[] = Array(N).fill(-1); private tick = 0; private painting: string | null = null; private accept = false; private next: { key: string; ask: Ask } | null = null; private shown = -1; private sent = 0;
@@ -89,7 +91,8 @@ export class Knight {
     // his body
     let up = 'idle', f = 0, way = p.a, turn = 16, still = false, brace = .1; const pick = (id: string, q: number) => { up = id; const n = UPPER[id].n; f = Math.max(0, Math.min(n - 1, Math.floor(q * n + 1e-6))); }, blow = p.act === 'atk1' || p.act === 'atk2' || p.act === 'atk3';
     if (hurt) { pick(hurt.pose ? 'lurch' : 'hurt', hurt.t / (hurt.T * .62)); way = hurt.a; turn = 99; }
-    else if (p.act === 'dead') { pick('die', Math.min(.999, p.at / DYING)); way = this.face; } else if (p.act === 'dash') { pick('dash', p.at / .22); turn = 99; } else if (p.act === 'cast') { pick('cast', p.at / S.castLen); turn = 34; }
+    else if (p.act === 'dead') { pick('die', Math.min(.999, p.at / DYING)); way = this.face; } else if (p.act === 'dash') { pick('dash', p.at / .22); turn = 99; } else if (p.act === 'cast') { /* each class judges with the same sword: straight up and down, driven in behind a call, or stabbed like a nail */
+      const id = verdictOf(S), L = LANDS[id], hit = S.castHit, T = S.castLen; pick(id, p.at < hit ? p.at / hit * L : L + (p.at - hit) / Math.max(.01, T - hit) * (1 - L)); turn = 34; }
     else if (p.act === 'raise') { if (p.load < RAISE.full) pick('raise', p.load / RAISE.full); else { up = 'loft'; f = Math.floor(t * 7) % UPPER.loft.n; } }
     else if (blow) { const id = p.act === 'atk3' && S.arm === 'g_even' ? 'lunge' : p.act === 'atk3' && S.arm === 'g_hush' ? 'fell' : p.act, A = S.atk(p.act as 'atk1'), L = LANDS[id], at = () => { const u = Math.max(0, p.at - this.lag) * as; return L === undefined ? u / A.T : u < A.hit ? u / A.hit * L : L + (u - A.hit) / (A.T - A.hit) * (1 - L); }; /* it holds in what it struck, not on the way there */ if (this.stuck > 0 && at() >= BITES[id]) { const s = Math.min(dt, this.stuck); this.stuck -= s; this.lag += s; } pick(id, at());
       // Come up out of the run and turn before the final third of the wind-up.
@@ -106,7 +109,7 @@ export class Knight {
     } if (!still) { this.calm = 0; this.look = 0; this.turning = false; }
     const a = wrap(way - this.face); const swung = fresh ? a : Math.max(-turn * dt, Math.min(turn * dt, a)); this.face = wrap(this.face + swung); const d = ((Math.round(this.face / (TAU / 16)) % 16) + 16) % 16;
     // his legs. The ground he covers moves them; a blow also brings the right foot forward in time
-    const body = p.act === 'dash' || p.act === 'dead' || up === 'lunge' && f < 15, legs = going && !body && (p.moving || p.act !== 'move'); this.g = up === RUN_GAIT ? RUN_GAIT : 'step'; const C = GAITS[this.g].C;
+    const body = p.act === 'dash' || p.act === 'dead' || up === 'lunge' && f < 15 || up === 'cast' || up === 'plant', legs = going && !body && (p.moving || p.act !== 'move'); this.g = up === RUN_GAIT ? RUN_GAIT : 'step'; const C = GAITS[this.g].C;
     if (p.act !== this.act) { /* he comes out of a dash on the foot that was in front, and runs on from there */ if (this.act === 'dash' && legs) { this.ph = Math.round(this.ph * 2) / 2 + GAITS[this.g].duty / 2; this.k = 1; } if ((p.act === 'atk1' || p.act === 'atk2' || p.act === 'atk3') && !body) { const foot = p.act === 'atk2' ? .5 : 0, need = ((foot - this.ph) % 1 + 1) % 1, A = S.atk(p.act), q = need < .2 || need > .72 ? ((need + .5) % 1) : need; this.left = A.hit / as; this.rate = q / this.left; } else this.left = 0; /* the foot under his sword hand leads a lunge */ if (up === 'lunge') this.ph = .5; this.act = p.act; }
     const was = this.ph; if (this.left > 0 && blow) { const s = Math.min(dt, this.left); this.ph += this.rate * s; this.left -= s; } else if (legs) this.ph += dist / C; else if (this.turning && still) this.ph += Math.abs(swung) * .42; else { /* he sets his feet */ const to = Math.round(this.ph * 2) / 2, e = to - this.ph; this.ph += Math.max(-dt * 1.6, Math.min(dt * 1.6, e)); }
     if (Math.floor(this.ph * 2) !== Math.floor(was * 2) && dist > .2) { const q = Math.atan2(dx, dz), side = Math.floor(this.ph * 2) % 2 ? 3 : -3; this.steps++; this.foot.x = p.x + Math.sin(q) * 7 + Math.cos(q) * side; this.foot.z = p.z + Math.cos(q) * 7 - Math.sin(q) * side; }
@@ -121,12 +124,12 @@ export class Knight {
       }
       this.b = 0;
       if (runningCut(this.up, up)) this.bT = up === RUN_GAIT ? .165 : brace;
-      else this.bT = up === 'fell' ? .035 : blow ? .055 : p.act === 'cast' || p.act === 'raise' ? .07 : up === 'skid' ? .03 : this.up === 'dash' ? .09 : up === 'halt' ? .11 : up === 'rest' ? .36 : this.up === 'rest' && up === 'idle' ? .24 : .13;
+      else this.bT = up === 'fell' ? .035 : up === 'stab' ? .03 : blow ? .055 : p.act === 'cast' || p.act === 'raise' ? .07 : up === 'skid' ? .03 : this.up === 'dash' ? .09 : up === 'halt' ? .11 : up === 'rest' ? .36 : this.up === 'cast' || this.up === 'plant' ? .17 : this.up === 'rest' && up === 'idle' ? .24 : .13;
       this.up = up;
     }
     if (this.from) {
       this.b += dt / this.bT;
-      if (this.b >= 1 || blow && p.hit) this.from = null;
+      if (this.b >= 1 || (blow || p.act === 'cast') && p.hit) this.from = null;
     }
     if (this.from) {
       const parts = up === 'rest' || this.from.up === 'rest' ? 16 : 8;

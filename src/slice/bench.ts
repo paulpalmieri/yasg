@@ -126,7 +126,7 @@ export class Bench {
     this.remember();
     this.settings.set('points', 1); this.settings.set('ash', 1);
     this.apply();
-    this.feedback('All points granted. Spend them in camp, at Class and Talents.');
+    this.feedback('All points granted. Spend them in camp, at Talents and Upgrades.');
   }
   feedback(s: string) { this.note = s; this.until = performance.now() + 2100; this.say(s); }
   choose(i: number) {

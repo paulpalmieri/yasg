@@ -34,16 +34,17 @@ export class Sexton {
   private cuts: { x: number; z: number; d: number; t: number }[] = [];
   private booms: Boom[] = []; private flights: Flight[] = []; private hands: Hand[] = []; private day = { x: 0, z: 0, r: 0, t: 9 };
   /** Where a Judgment is about to come up. */ private open: { x: number; z: number; r: number; t: number }[] = [];
+  /** Somebody your slam has got up, and the beats of the War Drum. */ private woken: { x: number; z: number; t: number }[] = []; private beats: { x: number; z: number; t: number }[] = [];
   /** Whom they are sent at. */ private mark = { en: 0, x: 0, z: 0, r: 0, t: 9 };
   /** Which way the giant is turned, and which foot it stood on last. */ private turned = false; private foot = -1; private swaps: { x: number; z: number; x1: number; z1: number; t: number }[] = [];
-  reset() { this.stones = []; this.veins = []; this.cuts = []; this.lit = []; this.hub.t = 9; this.told = 0; this.booms = []; this.flights = []; this.hands = []; this.swaps = []; this.open = []; this.day.t = this.mark.t = 9; this.foot = -1; }
+  reset() { this.stones = []; this.veins = []; this.cuts = []; this.lit = []; this.hub.t = 9; this.told = 0; this.booms = []; this.flights = []; this.hands = []; this.swaps = []; this.open = []; this.woken = []; this.beats = []; this.day.t = this.mark.t = 9; this.foot = -1; }
 
   // ---------------------------------------------------------------- Judgment is a call from below
   /** A Judgment has fallen here: a grave stone breaks through the floor. */
   land(x: number, z: number, r: number, paid: boolean) {
     const v = this.v; this.stones.push({ x, z, r, t: 0, paid }); this.hub = { x, z, t: 0 };
-    v.light(x, z, 12, 190, WISP, 1.9, .34); v.burst(x, z + 6, 6, 16, EARTH, 120, 300, .6); v.burst(x, z, 10, 10, TOMB, 150, 60, .4); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; v.spray(x + Math.sin(a) * r * .8, z + Math.cos(a) * r * .8, 2, a, .3, 2, 120, TOMB); }
-    v.kick(4.2, .026); v.quake(x, z, 3.4, r * 2.6);
+    v.weigh(x, z, r, { hue: paid ? 'martyr' : 'grave', heavy: .95 });
+    v.light(x, z, 12, 190, WISP, 1.6, .34); v.burst(x, z + 6, 6, 14, EARTH, 120, 300, .6); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; v.spray(x + Math.sin(a) * r * .8, z + Math.cos(a) * r * .8, 2, a, .3, 2, 120, TOMB); }
   }
   private crack(x0: number, z0: number, x1: number, z1: number) {
     const v = this.v, X = x1 - x0, Y = v.sy(z1) - v.sy(z0), L = Math.hypot(X, Y); if (L < 6) return; const n = Math.max(2, Math.round(L / 11)), px = -Y / L, py = X / L, run: Vein['run'] = [];
@@ -61,6 +62,11 @@ export class Sexton {
         if (this.hub.t < .02 && !e.again) this.crack(this.hub.x, this.hub.z, x, z);
         v.light(x, z, 10, 84, WISP, 1.1, .5); v.burst(x, z, 2, 9, EARTH, 70, 260, .5); v.spray(x, z, 4, 0, 3.1, 5, 90, TOMB); break;
       case 'mended': if (this.hub.t < .02) this.crack(this.hub.x, this.hub.z, x, z); v.burst(x, z, 8, 6, TOMB, 40, -60, .6); v.light(x, z, 14, 60, WISP, .8, .3); break;
+      case 'slamraise': { /* Wake Up: your blade splits the floor as far as the body, and he is thrown out of it */
+        this.crack(e.x0, e.z0, x, z); this.woken.push({ x, z, t: 0 }); v.quake(x, z, 3, 80); v.kick(2.4, .015); v.light(x, z, 16, 130, WISP, 1.6, .4); v.burst(x, z, 4, 12, EARTH, 130, 300, .6);
+        for (let i = 0; i < 4; i++) { const a = (i + Math.random() * .5) / 4 * TAU; v.add('heave', x + Math.sin(a) * 15, z + Math.cos(a) * 15, 0, Math.floor(Math.random() * 4) + (Math.sin(a) < 0 ? 4 : 0)); v.fx[v.fx.length - 1].rate = .6; } break;
+      }
+      case 'wardrum': /* two beats run out from you, and everybody of yours looks up */ this.beats.push({ x, z, t: 0 }, { x, z, t: -.13 }); this.told = .45; v.quake(x, z, 3, 190); v.jolt(4); v.light(x, z, 20, 170, WISP, 1.1, .4); break;
       case 'ordered': { const q = S.en.find(o => o.id === e.en); this.told = .45; this.mark = { en: e.en, x, z, r: (q?.f.r ?? 9) + 13, t: 0 }; v.light(x, z, 18, 80, WISP, .8, .25); break; }
       case 'manleap': v.add('puff', x, z + 1); break;
       case 'manswing': this.cuts.push({ x, z, d: e.a, t: -.29 / S.grave.pace(x, z) }); break;
@@ -83,8 +89,9 @@ export class Sexton {
     }
   }
   step(dt: number, S: Sim) {
-    if (!S.grave.on) return; this.hub.t += dt; this.told = Math.max(0, this.told - dt); this.day.t += dt; this.mark.t += dt; for (const L of [this.stones, this.veins, this.cuts, this.booms, this.flights, this.hands, this.swaps, this.open]) for (const q of L) q.t += dt;
-    this.stones = this.stones.filter(s => s.t < STONE.stay + STONE.down); this.veins = this.veins.filter(q => q.t < q.T + VEIN.stay); this.cuts = this.cuts.filter(c => c.t < .1); this.booms = this.booms.filter(b => b.t < .24); this.flights = this.flights.filter(f => f.t < f.T); this.hands = this.hands.filter(h => h.t < 1.05); this.swaps = this.swaps.filter(w => w.t < .26); this.open = this.open.filter(o => o.t < .3);
+    if (!S.grave.on) return; this.hub.t += dt; this.told = Math.max(0, this.told - dt); this.day.t += dt; this.mark.t += dt; for (const L of [this.stones, this.veins, this.cuts, this.booms, this.flights, this.hands, this.swaps, this.open, this.woken, this.beats]) for (const q of L) q.t += dt;
+    this.stones = this.stones.filter(s => s.t < STONE.stay + STONE.down); this.veins = this.veins.filter(q => q.t < q.T + VEIN.stay); this.cuts = this.cuts.filter(c => c.t < .1); this.booms = this.booms.filter(b => b.t < .24); this.flights = this.flights.filter(f => f.t < f.T); this.hands = this.hands.filter(h => h.t < 1.05); this.swaps = this.swaps.filter(w => w.t < .26); this.open = this.open.filter(o => o.t < .3); this.woken = this.woken.filter(o => o.t < .4); this.beats = this.beats.filter(o => o.t < .42);
+    /* Quick March: dust under their feet */ if (S.grave.march > 1) for (const m of S.grave.men) if (m.st === 'walk' && m.mv > 60 && Math.random() < dt * 5) this.v.add('puff', m.x - Math.sin(m.a) * 8, m.z - Math.cos(m.a) * 8 + 1, 1);
     const v = this.v; if (this.mark.t < .5) { const q = S.en.find(e => e.id === this.mark.en); if (q) { this.mark.x = q.x; this.mark.z = q.z; } }
     for (const f of S.grave.fuses) if (f.pull && f.t <= dt * 1.01) for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + Math.random() * .5, d = f.r * (1.1 + Math.random() * .7); this.flights.push({ x: f.x + Math.sin(a) * d, z: f.z + Math.cos(a) * d, x1: f.x, z1: f.z, t: -Math.random() * .04, T: f.T - f.t, look: -1, high: 3 }); }
     const g = S.grave.giant; if (g && g.st === 'walk' && g.mv > 0) { const n = Math.floor(g.walk / GIANT.walk.C * 2); if (n !== this.foot) { if (this.foot >= 0) { const a = g.a + (n % 2 ? 1.2 : -1.2), x = g.x + Math.sin(a) * 13, z = g.z + Math.cos(a) * 13; v.add('puff', x, z + 2); v.quake(x, z, 3, 70); v.kick(1.5); if (g.hp < g.max * .5) v.burst(g.x, g.z, 50, 3, CHIPS, 50, 240, .6); } this.foot = n; } }
@@ -117,7 +124,7 @@ export class Sexton {
     if (m.st === 'hit') { const t = m.at * S.grave.pace(m.x, m.z); f = MAN.hit.at + (t < .07 ? 0 : t < .19 ? 1 : t < .28 ? 2 : t < .37 ? 3 : t < .48 ? 4 : 5); }
     else if (m.st === 'leap') { const L = Math.hypot(m.x1 - m.x0, m.z1 - m.z0), T = Math.max(.16, L / 420), u = clamp(m.at / T); f = MAN.leap.at; up = Math.round(Math.sin(u * Math.PI) * Math.min(26, 6 + L * .16)); }
     else if (m.mv > 4) f = Math.floor(m.walk / MAN.walk.C * MAN.walk.n + m.id) % MAN.walk.n; else { f = 2; up = Math.floor(v.t * 1.6 + m.id * .37) % 2 ? 1 : 0; }
-    if (m.hurt < .09) flash = .75; const hot = this.told > .2 && m.st !== 'leap'; this.stand(m, S, q, sheet.f[row][f], eyes.f[row][f], X, Y, back, up, flash, hot ? RIM[0] : S.grave.emboldened(m.x, m.z) ? RIM[1] : low ? RIM[4] : RIM[3], gone ? .25 : 1, gone);
+    if (m.hurt < .09) flash = .75; const drum = S.grave.drumT > 0 && Math.floor(v.t * 7) % 2 === 0, hot = this.told > .2 && m.st !== 'leap' || drum; this.stand(m, S, q, sheet.f[row][f], eyes.f[row][f], X, Y, back, up, flash, hot ? RIM[0] : S.grave.emboldened(m.x, m.z) || S.grave.drumT > 0 ? RIM[1] : low ? RIM[4] : RIM[3], gone ? .25 : 1, gone);
   }
   private stand(m: Man, S: Sim, q: Queue, i: number, e: number, X: number, Y: number, back: boolean, up: number, flash: number, line: RGB, eye: number, gone: boolean) {
     const v = this.v, c = this.shade(m.x, m.z); if (gone) for (let k = 0; k < 3; k++) c[k] *= .8; v.shad(v.a.chars.skel.run.f[0][0], X, Y, up > 4 ? .6 : 1);
@@ -163,7 +170,7 @@ export class Sexton {
       /* it does not flicker from side to side when it walks straight at you */ if (Math.abs(Math.sin(g.a)) > .2) this.turned = Math.sin(g.a) < 0; back = this.turned; const n = Math.cos(g.a), row = n > .5 ? 0 : n > -.5 ? 1 : 2, L = F.giant.f[row];
       if (g.st === 'hit') { const f = blow < .15 ? 0 : blow < GRAVE.giant.at - .03 ? 1 : blow < .72 ? 2 : blow < 1.08 ? 3 : 4; i = L[GIANT.hit.at + f]; if (f === 1 && blow > .34) shake = Math.floor(v.t * 40) % 2 ? 1 : -1; if (f === 2 && blow < GRAVE.giant.at + .05) flash = .3; } else i = L[g.mv > 0 ? Math.floor(g.walk / GIANT.walk.C * GIANT.walk.n) % GIANT.walk.n : 0];
     }
-    const layer = behindThreats(S, g.z + 6, g.x, g.z * SP + 14, 70, 100), ebb = left < 3 && g.st !== 'fall' && Math.floor(v.t * (left < 1 ? 14 : 8)) % 3 === 0, line = S.grave.emboldened(g.x, g.z) ? RIM[1] : ebb ? RIM[4] : RIM[2]; v.R.shadow(v.a.frames[v.a.chars.brute.run.f[0][0]], X, Y, .7, 1.25);
+    const layer = behindThreats(S, g.z + 6, g.x, g.z * SP + 14, 70, 100), ebb = left < 3 && g.st !== 'fall' && Math.floor(v.t * (left < 1 ? 14 : 8)) % 3 === 0, line = S.grave.drumT > 0 ? RIM[Math.floor(v.t * 7) % 2] : S.grave.emboldened(g.x, g.z) ? RIM[1] : ebb ? RIM[4] : RIM[2]; v.R.shadow(v.a.frames[v.a.chars.brute.run.f[0][0]], X, Y, .7, 1.25);
     v.hushed(q, 0, .12).push([layer, () => { this.rim(i, X + shake, Y, back, Y, line); this.put(i, X + shake, Y, back, Y, flash, 1, 0, c, 3); }]);
   }
   private hand(h: Hand, S: Sim, q: Queue) {
@@ -186,6 +193,8 @@ export class Sexton {
     for (const b of this.booms) if (b.t < .2) { const u = clamp(b.t / .07); put(b.x, b.z, 0, 3, b.r * (.5 + .5 * u), 0, b.t < .08 ? 2.8 : 1.4, 0, b.t < .06 ? [.92, 1, .95] : GHOST, b.t < .1 ? 1 : 1 - (b.t - .1) / .1); }
     for (const f of G.fuses) if (f.pull && f.t >= 0) { const u = clamp(f.t / f.T); put(f.x, f.z, 0, 3, f.r * (1.8 - 1.5 * u * u), 0, 1.4, 0, GHOST, .5 + .5 * u); }
     if (this.day.t < .5) { const u = clamp(this.day.t / .42); put(this.day.x, this.day.z, 0, 3, this.day.r * (1 - (1 - u) ** 2), 0, 3.2 - 2 * u, 0, GHOST, 1 - clamp((this.day.t - .3) / .2)); }
+    for (const o of this.beats) if (o.t >= 0) { const u = clamp(o.t / .34); put(o.x, o.z, 0, 3, 26 + 150 * (1 - (1 - u) ** 2), 0, 3 - 2 * u, 0, GHOST, .9 * (1 - u)); }
+    for (const o of this.woken) { const u = clamp(o.t / .3); put(o.x, o.z, 0, 3, 8 + 24 * (1 - (1 - u) ** 3), 0, 2.4 - u, 0, GHOST, 1 - u); }
     for (const s of this.stones) if (s.t < .3) { const u = clamp(s.t / .09), k = 1 - (1 - u) ** 2; put(s.x, s.z, 0, 3, s.r * (.4 + .6 * k), 0, s.t < .13 ? 3.4 : 1.6, 0, s.t < .1 ? [.92, 1, .95] : GHOST, s.t < .13 ? 1 : 1 - (s.t - .13) / .17); }
   }
   draw(S: Sim, q: Queue) {

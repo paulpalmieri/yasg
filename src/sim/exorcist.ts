@@ -1,7 +1,7 @@
 // The Exorcist: every strike throws silver that bounces from one to the next, breaks when it kills, and multiplies in the mirrors his Judgment leaves. What each number is stands in ways.ts.
-import { gap, type En, type Sim } from './sim.ts'; import { Lore, SILVER, type Walk } from './ways.ts';
+import { DUET } from './arms.ts'; import { gap, type En, type Sim } from './sim.ts'; import { Lore, SILVER, type Walk } from './ways.ts';
 /** Something of his in the air. */
-export interface Bolt { id: number; k: 'bolt' | 'shard' | 'comet' | 'home'; x: number; z: number; /** Which way it flies. */ a: number; v: number; /** How far it still flies. */ left: number; /** Bounces it still has, and has done. */ b: number; n: number; /** How much of a bolt's hit it does. */ d: number; /** It was caught before and does not come back again. */ old?: boolean; r: number; /** Whom it has just hit, whom before that, and whom it makes for. */ last: number; was: number[]; to: number; /** Seconds until it turns round for the one it just hit, when there is nobody else. */ turn: number; /** Mirrors and beams it has been through. */ glass: number[]; /** It came out of one. */ lit: boolean; t: number; met: Set<number> | null; stones: number }
+export interface Bolt { id: number; k: 'bolt' | 'shard' | 'comet' | 'home'; x: number; z: number; /** Which way it flies. */ a: number; v: number; /** How far it still flies. */ left: number; /** Bounces it still has, and has done. */ b: number; n: number; /** How much of a bolt's hit it does. */ d: number; /** It was caught before and does not come back again. */ old?: boolean; /** Thrown by the Greatsword's slam (Heavy Throw). */ heavy?: boolean; r: number; /** Whom it has just hit, whom before that, and whom it makes for. */ last: number; was: number[]; to: number; /** Seconds until it turns round for the one it just hit, when there is nobody else. */ turn: number; /** Mirrors and beams it has been through. */ glass: number[]; /** It came out of one. */ lit: boolean; t: number; met: Set<number> | null; stones: number }
 export interface Mirror { id: number; x: number; z: number; t: number; T: number; /** Seconds since something flew through it. */ rang: number }
 /** The sources his damage goes by. */
 export const THROWN: ReadonlySet<string> = new Set(['silver', 'chip', 'meteor', 'wound', 'ray']);
@@ -38,9 +38,16 @@ export class Exorcist {
     return fresh ?? known;
   }
   /** The blade has swung. */
-  swung(third: boolean, a: number) {
-    if (!this.on) return; const S = this.S, p = S.p, B = SILVER.bolt, held = third ? this.hand : 0, n = third ? B.fan + held : 1; if (held) { this.hand = 0; S.emit('handout', p.x, p.z, { n: held }); }
-    const gapA = Math.min(B.spread, 2.4 / n), taken: number[] = []; S.emit('silverthrow', p.x, p.z, { a, n, third }); for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * gapA, e = this.next(p.x, p.z, this.far, 0, q, .32, taken); if (e) taken.push(e.id); this.thrown++; this.add({ x: p.x + Math.sin(q) * 14, z: p.z + Math.cos(q) * 14, a: e ? Math.atan2(e.x - p.x, e.z - p.z) : q, to: e?.id ?? 0, /* those you caught fly on the outside, and only once more */ ...(Math.abs(i - (n - 1) / 2) > 1.5 && held ? { d: SILVER.hand.part, old: true } : null) }); }
+  swung(third: boolean, a: number, big = 0) {
+    if (!this.on) return; const S = this.S, p = S.p, B = SILVER.bolt, D = DUET.exorcist, full = third && big >= 1 && S.arm === 'g_hush', heavy = third && S.arm === 'g_sword';
+    const held = third ? this.hand : 0, n = third ? B.fan + (S.arm === 'g_even' ? D.g_even.more : 0) + held : 1; if (held) { this.hand = 0; S.emit('handout', p.x, p.z, { n: held }); }
+    const gapA = Math.min(B.spread, 2.4 / n), mid = (n - 1) / 2, taken: number[] = []; S.emit('silverthrow', p.x, p.z, { a, n, third, heavy, ring: full });
+    /* those you caught fly on the outside, and only once more */ const again = new Set(Array.from({ length: n }, (_, i) => i).sort((i, j) => Math.abs(j - mid) - Math.abs(i - mid)).slice(0, held));
+    for (let i = 0; i < n; i++) {
+      const q = a + (i - mid) * gapA, e = this.next(p.x, p.z, this.far, 0, q, .32, taken), d = (again.has(i) ? SILVER.hand.part : 1) * (heavy ? 1 + D.g_sword.hit : 1); if (e) taken.push(e.id); this.thrown++;
+      this.add({ x: p.x + Math.sin(q) * 14, z: p.z + Math.cos(q) * 14, a: e ? Math.atan2(e.x - p.x, e.z - p.z) : q, to: e?.id ?? 0, d, ...(again.has(i) ? { old: true } : null), ...(heavy ? { heavy } : null) });
+    }
+    /* all round, starting between two of the fan (Shatter Ring) */ if (full) for (let k = 0; k < D.g_hush.n; k++) { const q = a + (k + .5) / D.g_hush.n * TAU; this.thrown++; this.add({ x: p.x + Math.sin(q) * 18, z: p.z + Math.cos(q) * 18, a: q }); }
   }
   /** A Judgment has fallen here: a mirror stands up. */
   judged(x: number, z: number) {

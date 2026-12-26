@@ -4,6 +4,8 @@ The user's wish of 24 December, in the form that holds: an inventory that can on
 
 Read this before touching items. `LOOP.md` says where the work stands.
 
+**Since pass 103 swords are no items.** The user: "Maybe we could remove the weapons from the item system." Everyone has all three, and picks one at the gate or at the sword in the stone in the camp (`src/sim/arms.ts`, `SPECS.md`). Swords in old saves are sold for ash once, when the save is loaded (`sold` and `oldArm` in `src/slice/chest.ts`), and the one that was worn stays chosen.
+
 ## What makes itemization great
 Found by reading what the makers of Diablo III and IV wrote about their own mistakes, and guides to Death Must Die and Halls of Torment. What is marked (ours) is our own judgment.
 
@@ -16,12 +18,11 @@ Found by reading what the makers of Diablo III and IV wrote about their own mist
 7. **You can tell in two seconds whether it is better** (ours). The card shows the difference to what you wear, line by line.
 8. **Every slot answers a different question** (ours). If two slots give the same things, one of them is only a bigger number.
 
-## The six slots
+## The five slots
 Each slot belongs to one thing you do, so the inventory is laid out like the fight.
 
 | Slot | Belongs to | Always gives | Its special effects are about |
 |---|---|---|---|
-| **Weapon** | Strike | strike damage | how you swing |
 | **Libram** | Judgment | Judgment damage | what Judgment is |
 | **Helm** | Wrath | Grace gained | how Wrath comes and what it does |
 | **Mail** | your body | health | being hit, healing |
@@ -38,8 +39,8 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 
 **One Hallowed item at a time.** Choosing which one is the build. Putting on a second one sends the first back to the bag, and its card says so before you do it. It has the numbers of a Holy piece and its own name, never "Cruel ... of the Ox".
 
-- **Marks** are the ones relics have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. On a piece they roll 40, 50 or 55% of what they do on a relic, by quality, because you wear five pieces (`span`).
-- **Charms** (`CHARMS`, 15) are always about the slot: what a third strike, a Judgment, a Wrath, a blow or a dash does besides.
+- **Marks** are the ones relics have ("Cruel ... of the Ox"): one before the name about you and your blade, one after it about your body and your gods. On a piece they roll 40, 50 or 55% of what they do on a relic, by quality, because you wear four pieces and a relic (`span`).
+- **Charms** (`CHARMS`, 15) are always about the slot: what a third strike, a Judgment, a Wrath, a blow or a dash does besides. Three that were on weapons are on armor now: `c_duel` on helms, `c_spree` on mail, `c_reap` on boots.
 - Relics keep their rules, qualities and marks as they are.
 
 ## What a run brings home
@@ -47,21 +48,16 @@ Each slot belongs to one thing you do, so the inventory is laid out like the fig
 - A run that ends before its first elite brings nothing, or starting and dying would be the fastest way to items.
 - A chest does not stop the fight. It flies to you, and a small mark under the kill count shows it. They open one after another before the end page: that is the moment of the reward. You may put the item on there, because the run is over.
 - Drops lean towards slots you have nothing good in.
-- The two weapons that change how you fight come early: your first chest holds one of them, and the chest at the Abbot's gate the other. After that chance decides.
+- The three Librams that change what Judgment is come early: every chest but the Abbot's own holds one until you own one. After that chance decides.
 - Caskets with relics during a run stay as they are, for that run only. Relics no longer come home by themselves: a relic can be what is in a chest.
 
 ## The inventory
 - Open the chest at camp between runs. It holds every find, including items that used to wait outside and relics from the old Reliquary.
-- The six arches hold equipped items. The wardrobe groups finds by slot and quality, with 24 items on each page. There is no page limit. Use the wheel, page arrows or Page Up and Page Down to browse.
+- The five arches hold equipped items. The wardrobe groups finds by slot and quality, with 20 items on each page. There is no page limit. Use the wheel, page arrows or Page Up and Page Down to browse.
 - Hover over a slot to read its card. Click an item to equip it or take it off. Use Sell or right-click an item, then confirm. On a keyboard use arrows to move, Space to swap, B to sell and Esc to cancel.
 
 ## The first items
-Nothing is drawn on the hero, and the hero always carries a greatsword. So the weapons are swords that differ in how they swing and in the light they leave, and they use the swings we have drawn.
-
-**Weapons**
-- **Penitent's Greatsword**, what everyone starts with: two cuts and a slam, as today.
-- **Evensong**, a light blade: cuts come 40% faster and narrower, and the third is a lunge that carries you 96 through the crowd and cuts each foe on the way once. A dash breaks it off. For those who like to move.
-- **The Long Silence**, a heavy blade: hold the button and the slam grows, up to twice as wide. A tap is a plain cut. .9 s to raise it, three quarters of your pace meanwhile, and 35% more damage if you let go in the .2 s it flashes. For those who like to wait.
+Nothing is drawn on the hero, and the hero always carries a greatsword.
 
 **Librams**
 Each asks one thing of the hands, and what a god or a path adds happens once, where you aimed. Numbers in `BOOK` (`src/sim/librams.ts`).
@@ -76,20 +72,19 @@ Each asks one thing of the hands, and what a god or a path adds happens once, wh
 - *Helm*, **Crown of the Drowned Choir** (done in pass 74, `src/sim/choir.ts`): Wrath lasts as long as you feed it with your own hands, and grows thirstier every second. When it ends, all you fed it breaks over them as a wave.
 - *Mail*, **Coat of Nails** (done in pass 75, `src/sim/coat.ts`): every third strike that lands drives a nail into it. A blow tears them out, but with twelve in it that blow does nothing to you and they all fly: harder, the harder it was, and twice as hard into whoever dealt it. The plan was "once every 12 seconds", but a clock asks nothing of your hands, and a second kind of thorns was already there as a charm (`c_spite`).
 - *Boots*, **The Pilgrim's Last Steps** (done in pass 76, `src/sim/pilgrim.ts`): a dash leaves your likeness where you stood, for six seconds. It strikes when you strike, towards you, and takes a step back to you each time. Whoever stands between the two of you is struck from both sides, by the likeness three times as hard, and loses his balance. That is the whole point: the Blood Mirror and the Second Headsman stand beside you and add a blow, this one is a place, and you have to bring them between.
-- *Weapon*, **Vesper and Matins**: every third strike is also thrown, and comes back.
 - *Libram*, **The Unwritten Book**: Judgment has no recovery of its own. Each cast costs 6 health.
 
 ## Balance
 - An empty inventory changes nothing: the numbers in `LOOP.md` are for a hero without items.
 - Measured in pass 61 for an average player who wins 25% bare: full Worn 29%, Blessed 48%, Holy 55%, whole Ash Tree about 60%. Each quality must stay a clear step. Kit and tree together are what tolls 3 to 9 are for.
-- Each effect gets a bot that knows how to use it before it is judged, and no weapon may win 15 points more than another in the expert's hands. Measured in pass 62, plain weapons and nothing else: expert 83% greatsword, 81% Evensong, 90% The Long Silence. Average 23, 38, 21%.
+- Each effect gets a bot that knows how to use it before it is judged.
 
 ## Order of work
 | Pass | What | State |
 |---|---|---|
 | I-1 | Slots, affixes, saving, chests in the run, their opening on the end page, the inventory, the armor, and all saved relics moved in | done in pass 61 |
-| I-2 | Evensong and The Long Silence | done in pass 62 |
+| I-2 | The Rapier and the Claymore | done in pass 62, no items since pass 103 |
 | I-3 | The three Librams | done in pass 73 |
-| I-4 | The Hallowed items, one at a time. The Abbot guards one for as long as you lack one, after that something Holy, and one time in three a Hallowed one again | the Crown in pass 74, the Coat of Nails in pass 75, The Pilgrim's Last Steps in pass 76, Vesper and Matins is next |
+| I-4 | The Hallowed items, one at a time. The Abbot guards one for as long as you lack one, after that something Holy, and one time in three a Hallowed one again | the Crown in pass 74, the Coat of Nails in pass 75, The Pilgrim's Last Steps in pass 76, The Unwritten Book is next |
 
 Sources: [Diablo III, itemization update](https://news.blizzard.com/en-gb/article/10056636/developer-journal-itemization-update), [BlizzCon 2013 panel](https://blizzplanet.substack.com/p/blizzcon-2013-diablo-iii-gameplay-systems-crusader-panel-transcript), [Diablo IV, system design part II](https://news.blizzard.com/en-us/article/23230076/system-design-in-diablo-iv-part-ii), [Death Must Die loot guide](https://gamesfuze.com/guides/death-must-die-complete-loot-guide/), [Halls of Torment item stash](https://www.gamepressure.com/newsroom/item-stash-in-halls-of-torment-explained/z95aba)

@@ -1,7 +1,7 @@
 // Icon drawings use a 24-unit grid. Rasterize at the requested size so the
 // larger card and wardrobe cuts get real bevels and one-pixel engraving.
 // Relief lights the shapes. Enamel adds coloured glass and edge reflections.
-import { TALENTS, WALL } from './talents.ts';
+import { TALENTS, TINIEST, TINY, turn, WALL } from './talents.ts';
 import { enamel } from './enamel.ts';
 import type { P } from '../cel.ts';
 import type { Img } from '../png.ts';
@@ -12,6 +12,7 @@ const TAU = Math.PI * 2;
 const ST = ['#25233b', '#565876', '#a0b2cc', '#edf8fc'];
 const BO = ['#5a3432', '#a97550', '#e6bc85', '#fff4cc'];
 const WD = ['#341623', '#743526', '#b35c31', '#eaa45b'];
+const IR = ['#1c1b26', '#3c3e4c', '#646873', '#a9a99f'];
 const GO = ['#6b291a', '#ba5c20', '#f5b345', '#fff1ac'];
 const t3 = (r: string[], k = 0): R3 => [r[k], r[k + 1], r[k + 2]];
 const pt = (s: string, soft: boolean): P[] =>
@@ -246,31 +247,6 @@ const blade = (q: Ic, r: string[], gem: string[], metal = GO) => {
   q.l(r[0], '10,15 16,9').l(r[3], '11,12 20,3');
   q.s(t3(metal), '2,9 6,10 7,13 11,17 14,18 15,22 10,20 3,13');
   q.gem(7.8, 16, 3, 3, gem).gem(2.8, 21.3, 2.4, 2.3, metal);
-  return q;
-};
-// A helm in profile with a swept back crest. The trailing light is the path
-// of a dash. A heavy still boot would be hard to tell from the armour.
-const rush = (q: Ic, r: string[], trim: string[]) => {
-  q.facet(r[1], '0,8 12,7 14,13 2,13 7,11').facet(r[2], '0,15 13,14 11,17 3,18 6,16');
-  q.s(t3(r), '1,2 8,3 14,2 19,6 14,9 10,6 6,6');
-  q.s(t3(trim), '7,12 10,7 15,5 20,7 22,12 20,13 22,19 15,22 9,21 12,18');
-  q.facet(INK, '11,12 23,11 21,15 17,14 14,16').g(r[3], '14,13 22,12 18,14', false);
-  q.facet(trim[1], '11,12 14,8 13,17 17,21 10,20 12,18');
-  q.l(trim[3], '10,11 20,10').d(INK, '18,17 20,16 18,19 20,18');
-  return q;
-};
-/** A wrought nail from its head down to its point. */
-const nail = (q: Ic, x: number, y: number, X: number, Y: number, k = 1) => {
-  const l = Math.hypot(X - x, Y - y),
-    a = (X - x) / l,
-    b = (Y - y) / l,
-    p = (u: number, w: number) => `${x + a * u - b * w},${y + b * u + a * w}`;
-  q.s(t3(GO), `${p(1, -1.7 * k)} ${p(1, 1.7 * k)} ${p(l * 0.7, 1.1 * k)} ${p(l, 0)} ${p(l * 0.7, -1.1 * k)}`)
-    .l(GO[3], `${p(3, 0)} ${p(l * 0.8, 0)}`)
-    .s(
-      t3(GO, 1),
-      `${p(-1.6 * k, 2.2 * k)} ${p(-0.4 * k, 4 * k)} ${p(1.5 * k, 3.6 * k)} ${p(1.9 * k, 0)} ${p(1.5 * k, -3.6 * k)} ${p(-0.4 * k, -4 * k)} ${p(-1.6 * k, -2.2 * k)}`,
-    );
   return q;
 };
 // The brass corners and striped spine tie the closed librams together.
@@ -926,39 +902,28 @@ const D: Record<string, (q: Ic, R: string[]) => void> = {
     q.d(dusk[3], '6,5 14,4 16,3 19,17');
   },
   // what a hero wears
+  // The three swords, each on its point's diagonal. The Greatsword is wide and straight, with a straight guard
   g_sword: q => {
-    q.s(t3(WD), '1,21 7,13 11,17 4,24')
-      .s(t3(ST, 1), '5,12 16,2 23,1 22,8 12,19')
-      .facet(ST[1], '8,15 23,1 22,8 12,19')
-      .facet(ST[3], '5,12 16,2 21,1 16,4 7,14')
-      .l(INK, '10,15 17,8')
-      .l(ST[2], '13,16 20,9')
-      .l(ST[3], '10,11 16,5')
-      .s(t3(GO), '1,8 5,9 9,14 15,19 16,23 11,21 2,12')
-      .s(t3(ruby), '2,10 7,13 5,17 0,18 3,15')
-      .gem(8, 16, 3, 3, ruby)
-      .gem(3, 21, 2.2, 2.4, GO)
-      .d(GO[3], '7,15 3,21 11,18');
+    const p = (...L: [number, number][]) => turn(L, 22.6, 1.4, Math.PI / 4);
+    q.s(t3(WD, 1), p([-1.3, 19], [1.3, 19], [1.3, 26], [-1.3, 26])).s(t3(ST, 1), p([0, 0], [3.2, 6], [3.2, 19], [-3.2, 19], [-3.2, 6]));
+    q.facet(ST[1], p([0, 0], [3.2, 6], [3.2, 19], [1.1, 19], [1.1, 6])).facet(ST[3], p([0, 0], [-1.6, 6], [-1.6, 19], [-3.2, 19], [-3.2, 6])).facet(ST[0], p([-0.5, 7], [0.6, 7], [0.6, 19], [-0.5, 19]));
+    q.s(t3(GO), p([-7.4, 18], [7.4, 18], [7.4, 20.8], [-7.4, 20.8])).gem(8.8, 15.2, 2.4, 2.8, ruby).plate(t3(GO, 1), 3.3, 20.7, 2.6);
   },
-  // slim and bent like a new moon, with a moon for a guard. The Long Silence has no point at all: a headsman's blade, a hand wide, with a grip for two
+  // The Rapier: a needle with a bowl for the hand
   g_even: q => {
-    q.l(ST[1], '2,21 19,4', 2)
-      .l(ST[3], '2,21 13,10')
-      .r(t3(dusk, 1), '6,15! 9,10 15,4 23,1! 18,6 13,15 9,18!')
-      .facet(dusk[1], '8,16 15,7 21,2 16,9 12,15')
-      .l('#fff9dc', '6,14 10,9 16,4 22,1');
-    // Negative crescent at the hilt, steel crescent at the tip.
-    q.r(t3(ST, 1), '2,8! 4,12 7,15 12,18 16,17! 14,20 8,20 3,17 1,12')
-      .l(ST[0], '1,12 3,16 7,19 11,19')
-      .gem(7, 16, 2.6, 3, dusk)
-      .gem(2, 22, 2, 2, ST)
-      .star(15, 5, 3.6, dusk[3]);
+    const p = (...L: [number, number][]) => turn(L, 23.4, 0.6, Math.PI / 4);
+    q.s(t3(WD, 1), p([-1, 21], [1, 21], [1, 29], [-1, 29])).s(t3(ST, 1), p([0, 0], [1.1, 3], [1.3, 21], [-1.3, 21], [-1.1, 3])).facet(ST[3], p([0, 0], [0.1, 3], [0, 21], [-1.3, 21], [-1.1, 3]));
+    q.s(t3(GO), p([-7.6, 21.6], [7.6, 21.6], [7.6, 23.2], [-7.6, 23.2]));
+    q.r(t3(ST, 1), p([-5.2, 18.4], [5.2, 18.4], [4.6, 21.4], [2.4, 24], [-2.4, 24], [-4.6, 21.4]), 5).facet(ST[0], p([-5.2, 18.2], [5.2, 18.2], [5, 19.4], [-5, 19.4]));
+    q.plate(t3(GO, 1), 2.4, 21.6, 1.9);
   },
+  // and the Claymore: a grip for two hands, a blade as broad as a door, and a guard that leans towards the point
   g_hush: q => {
-    q.s(t3(WD), '0,21 9,12 12,15 4,24').s(t3(ST), '5,12 17,0 23,6 22,10 12,19');
-    q.facet('#2b2838', '8,13 19,2 23,6 21,10 13,18').facet(BO[2], '5,12 17,0 18,2 7,14');
-    q.l(INK, '9,11 17,3').l(ST[2], '13,16 21,8').gem(16, 8, 2, 3, ruby);
-    q.s(t3(ST), '3,9 6,10 14,18 15,21 10,19 5,14').l(ruby[2], '3,20 5,22');
+    const p = (...L: [number, number][]) => turn(L, 23, 1, Math.PI / 4);
+    q.s(t3(ruby), p([-1.5, 18], [1.5, 18], [1.5, 28], [-1.5, 28])).s(t3(ST), p([0, -0.6], [4.5, 6.6], [4.5, 18], [-4.5, 18], [-4.5, 6.6]));
+    q.facet(ST[3], p([0, -0.6], [-2.8, 6.6], [-2.8, 18], [-4.5, 18], [-4.5, 6.6])).facet(ST[0], p([-0.7, 7], [0.7, 7], [0.7, 15], [-0.7, 15]));
+    for (const s of [-1, 1]) q.s(t3(GO), p([0, 17.6], [s * 6.6, 13], [s * 8.8, 14.8], [s * 1.6, 20.4], [0, 20.4]));
+    q.plate(t3(GO, 1), 2.8, 21.2, 2.5);
   },
   g_book: q => {
     q.s(t3(ruby), '1,5 12,7 23,5 23,20 12,22 1,20');
@@ -1424,196 +1389,6 @@ D.v_many = q => {
   }
   q.star(5, 17, 3).d(GO[2], '17,3 1,9 21,14');
 };
-/** The path of the Headsman: bone, black iron, and chalk, which is the only white. */
-const CK = ['#4a4640', '#8d877a', '#cdc5b0', '#f2ecd9', '#ffffff'],
-  IR = ['#1c1b26', '#3c3e4c', '#646873', '#a9a99f'],
-  RD = ['#4a0f18', '#8c1a2c', '#c0283a', '#ef6a62'],
-  WHITE = '#ffffff';
-Object.assign(D, {
-  /* the Inquisitor: gold and coloured glass on night blue */
-  // ---- the Inquisitor
-  n_nail: (q: Ic) => {
-    q.l(dusk[2], '11,3 1,20 22,20 11,3').l(dusk[3], '12,6 4,19 19,19 12,6');
-    nail(q, 4, 7, 10, 20, 0.68);
-    nail(q, 20, 7, 14, 20, 0.68);
-    nail(q, 12, 3, 12, 23, 1);
-    q.gem(12, 4, 2, 2, dusk).star(12, 16, 4);
-  },
-  n_wit: (q: Ic) => {
-    q.s(t3(BO, 1), '1,11 9,5 16,5 23,11 16,16 9,16').o(t3(dusk), 12, 11, 5).hole(12, 11, 3);
-    q.l(ST[0], '1,10 9,5 16,5 22,10').l(dusk[3], '1,7 6,4').l(dusk[3], '21,7 17,4');
-    nail(q, 12, 3, 12, 22, 0.88);
-    q.star(12, 10, 3);
-  },
-  n_shut: (q: Ic) => {
-    binding(q, ruby);
-    q.s(t3(GO), '10,7 14,7 14,11 22,11 22,14 14,14 14,16 10,16');
-    q.hoop(t3(GO, 1), 12, 8, 2.1, 3.8).s(t3(GO, 1), '8,9 16,9 16,16 8,16').hole(12, 12, 1.3, 1.8);
-    q.d(GO[3], '8,5 17,6');
-  },
-  n_rack: (q: Ic) => {
-    q.l(ST[2], '0,4 7,7', 2).l(ST[2], '23,4 16,7', 2);
-    for (const p of ['1,5 2,4', '4,6 5,6', '22,5 21,4', '19,6 18,6']) q.d(ST[0], p);
-    for (let i = 0; i < 8; i++) q.spike(t3(WD, i % 2), 12, 13, (i / 8) * TAU, 0, 11.4, 1.1, 1.1);
-    q.c.body(
-      t3(WD, 1),
-      {
-        test: (x, y) => {
-          const r = Math.hypot(x - 12, y - 13);
-          return r < 8.6 && r > 5.9;
-        },
-      },
-      'round',
-      2,
-    );
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU;
-      q.d(ST[3], `${Math.round(11.5 + Math.sin(a) * 7.2)},${Math.round(12.5 - Math.cos(a) * 7.2)}`);
-    }
-    q.facet(WD[0], '6,16 12,6 18,16').l(GO[2], '6,16 12,6 18,16 6,16').plate(t3(GO), 12, 13, 2.8).gem(12, 13, 2, 3, dusk);
-  },
-  n_pyre: (q: Ic) => {
-    q.flame(12, 22, 19, 11, 1, ['#851825', '#df3819', '#ff9e26', '#ffee87']);
-    q.l(dusk[0], '11,1 1,19 22,19 11,1', 2).l(GO[3], '12,1 2,19 22,19 12,1');
-    q.s(t3(WD), '11,7 13,7 13,17 11,17').l(INK, '8,10 15,10').star(12, 2, 3);
-  },
-  n_conf: (q: Ic) => {
-    q.s(t3(WD), '2,22 2,8 6,3 12,1 18,3 22,8 22,22').facet(INK, '4,23 4,10 12,3 20,10 20,23');
-    q.cowl(dusk, GO[3], 12, 5, 0.78);
-    for (const s of [-1, 1]) q.l(GO[1], local(12, 0, 1, s)('8,22 -7,9')).l(GO[1], local(12, 0, 1, s)('2,22 -8,14'));
-    q.gem(12, 4, 2, 3, GO);
-  },
-  n_asyl: (q: Ic) => {
-    q.s(t3(ST), '1,4 12,1 23,4 21,15 12,23 3,15').facet(dusk[1], '3,6 12,3 21,6 19,14 12,21 5,14');
-    q.s(t3(GO, 1), '12,4 20,16 4,16').facet(dusk[0], '12,8 16,14 8,14');
-    q.star(12, 12, 4).d(ST[3], '4,6 19,6 11,18');
-  },
-  n_tithe: (q: Ic) => {
-    // Rim of a gold coin seen almost edge-on. A votive heart on the face.
-    for (const [x, y] of [
-      [7, 19],
-      [7, 15],
-      [7, 11],
-    ]) {
-      q.plate(t3(GO), x, y + 1.6, 6.3, 3).plate(t3(GO, 1), x, y, 6.3, 3);
-      q.l(WD[0], `${x - 4},${y + 2} ${x + 4},${y + 2}`).d(BO[3], `${x - 4},${y} ${x - 3},${y + 1}`);
-    }
-    q.o(t3(GO), 16, 14, 7, 8)
-      .plate(t3(GO, 1), 15, 13, 7, 8)
-      .plate(t3(WD), 15, 13, 5.7, 6)
-      .r(t3(ruby), '15,18! 10,13 11,9 13,9 15,11! 17,9 19,10 20,13', 4)
-      .d(BO[3], '12,11 13,10')
-      .star(11, 7, 4)
-      .l(GO[2], '16,1 16,3')
-      .l(GO[1], '21,3 19,5');
-  },
-  n_last: (q: Ic) => {
-    // The trumpet has an open bell, a hanging pennant and a point of light.
-    q.s(t3(ruby), '5,12 15,9 18,19 14,17 11,23 7,21')
-      .l(GO[2], '6,13 8,20 10,22')
-      .l(GO[2], '13,12 16,18')
-      .s(t3(GO), '1,13 13,8 18,1 20,3 23,16 19,15 14,12 2,16')
-      .s(t3(GO, 1), '0,12 2,12 4,16 2,18')
-      .l(GO[3], '4,12 13,8')
-      .s(t3(GO, 1), '7,9 9,8 11,13 9,14')
-      .facet(WD[0], '18,3 20,2 23,14 21,14 19,9')
-      .gem(11, 16, 2, 3, GO)
-      .star(15, 7, 4)
-      .d(GO[3], '4,7 6,4 9,5');
-  },
-  n_rose: (q: Ic) => {
-    q.plate(t3(ST), 12, 12, 11.6).hole(12, 12, 10.4);
-    for (let i = 0; i < 8; i++) {
-      const a = (i * TAU) / 8,
-        x = 12 + Math.sin(a) * 7,
-        y = 12 - Math.cos(a) * 7;
-      q.o(t3(i % 2 ? ruby : dusk), x, y, 2.75).go(i % 2 ? ruby[3] : dusk[3], x, y, 0.96);
-    }
-    q.hoop(t3(GO), 12, 12, 3, 4.6).star(12, 12, 4, GO[3], 4);
-  },
-  n_hammer: (q: Ic) => {
-    q.s(t3(WD, 1), '1,20 15,6 18,9 5,23').l(WD[0], '4,17 7,20').l(GO[2], '2,19 5,22');
-    q.s(t3(ST), '6,7 13,1 23,11 17,18').facet(dusk[1], '9,8 14,4 21,11 16,16');
-    q.s(t3(GO, 1), '4,7 12,0 15,3 7,10').s(t3(GO), '14,16 21,9 24,12 17,19');
-    q.star(15, 10, 5, GO[3], 4).l(dusk[3], '18,21 22,22').d(GO[2], '13,20 15,22');
-  },
-  // ---- the Headsman
-  h_line: (q: Ic) => {
-    q.cowl(ruby, INK, 12, 1, 1.06).skull(12, 10, 0.97);
-    q.facet(RD[1], '1,18 21,15 22,20 0,22');
-    q.l(WHITE, '2,17 20,15').l(CK[2], '4,20 22,17').l(WHITE, '1,22 18,20').d(RD[3], '8,11 14,11');
-  },
-  h_roll: (q: Ic) => {
-    q.g(RD[1], '1,3 18,8 17,18 0,19 6,16 1,12 8,12', false);
-    q.skull(15, 11, 1.25).l(WHITE, '0,9 9,9').l(CK[2], '3,14 10,14');
-    q.l(RD[3], '4,20 15,21 21,18').d(WHITE, '7,5 1,14 13,19');
-  },
-  h_rest: (q: Ic) => {
-    rush(q, ruby, ST);
-    q.l(WHITE, '2,13 7,13').l(CK[2], '0,17 10,17').l(RD[3], '3,21 7,21');
-  },
-  h_shadow: (q: Ic) => {
-    q.cowl(['#161122', '#3d294f', '#91344f', '#fb795e'], WHITE, 12, 1, 0.87);
-    q.s(t3(ruby), '1,8 6,16 17,16 23,10 20,19 11,23 5,20');
-    q.g(WHITE, '1,8 5,14 11,17 18,16 23,10 20,17 13,20 6,18', false);
-    q.l(RD[3], '2,7 4,10').d(RD[2], '1,13 4,19 20,7');
-  },
-  h_slab: (q: Ic) => {
-    for (const x of [7, 16]) q.l(ST[2], `${x},0 ${x},7`).d(INK, `${x},2 ${x},5`);
-    q.s(t3(ST), '3,6 21,6 21,12 3,21').facet(ST[3], '3,18 21,10 21,13 3,22');
-    q.s(t3(WD), '2,5 22,5 22,8 2,8').d(GO[2], '5,6 18,6').l(RD[2], '7,20 7,22 9,21');
-    q.gem(12, 7, 3, 4, ruby).star(17, 13, 3);
-  },
-  h_follow: (q: Ic) => {
-    for (const [x, y, w] of [
-      [4, 8, 1.5],
-      [10, 5, 1.8],
-      [18, 1, 2.8],
-    ]) {
-      q.s(t3(x === 18 ? ST : IR, x === 18 ? 1 : 0), `${x - w},${y + 4} ${x},${y} ${x + w},${y + 4} ${x + w},17 ${x - w},17`);
-      q.l(GO[1], `${x - w - 2},16 ${x + w},16`, 2).l(WD[2], `${x - 1},18 ${x - 1},21`, 2);
-    }
-    q.l(WHITE, '16,5 16,14').star(19, 6, 3).gem(18, 17, 2, 3, ruby);
-  },
-  h_calm: (q: Ic) => {
-    q.hoop(t3(IR, 1), 12, 11, 7, 8.6);
-    q.s(t3(ST, 1), '10,5 12,0 14,5 14,13 10,13').facet(ST[1], '12,1 14,5 14,13 12,13');
-    q.s(t3(GO), '3,10 12,12 21,10 20,14 4,14').s(t3(WD), '10,12 14,12 14,23 10,23');
-    for (const x of [5, 9, 13, 17]) q.o(t3(ST), x + 1, 17, 2, 3);
-    q.gem(12, 13, 2, 3, ruby).l(GO[2], '10,22 13,22');
-  },
-  h_rite: (q: Ic) => {
-    q.hoop(t3(GO), 12, 10, 8, 9).r(t3(ruby), '12,23! 2,13 3,7 8,5 12,8! 16,5 21,7 22,13', 5);
-    q.s(t3(BO, 1), '10,4 14,4 14,9 18,9 18,12 14,12 12,21 10,12 6,12 6,9 10,9');
-    q.gem(12, 10, 2, 3, GO).d(BO[3], '5,8 17,6 6,13');
-  },
-  h_day: (q: Ic) => {
-    for (let i = 0; i < 12; i++) q.spike(i % 2 ? RD[2] : GO[2], 12, 12, (i * TAU) / 12, 5, i % 2 ? 10 : 12, 2);
-    q.go(INK, 12, 12, 7).skull(12, 12, 0.96);
-    q.l(RD[2], '8,10 10,12').l(RD[2], '15,10 13,12').gem(12, 9, 1.6, 3, ruby);
-  },
-  h_block: (q: Ic) => {
-    q.s(t3(WD), '1,15 19,15 19,23 1,23')
-      .s(t3(WD, 1), '1,15 4,12 7,14 12,15 16,12 19,15 18,18 2,18')
-      .l(WD[0], '4,18 4,22')
-      .l(WD[0], '13,18 13,22')
-      .l(WD[0], '16,18 16,21')
-      .l(WD[1], '10,10 21,1', 3)
-      .l(BO[2], '12,9 21,1')
-      .s(t3(ST), '3,3 10,6 15,10 17,15 10,17 5,14 2,8')
-      .facet(ST[3], '3,4 5,10 10,14 16,15 10,17 5,14 2,8')
-      .facet(ST[0], '7,6 11,7 16,13 10,12')
-      .gem(12, 9, 2, 3, GO)
-      .l(RD[2], '5,14 8,16 8,21')
-      .l(RD[3], '6,15 7,18')
-      .d(BO[3], '4,10 5,11 15,5');
-  },
-  h_twin: (q: Ic) => {
-    q.cowl(dusk, WHITE, 16, 1, 0.84).cowl(ruby, GO[3], 8, 4, 0.84);
-    q.l(CK[2], '3,21 17,18 23,14').l(RD[3], '9,22 20,19');
-  },
-});
-
 Object.assign(D, TALENTS);
 
 const fields: Record<string, string> = {
@@ -1628,7 +1403,6 @@ const fields: Record<string, string> = {
   g: '#6c5e79',
 };
 const relic = ['#4d2a14', '#80501b', '#bd842a', '#eabd4f', '#fff0ae'];
-const material: Record<string, string[]> = { h: CK, n: GO };
 
 export const ICONS = Object.keys(D);
 
@@ -1638,9 +1412,10 @@ export function icon(id: string, bare = false, W = IW): Img {
   // from each patron, in the same order as on the card.
   const boon = BOON.get(id.replace(/^up_/, 'mi_'));
   const family = id.split('_')[0];
-  const ramp = boon ? PATRONS[boon.p].ramp : (material[family] ?? relic);
+  const ramp = boon ? PATRONS[boon.p].ramp : relic;
   const q = new Ic(ramp, W);
-  D[id](q, ramp);
+  const simple = (W < 20 && TINIEST[id]) || (W < IW && TINY[id]) || D[id];
+  simple(q, ramp);
   const glass = boon ? ramp[2] : (fields[id] ?? fields[family] ?? WALL[id.slice(0, 2)] ?? '#a25c2d');
   return enamel(q.c, id, glass, bare, boon?.p2 && PATRONS[boon.p2].ramp[2]);
 }

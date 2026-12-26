@@ -3,7 +3,7 @@ import { Img, rgb } from './png.ts';
 import { clamp, lerp, noise, rng, smooth, TAU } from './math.ts';
 export interface Fx { col: Img; ox: number; oy: number }
 export const FXR: Record<string, { slash: string[]; strike: string[]; flame: string[]; spark: string[]; R: number; sp: number; from: number; to: number; /** How thick the arc is, as a part of its radius. */ w?: number }> = {
-  // the light the two other swords leave: dusk for Evensong, bone for The Long Silence
+  // the light the two other swords leave: dusk for the Rapier, bone for The Claymore
   E: { slash: ['#33265c', '#5f4fa6', '#9c8ae0', '#dccfff', '#ffffff'], strike: [], flame: [], spark: [], R: 53, sp: .62, from: -84, to: 92, w: .4 },
   L: { slash: ['#25242d', '#57565f', '#9b9890', '#dcd7c6', '#ffffff'], strike: [], flame: [], spark: [], R: 51, sp: .62, from: -122, to: 134, w: .8 },
   A: { slash: ['#4a1420', '#a83427', '#f0762a', '#ffc35c', '#fff6d8'], strike: ['#5a3a86', '#7f7fe0', '#a9c8ff', '#ffffff'], flame: ['#6e1f1c', '#b2391a', '#f0762a', '#ffc35c', '#fff3c4'], spark: ['#b2391a', '#ffc35c', '#ffffff'], R: 50, sp: .62, from: -118, to: 132 },

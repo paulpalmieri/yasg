@@ -1,11 +1,15 @@
 // One walkable clearing, with safe approaches and one exit.
-import { away, Sim, type Input } from '../../src/sim/sim.ts';
+import { away, RUN_SPEED, Sim, type Input } from '../../src/sim/sim.ts';
 import { at, CAMP, confine, FIRE, gaze, gone, NAVE, spot, SPOTS, YARD } from '../../src/sim/camp.ts';
 import { Grounds } from '../../src/sim/road.ts';
 import { TYPES } from '../../src/slice/pads.ts';
 import { Knight } from '../../src/slice/knight.ts';
 import { drawPortal } from '../../src/slice/portal.ts';
 import { drawBivouac } from '../../src/slice/bivouac.ts';
+import { drawMonolith } from '../../src/slice/monolith.ts';
+import { Armory, armoryPlan, sunk } from '../../src/slice/armory.ts';
+import { ARM_SIZES, CHANNEL, CROWN, GUARD, monolith, plinth, STEP, swordArt } from '../bake/slice/monolith.ts';
+import { ARMS, PAIRS } from '../../src/sim/arms.ts';
 import { belfry, standard, register } from '../bake/slice/vestments.ts';
 import { courtyard } from '../bake/slice/courtyard.ts';
 import { churchyard } from '../bake/slice/churchyard.ts';
@@ -53,6 +57,32 @@ for (const id of ['bag', 'tier', 'tome', 'gate'] as const) {
 }
 for (const edge of [0, h - 1]) assert(!colour.subarray(4 * w * edge, 4 * w * (edge + 1)).some(Boolean));
 for (let y = 0; y < h; y++) assert(!(colour[y * w * 4 + 3] || colour[(y+1) * w * 4 - 1]));
+// The sword in the stone has round paving under it, like the reliquary.
+{
+  const p = plinth();
+  assert.deepEqual(p, plinth(), 'the paving must not change on re-entry');
+  for (let i = 3; i < p.colour.length; i += 4) if (p.colour[i] !== p.normals[i]) assert.fail('misaligned lighting in the paving');
+  for (let y = 0; y < p.h; y++) assert(!(p.colour[y * p.w * 4 + 3] || p.colour[(y + 1) * p.w * 4 - 1]), 'the paving is cut off');
+}
+{
+  const m = monolith(), s = spot('arms'), a = (x: number, y: number) => m.col[(y * m.w + x) * 4 + 3], tall = m.oy - Array.from({ length: m.h }, (_, y) => y).find(y => Array.from({ length: m.w }, (_, x) => a(x, y)).some(Boolean))!;
+  assert(tall >= CROWN && tall <= s.h, 'what you click must be as tall as the sword: ' + tall);
+  // The user: "way too big, and it doesn't fit". It stays lower than the gate and the church, and about as tall as the class window.
+  assert(s.h < spot('gate').h * .8 && s.h < spot('nave').h * .7 && s.h < spot('way').h * 1.25, 'the sword is too large for the yard');
+  for (let y = 0; y < m.h; y++) assert(!a(0, y) && !a(m.w - 1, y), 'the sword is cut off');
+  assert(CHANNEL.from > STEP && CHANNEL.to < GUARD);
+  for (let v = CHANNEL.from + 1; v < CHANNEL.to; v++) { const i = ((m.oy - v) * m.w + m.ox) * 4; assert(m.col[i + 3] && m.col[i] < 90, 'the light has left its channel at ' + v); }
+}
+// Three swords, two sizes, three silhouettes. None is cut off.
+for (const h of ARM_SIZES) {
+  const outline = ARMS.map(({ id }) => {
+    const { col, w, h: rows } = swordArt(id, h); let widest = 0, solid = 0;
+    for (let y = 0; y < rows; y++) { let n = 0; for (let x = 0; x < w; x++) if (col.a(x, y)) { n++; assert(x > 0 && x < w - 1 && y > 0, id + ' is cut off'); } widest = Math.max(widest, n); solid += n; }
+    return [widest, solid];
+  });
+  const [great, thin, huge] = outline;
+  assert(thin[1] < great[1] * .62 && huge[1] > great[1] * 1.15 && huge[0] > great[0], 'the swords must differ at a glance: ' + outline);
+}
 for (const o of CAMP.parts) if (!o.id.startsWith('camp_')) assert(art[o.id]?.idle, o.id + ' missing');
 for (const [c, a] of [['nave_floor', 'idle'], ['coffer', 'open'], ['altar', 'lit'], ['altar', 'bare'], ['taper', 'idle']]) assert(art[c]?.[a]);
 // All permanent poses, including the ones that only appear after panning
@@ -73,7 +103,7 @@ for (const [c, a] of [['nave_floor', 'idle'], ['coffer', 'open'], ['altar', 'lit
   knight.install(register());
   knight.install(belfry());
   for (let i=0; i<12; ++i) knight.install(standard(1,i*Math.PI/6));
-  const draw = () => { firelight(v,true,0,0); firelight(v,false,0,0); drawBivouac(v, [], 90,100,190,170); drawPortal(v, [], 680,100,0); };
+  const draw = () => { firelight(v,true,0,0); firelight(v,false,0,0); drawBivouac(v, [], 90,100,190,170); drawPortal(v, [], 680,100,0); drawMonolith(v, [], 400, 300, 0, 'g_sword', () => {}); };
   draw();
   const yard = new Yard(v), rose = yard.rose, way = spot('way');
   const [, , w, h, ox, oy] = frames[rose];
@@ -127,7 +157,7 @@ assert(s.p.z > 45 && s.t === 0 && !s.en.length);
 // Crossing the face of the gate or walking along the back never starts a run.
 for (const mx of [-1,1]) {
   const t = yard('title');
-  for (let i = 0; i < (mx < 0 ? 60 : 180); i++) {
+  for (let i = 0; i < (mx < 0 ? 100 : 300) / RUN_SPEED * 60; i++) {
     step(t,{mx});
     assert(!gone(t.p.x,t.p.z));
   }
@@ -135,6 +165,30 @@ for (const mx of [-1,1]) {
   if (mx > 0) {
     for (let i=0; i<90 && !gone(t.p.x,t.p.z); ++i) step(t, { mz: -1 });
     assert(gone(t.p.x,t.p.z));
+  }
+}
+// The sword in the stone is on the way into a run and never in it. You can walk
+// all round it, and from any side of it straight on to the gate.
+{
+  const o = spot('arms');
+  assert(Math.abs(o.x) + o.r < YARD.x && o.z - o.r > YARD.z[0] && o.z + o.r < YARD.z[1], 'outside the yard');
+  assert(o.x > 0 && o.x < spot('gate').x && Math.hypot(o.x - spot('gate').x, o.z - spot('gate').z) < 240, 'not on the way to the gate');
+  const solid = CAMP.parts.filter(q => Math.hypot(q.x - o.x, q.z - o.z) < o.r + 20);
+  assert.equal(solid.length, 1, 'nothing stands near it');
+  const t = yard('title'), p = t.p; Object.assign(p, { x: o.x, z: o.z + 44 }); let turned = 0, last = 0;
+  for (let i = 0; i < 60 * 6 && turned < Math.PI * 2; i++) {
+    const a = Math.atan2(p.x - o.x, p.z - o.z), d = Math.hypot(p.x - o.x, p.z - o.z), way = a + Math.PI / 2 + (d - 44) * .06;
+    step(t, { mx: Math.sin(way), mz: Math.cos(way) }); assert.equal(at(p.x, p.z)?.id, 'arms');
+    const now = Math.atan2(p.x - o.x, p.z - o.z), moved = Math.atan2(Math.sin(now - a), Math.cos(now - a)); turned += moved; last = moved;
+  }
+  assert(turned >= Math.PI * 2, `stuck on the way round it: ${turned.toFixed(2)}, ${last.toFixed(3)}`);
+  for (let j = 0; j < 8; j++) {
+    const q = yard('title'); Object.assign(q.p, { x: o.x + Math.sin(j * Math.PI / 4) * 46, z: o.z + Math.cos(j * Math.PI / 4) * 46 });
+    for (let i = 0; i < 60 * 4 && !gone(q.p.x, q.p.z); i++) {
+      const g = spot('gate'), low = q.p.z > g.z + 58 || Math.abs(q.p.x - g.x) < 12, a = Math.atan2(g.x - q.p.x, (low ? g.z : g.z + 40) - q.p.z);
+      step(q, { mx: Math.sin(a), mz: Math.cos(a) });
+    }
+    assert(gone(q.p.x, q.p.z), 'no clear way from the sword to the gate, side ' + j);
   }
 }
 const gate = spot('gate');
@@ -189,6 +243,26 @@ for (const [w, h] of [[756, 430], [640, 360], [960, 540], [480, 300]]) {
   assert.deepEqual(draw('gate'),['gate']);
   assert.deepEqual(draw(''),['{use}way']);
   assert.deepEqual(draw(yard.next().id),['{use}gate']);
+}
+// The page of the swords fits every window, and says what the rules say.
+for (const [W, H] of [[640, 360], [576, 360], [534, 334], [512, 384], [480, 300], [480, 270], [440, 330], [854, 480], [1280, 720]]) {
+  const { cards, info, runes: row, wide } = armoryPlan(W, H), last = cards[2];
+  assert(cards[0].x >= 6 && last.x + last.w <= W - 6 && cards[0].y > 18, 'cards leave the page at ' + W);
+  for (let i = 1; i < 3; i++) assert(cards[i].x >= cards[i - 1].x + cards[i - 1].w + 6);
+  assert(info.y >= last.y + last.h && row >= info.y + info.h && row + 24 <= H - 30, 'rows run into each other at ' + W + 'x' + H);
+  assert(last.w >= (wide ? 172 : 128), 'no room for the swords at ' + W);
+  // The longest stands deeper, but the wide part of its blade always shows.
+  const rows = ARM_SIZES[wide ? 0 : 1] + 3, foot = wide ? 20 : 17, deep = sunk(rows, last.h, foot);
+  assert(rows - deep + 6 <= last.h - foot - 6 && deep < rows * .27, 'a pommel leaves its card at ' + W + 'x' + H);
+}
+{
+  const A = new Armory({ say: () => 'Enter', v: { t: 0 } } as never);
+  A.load(null); assert.equal(A.save, 'g_sword'); A.load('g_hush'); assert(A.save === 'g_hush' && A.look === 2);
+  A.load('nonsense'); assert.equal(A.arm, 'g_sword');
+  A.move(-1, 0); assert.equal(A.look, 2); A.move(1, 0); A.move(1, 0); assert.equal(A.look, 1);
+  assert(A.tell().includes('Rapier') && A.tell().includes('equip'));
+  assert(A.use() && A.arm === 'g_even' && !A.use(), 'taking the sword you have changes nothing');
+  for (const w of Object.keys(PAIRS)) assert.equal(Object.values(PAIRS[w]).filter(p => p.best).length, 1, w + ' needs one best sword');
 }
 for (const hearth of [false,true]) {
   const { w,h,cols,art,light } = flames(hearth);

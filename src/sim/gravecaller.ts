@@ -1,5 +1,5 @@
 // The Gravecaller: who you kill leaves a body, your Judgment gets the bodies up, and they fight for you until they fall or blow up. What each number is stands in ways.ts.
-import { GREAT } from './data.ts'; import { gap, type En, type Sim, type Zone } from './sim.ts'; import { GRAVE, Lore, type Walk } from './ways.ts';
+import { DUET } from './arms.ts'; import { GREAT } from './data.ts'; import { gap, type En, type Sim, type Zone } from './sim.ts'; import { GRAVE, Lore, type Walk } from './ways.ts';
 /** Somebody who can be got up again. `lit` counts down to when it blows up by itself, -1 while nothing has set it off. */
 export interface Body { x: number; z: number; t: number; of: string; lit: number; /** It came to you by a soldier who fell twice. */ gen: number }
 /** One of yours. `st` is what he does and `at` how long he has done it. */
@@ -14,7 +14,7 @@ export const ARMY: ReadonlySet<string> = new Set(['bones', 'boneburst', 'giant']
 const small = (e: En) => !e.elite && !e.bear && !e.gate && !GREAT.has(e.f.id) && e.f.id !== 'boss' && e.f.id !== 'hearse';
 export class Gravecaller {
   private S: Sim; private lore = new Lore('gravecaller'); bodies: Body[] = []; men: Man[] = []; giant: Giant | null = null; flag: Flag | null = null; fuses: Fuse[] = [];
-  private ids = 1; /** Seconds the last order still holds, and whom it names. */ order = 0; prey = 0; private best = 0; /** Seconds until one of them can take a blow for you again. */ steadT = 0; private fed = 0; private third = 0; private offered = -1;
+  private ids = 1; /** Seconds the last order still holds, and whom it names. */ order = 0; prey = 0; private best = 0; /** Seconds until one of them can take a blow for you again. */ steadT = 0; private fed = 0; private third = 0; private offered = -1; /** Seconds until your slam raises somebody again (Wake Up), and in which they hit harder (War Drum). */ wakeT = 0; drumT = 0;
   /** For the end of a run and the checks: got up, fallen, killed by them. */ raised = 0; lost = 0; slain = 0;
   constructor(S: Sim) { this.S = S; }
   get on() { return this.lore.on; } has(id: string) { return this.lore.has(id); } v(id: string) { return this.lore.v(id); }
@@ -29,8 +29,9 @@ export class Gravecaller {
   /** Somebody whom an explosion has rotted takes more from everything. */ edge(e: En) { return e.rot && e.rot > this.S.t ? 1 + this.v('u_rot') / 100 : 1; }
   /** Somebody of yours who stands here is under the banner. */ emboldened(x: number, z: number) { return this.under(x, z); }
   private under(x: number, z: number) { const f = this.flag; return !!f && Math.hypot(f.x - x, f.z - z) < f.r; }
-  /** How fast one of them swings at this place. */ pace(x: number, z: number) { return this.S.atkSpeed() * (1 + this.v('u_drill') / 100) * (this.under(x, z) ? 1 + GRAVE.banner.faster : 1); }
-  private hit(k = 1) { return k * this.S.edge() * (1 + this.v('u_edge') / 100); }
+  /** With the Rapier they do everything sooner (Quick March). */ get march() { return this.on && this.S.arm === 'g_even' ? 1 + DUET.gravecaller.g_even.faster : 1; }
+  /** How fast one of them swings at this place. */ pace(x: number, z: number) { return this.S.atkSpeed() * this.march * (1 + this.v('u_drill') / 100) * (this.under(x, z) ? 1 + GRAVE.banner.faster : 1); }
+  private hit(k = 1) { return k * this.S.edge() * (1 + this.v('u_edge') / 100) * (this.drumT > 0 ? 1 + DUET.gravecaller.g_hush.more : 1); }
   private inside(x: number, z: number, pad = 10): [number, number] { const S = this.S, A = S.arena; if (A) { const d = Math.hypot(x - A.x, z - A.z), m = S.rim - pad; if (d > m) return [A.x + (x - A.x) / d * m, A.z + (z - A.z) / d * m]; } return [x, z]; }
   /** Somebody has died. `src` says of what. */
   fell(e: En, src: string) {
@@ -49,7 +50,17 @@ export class Gravecaller {
     if (this.has('u_giant') && !this.giant && this.army.length >= this.most) { this.merge(x, z); return; }
     const L = this.answer(x, z), room = Math.min(GRAVE.cap, this.most) - this.army.length;
     this.bodies = this.bodies.filter(b => !L.includes(b)); const spots: [number, number][] = L.map(b => [b.x, b.z]); while (spots.length < GRAVE.least) { const a = S.rnd() * Math.PI * 2; spots.push([x + Math.sin(a) * 18, z + Math.cos(a) * 18]); }
-    /* no room for more: whoever has served longest is as good as new again */ spots.forEach(([X, Z], i) => { if (i < room) { this.up(X, Z); return; } const old = this.army.filter(m => m.st !== 'rise').sort((a, b) => (b.t / b.T) - (a.t / a.T))[0]; if (old) { old.t = 0; old.hp = old.max; S.emit('mended', old.x, old.z, { id: old.id }); } });
+    spots.forEach(([X, Z], i) => { if (i < room) this.up(X, Z); else this.mend(); });
+  }
+  /** No room for more: whoever has served longest is as good as new again. */
+  private mend() { const old = this.army.filter(m => m.st !== 'rise').sort((a, b) => (b.t / b.T) - (a.t / a.T))[0]; if (old) { old.t = 0; old.hp = old.max; this.S.emit('mended', old.x, old.z, { id: old.id }); } }
+  /** Your slam shakes the nearest body awake (Wake Up). It waits for a body: with none in reach nothing is used up. */
+  private wake() {
+    const S = this.S, p = S.p; let b: Body | null = null, near = this.call;
+    for (const q of this.bodies) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (q.lit < 0 && d < near) { near = d; b = q; } }
+    if (!b) return; this.wakeT = DUET.gravecaller.g_sword.every; this.bodies = this.bodies.filter(q => q !== b);
+    if (this.army.length >= Math.min(GRAVE.cap, this.most)) { this.mend(); return; }
+    const m = this.up(b.x, b.z); S.emit('slamraise', m.x, m.z, { id: m.id, x0: p.x, z0: p.z });
   }
   /** Day of the Dead: everybody at once, and those who are too many go when Wrath does. */
   wrath() {
@@ -62,8 +73,11 @@ export class Gravecaller {
   }
   /** Your blade has found somebody. The largest of them is the one they are sent at. */
   met(e: En, third: boolean) { if (this.on && third && e.dead < 0 && !e.gate && (!this.best || (this.S.en.find(q => q.id === this.best)?.max ?? 0) < e.max)) this.best = e.id; }
-  swung(third: boolean, any: number) {
-    if (!this.on || !third) return; const S = this.S, e = S.en.find(q => q.id === this.best && q.dead < 0); this.best = 0; if (!any || !e) return; this.prey = e.id; this.order = GRAVE.order * S.last(); if (this.men.length || this.giant) S.emit('ordered', e.x, e.z, { en: e.id }); /* they turn as one */ for (const m of this.men) if (m.st === 'walk') { m.a = Math.atan2(e.x - m.x, e.z - m.z); m.en = e.id; }
+  swung(third: boolean, any: number, big = 0) {
+    if (!this.on || !third) return; const S = this.S;
+    if (S.arm === 'g_sword' && this.wakeT <= 0) this.wake();
+    if (S.arm === 'g_hush' && big >= 1) { this.drumT = DUET.gravecaller.g_hush.last * S.last(); S.emit('wardrum', S.p.x, S.p.z, { n: this.army.length + (this.giant ? 1 : 0) }); }
+    const e = S.en.find(q => q.id === this.best && q.dead < 0); this.best = 0; if (!any || !e) return; this.prey = e.id; this.order = GRAVE.order * S.last(); if (this.men.length || this.giant) S.emit('ordered', e.x, e.z, { en: e.id }); /* they turn as one */ for (const m of this.men) if (m.st === 'walk') { m.a = Math.atan2(e.x - m.x, e.z - m.z); m.en = e.id; }
     if (this.has('u_leap')) for (const m of this.men) if (m.st === 'walk' || m.st === 'hit') { const d = Math.hypot(e.x - m.x, e.z - m.z); if (d > GRAVE.leap.far * S.area() || d < 8) continue; const a = Math.atan2(e.x - m.x, e.z - m.z) + (S.rnd() - .5) * .5, l = Math.max(6, d - e.f.r * .6); m.st = 'leap'; m.at = 0; m.x0 = m.x; m.z0 = m.z; [m.x1, m.z1] = this.inside(m.x + Math.sin(a) * l, m.z + Math.cos(a) * l); m.a = a; S.emit('manleap', m.x, m.z, { id: m.id }); }
   }
   /** Every step of a dash: through one of yours, and he is spent (Offering). */
@@ -92,7 +106,7 @@ export class Gravecaller {
   swept(z: Zone) { if (!this.on || z.dmg <= 0) return; const big = z.src?.f.id === 'boss' || z.src?.f.id === 'brute'; for (const m of [...this.men]) if (this.S.inside(z, m.x, m.z, 5)) this.wound(m, big ? 2 : 1, z.x, z.z); const g = this.giant; if (g && g.st !== 'fall' && this.S.inside(z, g.x, g.z, 14)) { g.hp -= big ? 4 : 1; g.hurt = 0; } }
   /** `dt` is the hero's time. */
   step(dt: number) {
-    if (!this.on) return; const S = this.S, p = S.p; this.order = Math.max(0, this.order - dt); this.steadT = Math.max(0, this.steadT - dt); if (this.flag && (this.flag.t += dt) >= this.flag.T) this.flag = null;
+    if (!this.on) return; const S = this.S, p = S.p; this.order = Math.max(0, this.order - dt); this.steadT = Math.max(0, this.steadT - dt); this.wakeT = Math.max(0, this.wakeT - dt); this.drumT = Math.max(0, this.drumT - dt); if (this.flag && (this.flag.t += dt) >= this.flag.T) this.flag = null;
     for (const b of this.bodies) { b.t += dt; if (b.lit >= 0 && (b.lit -= dt) < 0) { b.t = 1e9; this.light(b.x, b.z, GRAVE.chain.part); } } this.bodies = this.bodies.filter(b => b.t < this.keeps && Math.hypot(b.x - p.x, b.z - p.z) < 700);
     for (const f of this.fuses) { f.t += dt; if (f.pull && f.t < f.T) for (const e of S.around(f.x, f.z, f.r * 1.8)) if (small(e) && e.st !== 'rise') { const x = f.x - e.x, z = f.z - e.z, d = Math.hypot(x, z) || 1, k = Math.min(d, 260 * dt) / d; e.x += x * k; e.z += z * k; } if (f.t >= f.T) this.burst(f); } this.fuses = this.fuses.filter(f => f.t < f.T);
     const wild = p.wrath > 0; const foes = S.en.filter(e => e.dead < 0 && !e.gate && e.st !== 'rise' && Math.hypot(e.x - p.x, e.z - p.z) < 420), told = this.order > 0 ? foes.find(e => e.id === this.prey) : undefined, claims = new Map<number, number>(); let slot = 0; const up = this.army.length;
@@ -105,7 +119,7 @@ export class Gravecaller {
       const home = Math.hypot(p.x - m.x, p.z - m.z); if (home > 520) { /* left behind: he comes up beside you */ const a = p.a + Math.PI + (i - up / 2) * .5; [m.x, m.z] = this.inside(p.x + Math.sin(a) * 40, p.z + Math.cos(a) * 40); m.st = 'rise'; m.at = .2; S.emit('raised', m.x, m.z, { id: m.id, again: true }); continue; }
       let tx: number, tz: number, stop: number; if (e) { tx = e.x; tz = e.z; stop = GRAVE.man.reach + e.f.r; } else { /* round you, a little behind */ const a = p.a + Math.PI + (i - (up - 1) / 2) * Math.min(.7, 4 / Math.max(1, up)); tx = p.x + Math.sin(a) * 40; tz = p.z + Math.cos(a) * 40; stop = 7; }
       const x = tx - m.x, z = tz - m.z, d = Math.hypot(x, z) || 1; if (d <= stop) { m.mv = 0; if (e) { m.a = Math.atan2(x, z); if (m.cd <= 0) { m.st = 'hit'; m.at = 0; m.done = false; m.cd = GRAVE.man.every; S.emit('manswing', m.x, m.z, { id: m.id, a: m.a }); } } else m.a += Math.atan2(Math.sin(p.a - m.a), Math.cos(p.a - m.a)) * Math.min(1, dt * 6); }
-      else { const v = Math.min((d - stop) / dt, GRAVE.man.v * (e ? 1 : home > 90 ? 1.35 : .8) * S.pace()); m.a = Math.atan2(x, z); m.mv = v; m.x += x / d * v * dt; m.z += z / d * v * dt; m.walk += v * dt; }
+      else { const v = Math.min((d - stop) / dt, GRAVE.man.v * (e ? 1 : home > 90 ? 1.35 : .8) * S.pace() * this.march); m.a = Math.atan2(x, z); m.mv = v; m.x += x / d * v * dt; m.z += z / d * v * dt; m.walk += v * dt; }
     }
     this.apart(dt); this.men = this.men.filter(m => m.st !== 'fall' || m.at < .7); this.stride(dt, foes);
   }
@@ -121,7 +135,7 @@ export class Gravecaller {
     const g = this.giant, S = this.S, p = S.p, G = GRAVE.giant; if (!g) return; /* you never stand under it */ if (g.st === 'walk') { const x = g.x - p.x, z = g.z - p.z, q = Math.hypot(x, z); if (q < G.room) { const k = (G.room - q) * Math.min(1, dt * 7) / (q || 1); g.x += (q ? x : 1) * k; g.z += z * k; } } g.at += dt; g.hurt += dt; if (g.st === 'fall') { if (g.at > .9) this.giant = null; return; } g.t += dt; if (g.t >= g.T || g.hp <= 0) { this.crumble(g); return; } if (g.st === 'rise') { if (g.at >= .8) { g.st = 'walk'; g.at = 0; } return; }
     const pace = this.pace(g.x, g.z), r = G.r * S.area();
     if (g.st === 'hit') { g.mv = 0; if (!g.done && g.at * pace >= G.at) { g.done = true; const x = g.x + Math.sin(g.a) * 20, z = g.z + Math.cos(g.a) * 20; S.emit('giantslam', x, z, { r, a: g.a }); S.wreck(x, z, r, g.x, g.z, 'heavy'); for (const e of S.around(x, z, r)) { S.hurtFoe(e, this.hit(G.hit * (.7 + g.n * .06)), 'giant', { stag: G.stag, push: G.push, fx: g.x, fz: g.z }); if (e.dead < 0) S.carry(e, .5 + this.v('u_bless') / 100); } } if (g.at * pace >= G.every) { g.st = 'walk'; g.at = 0; } return; }
-    const told = this.order > 0 ? foes.find(e => e.id === this.prey) : undefined; let e = told, bd = G.see as number; if (!e) for (const q of foes) { const d = Math.hypot(q.x - g.x, q.z - g.z) - (GREAT.has(q.f.id) || q.elite || q.f.id === 'boss' ? 60 : 0); if (d < bd) { bd = d; e = q; } } g.en = e?.id ?? 0; const x = (e?.x ?? p.x) - g.x, z = (e?.z ?? p.z) - g.z, d = Math.hypot(x, z) || 1; g.a = Math.atan2(x, z); if (e && d < r * .8 + e.f.r) { g.st = 'hit'; g.at = 0; g.done = false; S.emit('giantwind', g.x, g.z, { a: g.a }); return; } if (!e && d < 60) { g.mv = 0; return; } g.mv = G.v * (d > 260 ? 2 : 1); g.x += x / d * g.mv * dt; g.z += z / d * g.mv * dt; g.walk += g.mv * dt; [g.x, g.z] = this.inside(g.x, g.z, 24);
+    const told = this.order > 0 ? foes.find(e => e.id === this.prey) : undefined; let e = told, bd = G.see as number; if (!e) for (const q of foes) { const d = Math.hypot(q.x - g.x, q.z - g.z) - (GREAT.has(q.f.id) || q.elite || q.f.id === 'boss' ? 60 : 0); if (d < bd) { bd = d; e = q; } } g.en = e?.id ?? 0; const x = (e?.x ?? p.x) - g.x, z = (e?.z ?? p.z) - g.z, d = Math.hypot(x, z) || 1; g.a = Math.atan2(x, z); if (e && d < r * .8 + e.f.r) { g.st = 'hit'; g.at = 0; g.done = false; S.emit('giantwind', g.x, g.z, { a: g.a }); return; } if (!e && d < 60) { g.mv = 0; return; } g.mv = G.v * (d > 260 ? 2 : 1) * this.march; g.x += x / d * g.mv * dt; g.z += z / d * g.mv * dt; g.walk += g.mv * dt; [g.x, g.z] = this.inside(g.x, g.z, 24);
   }
   private crumble(g: Giant) { const S = this.S; g.st = 'fall'; g.at = 0; S.emit('giantfell', g.x, g.z, { n: g.n }); if (this.has('u_burst')) this.light(g.x, g.z, 2); const n = Math.min(g.n, Math.max(0, Math.min(GRAVE.cap, this.most) - this.army.length)); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; this.up(g.x + Math.sin(a) * 24, g.z + Math.cos(a) * 24, false, .6); } }
   /** Bodies near a spot, for whoever wants to know where a Judgment pays. */
