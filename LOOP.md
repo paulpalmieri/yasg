@@ -310,6 +310,12 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 105: The talents are about their connections**
+- The user: "I don't like that there's drawings behind talent trees. Just black will be fine. Connections are what matters", with the "liquid flowing effect" of the first talent page (pass 63), and then: "i don't like the gradient, maybe just one solid color".
+- Behind a tree there is black with a little of the colour of its class, one flat tone (`HUE` in `path.ts`). The carvings are gone from the page and from the baker (`slab.ts`). The next bake drops their eight pictures.
+- A connection is an empty channel until the talent it comes from has all its ranks. Then the colour of the class pours in with a bright tip and keeps running: a long light and a short one ahead of it, as fast and as far apart as in pass 63 (`LIQUID`). It is in step with the one above it and parts cleanly where two leave the same talent. Pointed at, it is a step brighter.
+- `paths.ts` checks the channels at their full width: clear of every talent that is not theirs, and never touching each other, in every window.
+
 **Pass 104: The run stands on the floor**
 - The user: "rework the run animation so it's perfectly aligned with the floor and really gives that groundedness we need".
 - Why he floated: the check that a planted foot does not slide measured the ankle. The sole was down for 4 of 32 pictures of a step, the toes hung 1 to 2 px over the floor and slid 3 px while they should have pushed, his hips went up and down 5 px, and the pictures moved 3 px of ground at a time while the floor scrolls 2. The dust came up on the wrong side of him.

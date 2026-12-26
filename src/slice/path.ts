@@ -10,7 +10,9 @@ const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', HOT = '
 const FLOW: Record<string, string[]> = { headsman: ['#5a1220', '#9c1f30', '#d8404a', '#ff9a8c'], inquisitor: ['#5a3410', '#a8641c', '#f0c050', '#fffbe6'], gravecaller: ['#12343a', '#246a5c', '#4fae8c', '#eafff2'], exorcist: ['#2c2454', '#6a5fb4', '#a9a7e6', '#ffffff'] };
 /** What the elements are called in the texts of the talents. */
 const ELEMENT: Record<Patron, string> = { ember: 'Fire', storm: 'Lightning', pale: 'Frost', martyr: 'Blood', grave: 'Spirit' };
-/** How fast new light runs along an arrow, in finer pixels a second. */ const RUN = 420;
+/** How much of its class's colour lies over the black behind a tree: one flat tone. */ const HUE = .16;
+/** What runs in the connections, in pixels of the page: how fast, how far apart its lights are, a long one and a short one ahead of it, and how fast it fills a new connection. */ const LIQUID = { speed: 26, gap: 46, lights: [[0, 11], [13, 16]], pour: 190 } as const;
+/** An empty connection, from its bed to its edge, and the same for one you point at. */ const DRY = [['#0d0b13', '#3d3a46'], ['#1b1822', '#918d98']];
 /** Seconds a question waits for its second press. */ const ASK = 4;
 const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`, clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -174,11 +176,11 @@ export class PathPage {
   /** One tree, in finer pixels. */
   private tree(p: Plan, at: number, x: number, y: number, w: number, h: number, now: number) {
     const { H } = this, { v } = H, W = WAYS[at], C = FLOW[W.id], { per } = p, F = (n: number) => Math.round(n * per), top = F(p.head), t = v.t, near = now >= 0 && SEATS[now].at === at ? SEATS[now].g : null;
-    H.frame(x, y, w, h, undefined, undefined, undefined, this.mine === W.id ? 'gold' : 'bronze'); v.R.clip = [x + 4, y + 4, x + w - 4, y + h - 4]; v.rect(x + 4, y + 4, w - 8, h - 8, C[0], .16);
-    /* what is carved into the stone */ { const big = w >= 256, f = H.fx('slab_' + W.id + (big ? '_l' : '')), q = v.a.frames[f]; v.spr(f, x + ((w - q[2]) >> 1) + q[4], y + top + ((h - top - q[3]) >> 1) + q[5], 0, y, 1, 0, .8, .8, .8); } v.R.clip = null;
+    /* black, with a little of the colour of the class in it */ v.rect(x, y, w, h, INK); v.rect(x + 4, y + top, w - 8, h - top - 4, C[0], HUE); H.carved(x, y, w, h, this.mine === W.id ? 'gold' : 'bronze');
     /* the head: darker, and under it how far the next point is */ v.rect(x + 4, y + 4, w - 8, top - 4, INK, .5); { const n = this.earned(W), a = DEPTHS[n - 1] ?? 0, b = this.saved ? 0 : DEPTHS[n], u = b ? ((this.merit[W.id] ?? 0) - a) / (b - a) : 1, s = per > 1.2 ? 3 : 2; v.rect(x + 4, y + top - 1, w - 8, s + 2, INK); v.rect(x + 4, y + top, w - 8, s, '#1b1922'); v.rect(x + 4, y + top, (w - 8) * u, s, C[1]); v.rect(x + 4, y + top, (w - 8) * u, 1, C[2]); }
     { const n = per > 1.2 ? 30 : 22, cx = x + F(5) + n / 2, cy = y + (top >> 1) + 1, hot = now === HEADS[at], f = n === 30 ? H.fx('slot_gold') : H.fx('slab_nook_s_gold'); if (hot) v.line(f, cx - n / 2, cy - n / 2, cy, [1, .94, .68]); v.icon((n === 30 ? 'i_' : 'slab_s_') + W.heart.id, cx, cy); v.spr(f, cx - n / 2, cy - n / 2); }
-    /* arrows lie under the frames. The ones you point at come last, over the others */ const L = this.has(W), mine = (r: Road) => !!near && (r.from === near || r.to === near), full = (g: Gift) => rankOf(L, g.id) >= ranks(g); for (const lit of [false, true]) for (const r of ROADS[at]) if (mine(r) === lit) this.arrow(trace(p, r), x, y, full(r.from), lit, r.from.id === this.hit.id ? (t - this.hit.t) * RUN : 1e9);
+    /* connections lie under the frames. The ones you point at come last, over the others */ const L = this.has(W), mine = (r: Road) => !!near && (r.from === near || r.to === near), full = (g: Gift) => rankOf(L, g.id) >= ranks(g); const pipes = ROADS[at].map(r => ({ r, lit: mine(r), paint: this.pipe(trace(p, r), x, y, per, C, full(r.from), mine(r), r.from.id === this.hit.id ? (t - this.hit.t) * LIQUID.pour * per : 1e9) })).sort((a, b) => +a.lit - +b.lit);
+    /* those that leave the same talent are painted layer by layer, so that they part cleanly */ const from = new Set(pipes.map(q => q.r.from)); for (const lit of [false, true]) for (const g of from) { const S = pipes.filter(q => q.r.from === g); if (S.some(q => q.lit) === lit) for (let k = 0; k < 3; k++) for (const q of S) q.paint[k](); }
     const kin = new Set<Gift>(); for (const r of ROADS[at]) if (mine(r)) kin.add(r.from === near ? r.to : r.from); const spare = this.spare(W) > 0; SEATS.forEach((s, j) => { if (s.at !== at || !s.g) return; const [a, b] = seatAt(p, s.g); this.seat(p, s.g, x + a, y + b, { n: rankOf(L, s.g.id), open: opened(L, s.g, W), can: spare && this.room(W, s.g), hot: j === now, kin: kin.has(s.g) }); });
     const since = t - this.hit.t, g = since < .5 && W.gifts.find(q => q.id === this.hit.id); if (g) { const [a, b] = seatAt(p, g); this.burst(x + a, y + b, p.R, since / .5, this.hit.full ? 1 : .65, C); }
   }
@@ -190,12 +192,17 @@ export class PathPage {
     v.spr(f, x - R, Y - R, young ? 1 : 0); if (!o.open && !o.n || m < 2) return;
     /* its ranks */ const s = `${o.n}/${m}`, w = v.textW(s) + 5, X = x + R - PLATE.in, T = y + R - PLATE.up; v.rect(X, T, w, PLATE.h, INK); v.rect(X + 1, T + 1, w - 2, PLATE.h - 2, full ? '#4a2f10' : o.can ? '#23331b' : '#1d1b24'); v.text(s, X + 3, T + 2, full ? '#ffdf86' : o.can ? '#d5f08e' : o.n ? '#d9d6ca' : '#8b8791', 0, false);
   }
-  /** An arrow: dark and flat while it is closed, gold once the talent it comes from is full. New light runs along it. */
-  private arrow(P: XY[], x: number, y: number, open: boolean, lit: boolean, far: number) {
-    const { v } = this.H, n = P.length - 1, [a, b] = P[n], [c, d] = P[n - 1], side = b === d ? Math.sign(a - c) : 0, tip = Math.min(4, Math.max(2, Math.abs(a - c) + Math.abs(b - d) - 1)), S = P.map(q => [...q] as XY); if (side) S[n][0] -= side * tip; else S[n][1] -= tip;
-    const run = (wide: number, col: string, end = 1e9) => { let D = 0; for (let i = 0; i < n && D < end; i++) { const [x0, y0] = S[i], [x1, y1] = S[i + 1], len = Math.abs(x1 - x0) + Math.abs(y1 - y0), u = Math.min(len, end - D), X = x0 + Math.sign(x1 - x0) * u, Y = y0 + Math.sign(y1 - y0) * u, h = wide / 2, flat = y0 === y1; v.rect(x + Math.min(x0, X) - (flat ? i ? h : 0 : h), y + Math.min(y0, Y) - (flat ? h : i ? h : 0), flat ? Math.abs(X - x0) + (i ? h : 0) + (i < n - 1 ? h : 0) : wide, flat ? wide : Math.abs(Y - y0) + (i ? h : 0) + (i < n - 1 ? h : 0), col); D += len; } return D; };
+  /** A connection: an empty channel until the talent it comes from has all its ranks. Then the colour of the class pours in and keeps running, a long light and a short one ahead of it. Returned in three layers: its outline, its walls, and what is in it. */
+  private pipe(P: XY[], x: number, y: number, per: number, C: string[], open: boolean, lit: boolean, far: number): (() => void)[] {
+    const { v } = this.H, n = P.length - 1, [a, b] = P[n], [c, d] = P[n - 1], side = b === d ? Math.sign(a - c) : 0, tip = Math.min(5, Math.max(2, Math.abs(a - c) + Math.abs(b - d) - 1)), S = P.map(q => [...q] as XY); if (side) S[n][0] -= side * tip; else S[n][1] -= tip;
+    /* the part between two distances from its start, round every corner */
+    const run = (wide: number, col: string, from = 0, to = 1e9) => { const h = wide / 2; let D = 0; for (let i = 0; i < n; i++) { const [x0, y0] = S[i], [x1, y1] = S[i + 1], len = Math.abs(x1 - x0) + Math.abs(y1 - y0), A = Math.max(i ? -h : 0, from - D), B = Math.min(len + (i < n - 1 ? h : 0), to - D), ux = Math.sign(x1 - x0), uy = Math.sign(y1 - y0); D += len; if (B <= A) continue; if (ux) v.rect(x + (ux > 0 ? x0 + A : x0 - B), y + y0 - h, B - A, wide, col); else v.rect(x + x0 - h, y + (uy > 0 ? y0 + A : y0 - B), wide, B - A, col); } };
     const head = (out: number, col: string) => { for (let i = -out; i < tip; i++) { const h = Math.max(1, Math.min(tip, tip - i)) + out; if (side) v.rect(x + a + side * (i - tip) - (side < 0 ? 1 : 0), y + b - h, 1, h * 2, col); else v.rect(x + a - h, y + b - tip + i, h * 2, 1, col); } };
-    const off = lit ? '#8b8791' : '#4a4752', all = run(4, INK); head(1, INK); run(2, off); head(0, open && far > all ? lit ? HOT : '#e0aa44' : off); if (open) run(2, lit ? HOT : '#c08a30', far);
+    const [bed, edge] = DRY[+lit], up = +lit, all = S.reduce((l, [q, r], i) => (i ? l + Math.abs(q - S[i - 1][0]) + Math.abs(r - S[i - 1][1]) : 0), 0), there = open && far >= all;
+    return [() => { run(6, INK); head(1, INK); }, () => { run(4, edge); if (open) run(4, C[up], 0, far); head(0, there ? C[2 + up] : edge); }, () => {
+      run(2, bed); if (!open) return; run(2, C[1 + up], 0, far); /* it is in step with the ones above and below it */ const { gap, speed, lights } = LIQUID, g = gap * per, end = Math.min(all, far), s0 = (((this.H.v.t * speed * per - P[0][1] - P[0][0] * .6) % g) + g) % g; for (let s = s0 - g; s < end; s += g) for (const [i, j] of lights) run(2, C[2 + up], Math.round(s + i * per), Math.min(end, Math.round(s + j * per)));
+      if (!there) run(4, C[3], Math.max(0, far - 4), far);
+    }];
   }
   /** A rank is learned: a square of light opens round the frame, and splinters of it fly off and fall. */
   private burst(x: number, y: number, R: number, p: number, big: number, C: string[]) {
