@@ -56,7 +56,7 @@ export class Bench {
     v.R.blendKnight = !!rig.blend;
     v.R.hide = fx.hide;
     v.shakeOn = fx.shake; v.flashAmount = fx.flash; v.sparks = fx.sparks; v.dust = fx.dust;
-    v.numbersOn = !!fx.numbers;
+    v.numbersOn = !!fx.numbers; v.tally = fx.numbers; v.digits = fx.digits;
     v.finish = fx.fell;
     v.dark = fx.dark;
     v.font = fx.font;

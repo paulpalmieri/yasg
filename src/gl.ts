@@ -107,15 +107,18 @@ void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-
    p=vec2(p.x,misc.z)+mark.xy*height;
    vP*=mark.zw/dst.zw;
  }
- else if(misc.x>=6.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=vec4(0.); }
+ else if(misc.x>=6.&&misc.x<12.||misc.x==19.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=misc.x==19.?vec4(1.1,0.,1.,0.):vec4(0.); }
  gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
-// misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The green of the third target marks the visible knight. The blue says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
+// misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust, 12 a shadow thrown along the floor, 13 a broken floor, 14 an effect that is stone or dust: it takes the light of the place   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The green of the third target marks the visible knight. The blue says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
+// A broken floor (13) is a plan, not a picture: see rent() in tools/bake/slice/arms.ts. mark x: how far the break has run, 0 to 1.1, y: how hot it still is down there. The tint is the colour of that heat.
 // mark: what a foe carries, painted on its own body so that it fits every pose. x: how many pixels of frost have climbed up from the feet, y: how many cuts it has, and 8 more if it is cursed, z: how tall it stands, w: the column its feet are on.
 const F_SPR = HEAD + `
 uniform sampler2D uC,uN,uS,uF,uI,uL,uM,uQ; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
 float seep(float x){ float q=x+65., c=floor(q/4.), r=h1(c+9.); return floor(vE.z*(vE.z>45.?.92:.7))-floor((2.-abs(q-c*4.-1.5))*(.4+2.2*r)); }
 float rime(float x){ float q=x+64., c=floor(q/5.), r=h1(c); return vE.x+floor((2.5-abs(q-c*5.-2.))*(.8+1.9*r)); }
+// What a broken floor is made of, and how much of the floor it hides: the stone and soil of the ground itself. The order is that of M in tools/bake/slice/arms.ts.
+const vec4 BROKE[14]=vec4[14](vec4(.06,.07,.09,0.),vec4(.06,.065,.09,.2),vec4(.06,.065,.09,.4),vec4(.105,.11,.145,.94),vec4(.066,.068,.094,.96),vec4(.235,.262,.32,1.),vec4(.15,.165,.21,1.),vec4(.5,.545,.57,.8),vec4(.38,.42,.46,.5),vec4(.45,.495,.52,1.),vec4(.235,.265,.315,1.),vec4(.05,.055,.08,.55),vec4(.44,.45,.47,.3),vec4(.42,.43,.46,.15));
 vec4 marked(vec3 raw,vec3 k,float up,float lx){ float glow=0., n=mod(vE.y,8.), l=dot(raw,vec3(.3,.59,.11)), big=vE.z>45.?1.6:1.;
  if(vE.y>=8.){ float e=seep(lx); if(up>=e){ k=l<.09?vec3(.07,.13,.09):l<.24?vec3(.2,.34,.2):l<.46?vec3(.42,.6,.28):vec3(.77,.87,.52); if(up<e+1.) k=vec3(.16,.28,.17); glow=.45; } }
  for(int i=0;i<4;i++){ if(float(i)>=n) break; float cx=floor((i==0?-1.:i==1?2.:i==2?-2.:1.)*big), cy=floor(vE.z*(i==0?.62:i==1?.49:i==2?.36:.75)), w=floor(5.*big), dx=lx-cx, d=up-cy-floor(dx*.5+.5), a=abs(dx);
@@ -133,6 +136,9 @@ void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD
  float A=vT.a;
 #endif
 
+ if(m==13){ int q=int(t.r*255.+.5), k=q>>4; float late=float(q&15)/15., e=vE.y-late*.72-(k==4?0.:k==3?.2:k==6?.34:k==5?.5:9.); if(late>vE.x) discard;
+  if(e>0.){ a=vec4(e>.66?vec3(1):e>.44?mix(vT.rgb,vec3(1),.6):e>.24?vT.rgb:e>.1?vT.rgb*vec3(.72,.55,.42):vT.rgb*vec3(.42,.27,.22),A); b=vec4(.5,.82,1.,A); c=vec4(0); return; }
+  vec4 s2=BROKE[k]; a=vec4(s2.rgb,s2.a*A); b=vec4(t.gb,0.,A*(k==0?.75:k>11?0.:k==11?.4:.95)); c=vec4(0); return; }
  float front=vM.w>3.5?.8:vM.w>2.5?1.:flat_||m==2||m==3||(vM.w>.5&&vM.w<1.5)?0.:vM.w>1.5?.7:1.;
  if(m==12){
    float height=vM.z-vD.y-vP.y*vD.w/vE.w;
@@ -140,7 +146,7 @@ void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD
    a=vec4(vT.rgb,A*(1.-.72*smoothstep(0.,max(1.,vM.z-vD.y),height)));
    b=vec4(0); c=vec4(0); return;
  }
- if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(sunk(vT.rgb),A); b=vec4(.5,.5,1,A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,A); return; } vec4 n=flat_?vec4(128,208,255,255)/255.:live?texelFetch(uM,s,0):texelFetch(uN,s,0); if(m==5){ a=vec4(mix(dust(t.rgb,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w)*vT.rgb,vec3(1),vM.y),1); b=vec4(n.rg,.34,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,1); return; } vec3 k=sunk(t.rgb*vT.rgb); if(vE.z>0.){ vec4 g=marked(t.rgb,k,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w); k=g.rgb; n.b=max(n.b,g.a); } k=mix(k,vec3(1),vM.y); a=vec4(k,A); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),A);
+ if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(sunk(vT.rgb),A); b=vec4(.5,.5,1,A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,A); return; } vec4 n=m==14?vec4(118,150,0,255)/255.:flat_?vec4(128,208,255,255)/255.:live?texelFetch(uM,s,0):texelFetch(uN,s,0); if(m==5){ a=vec4(mix(dust(t.rgb,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w)*vT.rgb,vec3(1),vM.y),1); b=vec4(n.rg,.34,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,1); return; } vec3 k=sunk(t.rgb*vT.rgb); if(vE.z>0.){ vec4 g=marked(t.rgb,k,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w); k=g.rgb; n.b=max(n.b,g.a); } k=mix(k,vec3(1),vM.y); a=vec4(k,A); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),A);
  // Only the knight, never his outline, afterimages or anything covering him.
  float knight=live&&m==0&&vM.w==1.&&vM.y==0.?1.:0.;
  c=vec4(clamp((vM.z-vY)/255.,0.,1.),knight,front,A); }`;
@@ -450,11 +456,11 @@ export class Renderer {
     }
   }
   /** A museum print uses the ordinary sheet, with nearest sampling at any zoom. */
-  print(f: number[], x: number, y: number, w: number, h: number, shadow = false) {
+  print(f: number[], x: number, y: number, w: number, h: number, shadow = false, /** A broken floor is no picture: it is shown as the stone it stands for. */ plan = false) {
     const n = shadow ? 6 : 0;
     if (w < 1 || h < 1 || !f[n+2]) return;
     this.push(x, y, w, h, f[n], f[n+1], shadow ? .02 : 1, shadow ? .02 : 1, shadow ? .05 : 1,
-      shadow ? .6 : 1, shadow ? 7 : 6, 0, 0, 0, 0, 0, f[n+2], f[n+3]);
+      shadow ? .6 : 1, shadow ? 7 : plan ? 19 : 6, 0, 0, 0, 0, 0, f[n+2], f[n+3]);
   }
   /** One full ground repeat, drawn as a picture on the World floor. */
   tile(tex: { col: WebGLTexture; nrm: WebGLTexture; sh: WebGLTexture; fx: WebGLTexture; ui: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, x: number, y: number, scale: number) {
