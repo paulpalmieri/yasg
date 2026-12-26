@@ -1,6 +1,8 @@
 // Carved metalwork for the interface: reliquary cards, their shutters, bars, slots and dividers.
 // Everything is built from round mouldings lit from the upper left and cut into flat steps of one five-colour metal. No blending, no dots.
-import { Cel, curve, type P } from '../cel.ts'; import { Img } from '../png.ts'; import { PATRONS } from '../../../src/sim/data.ts'; import { NICHE, METAL, TRIMS } from '../../../src/slice/sizes.ts'; import { mix } from './relief.ts';
+import { Cel, curve, type P } from '../cel.ts'; import { Img } from '../png.ts'; import { PATRONS } from '../../../src/sim/data.ts'; import { NICHE, METAL, TRIMS } from '../../../src/slice/sizes.ts';
+const num = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = (c: number[]) => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const mix = (a: string, b: string, t: number) => { const p = num(a), q = num(b); return hex(p.map((v, i) => v + (q[i] - v) * t)); };
 export const INK = '#07060c'; const PANEL = '#100e16', TAU = Math.PI * 2;
 export { METAL };
 type XY = [number, number]; const L = (() => { const v = [-.52, -.66, .54], n = Math.hypot(...v); return v.map(q => q / n); })(); const step = (l: number) => (l > .95 ? 4 : l > .76 ? 3 : l > .44 ? 2 : l > .08 ? 1 : 0);

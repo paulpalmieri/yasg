@@ -3,7 +3,11 @@ import { Img } from '../png.ts';
 import type { Fx } from '../fx.ts';
 import type { P } from '../cel.ts';
 import { Work } from './frames.ts';
-import { BONE, GLASS, GRAVE, RUST, SILVER } from './talents.ts';
+const BONE = ['#4a4030', '#978a66', '#d8cda2', '#f8f2d6'];
+const GLASS = ['#1d1540', '#443a8c', '#7a6ed2', '#bab3f4', '#f2efff'];
+const GRAVE = ['#12343a', '#246a5c', '#4fae8c', '#9be8c4', '#eafff2'];
+const RUST = ['#35160f', '#7d381d', '#bb6936', '#e6a065'];
+const SILVER = ['#363b52', '#7d85a2', '#c6ccde', '#ffffff'];
 const panes = [
   ['#200e18','#3a101e','#64162b','#96223a','#c13946','#fb6e52','#ffb56a'],
   ['#11132c','#1a2050','#293377','#364dad','#477ed8','#80c1ff','#ebe4ff'],
