@@ -59,17 +59,16 @@ export class Ready {
     this.pose = this.pose.map((p, i) => i === this.at ? (p + dt) % n : p > 0 && p + dt < n ? p + dt : 0);
     H.dim(.86 * Math.min(1, H.in * 6));
     // In a small window you see a strip of each stained glass, and the swords say less.
-    const small = W < 600 || h < 330, gap = small ? 6 : 8, all = Math.min(616, W - 12), glass = small ? Math.max(24, Math.min(112, h - 220)) : Math.min(112, h - 250);
+    const small = W < 600 || h < 330, gap = small ? 6 : 8, all = Math.min(616, W - 12), glass = Math.min(112, Math.max(24, h - (small ? 204 : 230)));
     const cw = Math.floor((all - gap * 3) / 4), ch = glass + (small ? 72 : 70), sw = Math.floor((all - gap * 2) / 3), sh = small ? 42 : 66;
-    const top = Math.max(0, (h - (small ? 26 : 32) - ch - sh - gap - 66) >> 1), cy = top + (small ? 26 : 32), sy = cy + ch + gap, left = cx - (all >> 1);
-    v.big('CLASS AND SWORD', cx, top + (small ? 5 : 8));
+    const cy = Math.max(4, (h - ch - sh - gap - 70) >> 1), sy = cy + ch + gap, left = cx - (all >> 1);
     WAYS.forEach((_, i) => this.card(i, left + i * (cw + gap), cy, cw, ch, glass));
     ARMS.forEach((_, i) => this.sword(i, left + i * (sw + gap), sy, sw, sh, small));
     // What the two do together, the one line that changes with either choice.
     const { name, text, best } = this.pair, y = sy + sh + 8, tag = best ? 'Best match: ' : 'Together: ';
     const tw = v.nameW(tag + name); v.name(tag, cx - (tw >> 1), y, best ? GOLD : DIM); v.name(name, cx - (tw >> 1) + v.nameW(tag), y, IVORY);
     H.centre(text, cx, y + 13, W - 16, TEXT, GOLD);
-    H.row([['back', '{back}Back'], ['way', '{e}Talents'], ['go', '{ok}Start run', true]]);
+    H.row([['back', '{back}Back'], ['go', '{ok}Start run', true]]);
   }
 
   private card(i: number, x: number, y0: number, w: number, h: number, glass: number) {

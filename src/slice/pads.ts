@@ -8,9 +8,20 @@ export const printed = (m: Make, i: number): string => (i < 4 ? FACE[m][i] : i <
 /** The same, for whoever listens instead of reading. */
 export const spoken = (s: string): string => ({ '✕': 'Cross', '○': 'Circle', '□': 'Square', '△': 'Triangle', '≡': 'Menu', '+': 'Plus' })[s] ?? s;
 /** Everything a menu asks for: the key that does it, and the place of the button that does. Written `{ok}` in a label. */
-export const KEYS: Record<string, [string, number]> = { ok: ['Enter', 0], back: ['Esc', 1], e: ['E', 2], r: ['R', 3], t: ['T', 4], b: ['B', 4], o: ['O', 2], g: ['G', 3], f: ['F', 1], f2: ['F', 4], menu: ['Esc', 9], use: ['E', 0], opt: ['O', 9], dash: ['Space', 0], wrath: ['Q', 1], turn: ['Q', 5], x: ['X', 6], strike: ['Left click', 2], cast: ['Right click', 3], prev: ['Q', 2], next: ['E', 3] };
+export const KEYS: Record<string, [string, number]> = { ok: ['Enter', 0], back: ['Esc', 1], e: ['E', 2], r: ['R', 3], t: ['T', 4], b: ['B', 4], o: ['O', 2], g: ['G', 3], f: ['F', 1], f2: ['F', 4], menu: ['Esc', 9], opt: ['O', 9], dash: ['Space', 0], wrath: ['Q', 1], turn: ['Q', 5], x: ['X', 6], strike: ['Left click', 2], cast: ['Right click', 3], prev: ['Q', 2], next: ['Tab', 3] };
 /** What each button of a gamepad types on each screen, by place: 0 to 4, then the one that pauses. */
-export const TYPES = (mode: string): string[] => (mode === 'title' ? ['Enter', '', '', '', '', 'o'] : /* in the camp the second button dashes */ mode === 'camp' ? ['e', ' ', '', 'r', '', 'Escape'] : mode === 'over' ? ['Enter', 'Escape', '', '', '', 'Escape'] : mode === 'tome' ? ['', 'Escape', 'q', 'e', '', 'Escape'] : mode === 'pause' ? ['Enter', 'Escape', 'o', 'g', '', 'Escape'] : ['Enter', 'Escape', 'e', 'r', 't', 'Escape']);
+export function TYPES(mode: string): string[] {
+  switch (mode) {
+    case 'title': return ['Enter', '', '', '', '', 'o'];
+    case 'camp': return ['Enter', ' ', '', 'r', '', 'Escape'];
+    case 'tome': return ['', 'Escape', 'q', 'Tab', '', 'Escape'];
+    case 'pause': return ['Enter', 'Escape', 'o', 'g', '', 'Escape'];
+    case 'loot': return ['Enter', 'Escape', 'e', '', '', 'Escape'];
+    case 'run': return ['Enter', 'Escape', '', 'r', '', 'Escape'];
+    case 'bag': case 'tree': case 'way': return ['Enter', 'Escape', '', '', 't', 'Escape'];
+    default: return ['Enter', 'Escape', '', '', '', 'Escape'];
+  }
+}
 
 // Keyboards. The game goes by where a key is, so the same fingers work on every keyboard, and shows the letter that is printed there.
 export type Board = 'auto' | 'qwerty' | 'azerty';

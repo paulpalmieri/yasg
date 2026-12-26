@@ -48,6 +48,7 @@ ok(QUALITY.every((_, q) => !!METAL[FRAMES[q]]), 'a quality has no frame: every p
   ok(L.use() && L.it === first && L.items.length === 107 && L.kit.length === 0, 'cannot unequip into a large chest');
   ok(L.results.slice(0, 2).every(it => wearOf(it) === 'helm') &&
     L.results.slice(2).every(it => wearOf(it) === 'relic'), 'wardrobe slot order');
+  ok(!L.key('e') && !L.key('r') && L.key('escape') === 'back', 'inventory shortcuts must only navigate back to camp');
   ok(L.pointer('burn', 0) === 'burn', 'sell button ignored');
   ok(!L.burn() && L.confirming, 'sold without confirmation');
   L.hover('place7');

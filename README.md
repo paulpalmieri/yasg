@@ -19,7 +19,7 @@ Choose **Play** or **Options** with the mouse, arrow keys or gamepad. The menu s
 
 Play gives you control of the knight in the church. The class shrine is on the left. To start a run, click the portal on the right or walk up through it. The first visit shows movement controls and directions. Combat tips appear as you play.
 
-Click a station or walk up and press **E**. **N** cycles through the stations. Click the altar or press **R** at the church to see personal bests. Your inventory is by the tent, talents are at the lantern tree, and the book and difficulty altar are south of the portal.
+Click a station or walk up and press **Enter**. **N** cycles through the stations, and **Esc** returns you to camp. In the book, use the chapter tabs or press **Q** and **Tab** to move between chapters. Click the altar or press **R** at the church to see personal bests. Your inventory is by the tent, talents are at the class shrine, permanent upgrades are at the lantern tree, and the book and difficulty altar are south of the portal.
 
 The knight runs automatically. Dashes recharge on the move. To compare the lighting on his armour, press Tab then B in camp or during a run.
 

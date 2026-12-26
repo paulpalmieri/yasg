@@ -188,17 +188,16 @@ export class Yard {
     }
   }
   private vigil(H: Hud) {
-    const v = this.v, w = 166, h = 156;
+    const v = this.v, w = 166, h = 134;
     const x = H.W - w - 12, y = Math.max(6, Math.round((H.H - h) / 2));
     H.frame(x, y, w, h);
     H.btn('recordsPanel', x, y, w, h);
     const close = H.btn('bests', x + w - 24, y + 4, 20, 20);
     v.text('x', x + w - 14, y + 9, close ? '#fff0ae' : '#baae93', 1);
-    v.big('CHURCH', x + w / 2, y + 10);
-    v.text('Personal bests', x + w / 2, y + 35, '#baae93', 1);
-    v.rect(x + 13, y + 49, w - 26, 1, '#634121');
+    v.name('Personal bests', x + w / 2, y + 12, '#eee5ce', 1);
+    v.rect(x + 13, y + 27, w - 26, 1, '#634121');
     this.records.forEach(([name, value], i) => {
-      const Y = y + 58 + i * 15;
+      const Y = y + 36 + i * 15;
       v.text(name, x + 14, Y, value ? '#eee5ce' : '#9d9895');
       v.text(value || '-', x + w - 14, Y, value ? '#f6ca63' : '#9d9895', 2);
     });
@@ -216,7 +215,7 @@ export class Yard {
       H.btn(s.id, left, y - 4, right - left, bottom - y + 4);
       if (!me) continue;
       const L = t.line ? H.wrap(t.line, 128 * v.R.view.zoom) : [];
-      const key = s === this.on ? '{use}' : s.id === 'nave' && this.atAltar ? '{r}' : '';
+      const key = s === this.on && H.dev !== 'mouse' ? '{ok}' : s.id === 'nave' && this.atAltar ? '{r}' : '';
       const l = key + t.name;
       const w = H.richW(l, true);
       const full = Math.max(w + (t.news ? 18 : 0), ...L.map(q => v.textW(q))) + 14;

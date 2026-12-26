@@ -39,7 +39,7 @@ export class Bag extends Chest {
     if (k === 'home' || k === 'end') this.turn(k === 'home' ? -this.pages : this.pages);
     if (k === 'enter' || k === ' ') return 'use';
     if ((k === 'b' || k === 't') && this.it) return 'burn';
-    return ({ pageup: 'page-', pagedown: 'page+', e: 'way', r: 'again', escape: 'back' } as Record<string, string>)[k] ?? '';
+    return ({ pageup: 'page-', pagedown: 'page+', escape: 'back' } as Record<string, string>)[k] ?? '';
   }
   pointer(id: string, button: number) {
     if (this.confirming) return button === 0 && id === 'burn' ? 'burn' : 'dismiss';
@@ -84,18 +84,20 @@ export class Bag extends Chest {
   draw() {
     const { H } = this, { v, W } = H, { per } = v.R, M = WARDS[per > 1.8 ? 0 : 1], q = (n: number) => n / per, BW = Math.ceil(q(M.w)), BH = Math.ceil(q(M.h));
     const low = H.H < 330, stack = W < 440, pw = stack ? Math.min(W - 16, 300) : 196, gap = low ? 10 : Math.min(22, W - 12 - BW - pw), X = Math.round(stack ? (W - BW) / 2 : (W - BW - gap - pw) / 2);
-    const room = H.H - 30, body = stack ? BH + 8 + 210 : Math.max(BH, 186), y0 = low ? 7 : Math.max(8, Math.round((room - body - 52) / 2)), Y = y0 + (!low ? 50 : this.pages > 1 ? 46 : 34);
-    const k = 1 - Math.pow(1 - Math.min(1, H.in / .4), 3), top = Y + Math.round((1 - k) * 26); H.dim(.86 * Math.min(1, H.in / .25)); H.head('INVENTORY', y0);
-    if (this.pages > 1) {
-      const label = `${this.page+1} / ${this.pages}`, cy = y0 + 36;
-      v.text(label, W >> 1, cy-3, TXT, 1);
+    const room = H.H - 30, body = stack ? BH + 8 + 210 : Math.max(BH, 166);
+    const pager = this.pages > 1 ? 20 : 0, Y = pager + Math.max(4, (room - body - pager) >> 1);
+    const k = 1 - Math.pow(1 - Math.min(1, H.in / .4), 3), top = Y + Math.round((1 - k) * 26);
+    H.dim(.86 * Math.min(1, H.in / .25));
+    if (pager) {
+      const label = `${this.page+1} / ${this.pages}`, cy = Y - 12;
+      v.text(label, X + (BW >> 1), cy-3, TXT, 1);
       for (const d of [-1, 1]) {
-        const px = (W >> 1) + d * (14 + Math.ceil(v.textW(label)/2));
+        const px = X + (BW >> 1) + d * (14 + Math.ceil(v.textW(label)/2));
         const enabled = this.page + d >= 0 && this.page + d < this.pages;
         const hot = enabled && H.btn(d < 0 ? 'page-' : 'page+', px-11, cy-8, 22, 17);
         for (let j=-4; j<=4; j++) v.rect(px+d*(2-Math.abs(j)), cy+j, 2, 1, hot ? HOT : enabled ? '#eabd4f' : '#675044');
       }
-    } else if (!low) v.text('Used in your next run', W >> 1, y0+34, DIM, 1);
+    }
     if (k < .12) return;
     const cur = this.it;
     if (cur && H.in > .5) this.fresh.delete(cur);

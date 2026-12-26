@@ -222,7 +222,7 @@ for (const [w, h] of [[756, 430], [640, 360], [960, 540], [480, 300]]) {
   };
   const yard = new Yard(v as never), world = new Grounds();
   const hud = {
-    hot: '', W: 1000, H: 600, wrap: () => [], richW: () => 55,
+    hot: '', dev: 'mouse', W: 1000, H: 600, wrap: () => [], richW: () => 55,
     btn(id: string) { targets.push(id); }, rich(l: string) { if (!l.includes('Options')) labels.push(l); },
   };
   const told = Object.fromEntries(SPOTS.map(s => [s.id,{name:s.id,line:''}])) as Told;
@@ -239,15 +239,18 @@ for (const [w, h] of [[756, 430], [640, 360], [960, 540], [480, 300]]) {
   for (const s of SPOTS) assert.deepEqual(draw(s.id),[s.id==='nave' ? '{r}nave' : s.id]);
   assert.deepEqual(draw(''),[]);
   Object.assign(world.p,{x:spot('way').x, z:spot('way').z+42});
-  assert.deepEqual(draw(''),['{use}way']);
+  assert.deepEqual(draw(''),['way']);
   assert.deepEqual(draw('gate'),['gate']);
-  assert.deepEqual(draw(''),['{use}way']);
-  assert.deepEqual(draw(yard.next().id),['{use}gate']);
+  hud.dev = 'keys';
+  assert.deepEqual(draw(''),['{ok}way']);
+  assert.deepEqual(draw(yard.next().id),['{ok}gate']);
+  hud.dev = 'pad';
+  assert.deepEqual(draw(''),['{ok}gate']);
 }
 // The page of the swords fits every window, and says what the rules say.
 for (const [W, H] of [[640, 360], [576, 360], [534, 334], [512, 384], [480, 300], [480, 270], [440, 330], [854, 480], [1280, 720]]) {
   const { cards, info, runes: row, wide } = armoryPlan(W, H), last = cards[2];
-  assert(cards[0].x >= 6 && last.x + last.w <= W - 6 && cards[0].y > 18, 'cards leave the page at ' + W);
+  assert(cards[0].x >= 6 && last.x + last.w <= W - 6 && cards[0].y >= 4, 'cards leave the page at ' + W);
   for (let i = 1; i < 3; i++) assert(cards[i].x >= cards[i - 1].x + cards[i - 1].w + 6);
   assert(info.y >= last.y + last.h && row >= info.y + info.h && row + 24 <= H - 30, 'rows run into each other at ' + W + 'x' + H);
   assert(last.w >= (wide ? 172 : 128), 'no room for the swords at ' + W);
@@ -280,7 +283,12 @@ for (const hearth of [false,true]) {
   }
   assert.equal(poses.size,FRAMES);
 }
-assert.equal(TYPES('camp')[0], 'e');
+assert.equal(TYPES('camp')[0], 'Enter');
+for (const mode of ['camp', 'arms', 'bag', 'tree', 'way', 'tome', 'ready']) {
+  assert(!TYPES(mode).includes('e'), mode + ' still uses E');
+  if (mode !== 'camp') assert(!TYPES(mode).includes('r'), mode + ' still has a run shortcut');
+}
+assert.equal(TYPES('camp')[3], 'r');
 assert.equal(TYPES('camp')[1], ' ');
 assert.equal(TYPES('camp')[5], 'Escape');
 assert.equal(TYPES('title').filter(Boolean).join(), 'Enter,o');

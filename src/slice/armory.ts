@@ -18,16 +18,16 @@ interface Box { x: number; y: number; w: number; h: number }
 const FOOT = { wide: 20, small: 17 };
 /** How deep a painting of so many rows stands in a card of height `h`: a long one goes deeper, so that its pommel stays inside when it rises. */
 export const sunk = (rows: number, h: number, foot: number) => Math.max(SUNK, rows - (h - foot) + RISE + 7);
-interface Plan { wide: boolean; /** How far apart the rows of the table are. */ step: number; head: number; cards: Box[]; info: Box; runes: number }
+interface Plan { wide: boolean; /** How far apart the rows of the table are. */ step: number; cards: Box[]; info: Box; runes: number }
 
 /** Where everything stands. In a small window the swords are the small ones, and their words move below them. */
 export function armoryPlan(W: number, H: number): Plan {
-  const wide = W >= 560 && H >= 350, low = H < 325, tight = H < 300, w = Math.min(wide ? 214 : 190, Math.floor((W - 20 - 16) / 3));
-  const h = wide ? 184 : tight ? 112 : 116, info = wide ? 74 : tight ? 72 : 94, bare = tight ? 20 : low ? 24 : 34, sum = bare + h + 4 + info + 4 + 25;
-  const spare = Math.max(0, H - 32 - sum - 4), gap = Math.min(9, Math.floor(spare / 5));
-  const top = Math.max(low ? 3 : 5, Math.floor((spare - gap * 3) / 2)), x = (W - w * 3 - 16) >> 1, y = top + bare + gap;
+  const wide = W >= 560 && H >= 350, tight = H < 300, w = Math.min(wide ? 214 : 190, Math.floor((W - 20 - 16) / 3));
+  const h = wide ? 184 : tight ? 112 : 116, info = wide ? 84 : tight ? 72 : 94;
+  const spare = H - 30 - (h + 4 + info + 4 + 25), gap = Math.min(9, Math.max(0, Math.floor(spare / 5)));
+  const x = (W - w * 3 - 16) >> 1, y = Math.max(4, (spare - gap * 2) >> 1);
   return {
-    wide, step: wide || tight ? 12 : 14, head: top, cards: [0, 1, 2].map(i => ({ x: x + i * (w + 8), y, w, h })),
+    wide, step: wide || tight ? 12 : 14, cards: [0, 1, 2].map(i => ({ x: x + i * (w + 8), y, w, h })),
     info: { x, y: y + h + 4 + gap, w: w * 3 + 16, h: info }, runes: y + h + info + 8 + gap * 2,
   };
 }
@@ -67,7 +67,6 @@ export class Armory {
     // A mouse that points at nothing asks about nothing: then the page is about your own sword.
     if (H.dev === 'mouse') this.look = /^arm\d$/.test(H.hot) ? +H.hot.slice(3) : this.index;
     H.dim(.84 * Math.min(1, H.in / .25));
-    if (H.H < 325) v.big('CHOOSE YOUR SWORD', H.W >> 1, P.head); else H.head('CHOOSE YOUR SWORD', P.head);
     const drop = Math.round((1 - k) * 18);
     P.cards.forEach((b, i) => this.card({ ...b, y: b.y + drop * (1 + (i + 1) % 2) }, i, P.wide, dt));
     this.info({ ...P.info, y: P.info.y + drop }, P.wide, P.step);

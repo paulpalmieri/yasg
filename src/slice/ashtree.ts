@@ -29,8 +29,10 @@ export class AshTree {
   /** Part of a limb between two heights of the painting, tinted. */
   private wood(n: string, X: number, Y: number, from: number, to: number, c: number[]) { const v = this.H.v, i = this.H.fx(n), f = v.a.frames[i], a = Math.max(0, Math.round(from) + f[5]), b = Math.min(f[3], Math.round(to) + f[5]); if (b > a) v.R.push(X - f[4], Y - f[5] + a, f[2], b - a, f[0], f[1] + a, c[0], c[1], c[2], 1, 3, 0, Y); }
   draw() {
-    const { H } = this, { v, W } = H, low = H.H < 330, stack = W < 440, pw = stack ? Math.min(W - 20, 300) : low ? 158 : 184, gap = low ? 6 : 22, X = Math.round(stack ? (W - TW) / 2 : (W - TW - gap - pw) / 2), y0 = low ? 7 : Math.max(8, Math.round((H.H - (stack ? 466 : 316)) / 2)), Y = y0 + (low ? 38 : 54), t = v.t;
-    const k = 1 - Math.pow(1 - Math.min(1, H.in / .55), 3), top = TH * (1 - k); H.dim(.86 * Math.min(1, H.in / .25)); H.head('UPGRADES', y0); if (!low) v.text('Earn ash in every run. Spend it on permanent bonuses.', W >> 1, y0 + 34, DIM, 1);
+    const { H } = this, { v, W } = H, low = H.H < 330, stack = W < 440, pw = stack ? Math.min(W - 20, 300) : low ? 158 : 184, gap = low ? 6 : 22, X = Math.round(stack ? (W - TW) / 2 : (W - TW - gap - pw) / 2), t = v.t;
+    const panel = 146, Y = Math.max(6, (H.H - 30 - TH - (stack ? panel + 8 : 0)) >> 1);
+    const k = 1 - Math.pow(1 - Math.min(1, H.in / .55), 3), top = TH * (1 - k);
+    H.dim(.86 * Math.min(1, H.in / .25));
     if (H.hot.startsWith('lit')) { const n = +H.hot.slice(3); if (n !== this.look) { this.look = n; this.sure = 0; } }
     /* a new limb: fire climbs it first, then the candle catches */ const since = t - this.hit.t, wait = this.hit.i >= 0 && has(this.got, TREE[this.hit.i].id) === 1 ? .3 : 0, age = since - wait, fresh = this.hit.i >= 0 && since >= 0 && age < .8 ? TREE[this.hit.i].id : ''; for (const l of LIMBS) { const on = has(this.got, l.id), climb = l.id === fresh && on === 1 ? Math.min(1, since / .34) : 1, lo = Math.min(...l.path.map(q => q[1])) - 26, edge = on ? TH - (TH - lo) * climb : TH, f = 1 + .05 * Math.sin(t * 5 + lo); this.wood('limb_' + l.id, X, Y, top, edge, COLD); if (on) { this.wood('limb_' + l.id, X, Y, Math.max(top, edge), TH + 9, [f, f, f]); if (climb < 1) this.wood('limb_' + l.id, X, Y, Math.max(top, edge), edge + 5, [1.9, 1.5, 1.1]); } }
     const warm = Object.keys(this.got).length > 0; this.wood('roots', X, Y, top, TH + 9, warm ? [1, 1, 1] : COLD);
@@ -38,7 +40,7 @@ export class AshTree {
       H.btn('lit' + i, x - 2, y - 8, 34, 40); H.pip(n ? tip ? 'blood' : 'gold' : open ? 'iron' : 'bare', q.id, X + ax, Y + ay, { k: n ? 1 : open ? .62 : .26, hot: this.look === i ? '#ffffff' : '', white: young && age < .09 ? 1 : 0 }); const w = N * 8 - 2;
       for (let j = 0; j < N; j++) { const cx = X + ax - (w >> 1) + j * 8, cy = Y + ay - Math.round(r) - 6, lit = j < n, next = j === n && can, wax = lit || next; H.wax(cx, cy, wax); if (lit) { const F = v.a.fx.wick; v.spr(F.f[(i + j) % F.f.length][Math.floor(t * F.fps + i * 3 + j * 5) % F.n], cx + 3, cy, 0, cy, 1, 3); const p = (t * .34 + i * .37 + j * .61) % 1; if (p < .75) v.rect(cx + 2 + Math.round(Math.sin(p * 9 + i) * 3), cy - 8 - Math.round(p * 26), 1, 1, EMBER[Math.floor(p * 5.2)]); } else if (next && Math.floor(t * 3) % 2 === 0) { v.rect(cx + 1, cy - 5, 4, 5, INK); v.rect(cx + 2, cy - 4, 2, 4, '#f0762a'); v.rect(cx + 2, cy - 2, 2, 2, '#fff3c4'); } else v.rect(cx + 2, cy - 2, 1, 1, wax ? '#c9b585' : '#5f6068'); }
       if (young) for (let j = 0; j < 16; j++) { const a = j * 2.4, s = 26 + j % 5 * 11, p = age / .8, e = Math.floor(p * 4); v.rect(x + 15 + Math.sin(a) * s * p, y + 6 + Math.cos(a) * s * p * .7 - 34 * p + 26 * p * p, e < 2 ? 2 : 1, e < 2 ? 2 : 1, EMBER[Math.min(3, e)]); } });
-    if (k > .6) this.panel(stack ? (W - pw) >> 1 : X + TW + gap, stack ? Y + TH + 8 : Y + (low ? 24 : 32), pw, stack ? Math.min(146, H.H - 38 - Y - TH - 8) : 146);
+    if (k > .6) this.panel(stack ? (W - pw) >> 1 : X + TW + gap, stack ? Y + TH + 8 : Y + ((TH - panel) >> 1), pw, stack ? Math.min(panel, H.H - 38 - Y - TH - 8) : panel);
   }
   private panel(x: number, y: number, w: number, h: number) {
     const { H } = this, v = H.v, q = TREE[this.look], n = has(this.got, q.id), N = q.cost.length, p = price(this.got, q.id), X = x + 13, iw = w - 26; H.frame(x, y, w, h);

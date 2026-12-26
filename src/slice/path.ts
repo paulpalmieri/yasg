@@ -160,7 +160,7 @@ export class PathPage {
     /* where the row is */ const gone = Math.max(0, Math.min(.05, t - q.t)); if (q.show >= 0) { const b = p.panels[q.show]; this.to = q.t < 0 ? b.x - p.panels[0].x : Math.max(b.x + b.w + 24 - W, Math.min(q.to, b.x - 24)); } q.to = Math.max(0, Math.min(p.max, q.to)); q.x += (q.to - q.x) * (1 - Math.exp(-gone * 15)); if (Math.abs(q.to - q.x) < .5 || q.t < 0) q.x = q.to; q.t = t;
     /* what is pointed at */ const mouse = H.dev === 'mouse', far = !!this.grip?.far; if (mouse && !this.grip && !this.finger && H.hot.startsWith('way')) this.point(+H.hot.slice(3)); if (!mouse) this.tapped = -1, this.finger = false; const now = far ? -1 : !mouse ? this.look : this.finger ? this.tapped : H.hot.startsWith('way') ? this.look : -1;
     H.dim(.84 * Math.min(1, H.in / .2), true);
-    if (p.title) v.big('TALENTS', W >> 1, 7); else v.name('Talents', W >> 1, 5, TXT, 1); if (!mouse && W > 330) H.rich('{turn}Next class', Math.min(W, p.panels[3].x - q.x + p.panels[3].w) - 6, p.title ? 14 : 6, DIM, 2);
+    if (!mouse && W > 330) H.rich('{turn}Next class', Math.min(W, p.panels[3].x - q.x + p.panels[3].w) - 6, H.H - 23, DIM, 2);
     const drop = Math.round((1 - k) * 12 * per); WAYS.forEach((w, i) => { const b = p.panels[i], x = b.x - q.x; if (x > W || x + b.w < 0) return; H.sharp.push(() => this.tree(p, i, F(x), F(b.y) + drop, F(b.w), F(b.h), now)); if (k > .5) this.head(p, i, x, b.y + drop / per, b.w, now); });
     if (p.max) this.edges(p); if (now >= 0 && k > .8) this.card(p, now);
   }

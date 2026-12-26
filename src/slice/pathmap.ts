@@ -24,16 +24,16 @@ export const ROADS: Road[][] = WAYS.map(lanes);
 
 export interface Plan {
   per: number; /** The four trees, in pixels of the page, before anything is moved. */ panels: Box[]; /** How far the row can be moved to the left. */ max: number; /** How high the head of a tree is, in pixels of the page. */ head: number; cut: Cut;
-  /** Half a frame, in finer pixels. */ R: number; /** Middle of each column and each row, in finer pixels from the corner of its tree. */ cols: number[]; rows: number[]; /** How far beside a column an arrow passes: in the middle between two of them. */ lane: number; /** The line of the buttons: nothing of the page reaches below it. */ foot: number; /** Height of the title, or 0 where it is only a line. */ title: number;
+  /** Half a frame, in finer pixels. */ R: number; /** Middle of each column and each row, in finer pixels from the corner of its tree. */ cols: number[]; rows: number[]; /** How far beside a column an arrow passes: in the middle between two of them. */ lane: number; /** The line of the buttons: nothing of the page reaches below it. */ foot: number;
 }
 const MAX = 172, SIDE = 5;
 /** Where everything stands in a window of this size. Nothing here ever scrolls up or down: the rows move closer. */
 export function plan(W: number, H: number, per: number, n = WAYS.length): Plan {
-  const MIN = per < 1.2 ? 147 : 112, foot = H - 35, tall = H >= 330, top = tall ? 28 : 17, pad = 6, gap = W < 560 ? 4 : W < 760 ? 6 : 10, fit = Math.floor((W - pad * 2 - gap * (n - 1)) / n);
+  const MIN = per < 1.2 ? 147 : 112, foot = H - 35, top = 14, pad = 6, gap = W < 560 ? 4 : W < 760 ? 6 : 10, fit = Math.floor((W - pad * 2 - gap * (n - 1)) / n);
   /* too narrow for all of them: some are whole, and the next one looks in at the edge */ const seen = Math.max(1, Math.floor((W - pad - 18) / (Math.max(MIN, 124) + gap))), w = fit >= MIN ? Math.min(MAX, fit) : Math.min(MAX, Math.floor((W - pad - 18) / seen) - gap), all = w * n + gap * (n - 1);
   const head = 31, room = foot - top, step = Math.min(50, (room - head - 5) / ROWS), h = Math.min(room, Math.round(head + 5 + step * ROWS)), y = top + Math.round((room - h) / 2), x0 = fit >= MIN ? Math.round((W - all) / 2) : pad;
   const cut: Cut = per > 1.9 || per < 1.2 && step >= 36 && w >= 170 ? 'm' : 's', R = NOOKS[cut] / 2, /* the last plate has to stay inside as well */ pitch = Math.min(38, (w - SIDE * 2) / 4, (w / 2 - (R - PLATE.in + PLATE.w + 5) / per) / 1.5), F = (q: number) => Math.round(q * per);
-  return { per, panels: Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + gap), y, w, h })), max: fit >= MIN ? 0 : Math.max(0, all + pad * 2 - W), head, cut, R, cols: [0, 1, 2, 3].map(c => F(w / 2 + (c - 1.5) * pitch)), rows: Array.from({ length: ROWS }, (_, r) => F(head + 1 + (r + .5) * step)), lane: Math.round(Math.min(pitch * per / 2, F(w / 2 - 1.5 * pitch) - 7)), foot, title: tall ? 1 : 0 };
+  return { per, panels: Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + gap), y, w, h })), max: fit >= MIN ? 0 : Math.max(0, all + pad * 2 - W), head, cut, R, cols: [0, 1, 2, 3].map(c => F(w / 2 + (c - 1.5) * pitch)), rows: Array.from({ length: ROWS }, (_, r) => F(head + 1 + (r + .5) * step)), lane: Math.round(Math.min(pitch * per / 2, F(w / 2 - 1.5 * pitch) - 7)), foot };
 }
 /** Middle of a talent, in finer pixels from the corner of its tree. */
 export const seatAt = (p: Plan, g: Gift): XY => [p.cols[g.col], p.rows[g.row - 1]];
