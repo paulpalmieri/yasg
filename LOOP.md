@@ -320,6 +320,11 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 107: The liquid matches the icons**
+- The user: "match the liquids". Each class's connections, the flat tone behind its tree and the line on its tooltips take the colours of its new icons (`FLOW` in `path.ts`): the Inquisitor violet, the Gravecaller yellow-green, the Exorcist icy blue. The Executioner was red in both already.
+- In the smaller panel two connections could share the narrow space between two columns, and side ones lost their bends and arrowheads. Now each has a space to itself and runs down its middle (`lanes` in `pathmap.ts`). `paths.ts` checks that every arrowhead has room, in every window.
+- Not changed: the colours of the classes on the page of the swords (`OF_WAY` in `armory.ts`) and in a fight.
+
 **Pass 106: Stat lines, and names that say what they give**
 - The user, on a review that proposed better sentences: "I hate that, I'd rather have descriptions like +2 max soldiers … Also use color coding. Maybe path of exile two could be a good reference". Then: "i really want to remake all namings and descriptions".
 - Every description is written anew: blessings, auto powers, talents, swords, items, relics, upgrades, shrines, difficulties and the book. About 150 things have new names. The rules of it are in "Words on the screen". Nothing in the fight changed.

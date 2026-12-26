@@ -6,8 +6,8 @@ import { beside, HEADS, next, PLATE, plan, ROADS, seatAt, SEATS, trace, type Box
 import type { Hud } from './hud'; import { aloud } from './inks.ts';
 
 const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', HOT = '#fff0ae', FAINT = '#6c6d74', /** A point can go here. */ FREE = '#c4dc84', /** What is still missing. */ NEED = '#ef8a5a';
-/** The colours of each class, from its shadow to its light. */
-const FLOW: Record<string, string[]> = { headsman: ['#5a1220', '#9c1f30', '#d8404a', '#ff9a8c'], inquisitor: ['#5a3410', '#a8641c', '#f0c050', '#fffbe6'], gravecaller: ['#12343a', '#246a5c', '#4fae8c', '#eafff2'], exorcist: ['#2c2454', '#6a5fb4', '#a9a7e6', '#ffffff'] };
+/** The colours of each class, from its shadow to its light: those of its icons. */
+const FLOW: Record<string, string[]> = { headsman: ['#5a1220', '#9c1f30', '#d8404a', '#ff9a8c'], inquisitor: ['#3f3057', '#8059a6', '#d4a6ea', '#fbe4f6'], gravecaller: ['#344129', '#6f8843', '#c0e274', '#f2fbc0'], exorcist: ['#17435c', '#3490a4', '#8cebe4', '#e4fff8'] };
 /** What the elements are called in the texts of the talents. */
 const ELEMENT: Record<Patron, string> = { ember: 'Fire', storm: 'Lightning', pale: 'Frost', martyr: 'Blood', grave: 'Spirit' };
 /** How much of its class's colour lies over the black behind a tree: one flat tone. */ const HUE = .16;
