@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import TAKES from '../../src/slice/basics.json' with { type: 'json' };
 import { LIBRARY, BLENDS } from '../audio/library.ts';
-import { Basics, fresh, grown, chosen, KINDS, LAYERS, nameOf, NEWEST, recipe, restore, SOUNDS, TURN } from '../../src/slice/basics.ts';
+import { MORE } from '../../src/slice/lines.ts';
+import { Basics, fresh, grown, chosen, GROUPS, KINDS, LAYERS, nameOf, NEWEST, recipe, restore, SOUNDS, TURN } from '../../src/slice/basics.ts';
 import { Audio2 } from '../../src/slice/audio.ts';
 import { Sound } from '../../src/slice/sound.ts';
 import type { Ev, Sim } from '../../src/sim/sim.ts';
@@ -25,11 +26,17 @@ for (const id of ids) {
 assert.equal(new Set(ids.map(nameOf)).size, ids.length, 'two sounds have the same name');
 /* only the Abbot has a bell, and Judgment, for which the user chose one */
 const bells = ids.filter(id => T[id][1] === 'Bells'); assert(bells.length > 2); assert.equal(KINDS.flatMap(k => k[1]).length, ids.length - bells.length);
-for (const s of SOUNDS) if (s.id !== 'abbot' && s.id !== 'bolt') for (const [, all] of s.shelf) assert(!all.some(id => bells.includes(id)), s.id + ' offers a bell');
+const rings = (id: string) => ['abbot', 'bolt', 'toll', 'crash', 'phase', 'finale'].includes(id);
+for (const s of SOUNDS) if (!rings(s.id)) for (const [, all] of s.shelf) assert(!all.some(id => bells.includes(id)), s.id + ' offers a bell');
 for (const id of NEWEST) assert(T[id] && !bells.includes(id), id + ' is new, and is not there or rings');
-for (const s of SOUNDS) if (s.id !== 'abbot' && s.id !== 'bolt') assert(!bells.includes(s.pick), s.id + ' rings');
+for (const s of SOUNDS) if (!rings(s.id)) assert(!bells.includes(s.pick), s.id + ' rings');
 for (const q of LIBRARY) assert(q.kind === 'Bells' || !q.from.some(f => /bell/i.test(f) || /^first\/(soul|level|choose|wrath|vigil|quake|bossdie)$/.test(f)), q.id + ' has a bell or a chime in it');
 for (const s of SOUNDS) { const all = s.shelf.flatMap(q => q[1]); assert(all.length >= 9, `${s.id} needs more to pick from`); assert.equal(new Set(all).size, all.length, `${s.id} offers a sound twice`); for (const id of [...all, ...s.pick ? [s.pick] : []]) assert(T[id], `${s.id} offers ${id}, which is not there`); }
+assert.equal(new Set(SOUNDS.map(s => s.id)).size, SOUNDS.length, 'two lines have the same id'); assert.equal(new Set(SOUNDS.map(s => s.name)).size, SOUNDS.length, 'two lines have the same name'); assert(MORE.every(s => !s.pick && SOUNDS.includes(s)), 'a new line is silent until the user picks something, and stands on the desk');
+for (const s of MORE) assert(s.name.length <= 18, `"${s.name}" runs into its buttons on the desk`);
+/* what a line listens for has to be something the rules really say */
+{ const told = new Set(fs.readdirSync('src/sim').flatMap(f => [...fs.readFileSync('src/sim/' + f, 'utf8').matchAll(/emit\((?:[^'()]*\? )?'(\w+)'(?: : '(\w+)')?/g)].flatMap(m => [m[1], m[2]]))), src = fs.readFileSync('src/slice/basics.ts', 'utf8'), from = src.indexOf('  event(e: Ev'); for (const [, k] of src.slice(from, src.indexOf('private land()', from)).matchAll(/case '(\w+)'/g)) assert(told.has(k), `nothing in the rules says "${k}"`); }
+assert.deepEqual([...new Set(SOUNDS.map(s => s.group))], GROUPS.map(g => g[0]), 'the lines stand group by group');
 /* a dash answers at once and a blow lands at once, whatever is picked for it */
 for (const id of SOUNDS.find(s => s.id === 'dash')!.shelf.find(q => q[0] === 'New')![1]) for (const [, len, top] of T[id][2]) assert(top < .2 && len <= .55, `${id} is too slow for a dash`);
 
@@ -83,6 +90,29 @@ assert.equal(heard(() => { ev('hit', { src: 'bleed' }); ev('zap'); ev('spawn'); 
 for (const [id, sound, e] of [['armed', 'ready_flame', 'grace'], ['ready', 'old_ready', 'ready'], ['heal', 'old_heal', 'heal'], ['smash', 'old_urn', 'smash'], ['chosen', 'raw_taiko', 'chosen'], ['abbot', 'old_bell', 'boss'], ['won', 'far_raven', 'won']]) { assert.equal(heard(() => ev(e, { n: 20 })), 0, id + ' is silent until it is picked'); await pick(id, sound); assert.equal(heard(() => ev(e, { n: 20 })), 1, id); assert(last().file.includes(sound)); }
 S.p.casts = 2; (a.c as any).currentTime += 2; assert.equal(heard(() => { ev('ready'); ev('heal', { n: 2 }); }), 0, 'small things are not announced'); S.p.casts = 1;
 await pick('place', 'place_open'); assert.equal(heard(() => ev('haunt', { of: 'soul' })), 1); assert(last().file.includes('place_open')); await pick('child', 'long_whisper'); heard(() => ev('haunt', { of: 'soul' })); assert(last().file.includes('long_whisper')); heard(() => ev('haunt', { of: 'vault' })); assert(last().file.includes('place_open'));
+/* every later line: silent at first, one sound once it is picked, and nothing of it afterwards */
+{
+  const foe = (id: string, z = {}) => ({ zone: { k: 'circle', src: { f: { id } }, ...z } }), ui = (n: string, as?: string) => () => { a.play(n as any, { bus: 'ui', as }); };
+  const when: Record<string, [string, object] | (() => void)> = {
+    crit: ['hit', { src: 'strike', crit: true }], call: ['cast', {}], guard: ['stayed', {}], lunge: ['lunge', {}], heft: ['full', {}], calm: () => { (S.p as any).wrath = 1; snd.update(.016, S, live); (S.p as any).wrath = 0; },
+    found: ['haul', {}], relic: ['relic', {}], lost: ['haunted', { st: 'lost' }], dent: ['dent', {}], pour: ['pour', {}], climb: ['climb', {}], clutch: ['gutter', {}], shrine: ['shrine', { n: 0 }], taper: ['taper', {}], virtue: ['virtue', {}],
+    wind: ['wind', { id: 'skel' }], w_skel: ['wind', { id: 'skel' }], w_wraith: ['wind', { id: 'wraith' }], w_archer: ['wind', { id: 'archer' }], w_priest: ['wind', { id: 'priest' }], w_brute: ['wind', { id: 'brute' }], w_pall: ['wind', { id: 'pall' }], w_thur: ['wind', { id: 'thur' }], w_hearse: ['wind', { id: 'hearse' }], w_boss: ['wind', { id: 'boss' }],
+    loose: ['loose', {}], strike: ['strike', foe('skel')], s_big: ['strike', foe('brute')], s_boss: ['strike', foe('boss')], foil: ['stagger', { big: true }], ward: ['plate', {}], wardbreak: ['wardbreak', {}], spawn: ['spawn', { id: 'skel' }], elite: ['elite', {}], fallbig: ['die', { id: 'brute' }], wave: ['wave', {}], beaten: ['broken', {}], hearse: ['hearse', {}], gallop: ['gallop', {}], wreck: ['overturn', {}],
+    charge: ['rush', {}], toll: ['toll', {}], crash: ['crash', {}], phase: ['phase', {}], finale: ['finale', {}], p_ember: ['boom', { c: 'ember' }], p_storm: ['zap', {}], p_pale: ['freeze', {}], p_martyr: ['burst', {}], p_grave: ['graves', {}], p_auto: ['axes', {}], p_last: ['ascend', {}],
+    blade: ['blade', { of: 'day' }], bladefly: ['bladefly', {}], head: ['headoff', {}], nail: ['nail', { n: 1 }], glass: ['glass', { first: true, tight: 0 }], gavel: ['gavel', { landed: true }], soldier: ['raised', {}], manfell: ['manfell', {}], giant: ['giantslam', {}], silver: ['silverthrow', {}], mirror: ['mirror', {}],
+    press: ui('press'), page: ui('book'), learn: ui('seal'), burn: ui('fire'), begin: ui('seal', 'begin'), doors: ui('open', 'doors'), verdict: ui('seal', 'verdict'), chest: ui('lid'), find: ui('grace'),
+  };
+  assert.deepEqual(Object.keys(when).sort(), MORE.map(q => q.id).sort(), 'a line that is never heard, or never tried');
+  const was = Object.fromEntries(SOUNDS.map(q => [q.id, b.desk.voices[q.id].pick])), later = () => { (a.c as any).currentTime += 3; b.update(S); }, go = (id: string) => { const w = when[id]; later(); return heard(() => typeof w === 'function' ? w() : ev(w[0], w[1])); };
+  for (const q of SOUNDS) b.desk.voices[q.id].pick = '';
+  for (const { id } of MORE) assert.equal(go(id), 0, id + ' is silent until it is picked');
+  for (const { id, shelf } of MORE) { const sound = shelf.at(-1)![1][0]; await pick(id, sound); assert.equal(go(id), 1, `${id} is heard once`); assert(last().file.includes(sound)); b.desk.voices[id].pick = ''; }
+  /* what has no sound of its own borrows one, and stops as soon as it has */
+  for (const [id, from] of [['crit', 'hit'], ['fallbig', 'kill'], ['w_skel', 'wind'], ['w_boss', 'wind'], ['s_big', 'strike'], ['s_boss', 'strike'], ['blade', 'slam'], ['bladefly', 'slam'], ['gavel', 'slam'], ['glass', 'smash']]) { await pick(from, 'raw_bone'); assert.equal(go(id), 1, `${id} borrows ${from}`); assert(last().file.includes('raw_bone')); await pick(id, 'raw_maul'); assert.equal(go(id), 1); assert(last().file.includes('raw_maul'), id + ' has its own'); b.desk.voices[id].pick = b.desk.voices[from].pick = ''; }
+  /* a hundred powers are never a roar, what is far is quieter, and the doors do not sound like something learned */
+  await pick('p_storm', 'old_zap'); later(); assert.equal(heard(() => { for (let i = 0; i < 100; i++) ev('zap'); }), 1); b.desk.voices.p_storm.pick = ''; await pick('learn', 'old_seal'); later(); assert.equal(heard(ui('seal', '')), 0); await pick('find', 'old_reveal'); later(); heard(() => { a.play('grace', { bus: 'ui', at: .3 }); }); assert(Math.abs(last().when - (a.c as any).currentTime - .3) < .01, 'a rare item comes just after its chest');
+  for (const q of SOUNDS) b.desk.voices[q.id].pick = was[q.id];
+}
 await pick('used', 'old_lid'); assert.equal(heard(() => { ev('haunted', { of: 'font', st: 'lost' }); ev('haunted', { of: 'font', st: 'paid' }); }), 1, 'a place that sinks unused is no reward');
 /* seconds pass: a heart when you are nearly dead, and one thing far away now and then */
 const pass = (sec: number) => heard(() => { for (let i = 0; i < sec * 20; i++) { (a.c as any).currentTime += .05; snd.update(.05, S, live); } });

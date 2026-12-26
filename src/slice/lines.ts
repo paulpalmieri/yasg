@@ -1,0 +1,98 @@
+// More moments a sound can be given to on the desk (Tab, Sound). All of them are silent until the user picks something, or borrow another line's sound (`none`).
+// When each is heard stands in Basics.event. tools/play/basics.ts checks that every one of them can be heard.
+import type { Shelf, Sound } from './basics.ts';
+
+const shelf = (newest: string, likely: string, other: string, bells = ''): Shelf => ([['Bells', bells], ['Newest', newest], ['Likely', likely], ['Others', other]] as const).filter(q => q[1]).map(([h, l]) => [h, l.split(' ')]);
+type Row = [id: string, name: string, db: number, hear: string, shelf: Shelf, more?: Partial<Sound>];
+const group = (g: Sound['group'], rows: Row[]): Sound[] => rows.map(([id, name, db, hear, s, more]) => ({ id, name, db, pick: '', hear, shelf: s, ...g ? { group: g } : {}, ...more }));
+const blow = { as: 'blow' } as const, any = 'as any enemy', slam = 'as the heavy blow', smash = 'as things break';
+
+export const MORE: Sound[] = [
+  ...group(undefined, [
+    ['crit', 'Critical hit', -9, 'Takes the place of the hit. A little harder, not a lot louder.', shelf('mix_skull skull mix_punch mix_platepunch', 'first_crit v1_crit v2_crit v3_crit v2_hitb v3_hitb', 'raw_cleave raw_gore raw_bone2 raw_smash hit_heavy heavy_shield'), { ...blow, none: 'as the hit' }],
+    ['call', 'Judgment is called', -12, 'The moment you press, before it lands. Short, or it covers the landing.', shelf('rush_dark whoosh_dark magic match', 'old_fill old_dark first_ready old_ready shadow_pull', 'raw_breath raw_breath2 raw_mutter first_priest shadow_breath raw_cloth old_press')],
+    ['guard', 'Your shield holds', -8, 'You were hit and it did nothing. Hard and dry, never like getting hurt.', shelf('mix_platepunch gate_slam arrow_wood armour_fall', 'old_ward first_parry old_knock old_stag', 'raw_plate raw_clash raw_maul heavy_shield heavy_armour old_shatter'), blow],
+    ['lunge', 'Rapier lunge', -10, 'One long quick rush of air.', shelf('rush_dark whoosh_dark axe_throw sword_draw', 'v3_swingH v1_swingH v3_cut v1_cut v3_dash', 'raw_blade raw_cane raw_gust shadow_deep dash_sharp mix_wing')],
+    ['heft', 'Claymore is raised', -12, 'It is all the way up and ready to fall. A weight, so that you feel when to let go.', shelf('armour_fall raw_bow lock sword_draw', 'ready_blade old_back old_step old_press', 'raw_boot raw_plate raw_grunt raw_bassdrum heavy_earth old_knock')],
+    ['calm', 'Wrath ends', -10, 'It goes out of you. Softer than it came.', shelf('candle_out quench mix_quench whoosh_slow', 'old_dark v3_d_ghost old_vigil first_ghost', 'raw_exhale raw_hollow long_breath long_smoke raw_breath shelf_hollow')],
+  ]),
+  ...group('world', [
+    ['found', 'Chest won', -10, 'A chest is yours at the end of the run. Quiet, because the fight goes on.', shelf('coins lock armour_fall', 'old_seal old_lid old_open old_ready first_relic', 'raw_shutter raw_iron raw_book old_press raw_chain')],
+    ['relic', 'Items to choose', -8, 'The game stops and shows you what you found.', shelf('coins lock sword_draw fire_burst', 'old_relic first_relic old_reveal old_reveal3 old_rise old_open', 'raw_shutter raw_risen old_take_relic raw_grand3 sfx_level2')],
+  ]),
+  ...group('place', [
+    ['lost', 'A place sinks', -14, 'You came too late, or left it. You should regret it a little.', shelf('rocks whoosh_slow candle_out', 'old_tomb old_quake far_stone old_dark v1_grave', 'raw_slab raw_risen heavy_block raw_exhale long_pull')],
+    ['dent', 'You hit the seal', -8, 'The iron on the vault gives way, one blow after another.', shelf('gate_slam mix_platepunch armour_fall impact', 'old_chains old_ward old_stag old_split', 'raw_chain raw_iron raw_plate raw_clash raw_maul heavy_shield'), blow],
+    ['pour', 'Blood Font fills', -10, 'It drinks. Four times, and then it is full.', shelf('splash splash_deep drop drop_deep mud', 'old_blood first_blood old_heal', 'raw_wet raw_gore raw_pulse old_heart raw_exhale')],
+    ['climb', 'The dead climb out', -10, 'Several at once, out of the ground round a place.', shelf('rocks growl mix_rocks growl_deep', 'old_spawn old_grave v1_grave old_quake old_split', 'raw_bonefall raw_earth raw_risen heavy_earth far_moan')],
+    ['clutch', 'Soul in danger', -8, 'Somebody holds her, or her light is going out. She may be behind you.', shelf('wail mix_wail wail_deep candle_out match', 'first_ghost old_t_wraith old_soul v1_d_ghost', 'raw_breath2 far_moan long_whisper raw_hollow')],
+    ['shrine', 'Shrines rise', -10, 'Three of them come out of the ground.', shelf('rocks mix_rocks impact', 'old_quake old_tomb old_doors old_rise old_split', 'raw_risen raw_slab place_open heavy_block raw_shutter')],
+    ['taper', 'Shrine candle', -14, 'One after another while you stand there. Small.', shelf('match drop raw_coals', 'old_fire first_fire v1_fire old_ready ready_flame', 'raw_torch raw_bead old_bead old_press')],
+    ['virtue', 'Shrine is yours', -8, 'All candles burn, and you are stronger until the end of the run.', shelf('fire_burst mix_choir quench', 'old_seal old_heal first_heal old_armed old_take_ember', 'raw_exhale long_breath raw_grand3 raw_monks old_relic')],
+  ]),
+  ...group('foe', [
+    ['wind', 'Enemy warns', -12, 'The warning before every attack, for all enemies that have none of their own below. It is what tells you to dash.', shelf('growl snake raw_bow magic', 'old_t_skel old_t_archer old_t_brute old_t_wraith old_t_priest', 'raw_bone raw_rope raw_breath raw_drag raw_chain raw_mutter')],
+    ['w_skel', 'Skeleton warns', -14, 'The most common one, so it must be small and dry.', shelf('arrow_wood snake raw_bow', 'old_t_skel old_s_skel v1_d_bone first_bones', 'raw_bone raw_bone2 raw_rope old_knock raw_cane'), { none: any }],
+    ['w_wraith', 'Wraith warns', -10, 'It draws breath, then it rushes at you.', shelf('wail wail_deep whoosh_dark candle_out', 'old_t_wraith old_s_wraith first_ghost v1_d_ghost', 'raw_hollow raw_breath2 long_whisper shadow_pull long_breath'), { none: any }],
+    ['w_archer', 'Archer aims', -10, 'Wood under strain. Somebody you may not see has you in his sights.', shelf('raw_bow arrow_wood lock', 'old_t_archer first_bow old_loose', 'raw_rope raw_cane raw_whip raw_drag old_knock'), { none: any }],
+    ['w_priest', 'Priest warns', -10, 'A word you do not want to hear the end of.', shelf('magic raw_hum growl snake', 'old_t_priest first_priest old_dark', 'raw_mutter raw_monks raw_hollow long_whisper far_monks'), { none: any }],
+    ['w_brute', 'Giant warns', -8, 'Heavy and slow. You have time, if you listen.', shelf('growl growl_deep roar roar_deep', 'old_t_brute old_bearer old_tramp', 'raw_drag raw_grunt raw_chain raw_horse old_chains'), { none: any }],
+    ['w_pall', 'Pallbearer warns', -10, 'The coffin lid goes up.', shelf('arrow_wood lock raw_bow growl', 'old_t_pall old_knock old_lid', 'raw_drag raw_rope heavy_door raw_shutter old_flat'), { none: any }],
+    ['w_thur', 'Thurifer warns', -10, 'His chain goes round, faster and faster.', shelf('whoosh_slow axe_throw raw_coals', 'old_t_thur old_whirl old_chains', 'raw_chain shelf_censer raw_drag raw_torch raw_gust'), { none: any }],
+    ['loose', 'Arrow flies', -14, 'It is on its way.', shelf('axe_throw rush_dark arrow_wood', 'old_loose first_bow v1_cut', 'raw_whip raw_cane old_whip raw_whoosh raw_cloth')],
+    ['strike', 'Enemy hits', -14, 'Their blow comes down, whether it meets you or not.', shelf('whoosh_dark punch skull', 'old_s_skel old_s_wraith v3_swing v3_hitw', 'raw_cleave raw_whoosh raw_blade raw_gore old_knock')],
+    ['s_big', 'Big enemy hits', -8, 'Giant, Pallbearer or Thurifer. The floor should feel it.', shelf('impact mix_impact gate_slam mix_gate rocks', 'old_pound old_flat old_quake v2_slam', 'raw_maul raw_slab heavy_block heavy_door raw_bassdrum'), { ...blow, none: any }],
+    ['foil', 'Big enemy stunned', -8, 'You broke his attack and may hit him freely.', shelf('armour_fall growl mix_platepunch skull', 'old_stag first_stagger v3_hitb old_split', 'raw_plate raw_clash raw_grunt heavy_armour raw_smash'), blow],
+    ['ward', 'Hit is blocked', -12, 'You hit something that does not care. No flesh in it.', shelf('arrow_wood mix_platepunch gate_slam', 'old_ward old_knock first_parry old_lid', 'raw_plate raw_clash raw_maul raw_bone heavy_shield'), blow],
+    ['wardbreak', 'Shield breaks', -8, 'Now he can be hurt.', shelf('mix_ice ice_lake armour_fall skull', 'old_shatter first_shatter old_split old_topple', 'raw_glass raw_smash heavy_shield raw_slab raw_clay'), blow],
+    ['spawn', 'Enemy climbs out', -18, 'At most once a second, however many come.', shelf('mud rocks snake', 'old_spawn old_grave v1_grave v1_d_bone', 'raw_earth raw_bonefall raw_risen old_scuff raw_bone')],
+    ['elite', 'Elite comes', -8, 'Somebody dangerous has arrived. Rare enough to be big.', shelf('roar growl_deep mix_horn warcry', 'old_elite old_bearer old_quake', 'place_horn raw_thunder raw_taiko raw_horse shelf_boom')],
+    ['fallbig', 'Big enemy dies', -8, 'An elite or a giant falls. Takes the place of the kill.', shelf('armour_fall roar_deep mix_rocks impact mix_skull', 'v1_d_brute v2_d_brute v3_d_brute old_stag', 'raw_smash raw_bonefall raw_grand3 heavy_armour old_wreck'), { ...blow, none: 'as a kill' }],
+    ['wave', 'Group rises', -10, 'Many of them, in order, coming at you together.', shelf('warcry_deep mix_cry mix_horn rocks', 'old_quake old_spawn old_tramp old_bearer', 'place_horn raw_taiko raw_tom raw_hoof far_monks')],
+    ['beaten', 'Group is beaten', -10, 'The last of them is down.', shelf('mix_cry impact candle_out', 'old_seal old_quake old_topple old_reveal', 'raw_exhale raw_bassdrum raw_book raw_taiko heavy_earth')],
+    ['hearse', 'The Hearse comes', -6, 'The mini boss rides in out of the dark.', shelf('mix_horn growl_deep mix_beast crows', 'old_hooves old_elite old_tyres old_quake', 'raw_horse raw_hoof place_horn raw_thunder far_gate')],
+    ['w_hearse', 'Hearse warns', -8, 'It has chosen its line and is about to charge.', shelf('growl raw_bow snake', 'old_t_hearse old_whip old_t_brute', 'raw_horse raw_whip raw_chain raw_rope raw_drag'), { none: any }],
+    ['gallop', 'Hearse charges', -8, 'Hooves and wheels, right past you.', shelf('rocks bats roar', 'old_tyres old_hooves old_tramp', 'raw_hoof raw_horse raw_drag raw_thunder raw_tom')],
+    ['wreck', 'Hearse falls over', -6, 'Your chance: it lies on its side.', shelf('rocks gate_slam armour_fall mix_ice', 'old_wreck old_topple old_split old_quake', 'raw_glass raw_smash raw_slab heavy_door raw_clay'), blow],
+  ]),
+  ...group('abbot', [
+    ['w_boss', 'He warns', -8, 'His warning, before every blow of his.', shelf('growl growl_deep raw_hum', 'old_t_boss old_t_brute old_chains', 'raw_chain raw_drag raw_mutter raw_monks raw_rope'), { none: any }],
+    ['s_boss', 'His blow lands', -6, 'Heavier than anybody else.', shelf('impact mix_impact gate_slam mix_thunder', 'old_s_boss old_quake old_pound v2_slam', 'raw_maul raw_slab raw_taiko heavy_block shelf_boom'), { ...blow, none: any }],
+    ['charge', 'He charges', -6, 'He comes straight at you.', shelf('roar roar_deep whoosh_slow mix_beast', 'old_s_boss v3_dash old_tramp', 'raw_hoof raw_gust raw_grunt raw_drag raw_thunder')],
+    ['toll', 'His bell rings', -8, 'Rings spread out from him when it does. He is the one who may have a bell.', shelf('impact gate_slam mix_choir', 'old_quake old_pound old_elite', 'raw_maul raw_taiko raw_grand2 raw_organ', 'old_bell first_bell raw_bell old_bellFar old_bellEnd'), blow],
+    ['crash', 'Bell hits the wall', -6, 'The great swing is over, and he is open for a moment.', shelf('impact gate_slam rocks mix_gate', 'old_pound old_split old_quake', 'raw_maul raw_slab raw_thunder shelf_boom', 'old_bell first_bell raw_bell old_bellEnd'), blow],
+    ['phase', 'He gets angry', -4, 'The fight changes. He fights in a new way from now on.', shelf('mix_beast roar_deep mix_choir mix_horn', 'old_bearer old_elite old_quake old_reveal3', 'raw_organ raw_choir raw_thunder raw_grand2', 'old_bell raw_bell old_bellEnd')],
+    ['finale', 'His last part', -4, 'Everything he has left.', shelf('mix_fire fire_burst mix_beast mix_choir', 'old_wrath old_blast old_elite old_reveal3', 'raw_organ raw_monks raw_thunder raw_taiko', 'old_bell raw_bell old_bellEnd')],
+  ]),
+  ...group('power', [
+    ['p_ember', 'Fire powers', -16, 'You will hear it all the time, so keep it quiet.', shelf('fire_burst match raw_coals mix_quench', 'old_fire v1_fire first_fire old_blast', 'raw_torch ready_flame first_blast old_topple')],
+    ['p_storm', 'Lightning powers', -16, 'A tick, not a strike. It must stay behind your sword.', shelf('mix_bolt magic whoosh_dark', 'old_zap first_zap old_bolt', 'raw_spark raw_crack raw_whip raw_cane raw_bead')],
+    ['p_pale', 'Ice powers', -16, 'Cold and small.', shelf('ice_lake mix_ice drop snake', 'old_freeze first_freeze old_shatter first_shatter', 'raw_ice raw_glass raw_bead raw_clay')],
+    ['p_martyr', 'Blood powers', -16, 'Wet, and over at once.', shelf('mud splash mix_wetpunch', 'old_blood first_blood v3_cut v1_cut', 'raw_wet raw_gore raw_cleave raw_pulse')],
+    ['p_grave', 'Grave powers', -16, 'Earth and bone.', shelf('mix_rocks rocks mud growl', 'old_grave v1_grave v3_d_bone old_split', 'raw_earth raw_bonefall raw_slab heavy_earth')],
+    ['p_auto', 'Auto powers', -14, 'What fights by itself: axes, halos, the hand, your copies. It must stay behind your own blows.', shelf('axe_throw rush_dark whoosh_slow', 'v3_swingH old_whirl v1_cut old_stag', 'raw_blade raw_whoosh raw_gust shadow_deep raw_bassdrum')],
+    ['p_last', 'Power evolves', -6, 'It has become the strongest it can be. Once or twice in a run.', shelf('mix_choir mix_thunder mix_cry fire_burst roar', 'old_reveal3 old_quake old_armed sfx_level2', 'raw_grand1 raw_grand3 raw_choir raw_taiko')],
+    ['blade', 'Great blade lands', -4, 'The Executioner. It falls from the sky and stands there.', shelf('impact mix_impact mix_gate gate_slam', 'v2_slam v3_slam old_pound old_split', 'raw_cleave raw_maul heavy_block heavy_shield mix_axe'), { ...blow, none: slam }],
+    ['bladefly', 'Great blade flies', -4, 'You hit it and it goes.', shelf('axe_throw whoosh_slow mix_draw gate_slam', 'v2_swingH v3_swingH old_stag old_whirl', 'raw_blade raw_clash raw_plate raw_gust'), { none: slam }],
+    ['head', 'Head falls', -12, 'The Executioner. One for each blow, however many roll.', shelf('skull mix_skull mix_wetpunch punch', 'v2_hitb v3_hitb v3_cut old_blood', 'raw_cleave raw_gore raw_bone2 raw_wet'), blow],
+    ['nail', 'Nail goes in', -10, 'The Inquisitor. One, two, and the third closes the window.', shelf('arrow_wood lock punch', 'old_stag old_knock old_press old_pound', 'raw_maul raw_plate raw_boot heavy_earth raw_bone'), { ...blow, none: 'silent, or ' + smash }],
+    ['glass', 'Window breaks', -6, 'The Inquisitor. The triangle is closed and everything in it is hit.', shelf('mix_ice ice_lake impact', 'old_shatter first_shatter old_split old_blast', 'raw_glass raw_ice raw_slab raw_clay'), { ...blow, none: smash }],
+    ['gavel', 'Hammer falls', -4, 'The Inquisitor. The deepest thing he has.', shelf('impact mix_impact mix_thunder mix_rocks', 'old_pound old_quake v2_slam mix_deep', 'raw_maul raw_taiko raw_slab shelf_boom'), { ...blow, none: slam }],
+    ['soldier', 'Soldier rises', -12, 'The Gravecaller. He gets up and fights for you.', shelf('rocks growl mud mix_rocks', 'old_spawn old_grave v1_grave old_stag', 'raw_earth raw_risen raw_bonefall heavy_earth')],
+    ['manfell', 'Soldier falls', -14, 'The Gravecaller. One of yours is gone.', shelf('armour_fall skull arrow_wood', 'v1_d_bone v3_d_bone first_bones old_split', 'raw_bonefall raw_smash raw_bone raw_clay')],
+    ['giant', 'Bone Giant', -6, 'The Gravecaller. He stands up, and every time he hits.', shelf('mix_rocks roar_deep impact growl_deep', 'old_quake old_tomb old_pound v2_d_brute', 'raw_slab raw_maul raw_smash heavy_block')],
+    ['silver', 'Silver is thrown', -14, 'The Exorcist. With every swing, so keep it light.', shelf('axe_throw rush_dark coins', 'old_loose first_bow old_freeze v1_cut', 'raw_cane raw_whip raw_ice raw_bead')],
+    ['mirror', 'Mirror', -8, 'The Exorcist. When it stands up, and when you break it.', shelf('ice_lake mix_ice coins', 'old_shatter first_shatter old_freeze old_rise', 'raw_glass raw_ice raw_clay raw_slab')],
+  ]),
+  ...group('menu', [
+    ['press', 'Button', -16, 'You will hear it more than anything else here. Small, dry, short.', shelf('arrow_wood lock match drop', 'old_press old_ready old_knock old_bead', 'raw_bead raw_boot raw_book raw_bone')],
+    ['page', 'Page opens', -14, 'The book, the talents, the inventory.', shelf('lock whoosh_dark raw_bow', 'old_leaf old_book old_open old_doors', 'raw_page raw_book raw_cloth raw_shutter')],
+    ['learn', 'Learned or put on', -10, 'A talent, an upgrade or an item is yours. A small reward.', shelf('match sword_draw armour_fall lock', 'old_seal old_ready first_ready old_armed', 'raw_plate raw_shutter raw_book raw_exhale')],
+    ['burn', 'Sold for ash', -12, 'An item goes into the fire.', shelf('match fire_burst coins mix_quench', 'old_fire v1_fire first_fire', 'raw_torch ready_flame raw_coals raw_page')],
+    ['begin', 'Run starts', -6, 'You leave the camp. It should give you courage.', shelf('sword_draw warcry mix_cry mix_horn', 'old_armed old_seal old_elite', 'place_horn raw_taiko raw_grand3 raw_grand1 raw_iron')],
+    ['doors', 'Church doors', -10, 'Between the camp and a run, both ways.', shelf('gate_slam rocks whoosh_slow', 'old_doors old_lid old_tomb far_gate', 'heavy_door raw_iron raw_shutter raw_slab')],
+    ['verdict', 'End of the run', -8, 'The word on the last page falls into place.', shelf('impact gate_slam mix_impact', 'old_seal old_flat old_quake v2_slam', 'raw_book heavy_door heavy_block raw_bassdrum raw_maul')],
+    ['chest', 'Chest opens', -8, 'Wood and iron, and then you see it.', shelf('lock coins armour_fall', 'old_lid old_open old_doors', 'raw_shutter raw_iron raw_chain raw_drag heavy_door')],
+    ['find', 'Rare item', -6, 'Just after the chest, for Epic and Legendary. You should sit up.', shelf('mix_choir coins fire_burst', 'old_reveal old_reveal3 old_relic first_relic old_grace', 'raw_choir raw_grand3 raw_exhale sfx_level2')],
+  ]),
+];

@@ -1,5 +1,5 @@
 import { BOSS_AT } from '../sim/sim.ts';
-import { chosen, fresh, KINDS, LAYERS, nameOf, NEWEST, recipe, restore, SOUNDS, type Basics, type Sound } from './basics.ts';
+import { chosen, fresh, GROUPS, KINDS, LAYERS, nameOf, NEWEST, recipe, restore, SOUNDS, type Basics, type Sound } from './basics.ts';
 import { button, el, label, pressed } from './dom.ts';
 
 const decibels = (n: number) => (n > 0 ? '+' : '') + n + ' dB';
@@ -29,6 +29,7 @@ export class SoundDesk {
   private detail: HTMLElement; private often: HTMLElement;
   private mute: HTMLElement; private follow: HTMLElement; private loop: HTMLElement; private old: HTMLElement;
   private bars: HTMLElement[]; private heads: HTMLElement[] = [];
+  /** The groups on the right. The long ones are folded until somebody wants them. */ private groups = new Map<string, { box: HTMLElement; toggle: HTMLElement; ids: string[] }>(); private open_ = new Set(['', 'world', 'place']);
 
   constructor(parent: HTMLElement, basics: Basics, say: (s: string) => void) {
     this.b = basics; this.say = say;
@@ -67,11 +68,15 @@ export class SoundDesk {
     const sounds = head(right, 'SOUNDS');
     button(sounds, '[space] hear it', () => this.once());
     this.loop = button(sounds, '[l] practice fight', () => this.fight(), 'The moves of a fight, over and over, with every sound added so far');
-    let world = false;
+    for (const [g, name] of GROUPS) {
+      if (g === 'night') continue; const key = g ?? '', ids = SOUNDS.filter(s => s.group === g).map(s => s.id);
+      const h = g ? head(right, name) : sounds; if (g) h.classList.add('desk-gap');
+      const toggle = button(h, '', () => this.fold(key), 'Show or hide these lines'); toggle.className = 'desk-fold'; h.onclick = e => { if (e.target === h || (e.target as HTMLElement).tagName === 'B') this.fold(key); };
+      this.groups.set(key, { box: el('div', right), toggle, ids });
+    }
     for (const s of SOUNDS) {
       const v = () => d().voices[s.id];
-      if (s.group === 'world' && !world) { world = true; head(right, 'WHAT HAPPENS').classList.add('desk-gap'); }
-      const row = el('div', s.group === 'night' ? left : right, 'desk-item'); this.rows.set(s.id, row); /* opening a line moves the others, so it must wait until the click is over */ row.onclick = () => this.select(s.id);
+      const row = el('div', s.group === 'night' ? left : this.groups.get(s.group ?? '')!.box, 'desk-item'); this.rows.set(s.id, row); /* opening a line moves the others, so it must wait until the click is over */ row.onclick = () => this.select(s.id);
       const a = el('div', row, 'desk-line');
       button(a, s.name.toLowerCase(), () => { this.select(s.id); this.once(); });
       const box = el('span', a, 'desk-picks desk-now');
@@ -129,7 +134,9 @@ export class SoundDesk {
   }
   undo() { const p = this.past.pop(); if (!p) return this.say('Nothing to undo.'); this.b.desk = restore(p); this.mark = ''; this.touch(); this.say('Last change undone.'); }
   private touch() { this.dirty = true; this.b.save(); }
-  select(id: string) { if (this.sel !== id) { this.sel = id; this.every = false; this.dirty = true; } }
+  select(id: string) { if (this.sel !== id) { this.sel = id; this.every = false; this.dirty = true; } const g = SOUNDS.find(s => s.id === id)?.group ?? ''; if (this.rows.has(id) && this.groups.has(g)) this.open_.add(g); }
+  /** Shows or hides a group of lines. */
+  private fold(g: string) { if (!this.open_.delete(g)) this.open_.add(g); else if (this.groups.get(g)!.ids.includes(this.sel)) this.sel = ''; this.dirty = true; }
   silence() { this.b.mute = !this.b.mute; this.dirty = true; }
 
   /** A layer of the music. */
@@ -193,7 +200,7 @@ export class SoundDesk {
     if (k === 'Space') { if (!e.repeat) this.once(); return true; }
     if (k === 'KeyL') { if (!e.repeat) this.fight(); return true; }
     if (k === 'KeyN') { if (!e.repeat) this.next(); return true; }
-    const all = ['', ...LAYERS.map(l => l.id), ...SOUNDS.map(s => s.id)];
+    const all = ['', ...LAYERS.map(l => l.id), ...SOUNDS.filter(s => s.group === 'night' || this.open_.has(s.group ?? '')).map(s => s.id)];
     if (k === 'ArrowUp' || k === 'ArrowDown') { this.select(all[(all.indexOf(this.sel) + (k === 'ArrowUp' ? -1 : 1) + all.length) % all.length]); return true; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
       const v = this.sound ? this.b.desk.voices[this.sel] : this.layer ? this.b.desk.parts[this.sel] : null;
@@ -223,7 +230,7 @@ export class SoundDesk {
     if (this.every) for (const [name, ids] of [['Newest, for other things', NEWEST] as const, ...KINDS]) { const rest = ids.filter(id => !had.has(id)); if (rest.length) line(name, rest); for (const id of rest) had.add(id); }
     const more = button(line('', []), this.every ? 'show less' : `show all ${KINDS.reduce((n, q) => n + q[1].length, 0)} sounds`, () => { this.every = !this.every; this.dirty = true; }); more.className = 'desk-more';
     /* the line stays where it was clicked, or goes to the top when its list would not fit below it */
-    const side = row.parentElement!, pane = side.getBoundingClientRect(); side.scrollTop += row.getBoundingClientRect().top - was;
+    const side = row.closest<HTMLElement>('.term-col')!, pane = side.getBoundingClientRect(); side.scrollTop += row.getBoundingClientRect().top - was;
     const now = row.getBoundingClientRect(); if (now.bottom > pane.bottom || now.top < pane.top) side.scrollTop += now.top - pane.top - 8;
   }
 
@@ -248,6 +255,7 @@ export class SoundDesk {
     label(this.guide.name, s?.name ?? 'Music');
     label(this.guide.hear, 'Listen for: ' + (s?.hear ?? 'Is it pleasant while nothing happens? In the camp there are no drums and no strings. Drag "hear minute" from 0:00 to 5:30 to hear a whole night.'));
     label(this.guide.next, '[n] next: ' + SOUNDS[(at + 1) % SOUNDS.length].name.toLowerCase());
+    for (const [g, { box, toggle, ids }] of this.groups) { const on = this.open_.has(g), n = ids.filter(id => desk.voices[id].pick).length; box.hidden = !on; label(toggle, `${on ? 'hide' : 'show'} ${ids.length} lines, ${n || 'none'} on`); toggle.classList.toggle('folded', !on); }
     this.open();
     for (const [id, row] of this.rows) { row.classList.toggle('selected', id === this.sel); row.classList.toggle('waiting', !!desk.voices[id] && !desk.voices[id].pick); }
     for (const q of SOUNDS) label(this.now.get(q.id)!, this.told(q));

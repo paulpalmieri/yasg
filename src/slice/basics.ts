@@ -4,14 +4,17 @@
 import TAKES from './basics.json' with { type: 'json' };
 import { BOSS_AT, HUSH, type Ev, type Sim } from '../sim/sim.ts';
 import type { Audio2 } from './audio.ts';
+import { MORE } from './lines.ts';
 
 type Pick = [key: string, name: string];
 /** What is on offer for a sound, most likely first. Anything else in the library can be picked too. */
 export type Shelf = [heading: string, ids: string[]][];
-export interface Sound { id: string; name: string; hear: string; shelf: Shelf; /** How loud it starts out. */ db: number; /** What plays until something is picked. */ pick: string; /** Pitch, tone, room and lateness, where the user moved them. */ set?: Partial<Voice>; /** What it does when nothing is picked. */ none?: string; /** Under which heading it stands: what you do, what happens round you, or the night itself. */ group?: 'world' | 'night'; /** Several may be picked, and take turns. Heard about every so many seconds. */ every?: number; /** blow: heard from the instant it lands. rush: heard from just before its loudest moment. */ as?: 'blow' | 'rush' }
+export interface Sound { id: string; name: string; hear: string; shelf: Shelf; /** How loud it starts out. */ db: number; /** What plays until something is picked. */ pick: string; /** Pitch, tone, room and lateness, where the user moved them. */ set?: Partial<Voice>; /** What it does when nothing is picked. */ none?: string; /** Under which heading it stands: what you do, what happens round you, or the night itself. */ group?: 'world' | 'place' | 'foe' | 'abbot' | 'power' | 'menu' | 'night'; /** Several may be picked, and take turns. Heard about every so many seconds. */ every?: number; /** blow: heard from the instant it lands. rush: heard from just before its loudest moment. */ as?: 'blow' | 'rush' }
 const shelf = (fresh: string, earlier: string, other: string, bells = ''): Shelf => ([['Bells', bells], ['New', fresh], ['From earlier versions', earlier], ['Others', other]] as const).filter(q => q[1]).map(([h, l]) => [h, l.split(' ')]);
-/** One line for everything you do or that happens to you. Foes have no sounds yet. */
-export const SOUNDS: Sound[] = [
+/** The groups of the desk, in their order. The night stands with the music. */
+export const GROUPS: [Sound['group'], string][] = [[undefined, 'SOUNDS'], ['world', 'WHAT HAPPENS'], ['place', 'PLACES'], ['foe', 'ENEMIES'], ['abbot', 'THE ABBOT'], ['power', 'POWERS AND CLASSES'], ['menu', 'CAMP AND MENUS'], ['night', 'THE NIGHT']];
+/** The lines the user built the mix with. lines.ts has the many that came later. */
+const FIRST: Sound[] = [
   { id: 'swing', name: 'Swing', db: -10, pick: 'swing_sharp', hear: 'Is there a weight at the end of your arm? It must be over before the next swing starts, and it is never the loudest thing.',
     shelf: shelf('swing_sharp swing_heavy', 'first_swing v1_swing v2_swing v3_swing v1_cut v2_cut v3_cut', 'raw_blade raw_whoosh raw_cane raw_cloth raw_gust old_s_skel old_loose first_bow shadow_velvet shadow_deep shadow_sand') },
   { id: 'swing3', name: 'Third swing', db: -8, pick: 'v2_swingH', none: 'as the swing', hear: 'The breath before the heavy blow. Off, it is your normal swing, a little deeper.',
@@ -50,11 +53,11 @@ export const SOUNDS: Sound[] = [
     shelf: shelf('', 'old_heart', 'raw_pulse raw_bassdrum raw_tom heavy_earth raw_breath raw_breath2 raw_exhale raw_grunt old_press') },
   { id: 'heal', name: 'Healing', group: 'world', db: -14, pick: 'first_ready', hear: 'Relief. Only for more than a few points of health at once.',
     shelf: shelf('long_breath shadow_breath', 'old_heal first_heal old_grace old_fill v1_soul', 'raw_exhale raw_breath raw_wet raw_bead') },
-  { id: 'place', name: 'A place appears', group: 'world', db: -8, pick: 'place_horn', hear: 'The vault, the font or the altar comes out of the ground, far from you. It should make you look at the map. It comes from the side where the place is.',
+  { id: 'place', name: 'A place appears', group: 'place', db: -8, pick: 'place_horn', hear: 'The vault, the font or the altar comes out of the ground, far from you. It should make you look at the map. It comes from the side where the place is.',
     shelf: shelf('place_open place_horn long_pull', 'old_quake old_tomb old_doors old_rise old_split old_bearer old_elite', 'raw_risen raw_slab raw_iron raw_shutter raw_thunder raw_taiko shelf_boom raw_monks far_stone') },
-  { id: 'child', name: 'Lost Soul appears', group: 'world', db: -10, pick: 'far_moan', none: 'as a place', hear: 'A child is somewhere out there in the dark. Softer than the other places. Off, it sounds like them.',
+  { id: 'child', name: 'Lost Soul appears', group: 'place', db: -10, pick: 'far_moan', none: 'as a place', hear: 'A child is somewhere out there in the dark. Softer than the other places. Off, it sounds like them.',
     shelf: shelf('long_whisper long_breath', 'first_ghost v1_d_ghost v3_d_ghost v1_soul old_heal first_heal old_dark', 'far_moan raw_exhale raw_breath raw_hollow shelf_hollow') },
-  { id: 'used', name: 'A place opens', group: 'world', db: -7, pick: 'old_doors', hear: 'You won the vault, paid the font or the altar, or brought the child home. This is a reward.',
+  { id: 'used', name: 'A place opens', group: 'place', db: -7, pick: 'old_doors', hear: 'You won the vault, paid the font or the altar, or brought the child home. This is a reward.',
     shelf: shelf('place_open', 'old_lid old_doors old_open old_seal old_reveal old_reveal3 old_relic first_relic', 'raw_shutter raw_iron raw_slab raw_grand3 old_take_relic') },
   { id: 'smash', name: 'Things break', group: 'world', db: -14, pick: 'old_shatter', as: 'blow', hear: 'Urns and braziers. It makes the ground under you real, as long as it stays small.',
     shelf: shelf('', 'old_urn old_topple old_shatter old_chains old_fire', 'raw_clay raw_smash raw_bonefall raw_bone2 raw_glass raw_slab') },
@@ -67,6 +70,8 @@ export const SOUNDS: Sound[] = [
   { id: 'far', name: 'Far away', group: 'night', db: -16, pick: '', every: 28, hear: 'Somewhere out there, never two at once. Pick as many as you like: they take turns. If you turn your head, it is good. If you hear it coming, make it rarer.',
     shelf: shelf('far_spade far_monks place_horn', 'far_raven far_wolf far_gate far_beam far_stone far_moan', 'raw_rope raw_iron old_spawn first_ghost') },
 ];
+/** One line for everything that can be heard, group by group. */
+export const SOUNDS: Sound[] = GROUPS.flatMap(([g]) => [...FIRST, ...MORE].filter(s => s.group === g));
 /** The latest recordings, offered first on every line they might suit. Add the next batch here. */
 const LATEST: Record<string, string> = {
   swing: 'whoosh_dark rush_dark axe_throw sword_draw', swing3: 'whoosh_slow whoosh_dark mix_draw axe_throw', slam: 'mix_slam mix_impact impact mix_rocks mix_gate mix_fire mix_skull gate_slam armour_fall rocks', hit: 'mix_punch punch skull mix_wetpunch mix_platepunch mix_skull arrow_wood mud',
@@ -76,13 +81,13 @@ const LATEST: Record<string, string> = {
   heal: 'drop drop_deep quench mix_quench splash candle_out', place: 'rocks mix_rocks mix_horn mix_gate growl_deep crows', child: 'wail mix_wail wail_deep owl drop', used: 'lock coins gate_slam rocks mix_choir', smash: 'rocks armour_fall skull splash splash_deep ice_lake coins',
   chosen: 'match lock coins sword_draw quench fire_burst', abbot: 'mix_choir mix_horn mix_beast growl_deep roar_deep warcry_deep', won: 'warcry mix_cry mix_choir crows owl', far: 'owl crows wail wail_deep warcry_deep growl_deep roar_deep bats drop rocks raw_coals raw_hum',
 };
-for (const s of SOUNDS) if (LATEST[s.id]) { const had = new Set(s.shelf.flatMap(q => q[1])); s.shelf.unshift(['Newest', LATEST[s.id].split(' ').filter(id => !had.has(id))]); }
+for (const s of FIRST) if (LATEST[s.id]) { const had = new Set(s.shelf.flatMap(q => q[1])); s.shelf.unshift(['Newest', LATEST[s.id].split(' ').filter(id => !had.has(id))]); }
 /** All of them together, for the top of the long list. */
 export const NEWEST = [...new Set(Object.values(LATEST).flatMap(q => q.split(' ')))];
 /** What every sound of the library is called, by kind, for whoever wants to look further than the shelf. */
 const BOOK = TAKES as unknown as Record<string, [name: string, kind: string, takes: [at: number, len: number, top: number, front: number][]]>;
 export const nameOf = (id: string) => BOOK[id]?.[0] ?? '';
-/** Bells are offered for the Abbot, and for Judgment because the user chose one for it. Nothing else rings, so they are not in the long list. */
+/** Bells are offered for the Abbot and what his own bell does, and for Judgment because the user chose one for it. Nothing else rings, so they are not in the long list. */
 export const KINDS: Shelf = [...new Set(Object.values(BOOK).map(q => q[1]))].filter(k => k !== 'Bells').map(k => [k, Object.keys(BOOK).filter(id => BOOK[id][1] === k)]);
 /** The sounds that are picked for a line: one, or several where they take turns. */
 export const chosen = (pick: string) => pick ? pick.split(' ') : [];
@@ -146,6 +151,8 @@ const ARM: Record<string, number> = { g_even: 1.16, g_hush: .86 };
 const LEAD = .045;
 
 type Live = { file: string; src: AudioBufferSourceNode; g: GainNode; v: number };
+/** What the camp and the menus ask for, and which line answers. A few say it themselves (`as` in main.ts). */
+const MENU: Record<string, string> = { press: 'press', open: 'page', book: 'page', leaf: 'page', seal: 'learn', fire: 'burn', lid: 'chest', grace: 'find' };
 export class Basics {
   desk: Desk;
   /** The desk may ask to hear another minute of the night than the one that is played. */ minute: number | null = null;
@@ -161,13 +168,13 @@ export class Basics {
   /** 0 to 1: how close the nearest fire is, and how close you are to death. */ private flame = 0; private fear = 0; private beat = 0; private far = 12; private looked = -9; private seen = 0;
   private t = 0; private camp = true; private down = 0; private stepAt = -9;
   /** What one swing met, gathered until the picture is drawn. */
-  private met = 0; private fell = 0; private at = new Map<string, number>(); private slam: Ev | null = null; private arm = 1;
+  private met = 0; private fell = 0; private at = new Map<string, number>(); private slam: Ev | null = null; private arm = 1; private crit = false; private great = false; private wrath = false;
 
   constructor(a: Audio2) {
     this.a = a;
     let saved: string | null = null; try { saved = localStorage.getItem(STORE); } catch { /* storage may be blocked */ }
     this.desk = restore(saved);
-    a.still(this.desk.on);
+    a.still(this.desk.on); a.heard = (n, as, at) => this.menu(as ?? MENU[n] ?? '', at);
   }
   get on() { return this.desk.on; }
   save() { try { localStorage.setItem(STORE, JSON.stringify(this.desk)); } catch { /* storage may be blocked */ } }
@@ -198,7 +205,8 @@ export class Basics {
   }
 
   // ---- effects
-  has(id: string) { return !!this.desk.voices[id].pick; }
+  /** A line nobody has made yet, like the warning of a new enemy, is a silent one. */
+  has(id: string) { return !!this.desk.voices[id]?.pick; }
   /** lands: seconds until the blade arrives, for sounds that swell towards something. */
   play(id: string, o: { in?: number; lands?: number; db?: number; rate?: number; pan?: number; /** This one, whatever is picked. */ only?: string } = {}) {
     if (!this.on || !this.wake()) return;
@@ -220,20 +228,52 @@ export class Basics {
     if (v.room > .005) { const w = c.createGain(); w.gain.value = v.room; p.connect(w).connect(n.wet); }
     /* too late for the start of it: begin inside, so that what matters still lands on time */
     const from = skip + Math.min(Math.max(0, now - when) * rate, top * .8); src.start(start, at + from, len - from);
-    if (this.desk.dip > 0 && (id === 'hit' || id === 'slam')) { const d = n.dip.gain, k2 = start; d.cancelScheduledValues(k2); d.setTargetAtTime(dB(-this.desk.dip * (id === 'slam' ? 1 : .6)), k2, .01); d.setTargetAtTime(1, k2 + .09, .16); }
+    if (this.desk.dip > 0 && (id === 'hit' || id === 'crit' || id === 'slam')) { const d = n.dip.gain, k2 = start; d.cancelScheduledValues(k2); d.setTargetAtTime(dB(-this.desk.dip * (id === 'slam' ? 1 : .6)), k2, .01); d.setTargetAtTime(1, k2 + .09, .16); }
   }
   /** Not more often than every `gap` seconds. */
   private now(id: string, gap: number, o: Parameters<Basics['play']>[1] = {}) { const t = this.a.now; if (!this.has(id) || t - (this.at.get(id) ?? -9) < gap) return; this.at.set(id, t); this.play(id, o); }
+  /** Its own sound, or the one it borrows for as long as it has none. */
+  private or(id: string, other: string, gap: number, borrowed: Parameters<Basics['play']>[1] = {}, own: Parameters<Basics['play']>[1] = {}) { if (this.has(id)) this.now(id, gap, own); else this.now(other, gap, borrowed); }
+  /** The camp and the menus. `hear` in lines.ts says which is which. */
+  private menu(id: string, at = 0) { if (id && this.on) this.now(id, .04, { in: at }); }
   /** The third swing has its own sound, or is the normal one, deeper. */
   third(o: { in?: number; lands: number; rate?: number }) { if (this.has('swing3')) this.play('swing3', o); else this.play('swing', { ...o, rate: (o.rate ?? 1) * .82, db: 2 }); }
   /** Judgment, and the floor under it. */ private verdict() { this.now('bolt', .1); this.now('body', .1); }
   event(e: Ev, S: Sim) {
     if (!this.on) return;
+    /* from its side, and quieter the further away it is */
+    const at = (soft = 12) => ({ pan: (e.x - S.p.x) / 300, db: -soft * clamp((Math.hypot(e.x - S.p.x, e.z - S.p.z) - 140) / 320) });
     switch (e.k) {
+      /* ---- enemies: a warning, a blow, and what breaks */
+      case 'wind': this.or(e.id === 'wax' ? 'w_boss' : 'w_' + e.id, 'wind', .1, at(8), at(8)); break;
+      case 'loose': this.now('loose', .08, at()); break;
+      case 'strike': { const z = e.zone, id = z.src?.f.id; if (z.wax || z.k === 'ring') break; const line = id === 'boss' ? 's_boss' : id === 'brute' || id === 'pall' || id === 'thur' ? 's_big' : 'strike'; this.or(line, 'strike', .08, at(), at()); break; }
+      case 'stagger': if (e.big) this.now('foil', .1, at()); break;
+      case 'ward': case 'plate': case 'lid': this.now('ward', .07); break; case 'wardbreak': this.now('wardbreak', .1); break;
+      case 'spawn': if (e.id !== 'boss') this.now('spawn', 1.1, at()); break; case 'elite': this.now('elite', .4, at(6)); break;
+      case 'wave': this.now('wave', .5, at(6)); break; case 'broken': case 'scatter': this.now('beaten', .5); break;
+      case 'hearse': this.now('hearse', 1, at(4)); break; case 'gallop': this.now('gallop', .6, at()); break; case 'overturn': this.now('wreck', .5, at(6)); break;
+      /* ---- the Abbot */
+      case 'rush': this.now('charge', .3); break; case 'toll': this.now('toll', .3); break; case 'crash': this.now('crash', .3); break; case 'phase': this.play('phase'); break; case 'finale': this.play('finale'); break;
+      /* ---- places */
+      case 'dent': this.now('dent', .07); break; case 'pour': this.now('pour', .1); break; case 'wake': case 'climb': case 'stir': this.now('climb', .6, at(6)); break; case 'clutch': case 'gutter': this.now('clutch', .6, at(6)); break;
+      case 'shrine': if (!e.n) this.now('shrine', 1, at(6)); break; case 'taper': this.now('taper', .1); break; case 'virtue': this.now('virtue', .5); break;
+      /* ---- powers, by god, and what fights by itself. All of it often, so never more than a few in a second */
+      case 'boom': this.now(({ ember: 'p_ember', storm: 'p_storm', pale: 'p_pale', grave: 'p_grave' } as Record<string, string>)[e.c] ?? 'p_auto', .15, at()); break;
+      case 'moth': case 'throw': case 'rolls': case 'embers': case 'phoenix': this.now('p_ember', .15, at()); break; case 'zap': case 'arc': case 'beam': case 'charged': this.now('p_storm', .15, at()); break;
+      case 'freeze': case 'splint': case 'prism': case 'star': case 'gust': case 'crack': this.now('p_pale', .15, at()); break; case 'burst': case 'swords': case 'hall': case 'price': case 'behead': this.now('p_martyr', .15, at()); break;
+      case 'graves': case 'reap': case 'exhume': case 'hunt': case 'ferry': case 'whelp': this.now('p_grave', .15, at()); break; case 'axes': case 'halo': case 'volley': case 'trine': case 'fist': case 'rally': case 'mirrored': case 'mimed': this.now('p_auto', .15, at()); break;
+      case 'ascend': this.now('p_last', .5); break;
+      /* ---- classes */
+      case 'headoff': this.now('head', .09); break; case 'raised': if (!e.again) this.now('soldier', .15); break; case 'manfell': this.now('manfell', .15); break; case 'giantup': case 'giantslam': this.now('giant', .15); break;
+      case 'mirror': this.now('mirror', .1); break; case 'mirrorgone': if (e.broke) this.now('mirror', .1); break;
+      /* ---- more of what you do */
+      case 'cast': this.now('call', .1); break; case 'full': this.now('heft', .2); break; case 'lunge': this.now('lunge', .1); break; case 'wardhit': case 'stayed': case 'guarded': this.now('guard', .1); break;
+      case 'haul': this.now('found', .3); break; case 'relic': this.play('relic'); break;
       case 'swing': { const third = e.n === 3, speed = S.atkSpeed(), o = { lands: S.atk(third ? 'atk3' : 'atk1').hit / speed, rate: (this.arm = ARM[e.w ?? ''] ?? 1) * Math.min(1.25, speed) }; if (third) this.third(o); else this.play('swing', o); break; }
       case 'slam': this.slam = e; break;
-      case 'hit': if (e.src === 'strike' && !e.dull) this.met++; break;
-      case 'die': this.fell++; break;
+      case 'hit': if (e.src === 'strike' && !e.dull) { this.met++; if (e.crit) this.crit = true; } break;
+      case 'die': this.fell++; if (e.elite || e.id === 'brute' || e.id === 'pall' || e.id === 'thur' || e.id === 'hearse') this.great = true; break;
       case 'dash': this.play('dash'); break;
       /* a perfect dash is a dash and more */
       case 'vigil': this.now('vigil', .3); break;
@@ -242,16 +282,16 @@ export class Basics {
       case 'bolt': if (!(e.r <= 30)) this.verdict(); break;
       case 'pillar': case 'mercy': this.verdict(); break; case 'sword': if (!e.n) this.verdict(); break;
       /* the great blade: every one that Judgment did not bring lands like a heavy blow, a strike sends it off like an anvil, and stone breaks where it stands again */
-      case 'blade': if (e.of !== 'judge') this.now('slam', .06, e.of === 'reap' ? { rate: 1.2, db: -8 } : { rate: .86, db: -3 }); break;
-      case 'bladefly': this.play('slam', { rate: e.full ? .62 : .72, db: e.light ? -7 : 0 }); break;
+      case 'blade': { const small = e.of === 'reap'; if (e.of !== 'judge') this.or('blade', 'slam', .06, small ? { rate: 1.2, db: -8 } : { rate: .86, db: -3 }, small ? { rate: 1.2, db: -6 } : {}); else if (this.has('blade')) this.now('blade', .06); break; }
+      case 'bladefly': if (this.has('bladefly')) this.play('bladefly', { db: e.light ? -7 : 0 }); else this.play('slam', { rate: e.full ? .62 : .72, db: e.light ? -7 : 0 }); break;
       case 'bladestand': this.now('smash', .1, { rate: .62, db: 5 }); break; case 'bladegone': if (e.broke) this.now('smash', .1, { rate: .8, db: 8 }); break;
       /* the Inquisitor: glass breaks when the triangle closes, and the hammer and what comes after it are heavier blows than yours */
-      case 'glass': if (e.first) this.now('smash', .1, { rate: .74, db: 6 + e.tight * 3 }); break;
-      case 'gavel': this.now('slam', .1, e.landed ? { rate: .62, db: 2 } : { rate: .9, db: -7 }); break; case 'aftershock': this.now('slam', .1, { rate: .72, db: -3 }); break;
-      case 'nail': if (e.foot) this.now('smash', .1, { rate: 1.1, db: 2 }); break;
+      case 'glass': if (e.first) this.or('glass', 'smash', .1, { rate: .74, db: 6 + e.tight * 3 }, { db: e.tight * 3 }); break;
+      case 'gavel': this.or('gavel', 'slam', .1, e.landed ? { rate: .62, db: 2 } : { rate: .9, db: -7 }, e.landed ? {} : { db: -7 }); break; case 'aftershock': this.or('gavel', 'slam', .1, { rate: .72, db: -3 }, { rate: .85, db: -5 }); break;
+      case 'nail': /* each a little higher than the last, so that you hear the third */ if (this.has('nail')) this.now('nail', .05, { rate: .9 + .1 * Math.min(3, e.n) }); else if (e.foot) this.now('smash', .1, { rate: 1.1, db: 2 }); break;
       /* the Gravecaller's sword pairs: the floor splits for the one who is got up, and the drum answers your blow once */
       case 'slamraise': this.now('smash', .1, { rate: .6, db: 5 }); break; case 'wardrum': this.play('slam', { in: .17, rate: .6, db: -4 }); break;
-      /* a ring of silver breaks out all round you */ case 'silverthrow': if (e.ring) this.now('smash', .1, { rate: 1.25, db: 3 }); break;
+      /* a ring of silver breaks out all round you */ case 'silverthrow': if (this.has('silver')) this.now('silver', .1, { db: e.ring ? 4 : 0 }); else if (e.ring) this.now('smash', .1, { rate: 1.25, db: 3 }); break;
       case 'wrath': this.play('wrath'); break;
       case 'soul': this.now('soul', .1); break;
       case 'lvlup': this.now('level', .5); break;
@@ -261,7 +301,7 @@ export class Basics {
       case 'ready': if (S.p.casts === 1) this.now('ready', 1); break;
       case 'heal': if (e.n > 6) this.now('heal', 1.5); break;
       case 'haunt': { const o = { pan: (e.x - S.p.x) / 500 }; this.play(e.of === 'soul' && this.has('child') ? 'child' : 'place', o); break; }
-      case 'haunted': if (e.st !== 'lost') this.play('used', { pan: (e.x - S.p.x) / 300 }); break;
+      case 'haunted': this.play(e.st === 'lost' ? 'lost' : 'used', { pan: (e.x - S.p.x) / 300 }); break;
       case 'smash': case 'topple': this.now('smash', .07, { pan: (e.x - S.p.x) / 300 }); break;
       case 'chosen': this.play('chosen'); break;
       case 'boss': this.play('abbot'); break;
@@ -271,9 +311,9 @@ export class Basics {
   /** One blow is one sound, however many it met: more of them make it heavier, never more numerous. */
   private land() {
     if (this.slam) this.play('slam', { rate: this.arm, db: this.met ? 0 : -4 });
-    else if (this.met) this.play('hit', { rate: this.arm * (1 - Math.min(4, this.met - 1) * .02), db: Math.min(3, (this.met - 1) * .75) });
-    if (this.fell) this.now('kill', .09, { db: Math.min(3, (this.fell - 1) * .75) });
-    this.slam = null; this.met = this.fell = 0;
+    else if (this.met) this.play(this.crit && this.has('crit') ? 'crit' : 'hit', { rate: this.arm * (1 - Math.min(4, this.met - 1) * .02), db: Math.min(3, (this.met - 1) * .75) });
+    if (this.fell && this.great && this.has('fallbig')) this.now('fallbig', .09); else if (this.fell) this.now('kill', .09, { db: Math.min(3, (this.fell - 1) * .75) });
+    this.slam = null; this.met = this.fell = 0; this.crit = this.great = false;
   }
   step() { const t = this.a.now; if (t - this.stepAt < .17) return; this.stepAt = t; this.play('step'); }
 
@@ -294,7 +334,7 @@ export class Basics {
 
   // ---- music
   /** Called for every picture of a run. */
-  update(S: Sim) { this.land(); this.camp = false; this.t = S.boss ? BOSS_AT : S.t; this.down = !S.boss && S.t > BOSS_AT - HUSH && S.t < BOSS_AT + 1 ? 1 : 0; if (S.state === 'dead' || S.state === 'won') this.camp = true; this.around(S); this.turn(); }
+  update(S: Sim) { this.land(); const wrath = S.p.wrath > 0; if (this.wrath && !wrath && S.state === 'play') this.now('calm', 1); this.wrath = wrath; this.camp = false; this.t = S.boss ? BOSS_AT : S.t; this.down = !S.boss && S.t > BOSS_AT - HUSH && S.t < BOSS_AT + 1 ? 1 : 0; if (S.state === 'dead' || S.state === 'won') this.camp = true; this.around(S); this.turn(); }
   /** Where nobody fights: the title, the camp, the end of a run. */
   rest() { this.land(); this.camp = true; this.down = 0; this.around(null); this.turn(); }
   /** What minute of the night is heard now. */

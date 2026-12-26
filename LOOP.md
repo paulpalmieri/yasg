@@ -359,6 +359,7 @@ Each one is its own pass, finished and polished before the next starts.
 - Measured over one whole night with a test player: 3.3 sounds a second, at most 10, where the old mix had 13 late in a run. A swing is loudest 55 ms before the blade lands, and a blow is heard within 3 ms of it (the bones of a normal hit 15 ms later, because the user moved them).
 - New check, `tools/play/basics.ts`. 4,371 of the 5,000 ElevenLabs credits the user allowed are used.
 - Nobody but the user has heard it. No kill, no soul and no warning from a foe is heard: if players say they are hit out of nowhere, that is the first place to look.
+- Since then, at the user's request: 63 more sounds, thirty of them new recordings, and 73 more lines to give a sound to (`src/slice/lines.ts`), all silent until the user picks one. Nothing they had chosen changed: the same night plays the same sounds, one for one.
 
 **Pass 101: The dash is a shadow step**
 

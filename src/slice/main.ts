@@ -87,11 +87,11 @@ async function boot() {
     if (busy()) return;
     clearInput();
     tr = new Doors(calm, () => { clearInput(); change(); });
-    snd.play('open', { bus: 'ui', rate: .82, vary: 0, db: -5 });
+    snd.play('open', { bus: 'ui', rate: .82, vary: 0, db: -5, as: 'doors' });
   };
   const transition = (dt: number) => {
     if (!tr) return;
-    if (tr.step(dt)) snd.play('seal', { bus: 'ui', rate: .83, vary: 0, db: -2 });
+    if (tr.step(dt)) snd.play('seal', { bus: 'ui', rate: .83, vary: 0, db: -2, as: '' });
     R.door = tr.frame;
     if (tr.finished) {
       tr = null;
@@ -120,7 +120,7 @@ async function boot() {
   const depart = () => {
     P.on = ready.way; arm = ready.arm;
     save('ashen.path', P.save); save('ashen.arm', arm);
-    snd.play('seal', { bus: 'ui' }); go(start);
+    snd.play('seal', { bus: 'ui', as: 'begin' }); go(start);
   };
   const recap = () => { mode = 'over'; H.in = calm ? 9 : 0; H.sel = -1; mb = 0; snd.muffle(0); snd.music('camp', 1.2); if (end) say([...verdict(S, end), earned(S, end)].filter(Boolean).join('. ')); };
   /** First what you won, if anything, then how it went. */
@@ -186,7 +186,7 @@ async function boot() {
     }
     if (mode === 'camp') v.yard.showingBests = false;
     if (id === 'begin' && title) {
-      clearInput(); title.play(v); snd.play('seal', { bus: 'ui' });
+      clearInput(); title.play(v); snd.play('seal', { bus: 'ui', as: 'press' });
     } else if (id === 'gate') { prepare(); } else if (mode === 'ready' && ready.choose(id)) { snd.play('press', { bus: 'ui' }); say(ready.tell()); } else if (mode === 'ready' && id === 'go') { if (H.in > .25) depart(); } else if (id === 'options') { from = mode; open('options'); snd.play('press', { bus: 'ui' }); say('Options. Up and down to choose, left and right to change, ' + H.say('back') + ' to go back.'); } else if (id === 'tome') read(); else if (mode === 'tome') { if (id === 'back') shut(); else if (id.startsWith('tab')) leaf(() => K.open(+id.slice(3))); else if (id.startsWith('leaf')) leaf(() => K.over(id === 'leaf+' ? 1 : -1)); else if (id.startsWith('e_')) leaf(() => K.show(id.slice(2))); } else if (id === 'bag') { if (mode !== 'tree' && mode !== 'way') from = mode; open('bag'); L.enter(); snd.play('press', { bus: 'ui' }); say(`Inventory. ${L.tell()}`); } else if (id === 'way') { const to = mode === 'ready' ? ready.way : undefined; if (mode !== 'tree' && mode !== 'bag') from = mode; open('way'); P.enter(to); save('ashen.path', P.save); snd.play('press', { bus: 'ui' }); say(P.tell()); } else if (mode === 'way' && /^(use|undo|reset\d?|(un)?way\d+|turn\d)$/.test(id)) {
       const did = P.act(id);
       if (did === 'lit' || did === 'back') save('ashen.path', P.save);
@@ -194,7 +194,7 @@ async function boot() {
       say(P.tell());
     } else if (mode === 'bag' && L.navigate(id)) {
       say(L.describe());
-    } else if (id.startsWith('place') || id === 'use' && mode !== 'arms') { if (id !== 'use') L.look = +id.slice(5); if (L.use()) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(L.tell()); } else say(L.tell()); } else if (id === 'next') { if (!lift() && O.done && H.in > .5) { snd.play('press', { bus: 'ui' }); recap(); } } else if (id.startsWith('lid')) lift(+id.slice(3)); else if (mode === 'loot' && id.startsWith('see')) { O.sel = +id.slice(3); say(O.tell()); } else if (id.startsWith('don')) { if (id !== 'don') O.sel = +id.slice(3); const it = O.it; if (it && L.worn.get(wearOf(it)) !== it && L.wear(it)) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(`${called(it)} equipped.`); } } else if (id === 'burn') { const n = L.burn(); if (n) { T.gain(n); save('ashen.tree', T.save); save('ashen.bag', L.save); snd.play('fire', { bus: 'ui', rate: 1.1, vary: 0, db: -3 }); say(`Sold for ${n} ash. ${L.tell()}`); } else { snd.play('press', { bus: 'ui' }); if (L.it) say(`Sell ${called(L.it)}? Press ${H.say('b')} to sell or ${H.say('back')} to cancel.`); } } else if (id === 'tree') { if (mode !== 'bag' && mode !== 'way') from = mode; open('tree'); T.enter(); snd.play('press', { bus: 'ui' }); say(`Upgrades. ${T.ash} ash. ${T.tell()}`); } else if (id.startsWith('lit') || id === 'light') { if (id !== 'light') T.look = +id.slice(3); if (T.light(T.look)) { save('ashen.tree', T.save); snd.play('seal', { bus: 'ui', db: -5 }); snd.play('fire', { bus: 'ui', rate: 1.25, vary: 0, db: -3 }); } say(T.tell()); } else if (id === 'undo') { snd.play('press', { bus: 'ui' }); if (T.undo()) { save('ashen.tree', T.save); say(`Upgrades reset. ${T.ash} ash.`); } else if (T.sure) say(`Press ${H.say('t')} again to reset all upgrades and get the ash back.`); } else if (id === 'arms') {
+    } else if (id.startsWith('place') || id === 'use' && mode !== 'arms') { if (id !== 'use') L.look = +id.slice(5); if (L.use()) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(L.tell()); } else say(L.tell()); } else if (id === 'next') { if (!lift() && O.done && H.in > .5) { snd.play('press', { bus: 'ui' }); recap(); } } else if (id.startsWith('lid')) lift(+id.slice(3)); else if (mode === 'loot' && id.startsWith('see')) { O.sel = +id.slice(3); say(O.tell()); } else if (id.startsWith('don')) { if (id !== 'don') O.sel = +id.slice(3); const it = O.it; if (it && L.worn.get(wearOf(it)) !== it && L.wear(it)) { save('ashen.bag', L.save); snd.play('seal', { bus: 'ui', db: -3 }); say(`${called(it)} equipped.`); } } else if (id === 'burn') { const n = L.burn(); if (n) { T.gain(n); save('ashen.tree', T.save); save('ashen.bag', L.save); snd.play('fire', { bus: 'ui', rate: 1.1, vary: 0, db: -3 }); say(`Sold for ${n} ash. ${L.tell()}`); } else { snd.play('press', { bus: 'ui' }); if (L.it) say(`Sell ${called(L.it)}? Press ${H.say('b')} to sell or ${H.say('back')} to cancel.`); } } else if (id === 'tree') { if (mode !== 'bag' && mode !== 'way') from = mode; open('tree'); T.enter(); snd.play('press', { bus: 'ui' }); say(`Upgrades. ${T.ash} ash. ${T.tell()}`); } else if (id.startsWith('lit') || id === 'light') { if (id !== 'light') T.look = +id.slice(3); if (T.light(T.look)) { save('ashen.tree', T.save); snd.play('seal', { bus: 'ui', db: -5 }); snd.play('fire', { bus: 'ui', rate: 1.25, vary: 0, db: -3, as: '' }); } say(T.tell()); } else if (id === 'undo') { snd.play('press', { bus: 'ui' }); if (T.undo()) { save('ashen.tree', T.save); say(`Upgrades reset. ${T.ash} ash.`); } else if (T.sure) say(`Press ${H.say('t')} again to reset all upgrades and get the ash back.`); } else if (id === 'arms') {
       if (mode !== 'tree' && mode !== 'bag' && mode !== 'way') from = mode;
       armory.load(carried()); open('arms'); armory.enter(); snd.play('press', { bus: 'ui' }); say(`Swords. ${armory.tell()}`);
     } else if (mode === 'arms' && (id === 'use' || /^arm\d$/.test(id))) {
@@ -387,7 +387,7 @@ async function boot() {
       if (Q.cur && Q.cur !== previous) say(Q.tell(H));
     }
     const none: Input = { mx: 0, mz: 0, ax: S.p.x, az: S.p.z + 9, atk: false, cast: false, dash: false, wrath: false }; if (!v.left) for (let q = 0; q < n; q++) { S.step(sdt / n, i ?? none); if (i) i = { ...i, dash: false, cast: false, wrath: false }; } if (S.state !== was) { H.in = 0; H.again = false; H.sel = -1; if (S.state === 'level' || S.state === 'relic') say(offers()); } v.update(dt * slow, S); v.sound.update(dt, S, { live: mode === 'run' && !bot || rec, card });
-    if (mode === 'run' && (S.state === 'dead' || S.state === 'won')) { if (!end) close(S.state === 'won' ? 'won' : 'fell'); const at = Recap.CARVE[end!.how]; if (over < at && over + dt >= at) { snd.play('seal', { bus: 'ui', rate: .72, vary: 0, db: -3 }); if (S.state === 'won') snd.music('camp', 1.2); } over += dt; if (over > (S.state === 'won' ? 4.2 : 1.9)) homeward(); } };
+    if (mode === 'run' && (S.state === 'dead' || S.state === 'won')) { if (!end) close(S.state === 'won' ? 'won' : 'fell'); const at = Recap.CARVE[end!.how]; if (over < at && over + dt >= at) { snd.play('seal', { bus: 'ui', rate: .72, vary: 0, db: -3, as: 'verdict' }); if (S.state === 'won') snd.music('camp', 1.2); } over += dt; if (over > (S.state === 'won' ? 4.2 : 1.9)) homeward(); } };
   const draw = () => {
     const panel = showing();
     bench.prepare(panel, mode === 'run', S);
