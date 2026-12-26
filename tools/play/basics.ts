@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import TAKES from '../../src/slice/basics.json' with { type: 'json' };
 import { LIBRARY, BLENDS } from '../audio/library.ts';
-import { Basics, fresh, grown, chosen, KINDS, LAYERS, nameOf, recipe, restore, SOUNDS, TURN } from '../../src/slice/basics.ts';
+import { Basics, fresh, grown, chosen, KINDS, LAYERS, nameOf, NEWEST, recipe, restore, SOUNDS, TURN } from '../../src/slice/basics.ts';
 import { Audio2 } from '../../src/slice/audio.ts';
 import { Sound } from '../../src/slice/sound.ts';
 import type { Ev, Sim } from '../../src/sim/sim.ts';
@@ -26,11 +26,12 @@ assert.equal(new Set(ids.map(nameOf)).size, ids.length, 'two sounds have the sam
 /* only the Abbot has a bell, and Judgment, for which the user chose one */
 const bells = ids.filter(id => T[id][1] === 'Bells'); assert(bells.length > 2); assert.equal(KINDS.flatMap(k => k[1]).length, ids.length - bells.length);
 for (const s of SOUNDS) if (s.id !== 'abbot' && s.id !== 'bolt') for (const [, all] of s.shelf) assert(!all.some(id => bells.includes(id)), s.id + ' offers a bell');
+for (const id of NEWEST) assert(T[id] && !bells.includes(id), id + ' is new, and is not there or rings');
 for (const s of SOUNDS) if (s.id !== 'abbot' && s.id !== 'bolt') assert(!bells.includes(s.pick), s.id + ' rings');
 for (const q of LIBRARY) assert(q.kind === 'Bells' || !q.from.some(f => /bell/i.test(f) || /^first\/(soul|level|choose|wrath|vigil|quake|bossdie)$/.test(f)), q.id + ' has a bell or a chime in it');
 for (const s of SOUNDS) { const all = s.shelf.flatMap(q => q[1]); assert(all.length >= 9, `${s.id} needs more to pick from`); assert.equal(new Set(all).size, all.length, `${s.id} offers a sound twice`); for (const id of [...all, ...s.pick ? [s.pick] : []]) assert(T[id], `${s.id} offers ${id}, which is not there`); }
 /* a dash answers at once and a blow lands at once, whatever is picked for it */
-for (const id of SOUNDS.find(s => s.id === 'dash')!.shelf[0][1]) for (const [, len, top] of T[id][2]) assert(top < .2 && len <= .55, `${id} is too slow for a dash`);
+for (const id of SOUNDS.find(s => s.id === 'dash')!.shelf.find(q => q[0] === 'New')![1]) for (const [, len, top] of T[id][2]) assert(top < .2 && len <= .55, `${id} is too slow for a dash`);
 
 /* a desk that was saved, copied or spoiled */
 const d = fresh(); assert.deepEqual(restore(null), d); assert.deepEqual(restore('nonsense'), d); assert.deepEqual(restore(recipe(d)), d);

@@ -34,6 +34,8 @@ const rush = (b: B, at: number, len: number): B => { const o = new Float32Array(
 const long = (b: B, max: number): B => { const m = Math.max(0, crests(b, 1)[0] - .5 * SR); return fade(b.slice(m, m + Math.round(max * SR)), .15, .7, 1.3); };
 /** From where it can first be heard on its way up to its loudest moment. */
 const rise = (b: B) => { const e = envl(b, 6), m = top(b); let i = m; while (i > 0 && e[i] > e[m] * .06) i--; return b.slice(i); };
+/** One event, from where it is first heard to its end. A short one also a little lower and a little higher, so that it is never quite the same twice. */
+const one = (b: B, max: number): B[] => { const e = envl(b, 6), m = e[top(b)]; let i = 0; while (e[i] < m * .06) i++; let z = e.length - 1; while (z > i && e[z] < m * .012) z--; const o = b.slice(Math.max(0, i - Math.round(.003 * SR)), Math.min(z, i + Math.round(max * SR))), s = o.length / SR, f = (q: B) => fade(q, .002, Math.min(.5, s * .3), 1.2); return s > 1 ? [f(o)] : [f(o), f(rate(o, .92)), f(rate(o, 1.08))]; };
 /** Sets the loudness. A needle of a peak is bent over a little instead of holding the whole sound down. */
 const level = (b: B, most = 4): [B, number] => { let o = norm(b), bent = 1; for (let d = 1; d < most && LEVEL / heard(o) * peak(o) > .97; d *= 1.25) o = sat(norm(b), bent = d); return [gain(o, Math.min(LEVEL / heard(o), .97 / peak(o))), bent]; };
 /** More takes than this nobody tells apart. */
@@ -54,10 +56,10 @@ function finished(from: string): B[] {
 const same = (a: B, b: B) => { if (Math.abs(a.length - b.length) > 40) return false; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < Math.min(a.length, b.length); i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; } return ab / Math.sqrt(aa * bb + 1e-9) > .985; };
 
 async function effects() {
-  const dir = 'public/sfx/lib/'; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const dir = 'public/sfx/lib/'; fs.mkdirSync(dir, { recursive: true });
   const table: Record<string, [name: string, kind: string, takes: [start: number, seconds: number, peak: number, front: number][]]> = {}, first = new Map<string, B>();
   let bytes = 0; const jobs: (() => Promise<void>)[] = [], twice: string[] = [], soft: string[] = [], bent: string[] = [];
-  const cutters: Record<string, (b: B, max: number) => B[]> = { rush: (b, max) => crests(b, 4).map(at => rush(b, at, max)), long: (b, max) => [long(b, max)], peak: (b, max) => { const at = Math.max(0, crests(b, 1)[0] - .22 * SR); return [fade(b.slice(at, at + Math.round(max * SR)), .06, .5, 1.3)]; }, whole: (b, max) => [fade(cut(hp(b, 150), 0, max), .004, Math.min(1.2, max * .3))] };
+  const cutters: Record<string, (b: B, max: number) => B[]> = { one, rush: (b, max) => crests(b, 4).map(at => rush(b, at, max)), long: (b, max) => [long(b, max)], peak: (b, max) => { const at = Math.max(0, crests(b, 1)[0] - .22 * SR); return [fade(b.slice(at, at + Math.round(max * SR)), .06, .5, 1.3)]; }, whole: (b, max) => [fade(cut(hp(b, 150), 0, max), .004, Math.min(1.2, max * .3))] };
   const made = LIBRARY.map(({ id, name, kind, from, max, shape }) => {
     const step = kind === 'Steps', got = from.flatMap(f => {
       if (/^\w+:/.test(f)) return finished(f); if (f.startsWith('sfx/')) return [load(`public/${f}.flac`)];
@@ -68,7 +70,7 @@ async function effects() {
   });
   /* two or three of them as one, each take from other takes */
   const even = (b: B) => gain(b, LEVEL / heard(b)), plain = new Map(made.map(q => [q.id, q.got]));
-  for (const { id, name, kind, len, layers } of BLENDS) made.push({ id, name, kind, got: Array.from({ length: Math.min(4, Math.max(...layers.map(l => plain.get(l[0])!.length))) }, (_, i) => fade(mix(len, ...layers.map(([of, at, g, speed]): [B, number, number] => { const all = plain.get(of)!, b = all[i % all.length], from = kind === 'Heavy' ? Math.max(0, front(b) - 60) : 0; return [even(rate(b.slice(from), speed)), at, g]; })), .001, len * .3)) });
+  for (const { id, name, kind, len, layers } of BLENDS) made.push({ id, name, kind, got: Array.from({ length: Math.min(4, Math.max(...layers.map(l => plain.get(l[0])!.length))) }, (_, i) => fade(mix(len, ...layers.map(([of, at, g, speed]): [B, number, number] => { const all = plain.get(of)!, b = all[i % all.length], from = kind === 'Heavy' || kind === 'Hits' ? Math.max(0, front(b) - 60) : 0; return [even(rate(b.slice(from), speed)), at, g]; })), .001, len * .3)) });
   for (const { id, name, kind, got: cuts } of made) {
     const got = cuts.map(b => level(b, /* a step is all needle */ kind === 'Steps' ? 6 : 4));
     if (!got.length) throw new Error(id + ' has no takes');
@@ -81,6 +83,7 @@ async function effects() {
     const db = got.map(([b]) => 20 * Math.log10(heard(b))), low = Math.min(...db); if (low < -14.5) soft.push(`${id} ${low.toFixed(0)}`); const d = Math.max(...got.map(g => g[1])); if (d > 2.4) bent.push(`${id} ${d.toFixed(1)}`);
   }
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) await j(); }));
+  for (const f of fs.readdirSync(dir)) if (f !== 'room.flac' && !table[f.slice(0, -5)]) fs.rmSync(dir + f);
   /* the crypt every sound can be played into: the two recorded claps the game already uses, left and right */
   const [l, r] = finished('now:room');
   fs.writeFileSync(tmp + 'fx.f32', weave([l, r])); execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', tmp + 'fx.f32', '-sample_fmt', 's16', dir + 'room.flac']);

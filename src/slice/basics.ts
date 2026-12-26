@@ -32,7 +32,7 @@ export const SOUNDS: Sound[] = [
     shelf: shelf('heavy_armour heavy_earth mix_armour', 'first_hurt old_hurt v3_hitb old_heart', 'raw_grunt raw_plate raw_clash raw_gore raw_breath2 raw_pulse old_ward first_stagger raw_bassdrum') },
   { id: 'bolt', name: 'Judgment', db: -7, pick: 'old_bell', set: { pitch: 3, tone: .2, room: .04, late: 10 }, as: 'blow', hear: 'It comes down from the sky where you point. It should feel like a sentence.',
     shelf: shelf('mix_earth mix_drum', 'first_bolt old_bolt old_quake old_split old_pound old_blast first_blast', 'raw_crack raw_thunder raw_maul raw_slab raw_taiko old_zap raw_spark raw_glass raw_whip', 'old_bell first_bell raw_bell old_bellFar old_bellEnd') },
-  { id: 'body', name: 'Judgment, its weight', db: -9, pick: '', none: 'only the sound above', set: { pitch: -4, tone: -.6, room: .06, late: 10 }, as: 'blow', hear: 'Under the sound of Judgment, at the same instant: the floor taking the blow. You should feel it in your chest and still hear the other one.',
+  { id: 'body', name: 'Judgment weight', db: -9, pick: '', none: 'only the sound above', set: { pitch: -4, tone: -.6, room: .06, late: 10 }, as: 'blow', hear: 'Under the sound of Judgment, at the same instant: the floor taking the blow. You should feel it in your chest and still hear the other one.',
     shelf: shelf('heavy_earth mix_earth heavy_drum mix_deep', 'old_quake old_pound v2_slam old_s_boss v2_d_brute', 'raw_earth raw_maul raw_slab raw_bassdrum raw_taiko') },
   { id: 'wrath', name: 'Wrath', db: -2, pick: 'old_wrath', hear: 'The biggest thing you can do. Everything else may wait for it.',
     shelf: shelf('long_pull', 'old_wrath old_reveal3 old_quake old_wreck', 'raw_thunder raw_choir raw_monks raw_organ raw_grand2 shelf_boom raw_taiko') },
@@ -67,6 +67,18 @@ export const SOUNDS: Sound[] = [
   { id: 'far', name: 'Far away', group: 'night', db: -16, pick: '', every: 28, hear: 'Somewhere out there, never two at once. Pick as many as you like: they take turns. If you turn your head, it is good. If you hear it coming, make it rarer.',
     shelf: shelf('far_spade far_monks place_horn', 'far_raven far_wolf far_gate far_beam far_stone far_moan', 'raw_rope raw_iron old_spawn first_ghost') },
 ];
+/** The latest recordings, offered first on every line they might suit. Add the next batch here. */
+const LATEST: Record<string, string> = {
+  swing: 'whoosh_dark rush_dark axe_throw sword_draw', swing3: 'whoosh_slow whoosh_dark mix_draw axe_throw', slam: 'mix_slam mix_impact impact mix_rocks mix_gate mix_fire mix_skull gate_slam armour_fall rocks', hit: 'mix_punch punch skull mix_wetpunch mix_platepunch mix_skull arrow_wood mud',
+  dash: 'mix_dark rush_dark rush_bats mix_bat mix_magic whoosh_dark candle_out', vigil: 'mix_magic whoosh_slow magic bats snake raw_hum candle_out', step: 'mud', kill: 'mix_punch skull mix_skull punch arrow_wood candle_out mix_ice', hurt: 'punch mix_platepunch mix_wetpunch skull armour_fall growl',
+  bolt: 'mix_thunder impact mix_impact mix_bolt mix_fire magic fire_burst ice_lake gate_slam', body: 'impact punch mix_impact mix_rocks', wrath: 'roar warcry mix_beast mix_cry roar_deep warcry_deep mix_choir mix_horn impact fire_burst', soul: 'coins drop match candle_out',
+  level: 'mix_choir mix_cry mix_horn warcry impact fire_burst', dead: 'impact mix_choir armour_fall wail_deep growl_deep candle_out', armed: 'growl roar warcry sword_draw mix_draw fire_burst match growl_deep', ready: 'lock sword_draw match arrow_wood raw_bow drop', low: 'punch drop drop_deep mud',
+  heal: 'drop drop_deep quench mix_quench splash candle_out', place: 'rocks mix_rocks mix_horn mix_gate growl_deep crows', child: 'wail mix_wail wail_deep owl drop', used: 'lock coins gate_slam rocks mix_choir', smash: 'rocks armour_fall skull splash splash_deep ice_lake coins',
+  chosen: 'match lock coins sword_draw quench fire_burst', abbot: 'mix_choir mix_horn mix_beast growl_deep roar_deep warcry_deep', won: 'warcry mix_cry mix_choir crows owl', far: 'owl crows wail wail_deep warcry_deep growl_deep roar_deep bats drop rocks raw_coals raw_hum',
+};
+for (const s of SOUNDS) if (LATEST[s.id]) { const had = new Set(s.shelf.flatMap(q => q[1])); s.shelf.unshift(['Newest', LATEST[s.id].split(' ').filter(id => !had.has(id))]); }
+/** All of them together, for the top of the long list. */
+export const NEWEST = [...new Set(Object.values(LATEST).flatMap(q => q.split(' ')))];
 /** What every sound of the library is called, by kind, for whoever wants to look further than the shelf. */
 const BOOK = TAKES as unknown as Record<string, [name: string, kind: string, takes: [at: number, len: number, top: number, front: number][]]>;
 export const nameOf = (id: string) => BOOK[id]?.[0] ?? '';
@@ -128,7 +140,7 @@ export function recipe(d: Desk) {
 const dB = (d: number) => 10 ** (d / 20), clamp = (v: number, a = 0, z = 1) => Math.max(a, Math.min(z, v));
 /** How much of a layer is there at a moment of the run. */
 export const grown = (p: Part, t: number) => { if (p.full <= 0) return 1; const u = clamp((t - p.from) / Math.max(.01, p.full - p.from)); return u * u * (3 - 2 * u); };
-/** The Long Silence sounds lower and Evensong higher: the same steel. */
+/** The Claymore sounds lower and the Rapier higher: the same steel. */
 const ARM: Record<string, number> = { g_even: 1.16, g_hush: .86 };
 /** A swing is loudest this long before the blade lands. */
 const LEAD = .045;

@@ -1,5 +1,5 @@
 import { BOSS_AT } from '../sim/sim.ts';
-import { chosen, fresh, KINDS, LAYERS, nameOf, recipe, restore, SOUNDS, type Basics, type Sound } from './basics.ts';
+import { chosen, fresh, KINDS, LAYERS, nameOf, NEWEST, recipe, restore, SOUNDS, type Basics, type Sound } from './basics.ts';
 import { button, el, label, pressed } from './dom.ts';
 
 const decibels = (n: number) => (n > 0 ? '+' : '') + n + ' dB';
@@ -152,7 +152,7 @@ export class SoundDesk {
   /** What a line says it plays. */
   private told(s: Sound) { const all = chosen(this.b.desk.voices[s.id].pick); return all.length > 1 ? all.length + ' taking turns' : nameOf(all[0]) || s.none || 'off'; }
   /** Everything that can be stepped through, in the order in which it is shown. */
-  private list(s: Sound) { return (this.every && this.sel === s.id ? [...s.shelf, ...KINDS] : s.shelf).flatMap(q => q[1]).filter((id, i, all) => all.indexOf(id) === i); }
+  private list(s: Sound) { return (this.every && this.sel === s.id ? [...s.shelf, ['Newest', NEWEST] as const, ...KINDS] : s.shelf).flatMap(q => q[1]).filter((id, i, all) => all.indexOf(id) === i); }
   private walk(s: Sound, by: number) {
     if (s.every) return;
     this.select(s.id); const all = this.list(s), at = all.indexOf(this.b.desk.voices[s.id].pick);
@@ -220,7 +220,7 @@ export class SoundDesk {
     this.offers.set('', button(line('Nothing', []), s.none ?? 'off', () => this.choose(s, '')));
     for (const [name, ids] of s.shelf) { line(name, ids); for (const id of ids) void this.b.need(id); }
     const had = new Set(s.shelf.flatMap(q => q[1]));
-    if (this.every) for (const [name, ids] of KINDS) { const rest = ids.filter(id => !had.has(id)); if (rest.length) line(name, rest); }
+    if (this.every) for (const [name, ids] of [['Newest, for other things', NEWEST] as const, ...KINDS]) { const rest = ids.filter(id => !had.has(id)); if (rest.length) line(name, rest); for (const id of rest) had.add(id); }
     const more = button(line('', []), this.every ? 'show less' : `show all ${KINDS.reduce((n, q) => n + q[1].length, 0)} sounds`, () => { this.every = !this.every; this.dirty = true; }); more.className = 'desk-more';
     /* the line stays where it was clicked, or goes to the top when its list would not fit below it */
     const side = row.parentElement!, pane = side.getBoundingClientRect(); side.scrollTop += row.getBoundingClientRect().top - was;

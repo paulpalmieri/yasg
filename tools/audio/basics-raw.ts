@@ -44,6 +44,37 @@ const SOUNDS: Record<string, [seconds: number, brief: string]> = {
   place_open: [5, `The ground of a graveyard breaks open: one deep crack in the earth, then stone grinds upwards for a second with grit falling, then a heavy stop. One single event that starts at once. No voice, no music, no bells.`],
   ready_flame: [4, `Raw recording: a great fire suddenly catches with one deep soft whoomp and a rising roar, then burns low and steady for a second. One single event that starts at once. No crackling wood, no music, no chime, no voice.`],
   ready_blade: [4, `Raw foley recording: a huge heavy sword is slowly lifted off a stone floor, one low rough scrape of thick iron that ends with leather gloves gripping tight. One single event that starts at once. No bright ringing, no music, no chime, no voice. ${dry}`],
+  /* thirty sounds for anything (user request: "Keep your prompt to elevenlabs very simple", "varied in all things"). One thing, a few words, one event */
+  sword_draw: [1.5, 'Sword pulled out of its sheath'],
+  axe_throw: [1.5, 'Throwing axe spinning past'],
+  whoosh_dark: [1, 'Fast dark whoosh'],
+  whoosh_slow: [1.5, 'Slow heavy whoosh'],
+  candle_out: [1, 'Candle blown out'],
+  punch: [1, 'Hard punch to the body'],
+  skull: [1, 'Skull crushed'],
+  arrow_wood: [1, 'Arrow hits wood'],
+  mud: [1, 'Boot stepping in thick mud'],
+  impact: [2.5, 'Huge deep impact'],
+  rocks: [2.5, 'Rocks tumbling down'],
+  armour_fall: [2, 'Suit of armour falls on stone'],
+  gate_slam: [2, 'Heavy iron gate slams shut'],
+  fire_burst: [2, 'Big burst of fire'],
+  match: [1.5, 'Match being lit'],
+  quench: [2, 'Hot iron plunged into water'],
+  ice_lake: [2.5, 'Ice cracking on a frozen lake'],
+  splash: [1.5, 'Heavy splash in deep water'],
+  drop: [1.5, 'Single water drop in a cave'],
+  magic: [1.5, 'Dark magic burst'],
+  coins: [1, 'Small bag of coins dropped'],
+  lock: [1.5, 'Key turning in an old lock'],
+  growl: [2, 'Deep growl of a huge beast'],
+  roar: [2, 'Monster roar'],
+  crows: [2.5, 'Crows taking off'],
+  bats: [1.5, 'Bats flying past'],
+  owl: [2.5, 'Owl hooting far away at night'],
+  snake: [1, 'Snake hiss'],
+  wail: [3, 'Ghost woman wailing far away'],
+  warcry: [2, 'Army of men shouting once'],
 };
 const never = 'No choir, no organ, no bells, no chimes, no synthesizer, no cello.';
 /** One key (D minor over a D that never moves) and one clock (64 beats a minute, or twice that), so that any layer fits any other. Eight bars are exactly 30 seconds; a ninth is recorded so that the end can ring into the start. */
@@ -71,19 +102,22 @@ const post = async (path: string, body: object) => {
 const start = await used();
 /** What an order is expected to cost, from past bills. */
 const guess = (name: string) => name in MUSIC ? BARS * BAR * 15 : SOUNDS[name][0] * 12;
-let planned = 0, failed = 0;
+const list: string[] = []; let planned = 0, failed = 0;
 for (const name of [...Object.keys(SOUNDS), ...Object.keys(MUSIC)]) {
-  const file = dir + name + '.mp3';
-  if (want.length && !want.includes(name) || fs.existsSync(file)) continue;
+  if (want.length && !want.includes(name) || fs.existsSync(dir + name + '.mp3')) continue;
   if (planned + guess(name) > Number(cap)) { console.log('stopped before', name, '(credit limit)'); break; }
-  planned += guess(name);
+  planned += guess(name); list.push(name);
+}
+const order = async (name: string) => {
   try {
     const sound = SOUNDS[name];
-    fs.writeFileSync(file, sound
+    fs.writeFileSync(dir + name + '.mp3', sound
       ? await post('sound-generation?output_format=mp3_44100_192', { text: sound[1], duration_seconds: sound[0], prompt_influence: .6, model_id: 'eleven_text_to_sound_v3' })
       : await post('music?output_format=mp3_44100_192', { prompt: MUSIC[name], music_length_ms: Math.round(BARS * BAR * 1000), force_instrumental: true, model_id: 'music_v2_5' }));
     console.log('ok', name);
   } catch (e) { failed++; console.log('FAILED', name, String((e as Error).message).replaceAll(KEY, '***')); }
-}
+};
+/* three at a time, so that a long list does not take minutes */
+await Promise.all([0, 1, 2].map(async () => { while (list.length) await order(list.shift()!); }));
 await new Promise(r => setTimeout(r, 4000));
 console.log(`credits used ${await used() - start}${failed ? `, ${failed} failed` : ''}`);
