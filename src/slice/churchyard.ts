@@ -66,7 +66,7 @@ export class Churchyard {
       const mark = surrounds[o.id];
       if (mark) stamp(mark,o.x,o.z);
       if (S.camp && o.id === 'oak') stamp('oak',o.x,o.z);
-      if (S.camp && (o.id === 'saint_hand' || o.id === 'saint_head')) stamp('shards',o.x,o.z+13);
+      if (S.camp && (o.id === 'saint_hand' || o.id === 'camp_rose')) stamp('shards',o.x,o.z+13);
     }
     for (const altar of S.shrines) stamp('altar',altar.x,altar.z);
     R.paving(col,nrm);

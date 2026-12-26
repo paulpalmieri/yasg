@@ -1,4 +1,5 @@
 // What the camp looks like: the gate that opens as you come near, the chest that lifts its lid, the altar whose candle burns when the next run is a hard one, the book that opens and turns its own leaves, and a prompt for the active station. Layout in src/sim/camp.ts.
+import { roseWindow } from '../../tools/bake/slice/rose.ts';
 import { belfry, register, standard } from '../../tools/bake/slice/vestments.ts';
 import { drawPortal } from './portal.ts';
 import { firelight } from './flames.ts';
@@ -10,7 +11,7 @@ import { at, gone, NAVE, CLOISTER, BELL, spot, TENT, FIRE, type Spot, type SpotI
 type RGB = [number, number, number]; const SUN: RGB = [1.9, 1.45, .8], WARM: RGB = [1.6, .9, .4], RED: RGB = [1.7, .5, .3];
 /** What is written over each: its name, one line about it for when you stand there, and whether something waits to be spent or put on. */
 export type Told = Record<SpotId, { name: string; line: string; news?: boolean }>;
-/** Small candles people left before the saint: where they stand, and how tall. */
+/** Votive positions at the foot of the rose window. */
 const LEFT: [number, number][] = [[-34, 20], [-24, 27], [-12, 30], [30, 25], [40, 17]];
 // Spill a little candlelight onto the cloth and the broken rim of the altar.
 const VOTIVES: Partial<Record<SpotId, [number, number][]>> = {
@@ -67,6 +68,9 @@ export class Yard {
   }
   private cloth?: number[];
   private bell?: number;
+  private windowFrame?: number;
+  /** Both the prop and its interaction outline use the same picture. */
+  get rose() { return this.windowFrame ??= this.v.knight.install(roseWindow()); }
   private book?: number;
   private church(q: Queue) {
     const v = this.v, x = v.sx(0), z = NAVE - 27;
@@ -110,7 +114,7 @@ export class Yard {
       if (s.id === 'bag') { this.chest(x, y, s.z, e, q); continue; }
       if (s.id === 'tome') { this.tome(s, x, y, e, q, edge); continue; }
       if (s.id === 'tree' || s.id === 'way') {
-        const i = A[s.id === 'tree' ? 'oak' : 'saint_head'].idle.f[0][0];
+        const i = s.id === 'tree' ? A.oak.idle.f[0][0] : this.rose;
         q.push([s.z - .1, () => edge(s, i, x, y)]);
         continue;
       }

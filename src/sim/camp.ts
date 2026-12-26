@@ -25,7 +25,7 @@ function station(name: SpotId, id: string, r: number, h = 0, w = 0, d = 0) {
   put(id, x, z, r, h, w, d);
 }
 station('tree', 'oak', 18, 130);
-station('way', 'saint_head', 19, 44, 8);
+station('way', 'camp_rose', 19, 44, 8);
 station('bag', 'camp_chest', 10, 0, 13, 5);
 station('tier', 'camp_altar', 14, 0, 10);
 station('tome', 'camp_tome', 9, 0, 21, 9);

@@ -75,8 +75,13 @@ for (const [c, a] of [['nave_floor', 'idle'], ['coffer', 'open'], ['altar', 'lit
   for (let i=0; i<12; ++i) knight.install(standard(1,i*Math.PI/6));
   const draw = () => { firelight(v,true,0,0); firelight(v,false,0,0); drawBivouac(v, [], 90,100,190,170); drawPortal(v, [], 680,100,0); };
   draw();
+  const yard = new Yard(v), rose = yard.rose, way = spot('way');
+  const [, , w, h, ox, oy] = frames[rose];
+  assert(CAMP.parts.some(o => o.id === 'camp_rose' && o.x === way.x && o.z === way.z));
+  assert(Math.max(ox, w - ox) <= way.w / 2 && oy <= way.h && h - oy <= way.front!);
   const n = frames.length;
   draw();
+  assert.equal(yard.rose, rose);
   assert.equal(frames.length,n);
 }
 const idle: Input = { mx: 0, mz: 0, ax: 0, az: 99, atk: false, dash: false, cast: false, wrath: false };

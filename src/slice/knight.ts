@@ -1,8 +1,8 @@
 // The knight while you play. He is not a row of finished pictures: each one is painted when it is needed, by the painter that bakes the sprites (`tools/bake/slice/knight.ts`), and kept for a while. So his legs can follow the ground he covers while his body follows the sword.
 import { BITES, GAITS, LANDS, RUN_GAIT, runningCut, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl.ts'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim.ts';
 const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100;
-// Keep a permanent strip of scenery between the pose cache and its shadows.
-const STILL = Math.ceil(N / COLS) * CH, LOW = STILL + 160;
+// Keep two shelves of permanent scenery between the pose cache and its shadows.
+const STILL = Math.ceil(N / COLS) * CH, SHELVES = [160, 288], LOW = STILL + SHELVES[0] + SHELVES[1];
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, /* stepping out of a dash and staying */ SKID = .24, EASE = 2.6, LOOK = 1;
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
 /** The name a picture is kept under. */
@@ -26,17 +26,18 @@ export class Knight {
       this.w.onerror = () => { this.w = null; };
     } catch { /* he is painted here instead */ }
   }
-  private pen = 0;
+  private pens = SHELVES.map(() => 0);
   /** Install a permanent picture and shadow once, outside the rotating pose slots. */
   install(p: Painted) {
     const { w, h, ox, oy, sw, sh, sx, sy, hx, hy } = p;
-    const x = this.pen, shadow = x + w, y = LIVE + STILL;
-    if (shadow + sw > W || STILL + Math.max(h, sh) > LOW) throw Error('Scenery exceeds the live atlas');
+    const shelf = SHELVES.findIndex((tall, i) => Math.max(h, sh) <= tall && this.pens[i] + w + sw <= W);
+    if (shelf < 0) throw Error('Scenery exceeds the live atlas');
+    const x = this.pens[shelf], shadow = x + w, row = STILL + (shelf ? SHELVES[0] : 0), y = LIVE + row;
     const [colour, normals] = this.R.live!;
-    this.R.put(colour, x, STILL, w, h, p.col);
-    this.R.put(normals, x, STILL, w, h, p.nrm);
-    if (sw && sh) this.R.put(colour, shadow, STILL, sw, sh, p.shade);
-    this.pen = shadow + sw;
+    this.R.put(colour, x, row, w, h, p.col);
+    this.R.put(normals, x, row, w, h, p.nrm);
+    if (sw && sh) this.R.put(colour, shadow, row, sw, sh, p.shade);
+    this.pens[shelf] = shadow + sw;
     return this.a.frames.push([x, y, w, h, ox, oy, shadow, y, sw, sh, sx, sy, hx, hy]) - 1;
   }
   private send() {
