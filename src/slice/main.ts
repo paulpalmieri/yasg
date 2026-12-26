@@ -127,7 +127,7 @@ async function boot() {
   const homeward = () => { if (bot || !O.any) { recap(); return; } mode = 'loot'; H.in = calm ? 9 : 0; H.sel = -1; mb = 0; snd.muffle(0); snd.music('camp', 1.2); say(`Rewards. ${O.L.length} ${O.L.length > 1 ? 'chests' : 'chest'}. Press ${H.say('ok')} to open.`); };
   const lift = (i?: number) => { if (H.in < .35 || !O.open(i)) return false; snd.play('lid', { bus: 'ui' }); if (O.L[O.sel].it.q >= 2) snd.play('grace', { bus: 'ui', vary: 0, db: -2, at: .3 }); say(O.tell()); return true; };
   /** The three pages between runs, one behind the other. */ const NEXT: Record<string, [string, string]> = { tree: ['bag', 'Inventory'], bag: ['way', 'Talents'], way: ['tree', 'Upgrades'], arms: ['way', 'Talents'] }; /** What a player would change. */ const OPT = ['snd', 'mus', 'shake', 'full', 'keys'], rows = (): [string, string, string | number][] => [['snd', 'Sound effects', snd.vol.sfx], ['mus', 'Music', snd.vol.music], ['shake', 'Screen shake', v.shakeOn > .7 ? 'Full' : v.shakeOn ? 'Half' : 'Off'], ['full', 'Full screen', document.fullscreenElement ? 'On' : 'Off'], ['keys', 'Keyboard', board.pick === 'auto' ? `Auto: ${boardName()}` : boardName()]];
-  const canDebug = () => !museum && !tr && (mode === 'camp' || (mode === 'run' && S.state === 'play'));
+  const canDebug = () => !museum && !tr && ((mode === 'title' && !title?.leaving) || mode === 'camp' || (mode === 'run' && S.state === 'play'));
   const showing = () => bench.open && canDebug();
   let museum: Museum | null = null;
   const clearInput = (keepMovement = false) => {
@@ -157,7 +157,7 @@ async function boot() {
     R.resize(360, 0, true);
     museum = new Museum(v, say, () => {
       clearInput(); museum = null;
-      say(mode === 'camp' ? 'Back in camp.' : 'Run resumed.');
+      say(mode === 'title' ? 'Back at the title.' : mode === 'camp' ? 'Back in camp.' : 'Run resumed.');
     });
   };
   const bench = new Bench(H, say, action => {
@@ -399,7 +399,7 @@ async function boot() {
       const shot = title;
       shot.camera(v);
       v.draw(S, () => {
-        if (R.clean) return;
+        if (R.clean && !bench.peek) return;
         if (mode === 'options') H.options(rows(), '{back}Back');
         else shot.draw(H);
         H.hot = pointer() && pointerMoved && H.sel < 0 ? H.hit(...p) : '';

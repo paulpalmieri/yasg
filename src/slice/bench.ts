@@ -59,6 +59,7 @@ export class Bench {
     v.numbersOn = !!fx.numbers;
     v.finish = fx.fell;
     v.dark = fx.dark;
+    v.font = fx.font;
     v.pauses = fx.pauses;
     if (v.snd.mix !== fx.mix) { v.snd.mix = fx.mix; v.snd.apply(); }
     if (v.sound.grand !== fx.level) {
@@ -334,7 +335,7 @@ export class Bench {
     if (e.repeat) return this.capturesInput;
     // Keep the original shortcuts for physical keys on AZERTY too.
     const code = e.key?.toLowerCase() === 'm' ? 'KeyM' : k.replace(/^(Digit|Numpad)/, '');
-    const old: Record<string, Setting> = { '1': 'fps', '2': 'palette', '4': 'hide', '5': 'fell', '6': 'parts', '7': 'pauses', '8': 'tune', KeyM: 'mix', KeyB: 'blend', KeyK: 'dark' };
+    const old: Record<string, Setting> = { '1': 'fps', '2': 'palette', '4': 'hide', '5': 'fell', '6': 'parts', '7': 'pauses', '8': 'tune', KeyM: 'mix', KeyB: 'blend', KeyK: 'dark', KeyT: 'font' };
     if (Object.hasOwn(old, code)) {
       const row = ROWS.get(old[code])!;
       this.change(row, 1);

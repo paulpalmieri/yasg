@@ -1,5 +1,6 @@
 // One floor plan, in art pixels. Keep complete animation tracks, not a second list
 // of frames: a newly baked direction or effect should appear on the next visit.
+import type { DisplayLetters } from './typefaces.ts';
 import type { Atlas } from '../game';
 import { TOME, ENTRIES, type Entry } from '../sim/tome.ts';
 import { TOLLS } from '../sim/data.ts';
@@ -66,8 +67,8 @@ export function exhibits(a: Atlas): Hall[] {
     const title=icon?ENTRIES.get(id.slice(2))?.name:undefined;
     put(wing,wings[wing],id,title??pretty(id),track,id==='gavel'?'inquisitor hammer triangle three nails':'');
   }
-  // The font entries store a fill, an outlined letter and an advance. Large numbers only have a fill.
-  const font=a as Atlas & {name: Atlas['glyph'];big: Record<string,[number,number]>};
+  // The font entries store a fill, an outlined letter and an advance. The large face has one frame per finish.
+  const font=a as Atlas & {name: Atlas['glyph'];big: DisplayLetters};
   for(const [face,letters] of [['Text',a.glyph],['Names',font.name],['Large',font.big]] as const) {
     for(const [ch,g] of Object.entries(letters)) {
       const f=g.slice(0,-1).map((i: number)=>[i]);

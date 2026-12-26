@@ -163,21 +163,14 @@ export class Title {
     if (this.calm && this.leaving) v.rect(0, 0, W, h, INK, ease(0, .48, t) * (1 - ease(.52, 1, t)));
     if (!fade) return;
 
-    const frame = v.a.frames[H.fx('logo')];
+    const frame = v.a.frames[v.a.fx.logo.f[v.font][0]];
     const w = Math.round(Math.min(W * mix(.52, .275, ease(.58, .98, W / h)), h * .59, frame[2]));
     const height = Math.round(w * frame[3] / frame[2]);
     const gap = Math.max(24, Math.min(29, Math.round(h * .08)));
     const top = Math.round(h * .12);
     const left = Math.round(W * .05 - (this.calm ? 0 : 8 * (1 - fade)));
-    // Ivory on the upper edge, shaded bronze on the underside. Sample
-    // each row directly from the original gilt lettering at this size.
-    for (let j = 0; j < height; j++) {
-      const f = (j + .5) / height, src = Math.floor(f * frame[3]);
-      const light = 1 - ease(.02, .55, f), low = ease(.58, .92, f);
-      v.R.push(left, top + j, w, 1, frame[0], frame[1] + src,
-        1.06 + .16 * light - .12 * low, 1.02 + .26 * light - .16 * low, 1 + .99 * light,
-        fade, 6, 0, 0, 0, 0, 0, frame[2], 1);
-    }
+    // Each cut has its own baked highlights and proportions.
+    v.R.push(left, top, w, height, frame[0], frame[1], 1, 1, 1, fade, 6, 0, 0, 0, 0, 0, frame[2], frame[3]);
 
     const selected = this.leaving ? 0 : Title.selection(H);
     const text = left + 25, first = top + height + gap;

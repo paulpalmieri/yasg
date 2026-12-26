@@ -1,4 +1,7 @@
-// Three typefaces drawn for this game: BOOK to read, NAME for what has a name, and display capitals written with a virtual broad-nib pen.
+// BOOK for reading, NAME for names and buttons. Keep the original display
+// capitals alongside the newer cuts for comparisons in the debug console.
+import { DEFAULT_FONT, type Font } from '../../../src/slice/typefaces.ts';
+import * as gothic from './display.ts';
 import { Img, rgb } from '../png.ts'; import { lerp } from '../math.ts';
 /** Names, buttons and the clock: written with the same broad nib as the capitals, thick down and thin up. Rows 0-12: capitals stand on 1-9, small letters on 4-9, tails reach 12. A letter's rows may be shorter than its widest. */
 const NAME: Record<string, string> = {
@@ -25,6 +28,7 @@ const SIGNS: Record<string, string> = {
 };
 type P = [number, number][]; const O: P = [[5.5, 0], [2.4, 2.4], [1.6, 7.4], [2.8, 12], [5.8, 14], [8.8, 11.6], [9.6, 6.6], [8.4, 2], [5.5, 0]], Pq: P = [[2, .6], [7.4, .8], [8.8, 4], [6.6, 7.4], [2.4, 7.6]];
 const BIG: Record<string, [number, P[]]> = {
+  '!': [5, [[[2, 0], [2, 9]], [[2, 13], [2, 14]]]],
   A: [11, [[[1, 14], [5.2, .4], [9.8, 14]], [[2.8, 9.4], [8, 9.4]]]], B: [11, [[[2, 0], [2, 14]], [[2, .4], [7.2, 1], [7.8, 4], [3, 6.8]], [[3.4, 6.8], [8.8, 8.4], [8.6, 12.4], [2, 13.8]]]], C: [10, [[[8.8, 2.6], [6, 0], [2.6, 2.4], [1.6, 7.4], [3, 12.2], [6.2, 14], [8.8, 11.8]]]], D: [11, [[[2, 0], [2, 14]], [[2, .4], [7, 1.6], [9.4, 6.4], [8, 11.8], [2, 13.8]]]], E: [10, [[[8.4, 1.4], [5.2, 0], [2.2, 2.4], [2.2, 11.4], [5.2, 14], [8.8, 12.4]], [[2.6, 7], [7, 6.6]]]], F: [10, [[[8.8, .4], [2.2, .8], [2.2, 14.6]], [[2.6, 7], [7, 6.6]]]], G: [11, [[[8.8, 2.4], [6, 0], [2.6, 2.4], [1.6, 7.4], [3, 12.2], [6, 14], [9, 12], [9, 8.2], [6, 8]]]], H: [11, [[[2, 0], [2, 14.4]], [[8.8, 0], [8.8, 14.4]], [[2, 7], [8.8, 7]]]], I: [5, [[[2, 0], [2, 14.4]]]], J: [8, [[[5.6, 0], [5.6, 11], [3.4, 14], [1, 12.4]]]], K: [11, [[[2, 0], [2, 14.4]], [[8.4, 0], [2.8, 7.4], [9.4, 14]]]], L: [10, [[[2, 0], [2, 13.4], [8.6, 13.2]]]], M: [14, [[[1.4, 14], [2.4, .6], [6.8, 9], [11, .6], [12, 14]]]], N: [12, [[[2, 14.4], [2, .6], [9.4, 13.4], [9.4, 0]]]], O: [11, [O]], P: [10, [[[2, 0], [2, 14.6]], Pq]], Q: [12, [O, [[6, 10.4], [10.4, 15]]]], R: [11, [[[2, 0], [2, 14.4]], Pq, [[4.8, 7.8], [9.4, 14]]]], S: [10, [[[8.6, 2.2], [5.6, 0], [2.4, 2.2], [3, 5.8], [7.4, 8], [8.6, 11.4], [5.4, 14], [1.6, 12.2]]]], T: [11, [[[.6, 1], [10, 1]], [[5.4, 1], [5.4, 14.6]]]], U: [11, [[[2, 0], [2, 11.2], [4.8, 14], [8.8, 11.4]], [[8.8, 0], [8.8, 14.4]]]], V: [11, [[[1, 0], [5.4, 14], [9.8, 0]]]], W: [15, [[[1, 0], [4, 14], [7.2, 4], [10.2, 14], [13.4, 0]]]], X: [11, [[[1.4, 0], [9.2, 14.2]], [[9.2, 0], [1.4, 14.2]]]], Y: [11, [[[1.4, 0], [5.4, 7], [9.4, 0]], [[5.4, 7], [5.4, 14.6]]]], Z: [11, [[[1.4, .8], [9.2, .8], [1.4, 13.4], [9.4, 13.4]]]], "'": [4, [[[2, 0], [1.4, 3.4]]]], '-': [8, [[[1.4, 7.4], [6, 7.4]]]], ':': [4, [[[1.8, 4.4], [1.8, 5.4]], [[1.8, 11], [1.8, 12]]]],
   0: [9, [[[4.6, 0], [2, 2.6], [1.4, 7], [2.2, 11.6], [4.8, 14], [7.2, 11.4], [7.8, 6.8], [7, 2.4], [4.6, 0]]]], 1: [7, [[[1.4, 2.8], [4, .4], [4, 14.4]]]], 2: [9, [[[1.6, 2.8], [4.4, 0], [7.2, 2.6], [6.6, 6.4], [1.6, 13.4], [8, 13.2]]]], 3: [9, [[[1.6, 1], [7, .8], [3.8, 5.8], [7.2, 8], [7.2, 11.8], [4.4, 14], [1.2, 12.4]]]], 4: [10, [[[6.4, 14.4], [6.4, 0], [1.2, 9.8], [9, 9.6]]]],
   5: [9, [[[7.4, .8], [2.4, .8], [2, 6.4], [5.6, 6], [7.6, 9], [6.6, 12.6], [4, 14], [1.2, 12.6]]]], 6: [9, [[[7, 1], [4.2, 1.6], [1.8, 6], [1.8, 11.2], [4.4, 14], [7.4, 11.4], [6.8, 7.8], [4.2, 6.6], [2, 8.4]]]], 7: [9, [[[1, .8], [8, .8], [3.6, 14.4]]]], 8: [9, [[[4.6, 0], [2, 2.4], [2.6, 5.2], [6.6, 8], [7.6, 11], [4.8, 14], [1.6, 11.4], [2.6, 8], [6.4, 5.2], [7, 2.4], [4.6, 0]]]], 9: [9, [[[2.2, 13], [5, 12.4], [7.4, 8], [7.4, 2.8], [4.8, 0], [1.8, 2.6], [2.4, 6.2], [5, 7.4], [7.2, 5.6]]]],
@@ -35,11 +39,33 @@ const cut = (F: Record<string, string>, up: number, lit: (on: (x: number, y: num
 export const lower = () => [...cut(BOOK, 1, (_, _x, y) => (y < 4 ? 255 : y < 6 ? 236 : 214)), ...cut(SIGNS, 0, (_, _x, y) => (y < 3 ? 255 : y < 5 ? 236 : 214))];
 /** The name face, lit like cut metal: bright where the light meets an edge, darker where the letter turns away. It shares its base line with the reading face. */
 export const names = () => cut(NAME, 3, (on, x, y) => (!on(x, y - 1) || !on(x - 1, y) && !!on(x, y + 1) ? 255 : !on(x, y + 1) ? 178 : 222));
-export const display = () => Object.entries(BIG).map(([ch, [w, strokes]]) => { const a = new Img(w + 1, 18), G = ['#fffbe4', '#fff0ae', '#f0d080', '#d9a648', '#bd842a', '#93602a']; for (const s of strokes) for (let i = 1; i < s.length; i++) { const [p, q] = [s[i - 1], s[i]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 5); for (let k = 0; k <= n; k++) { const x = lerp(p[0], q[0], k / n), y = lerp(p[1], q[1], k / n) + 1; for (let e = -1; e <= 1; e += .25) { const X = Math.round(x + e * 1.15 - .1), Y = Math.round(y - e * .62); if (X >= 0 && Y >= 0 && X < a.w && Y < a.h) a.hex(X, Y, G[Math.min(5, Math.floor(Y / 3))]); } } } return { ch, a: outline(a, '#120a0c'), w: w + 1 }; });
+const original = () => Object.entries(BIG).map(([ch, [w, strokes]]) => { const a = new Img(w + 1, 18), G = ['#fffbe4', '#fff0ae', '#f0d080', '#d9a648', '#bd842a', '#93602a']; for (const s of strokes) for (let i = 1; i < s.length; i++) { const [p, q] = [s[i - 1], s[i]], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 5); for (let k = 0; k <= n; k++) { const x = lerp(p[0], q[0], k / n), y = lerp(p[1], q[1], k / n) + 1; for (let e = -1; e <= 1; e += .25) { const X = Math.round(x + e * 1.15 - .1), Y = Math.round(y - e * .62); if (X >= 0 && Y >= 0 && X < a.w && Y < a.h) a.hex(X, Y, G[Math.min(5, Math.floor(Y / 3))]); } } } return { ch, a: outline(a, '#120a0c'), w: w + 1 }; });
 /** The game's name, written large with the same pen, then bevelled in four flat tones. */
-export function word(s: string, k: number) {
+function originalWord(s: string, k: number) {
   const adv = [...s].map(ch => Math.round((ch === ' ' ? 6 : BIG[ch][0] + 1.1) * k)), W = adv.reduce((a, b) => a + b, 0) + 10, H = Math.round(16 * k) + 12, m = new Uint8Array(W * H), put = (x: number, y: number) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) m[y * W + x] = 1; }; let ox = 5;
   [...s].forEach((ch, q) => { if (ch !== ' ') for (const st of BIG[ch][1]) { for (let i = 1; i < st.length; i++) { const a = st[i - 1], b = st[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * k * 2.5); for (let j = 0; j <= n; j++) { const x = lerp(a[0], b[0], j / n) * k + ox, y = lerp(a[1], b[1], j / n) * k + 6; for (let e = -1; e <= 1; e += .08) put(x + e * 1.15 * k, y - e * .57 * k); } } for (const p of [st[0], st[st.length - 1]]) for (let e = -1; e <= 1; e += .06) for (let h = 0; h < Math.max(1, k * .45); h++) put(p[0] * k + ox + e * 1.8 * k, p[1] * k + 6 - e * .5 * k + h - k * .2); } ox += adv[q]; });
   const on = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && !!m[y * W + x], o = new Img(W, H + 3), mid = 6 + 7.4 * k; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) for (let j = -1; j <= 4; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(Math.min(j, 0)) < 3 && y + j >= 0 && x + i >= 0 && x + i < W && !on(x + i, y + j)) o.hex(x + i, y + j, j > 1 ? '#0a070c' : '#1c0e10');
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) { const up = !on(x, y - 1), lf = !on(x - 1, y), dn = !on(x, y + 1), rt = !on(x + 1, y); o.hex(x, y, up || lf && !dn ? '#fff3c4' : dn || rt ? '#7a4418' : y < mid ? '#eabd4f' : '#c98a2c'); } return o;
+}
+
+export const display = (font: Font = DEFAULT_FONT) => font === 'Original' ? original() : gothic.display(font);
+
+export function word(s: string, k: number, font: Font = DEFAULT_FONT) {
+  const a = font === 'Original' ? originalWord(s, k) : gothic.word(s, k, font);
+  if (font !== 'Original' && font !== 'Chapel') return a;
+  // The old title was lit one row at a time by the menu. Bake that light
+  // into the two bright versions so they also take a single draw.
+  const ease = (lo: number, hi: number, f: number) => {
+    const t = Math.min(1, Math.max(0, (f - lo) / (hi - lo)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let y = 0; y < a.h; y++) {
+    const f = (y + .5) / a.h, light = 1 - ease(.02, .55, f), low = ease(.58, .92, f);
+    const tint = [1.06 + .16 * light - .12 * low, 1.02 + .26 * light - .16 * low, 1 + .99 * light];
+    for (let x = 0; x < a.w; x++) for (let ch = 0; ch < 3; ch++) {
+      const i = (y * a.w + x) * 4 + ch;
+      a.d[i] = Math.min(255, Math.round(a.d[i] * tint[ch]));
+    }
+  }
+  return a;
 }

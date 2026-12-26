@@ -1,3 +1,5 @@
+import { FX } from './tuning.ts';
+import type { DisplayLetters } from './typefaces.ts';
 import { Churchyard } from './churchyard';
 import { groundMarks } from './impact';
 // Turns the simulation into pixels and sound. Reads the sim, never changes its rules.
@@ -337,7 +339,23 @@ export class View {
   name(s: string, x: number, y: number, c: string, align = 0) { const q = rgb(c), N = (this.a as any).name; x = Math.round(x - (align === 1 ? this.nameW(s) / 2 : align === 2 ? this.nameW(s) : 0)); y = Math.round(y); for (const ch of s) { const g = N[ch]; if (g) { this.spr(g[1], x, y, 0, y, 1, 3, q[0], q[1], q[2]); x += g[2] + 1; } else x += 4; } }
   textW(s: string) { let w = 0; for (const ch of s) w += ch === ' ' ? 3 : (this.a.glyph[ch]?.[2] ?? 3) + 1; return Math.max(0, w - 1); }
   text(s: string, x: number, y: number, c: string, align = 0, o = true, alpha = 1) { const q = rgb(c); x = Math.round(x - (align === 1 ? this.textW(s) / 2 : align === 2 ? this.textW(s) : 0)); y = Math.round(y); for (const ch of s) { const g = this.a.glyph[ch]; if (g) { this.spr(g[o ? 1 : 0], x, y, 0, y, alpha, 3, q[0], q[1], q[2]); x += g[2] + 1; } else x += 3; } }
-  bigW(s: string) { let w = 0; const B = (this.a as any).big; for (const ch of s) w += ch === ' ' ? 6 : (B[ch]?.[1] ?? 6); return w; } big(s: string, x: number, y: number, align = 1, r = 1, g = 1, b = 1) { const B = (this.a as any).big; x = Math.round(x - (align === 1 ? this.bigW(s) / 2 : 0)); for (const ch of s) { if (B[ch]) { this.spr(B[ch][0], x, Math.round(y), 0, y, 1, 3, r, g, b); x += B[ch][1]; } else x += 6; } }
+  font = FX.font;
+  private get capitals() { return (this.a as Atlas & { big: DisplayLetters }).big; }
+  bigW(s: string) {
+    const letters = this.capitals;
+    let w = 0;
+    for (const ch of s) w += letters[ch]?.at(-1) ?? 6;
+    return w;
+  }
+  big(s: string, x: number, y: number, align = 1, r = 1, g = 1, b = 1) {
+    const letters = this.capitals;
+    x = Math.round(x - (align === 1 ? this.bigW(s) / 2 : 0));
+    for (const ch of s) {
+      const glyph = letters[ch];
+      if (glyph) this.spr(glyph[this.font], x, Math.round(y), 0, y, 1, 3, r, g, b);
+      x += glyph?.at(-1) ?? 6;
+    }
+  }
   /** Bodies still bending from a blow. The feet stay where they are and the head goes the way the blade went. */
   private bends = new Map<number, Bend>();
   private flinch(e: any, S: Sim) {
@@ -362,7 +380,7 @@ export class View {
     this.wake = this.wake.filter(w => w.t < SHADE.last);
   }
  
-  /** Which knight is drawn: the Penitent, or one of the two dark ones. */ dark = 0;
+  /** Which knight is drawn: the Penitent, or one of the two dark ones. */ dark = FX.dark;
   private heroPose(S: Sim): number { this.knight.dark = this.dark; return this.knight.frame(S, this.t, this.aim, this.reeling(S.p) ? this.reel! : null); }
   private zoneData(S: Sim) { const decor:number[]=[], danger:number[]=[], attacks:number[]=[];
     let o=decor; const put = (x: number, z: number, a: number, k: number, r: number, h: number, w: number, g: number, c: RGB, s: number) => { if (o.length < 64 * 12) o.push(x, z, a, k, r, h, w, g, c[0], c[1], c[2], s); }; if (!this.bare) { this.wonders.ground(S, put); this.axeman.ground(S, put); this.glazier.ground(S, put); this.sexton.ground(S, put); this.silversmith.ground(S, put); this.scribe.ground(S, put); this.chorister.ground(S, put); this.smith.ground(put); this.marvels.ground(S, put); } for (const s of this.sigils) { const k = s.t / s.T, e = 1 - Math.pow(1 - Math.min(1, k * 2.6), 3); put(s.x, s.z, k * .5, 5, s.r * (.12 + .88 * e), 0, 9, Math.max(0, (k - .3) / .7), rgb(ramp(s.c)[2]), 1); } if (this.inward < .5) { const k = this.inward / .5; for (const [lag, w, c] of [[0, 2.2, '#fff0ae'], [.16, 1.4, '#eabd4f'], [.3, 1, '#bd842a']] as const) { const q = Math.max(0, k - lag) / (1 - lag), r = 210 * (1 - q * q) + 10; if (q > 0 && q < 1) put(S.p.x, S.p.z, 0, 3, r, 0, w, 0, rgb(c), Math.min(1, (1 - q) * 3)); } } if (S.p.load >= RAISE.tap && S.p.act !== 'dead') { /* where The Claymore will land, and how far it breaks the floor */ const h = S.heft(), now = S.p.load >= RAISE.full && S.p.load < RAISE.full + RAISE.beat * S.atkSpeed(); put(h.x, h.z, 0, 3, h.r, 0, now ? 2.4 : 1 + h.k * .5, 0, rgb(now ? '#ffffff' : '#c9c4b4'), now ? 1 : .3 + h.k * .4); } for (const s of S.shrines) if (s.out < 0 && s.t > .5) put(s.x, s.z, 0, 3, SHRINE.r, 0, s.on ? 1.6 : 1, 0, rgb(s.on ? '#eabd4f' : '#bd842a'), s.on ? 1 : .55); for (const h of [this.haunted, this.rider]) h.rings(S, (x, z, r, w, c, a) => put(x, z, 0, 3, r, 0, w, 0, rgb(c), a)); if (S.arena && !this.last && this.ringed > .05) put(S.arena.x, S.arena.z, 0, 3, S.rim, 0, this.wall > 0 ? 3 : 1.5, 0, rgb(this.wall > 0 ? '#f0762a' : '#a83427'), this.wall > 0 ? 1 : .7 * this.ringed * this.ringed);

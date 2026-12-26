@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { FONTS } from '../../src/slice/typefaces.ts';
 import assert from 'node:assert/strict';
 import { LOOKS, ORIGINAL, adjustedLook, keyLight, LOOK } from '../../src/lighting.ts';
 import { bank, FX, PLAY, ROWS, STORAGE, Tuning } from '../../src/slice/tuning.ts';
@@ -53,11 +55,47 @@ assert.equal(old.current.rig.mist, .7);
 assert.deepEqual(old.fx, { ...FX, parts: 0, shake: .5 });
 
 Object.defineProperty(globalThis, "localStorage", { value: { getItem: () => null, setItem: () => {} } });
-const v = { R: {}, gibs: [], snd: { mix: 0, apply() {} }, sound: { tune: 0, grand: 0 }, pauses: 0 };
+const v = { R: {}, font: 0, dark: 0, gibs: [], snd: { mix: 0, apply() {} }, sound: { tune: 0, grand: 0 }, pauses: 0 };
 const bench = new Bench({ v, fps: {} } as unknown as Hud, () => {}, () => {});
 const key = (code: string) => bench.key({ code } as KeyboardEvent);
 const a = new Sim(47), b = new Sim(47);
 bench.toggle();
+const atlas = JSON.parse(readFileSync(new URL('../../public/art/S.json', import.meta.url), 'utf8'));
+assert.deepEqual(ROWS.get('font')!.choices, FONTS);
+assert.equal(atlas.fx.logo.f.length, FONTS.length);
+for (const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'-:!") {
+  const glyph = atlas.big[ch];
+  assert.equal(glyph.length, FONTS.length + 1, ch);
+  for (const i of glyph.slice(0, -1)) assert.equal(atlas.frames[i][2], glyph.at(-1) + 2, ch);
+}
+assert.equal(FONTS[v.font], 'Chapel');
+assert.equal(ROWS.get('dark')!.choices![v.dark], 'Blood shade');
+for (const step of FONTS.keys()) {
+  const i = (FX.font + step) % FONTS.length;
+  assert.equal(v.font, i, FONTS[i]);
+  const loaded = new Tuning();
+  loaded.load(k => k === STORAGE ? bench.settings.save() : null);
+  assert.equal(loaded.fx.font, i);
+  key('KeyT');
+}
+assert.equal(v.font, FX.font);
+key('KeyK');
+assert.equal(v.dark, 0);
+const saved = new Tuning();
+saved.load(k => k === STORAGE ? bench.settings.save() : null);
+assert.equal(saved.fx.dark, 0, 'an explicit Penitent selection survives a reload');
+const legacy = JSON.parse(bench.settings.save());
+delete legacy.fx.font;
+legacy.fx.dust = .5;
+saved.load(k => k === STORAGE ? JSON.stringify(legacy) : null);
+assert.deepEqual(saved.fx, { ...FX, dust: .5 });
+legacy.fx.dark = 1;
+saved.load(k => k === STORAGE ? JSON.stringify(legacy) : null);
+assert.equal(saved.fx.dark, 1, 'preserve an earlier Shade choice');
+key('KeyT');
+bench.reset('FX');
+assert.equal(v.font, FX.font);
+assert.equal(v.dark, FX.dark);
 key('Digit7'); key('Digit8'); key('KeyM');
 assert.deepEqual([v.pauses, v.sound.tune, v.snd.mix], [1, 1, 1]);
 bench.set('runSpeed', 144); bench.set('attackRate', 1.5); bench.set('take', 0);
