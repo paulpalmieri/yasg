@@ -36,7 +36,7 @@ Each class does something of its own with each sword (`PAIRS`, numbers in `DUET`
 |---|---|---|---|
 | Executioner | Clean Swing: thrown blade hits 25% harder | Keep It Moving: the first two strikes throw it too | **Home Run**: a full slam throws it twice as far, 50% harder |
 | Inquisitor | Fourth Hand: the slam leaves a nail | **Speedy Trial**: strikes refill Judgment 50% faster | Hammer and Nail: a full slam on a nail calls the hammer |
-| Gravecaller | **Wake Up**: the slam raises a body | Quick March: soldiers 25% faster | War Drum: soldiers hit 50% harder after a full slam |
+| Gravecaller | Wake Up: the slam raises a body | Quick March: soldiers 25% faster | **War Drum**: soldiers hit 50% harder after a full slam |
 | Exorcist | **Heavy Throw**: third strike bolts hit 30% harder | Handful of Silver: the lunge throws two more bolts | Shatter Ring: a full slam throws eight bolts all round |
 
 The best match is a hint, not a must. A pair changes what your hands do. A pair that only makes the class stronger is a mistake.

@@ -65,7 +65,7 @@ const CHARMED: Record<string, [string, Show]> = { libram: ['c_alms', { do: 'cast
 const SWORDS = ARMS.map((a): Entry => {
   // the class it suits best comes first, and says so
   const best = (w: Way) => bestArm(w.id) === a.id, ways = [...WAYS].sort((x, y) => +best(y) - +best(x)), pair = (w: Way) => `${w.name.replace(/^The /, '')}${best(w) ? ' (best)' : ''}: ${PAIRS[w.id][a.id].text}`;
-  return { id: a.id, name: a.name, kind: a.says, pic: { icon: a.id, metal: 'gold' }, text: [a.text, ...ways.map(pair)], less: [ways.map(pair), [a.text, ...ways.filter(best).map(pair)]], show: { do: 'strike', hp: 4, n: 7, arm: a.id } };
+  return { id: a.id, name: a.name, kind: a.says, pic: { icon: a.id, metal: 'gold' }, text: [a.text, ...ways.map(pair)], less: [ways.map(pair), [a.text, ...ways.filter(best).map(pair)], /* the smallest page, for a sword that suits two classes */ ways.filter(best).map(pair)], show: { do: 'strike', hp: 4, n: 7, arm: a.id } };
 });
 const ITEMS: Chapter = { id: 'items', name: 'Gear', says: 'Your swords, and rewards you wear', groups: [
   { name: 'Swords', of: SWORDS }, { name: 'Librams', of: PIECES.filter(p => !p.own && p.slot === 'libram').map(piece) }, { name: 'Armor', of: PIECES.filter(p => !p.own && p.slot !== 'libram').map(piece) }, { name: 'Legendary', of: PIECES.filter(p => p.own).map(piece) },

@@ -29,9 +29,9 @@ export const PAIRS: Record<string, Record<ArmId, Pair>> = {
     g_hush: { name: 'Hammer and Nail', text: 'A fully charged slam on a standing nail calls the hammer there.' },
   },
   gravecaller: {
-    g_sword: { name: 'Wake Up', text: 'Every 3 seconds, your slam raises the nearest body as a soldier.', best: true },
+    g_sword: { name: 'Wake Up', text: 'Every 3 seconds, your slam raises the nearest body as a soldier.' },
     g_even: { name: 'Quick March', text: 'Your soldiers move and attack 25% faster.' },
-    g_hush: { name: 'War Drum', text: 'After a fully charged slam, your soldiers deal 50% more damage for 3 seconds.' },
+    g_hush: { name: 'War Drum', text: 'After a fully charged slam, your soldiers deal 50% more damage for 3 seconds.', best: true },
   },
   exorcist: {
     g_sword: { name: 'Heavy Throw', text: 'Bolts from your third strike deal 30% more damage.', best: true },
