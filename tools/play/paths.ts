@@ -6,7 +6,7 @@ import { above, DEEP, DEPTHS, GATE, GIFTS, GRAVE, Lore, merit, opened, points, r
 import { behindThreats, groundMarks } from '../../src/slice/impact.ts';
 import { PathPage } from '../../src/slice/path.ts';
 import { HEADS, next, NOOKS, PLATE, plan, ROADS, seatAt, SEATS, SMALL, trace, type Box, type Plan } from '../../src/slice/pathmap.ts';
-import { zoomFor } from '../../src/slice/sizes.ts';
+import { fineFor, paneFor, zoomFor } from '../../src/slice/sizes.ts';
 let n = 0; const bad: string[] = [], ok = (q: unknown, s: string) => { n++; if (!q && bad.length < 30) bad.push(s); }, dice = (s: number) => () => (s = s * 48271 % 2147483647) / 2147483647;
 const art = JSON.parse(fs.readFileSync('public/art/S.json', 'utf8'));
 
@@ -64,7 +64,7 @@ const H = { v: { t: 0 } } as any, page = (q: unknown) => { const P = new PathPag
 }
 
 /** The size of a page in a real window, and how many finer pixels go into one of its own. */
-const real = (w: number, h: number): [number, number, number] => { const s = zoomFor(w, h, 360, 0, true); return [Math.ceil(w / s), Math.ceil(h / s), s / Math.max(1, Math.round(s / 2))]; };
+const real = (w: number, h: number): [number, number, number] => { const s = zoomFor(w, h, 360, 0, 'panel'), p = paneFor('way', Math.ceil(w / s), Math.ceil(h / s))!; return [p.w, p.h, s / fineFor(s, true)]; };
 const WINDOWS = [[1280, 720], [1920, 1080], [960, 600], [2560, 1080], [3024, 1720], [3024, 1964], [2560, 1440], [3840, 2160], [1366, 768], [1440, 900], [1680, 1050], [1024, 768], [800, 600], [960, 539], [1200, 500], [640, 360], [720, 480], [568, 320], [1170, 2532], [780, 1688], [1536, 2048], [2048, 1536], [3440, 1440], [700, 1000]];
 { // the page: in every window all rows can be seen at once, nothing lies on anything else, and no arrow runs under a talent it does not belong to
   const apart = (a: Box, b: Box) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;

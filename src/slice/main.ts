@@ -8,7 +8,7 @@ import { Ready } from './ready.ts';
 import { Armory } from './armory.ts';
 import { ARM, armOf, bestArm, type ArmId } from '../sim/arms.ts';
 import { Museum } from './museum';
-import { DEFAULT_ZOOM, RunZoom } from './zoom.ts';
+import { DEFAULT_ZOOM, RunZoom } from './zoom.ts'; import { PANELS, paneFor } from './sizes.ts';
 import { TOLLS } from '../sim/data';
 import { Grounds } from '../sim/road.ts';
 import { YARD, confine, gone } from '../sim/camp.ts'; import type { Told } from './camp'; import { Tome } from './tome'; import { TOME } from '../sim/tome.ts'; import { Renderer } from '../gl'; import type { Atlas } from '../game'; import { Sim, type Input } from '../sim/sim'; import { Bot, SKILLS } from '../sim/bot'; import { View } from './view'; import { Hud } from './hud'; import { called, marked, unpack, wearOf, type Item } from '../sim/data'; import { better, earned, NONE, Recap, verdict, type Best, type End } from './recap'; import { AshTree } from './ashtree'; import { PathPage } from './path'; import { merit, WAY, WAYS } from '../sim/ways'; import { Lesson } from './lesson'; import { Bag } from './bag'; import { Spoils } from './spoils'; import { Audio2 } from './audio'; import { grain } from './grain'; import { board, boardName, cap, findBoard, learn, makeOf, TYPES, typed, type Board, type Dev } from './pads'; import './slice.css';
@@ -77,8 +77,8 @@ async function boot() {
     arms: { name: 'Swords', line: arm ? ARM.get(arm)!.name : 'Choose your sword' },
     tier: { name: tier ? `Difficulty ${tier}` : 'Difficulty', line: !best ? 'Beat the Abbot to unlock' : q ? q.text : `Normal. You can go up to ${best}` } }; };
   /** The book lies open over the camp, which waits behind it exactly as you left it. */ let yard: Sim | null = null;
-  const read = () => { yard = S; open('tome'); K.enter(); S = K.S; v.reset(); v.quiet = true; v.aiming = false; dashQ = castQ = wrathQ = atkQ = false; snd.play('book', { bus: 'ui' }); say(`Book. ${K.tell()}`); };
-  const shut = () => { if (yard) S = yard; yard = null; v.reset(); v.look = null; v.quiet = false; v.yard.shown('tome'); open('camp'); snd.play('book', { bus: 'ui', rate: .86 }); };
+  const read = () => { yard = S; R.keep(true); open('tome'); K.enter(); S = K.S; v.reset(); v.quiet = true; v.aiming = false; dashQ = castQ = wrathQ = atkQ = false; snd.play('book', { bus: 'ui' }); say(`Book. ${K.tell()}`); };
+  const shut = () => { R.keep(false); if (yard) S = yard; yard = null; v.reset(); v.look = null; v.quiet = false; v.yard.shown('tome'); open('camp'); snd.play('book', { bus: 'ui', rate: .86 }); };
   const leaf = (f: () => void) => { const c = K.ch, p = K.pg; f(); if (c === K.ch && p === K.pg) snd.play('press', { bus: 'ui', db: -5 }); else snd.play('leaf', { bus: 'ui' }); say(K.tell()); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let tr: Doors | null = null;
@@ -306,8 +306,8 @@ async function boot() {
     else zoom.wheel(e.deltaY * unit, e.timeStamp);
   }, { passive: false });
   cv.addEventListener('pointercancel', () => { museum?.cancel(); bench.release(); P.drop(); });
-  cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; pointerMoved = true; if (museum) { museum.move(...px()); return; } if (P.held) P.pull(px()[0]); if (e.movementX || e.movementY) { dev = 'mouse'; H.sel = -1;
-      if (mode === 'bag') L.hover(H.hit(...px()));
+  cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; inside = true; pointerMoved = true; if (museum) { museum.move(...px()); return; } if (P.held) P.pull(at()[0]); if (e.movementX || e.movementY) { dev = 'mouse'; H.sel = -1;
+      if (mode === 'bag') L.hover(H.hit(...at()));
     } }); cv.addEventListener('pointerdown', e => { snd.start(); mx = e.clientX; my = e.clientY; dev = 'mouse';
     if (museum) {
       if (e.button === 0) {
@@ -318,7 +318,7 @@ async function boot() {
     }
     if (busy() || title && e.button !== 0) return;
     pointerMoved = true;
-    const p = px(), id = H.hit(p[0], p[1]);
+    const p = at(), id = H.hit(p[0], p[1]);
     if (mode === 'bag') { act(L.pointer(id, e.button)); return; }
     /* the right button takes a rank back, and what may become a pull is only a press once it is let go */
     if (mode === 'way') { H.hot = id; if (e.button === 2 && id.startsWith('way')) act('un' + id); if (e.button) return; if (P.grab(id, p[0], p[1], e.pointerType === 'touch')) { if (e.isTrusted) cv.setPointerCapture(e.pointerId); return; } }
@@ -326,7 +326,7 @@ async function boot() {
     if (mode === 'camp' && !id && v.yard.showingBests) { act('bests'); return; }
     if (showing() && (bench.capturesInput || bench.frozen)) return;
     if (id && !(mode === 'run' && S.state === 'play')) { act(id); return; } if (mode === 'over') { if (H.in > .5) H.in = 9; return; } mb |= 1 << e.button; if (e.button === 0) atkQ = true; if (e.button === 2) castQ = true; }); addEventListener('pointerup', e => { bench.release(); if (P.held) { const q = P.drop(); if (q) act(q); else if (mode === 'way') say(P.tell()); return; } if (museum && e.button === 0) { mx = e.clientX; my = e.clientY; museum.up(...px()); return; } mb &= ~(1 << e.button); }); cv.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('pointerleave', () => { inside = false; });
-  const px = (): [number, number] => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; return [Math.floor((mx - r.left) * d / R.scale), Math.floor((my - r.top) * d / R.scale)]; }; const pads: Record<string, boolean> = {};
+  const px = (): [number, number] => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; return [Math.floor((mx - r.left) * d / R.scale), Math.floor((my - r.top) * d / R.scale)]; }; /** The same, counted from the corner of the open menu. */ const at = (): [number, number] => { const [x, y] = px(), P = museum ? null : R.pane; return P ? [x - P.x, y - P.y] : [x, y]; }; const pads: Record<string, boolean> = {};
   const input = (): Input => { const p = S.p; let x = 0, z = 0; const K = (c: string) => keys.has(c); if (K('KeyA') || K('ArrowLeft')) x--; if (K('KeyD') || K('ArrowRight')) x++; if (K('KeyW') || K('ArrowUp')) z--; if (K('KeyS') || K('ArrowDown')) z++;
     // A mouse left over the Play button should not turn him back around
     // when he stops at the portal. Follow his stride until the pointer moves.
@@ -394,7 +394,7 @@ async function boot() {
     const pointer = () => !(panel && bench.capturesInput) && inside && dev === 'mouse';
     R.hudOpacity = !panel && !museum && mode === 'camp' ? reveal : 1;
     if (tr && (mode === 'camp' || mode === 'run')) R.hudOpacity *= tr.hudOpacity;
-    size(); if (museum) { museum.draw(...px()); return; } const p = px(); H.btns = H.btns.slice(0, 0); H.sharp = []; void dress(R); H.dev = dev; R.trim = () => { if (!R.clean && mode === 'run' && S.state === 'play') H.trim(S); for (const f of H.sharp) f(); }; R.over = inside && dev === 'mouse' ? p : [-99, -99]; if (mode === 'tome') { K.aim(); v.look = K.look; }
+    size(); if (museum) { museum.draw(...px()); return; } const cross = px(), p = at(); H.btns = H.btns.slice(0, 0); H.sharp = []; void dress(R); H.dev = dev; R.trim = () => { if (!R.clean && mode === 'run' && S.state === 'play') H.trim(S); for (const f of H.sharp) f(); }; R.over = inside && dev === 'mouse' ? cross : [-99, -99]; if (mode === 'tome') { K.aim(); v.look = K.look; }
     if (title) {
       const shot = title;
       shot.camera(v);
@@ -403,7 +403,7 @@ async function boot() {
         if (mode === 'options') H.options(rows(), '{back}Back');
         else shot.draw(H);
         H.hot = pointer() && pointerMoved && H.sel < 0 ? H.hit(...p) : '';
-        if (pointer() && pointerMoved && !shot.leaving) shot.pointer(v, ...p, !!H.hot);
+        if (pointer() && pointerMoved && !shot.leaving) shot.pointer(v, ...cross, !!H.hot);
         H.rate();
       }, q => shot.scenery(v, q));
       return;
@@ -415,10 +415,13 @@ async function boot() {
       const active = pointer() && (mode !== 'camp' || pointerMoved);
       H.hot = active ? H.hit(p[0], p[1]) : ''; if (!panel) H.rate(); if (active) H.cursor(p[0], p[1], !!H.hot || !!(mb & 1)); }); };
   const size = () => {
-    const page = !!museum || mode === 'ready' || mode === 'arms' || mode === 'pause' || mode === 'tree' || mode === 'bag' || mode === 'way' || mode === 'loot' || mode === 'tome';
-    const inRun = mode === 'run' || mode === 'pause' || (mode === 'options' && from === 'pause');
+    // A menu is a panel in the middle, drawn smaller than the fight. The cards you choose from are as small, and have no panel under them.
+    const picks = mode === 'run' && (S.state === 'level' || S.state === 'relic'), menu = picks ? S.state : mode;
+    const panel = !museum && (picks || !!PANELS[menu]);
+    const inRun = mode === 'run' || mode === 'pause' || mode === 'over' || mode === 'loot' || (mode === 'options' && from === 'pause');
     const camera = title ? title.zoom() : S.camp ? DEFAULT_ZOOM : inRun ? zoom.value : 1;
-    R.resize(360, 0, page, museum ? 1 : camera);
+    R.resize(360, 0, museum ? true : panel ? 'panel' : false, museum ? 1 : camera, !museum && mode !== 'tome', mode === 'way');
+    R.pane = panel ? paneFor(menu, R.view.uiW, R.view.uiH, /* one or two chests need less room than three */ menu === 'loot' && O.L.length < 3 ? 446 : undefined) : null;
   };
   let last = 0, held = 0;
   const loop = (n: number) => {

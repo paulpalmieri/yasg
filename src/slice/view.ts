@@ -379,13 +379,13 @@ export class View {
     const worldStart = L.length;
     // Torches across the map must not take all 32 lights away from the fight.
     const distance = (q: Prop) => (q.x - eye.x) ** 2 + (q.z - eye.z) ** 2;
-    const lamps = R.view.zoom < 1 ? props.filter(q => q.id === 'brazier' || GLOWS[q.id]).sort((a, b) => distance(a) - distance(b)) : props;
+    const lamps = R.view.zoom < R.view.mag ? props.filter(q => q.id === 'brazier' || GLOWS[q.id]).sort((a, b) => distance(a) - distance(b)) : props;
     const far: Light[] = [];
     for (const q of lamps) if (q.id === 'brazier' && q.at < 0) {
       // In the camp, fires that light nothing in sight leave their places to the lamps of the yard.
       if (S.camp && (Math.abs(q.x - eye.x) > R.W / 2 + 185 || Math.abs(q.z - eye.z) * SP > R.H / 2 + 120)) continue;
       const light = { x: q.x, z: q.z + 5, h: 26, r: 185, c: M.fire, i: .9 * (1 + firelight(this, false, q.x, q.z)) * (1 - .7 * Math.max(0, this.dusk)) };
-      if (R.view.zoom < 1 && L.length >= 16) far.push(light);
+      if (R.view.zoom < R.view.mag && L.length >= 16) far.push(light);
       else L.push(light);
     }
     for (const q of lamps) for (const g of GLOWS[q.id] ?? []) if (L.length < 20) { const n = this.t + q.x * .37 + g.x, way = q.m ?? 1; L.push({ x: q.x + g.x * way, z: q.z + g.z, h: g.h, r: g.r, c: g.k === 'fire' ? [M.fire[0] * .68, M.fire[1] * .76, M.fire[2] * .9] : g.c, i: g.i * (1 - .7 * Math.max(0, this.dusk)) * (g.k === 'fire' ? .93 + .07 * rig.flicker * Math.sin(n * 9) * Math.sin(n * 5.3) : g.k === 'soul' ? .85 + .15 * Math.sin(n * 1.3) : 1) }); }

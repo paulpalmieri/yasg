@@ -36,7 +36,12 @@ export const METAL: Record<string, string[]> = {
   gold: ['#2a160d', '#5c3512', '#9d6a22', '#d6a444', '#f8e2a0'], blood: ['#33100f', '#7f2a18', '#d25f28', '#ffab48', '#fff2c4'], bronze: ['#1f1412', '#432a1e', '#7a5030', '#b58550', '#ecd09a'], violet: ['#1c0e2c', '#45207a', '#7d3fc4', '#b87cf2', '#efdcff'],
 };
 /** How many screen pixels one drawn pixel takes. `page` is for menus full of things: a window that is both narrow and low shows them smaller, so they fit. */
-export const zoomFor = (w: number, h: number, target: number, zoom = 0, page = false) => { let s = Math.max(1, Math.round(Math.min(h / target, w / (target * .92))) + zoom); while (page && s > 1 && w / s < 440 && h / s < 500) s--; return s; };
+export const zoomFor = (w: number, h: number, target: number, zoom = 0, page: boolean | 'panel' = false) => { let s = Math.max(1, Math.round(Math.min(h / target, w / (target * .92))) + zoom); /* a panel is two thirds of that, but its letters never go below two pixels */ if (page === 'panel') s = Math.min(s, Math.max(2, Math.round(s * 2 / 3))); while (page && s > 1 && w / s < 440 && h / s < 500) s--; return s; };
+/** The room each menu asks for, in its own pixels. It stands in the middle of the window with the world round it, and takes the whole window only where that is smaller. Tuned for 1920 by 1080, where one of these pixels is two of the screen's. */
+export const PANELS: Record<string, [number, number]> = { ready: [632, 338], arms: [560, 322], bag: [446, 270], tree: [500, 300], way: [624, 346], tome: [612, 344], loot: [630, 360], pause: [560, 340], over: [500, 340], options: [344, 316], relic: [500, 346] };
+/** How many of the screen's pixels a finer pixel takes. The talents are small pictures with numbers on them: there it is a step larger. */ export const fineFor = (s: number, big = false) => Math.max(1, Math.round(s * (big ? .75 : .5)));
+export interface Pane { x: number; y: number; w: number; h: number }
+export const paneFor = (id: string, W: number, H: number, wide = PANELS[id]?.[0]): Pane | null => { const q = PANELS[id]; if (!q) return null; const w = Math.min(wide, W), h = Math.min(q[1], H); /* even, so that finer pixels line up as well */ return { x: (W - w >> 2) * 2, y: (H - h >> 2) * 2, w, h }; };
 /** The same for the arcs of the Rapier and The Claymore. */
 export const ARC = [1, 1.28, 1.62];
 /** How long the light of a lunge is drawn, as a part of 142 units. */

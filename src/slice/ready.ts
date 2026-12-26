@@ -58,7 +58,7 @@ export class Ready {
     this.pose = this.pose.map((p, i) => i === this.at ? (p + dt) % n : p > 0 && p + dt < n ? p + dt : 0);
     H.dim(.86 * Math.min(1, H.in * 6));
     // In a small window you see a strip of each stained glass, and the swords say less.
-    const small = W < 600 || h < 350, gap = small ? 6 : 8, all = Math.min(616, W - 12), glass = small ? Math.max(24, Math.min(112, h - 220)) : 112;
+    const small = W < 600 || h < 330, gap = small ? 6 : 8, all = Math.min(616, W - 12), glass = small ? Math.max(24, Math.min(112, h - 220)) : Math.min(112, h - 250);
     const cw = Math.floor((all - gap * 3) / 4), ch = glass + (small ? 72 : 70), sw = Math.floor((all - gap * 2) / 3), sh = small ? 42 : 66;
     const top = Math.max(0, (h - (small ? 26 : 32) - ch - sh - gap - 66) >> 1), cy = top + (small ? 26 : 32), sy = cy + ch + gap, left = cx - (all >> 1);
     v.big('CLASS AND SWORD', cx, top + (small ? 5 : 8));

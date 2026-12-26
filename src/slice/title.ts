@@ -96,8 +96,8 @@ export class Title {
     const dy = Math.round(altar.z * sp) - 14 - foot;
     // A small offset balances the menu. Cap it in world pixels so the
     // knight and the altar stay near the centre even on ultrawide screens.
-    const right = Math.round(Math.min(56, view.uiW * .09 / DEFAULT_ZOOM) * ease(.6, 1.12, view.uiW / view.uiH));
-    const down = Math.round(Math.min(56, view.uiH * .09 / DEFAULT_ZOOM));
+    const right = Math.round(Math.min(56, view.uiW / view.mag * .09 / DEFAULT_ZOOM) * ease(.6, 1.12, view.uiW / view.uiH));
+    const down = Math.round(Math.min(56, view.uiH / view.mag * .09 / DEFAULT_ZOOM));
     const x = mix(-right, dx, k);
     const y = foot + mix(-down, dy, k);
     v.look = { x, z: y / sp, hx: W >> 1, hy: H >> 1 };

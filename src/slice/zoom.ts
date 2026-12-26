@@ -35,8 +35,10 @@ export class Viewport {
   uiW = 0; uiH = 0;
   w = 0; h = 0;
   zoom = 1;
-  fit(width: number, height: number, zoom: number) {
-    this.uiW = width; this.uiH = height;
+  /** How much smaller the interface is drawn than in a fight. The world keeps its size on the screen, so its zoom is this much higher. */
+  mag = 1;
+  fit(width: number, height: number, zoom: number, mag = 1) {
+    this.uiW = width; this.uiH = height; this.mag = mag; zoom *= mag;
     // Bound the deferred lighting pass even on very wide windows.
     this.zoom = Math.max(zoom, Math.min(1, Math.max(width / 2560, height / 1600, Math.sqrt(width * height / 2400000))));
     const span = (n: number) => n + 2 * Math.ceil((n / this.zoom - n) / 2);

@@ -3,7 +3,7 @@
 import { keyLight, ORIGINAL } from './lighting.ts';
 import { Viewport } from './slice/zoom.ts';
 import { paintDoor, LEAF_W, LEAF_H } from './slice/doors.ts';
-import { zoomFor } from './slice/sizes.ts';
+import { fineFor, type Pane, zoomFor } from './slice/sizes.ts';
 export interface Light { x: number; z: number; h: number; r: number; c: [number, number, number]; i: number }
 export interface Look { ambient: [number, number, number]; edge: [number, number, number]; vignette: number; bands: number; fog: [number, number, number, number]; palette: string[]; sp: number }
 export const hex = (s: string): [number, number, number] => { const n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -274,7 +274,7 @@ void main(){ vec2 size=ceil(uRes/4.), at=clamp(gl_FragCoord.xy/uRes*size,vec2(.5
  }
  o=vec4(c,1); }`;
 const F_OUT = HEAD + `
-uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform bool uUnder; uniform ivec2 uOver; uniform vec4 uDoor; uniform vec2 uRes,uScreen; uniform sampler2D uLeaf; out vec4 o;
+uniform sampler2D uT,uX,uHud; uniform float uHudOpacity; uniform vec4 uWorld,uBit; uniform vec2 uTo, uTravel; uniform int uFine; uniform bool uUnder; uniform ivec2 uOver; uniform vec4 uDoor; uniform vec2 uRes,uScreen; uniform sampler2D uLeaf,uKept; uniform vec4 uPane; uniform vec3 uKeptAt; out vec4 o;
 // The latch shakes loose small flakes. Their paths stay in screen space
 // as the doors pull away. One fragment per row, with no particle loop.
 vec3 grit(vec2 p,float t){
@@ -328,7 +328,7 @@ void main(){
  // The CPU supplies the reciprocal scale to avoid per-pixel integer division.
  vec2 ui=gl_FragCoord.xy*uTo.x+vec2(0.,uTo.y);
  ivec2 q=ivec2(ui); vec3 c; vec4 hud=vec4(0);
- if(uWorld.z==1.) { c=texelFetch(uT,q,0).rgb; if(uUnder) hud=texelFetch(uHud,q,0); }
+ if(uWorld.z==1.) { c=texelFetch(uT,q,0).rgb; if(uUnder||uPane.z>0.) hud=texelFetch(uHud,q,0); if(!uUnder) c=c*(1.-hud.a)+hud.rgb; }
  else {
   // At integer magnifications keep exact texels. Between stops only mix
   // neighbours where a screen pixel straddles the edge of a world pixel.
@@ -348,6 +348,8 @@ void main(){
   }
   hud=texelFetch(uHud,q,0)*uHudOpacity; if(!uUnder) c=c*(1.-hud.a)+hud.rgb;
  }
+ // round a menu with a scene of its own stands the world as it was, darker
+ if(uPane.z>0.&&(ui.x<uPane.x||ui.y<uPane.y||ui.x>=uPane.z||ui.y>=uPane.w)){ vec2 p=(ui-uRes*.5)/uKeptAt.z+uKeptAt.xy*.5, e=floor(p+.5); c=texture(uKept,clamp(e+clamp((p-e)*max(1.,uKeptAt.z/uTo.x),-.5,.5),vec2(.5),uKeptAt.xy-.5)/uKeptAt.xy).rgb*.5; c=c*(1.-hud.a)+hud.rgb; }
  // the cards you choose from are painted in finer pixels, and the page writes on them
  if(uUnder) { if(uFine>0){ vec4 t=textureLod(uX,gl_FragCoord.xy*uBit.xy+uBit.zw,0.); c=c*(1.-t.a)+t.rgb; } c=c*(1.-hud.a)+hud.rgb; }
  // what is drawn in finer pixels lies over the picture, but never over the cross you aim with
@@ -359,6 +361,12 @@ const STRIDE = 20, MAX = 16000;
 export class Renderer {
   readonly view = new Viewport();
   onHud = false;
+  /** Where the open menu stands, in pixels of the interface. Everything a menu draws counts from its corner. */
+  pane: Pane | null = null;
+  /** That corner in the pixels that are being drawn now. */
+  private from: [number, number] = [0, 0];
+  /** The camp as it looked when the book was opened: the scene in the book takes its place in the renderer. */
+  private kept: { t: WebGLTexture; w: number; h: number; scale: number } | null = null;
   /** Fade the interface during the title pan and travel. */
   hudOpacity = 1;
   private capacityW = 0;
@@ -394,16 +402,16 @@ export class Renderer {
   /** The knight's own two sheets, colours and normals, if the game has them. */ live: [WebGLTexture, WebGLTexture] | null = null;
   private near() { const gl = this.gl; for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
   /** `page` is for menus that are full of things: a window that is both narrow and low shows them smaller, so they fit. */
-  resize(targetH: number, zoom = 0, page = false, camera = 1) {
+  resize(targetH: number, zoom = 0, page: boolean | 'panel' = false, camera = 1, hold = false, big = false) {
     const d = window.devicePixelRatio || 1, w = Math.max(1, Math.round(this.cv.clientWidth * d)), h = Math.max(1, Math.round(this.cv.clientHeight * d));
-    const s = zoomFor(w, h, targetH, zoom, page);
-    this.view.fit(Math.ceil(w / s), Math.ceil(h / s), camera);
+    const s = zoomFor(w, h, targetH, zoom, page), fine = fineFor(s, big);
+    this.view.fit(Math.ceil(w / s), Math.ceil(h / s), camera, hold ? zoomFor(w, h, targetH, zoom) / s : 1);
     this.W = this.view.w; this.H = this.view.h;
-    const resized = this.cv.width !== w || this.cv.height !== h || this.scale !== s;
+    const resized = this.cv.width !== w || this.cv.height !== h || this.scale !== s || this.fine !== fine;
     if (!resized && this.W <= this.capacityW && this.H <= this.capacityH) return;
     if (resized) {
-      this.cv.width = w; this.cv.height = h; this.scale = s;
-      this.fine = Math.max(1, Math.round(s / 2)); this.per = s / this.fine;
+      if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } this.scale = s;
+      this.fine = fine; this.per = s / this.fine;
       this.FW = Math.ceil(w / this.fine); this.FH = Math.ceil(h / this.fine);
     }
     // Grow in half-screen steps. While easing the camera, only the viewport
@@ -415,9 +423,16 @@ export class Renderer {
     const gl = this.gl; const tgt = (n: number, W = this.capacityW, H = this.capacityH, soft = false) => { const f = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, f); const t: WebGLTexture[] = []; for (let i = 0; i < n; i++) { const x = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); this.near(); if (soft) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); } gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0); t.push(x); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t }; };
     for (const q of [this.fb, this.lit, this.scene, this.kin, this.glowA, this.glowB, this.thin]) if (q) { gl.deleteFramebuffer(q.f); q.t.forEach((x: WebGLTexture) => gl.deleteTexture(x)); } this.fb = tgt(3); this.lit = tgt(1, W, H, true); this.scene = tgt(1); this.kin = tgt(1); this.thin = tgt(1, this.FW, this.FH); this.glowA = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true); this.glowB = tgt(1, Math.ceil(W / 4), Math.ceil(H / 4), true);
   }
+  /** Keeps the picture of the world that is on the screen, to stand round a menu that has a scene of its own. `false` lets it go. */
+  keep(on: boolean) {
+    const gl = this.gl; if (this.kept) { gl.deleteTexture(this.kept.t); this.kept = null; } if (!on) return;
+    const w = this.view.w, h = this.view.h, t = this.blank(w, h); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.lit.f); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.kept = { t, w, h, scale: this.scale * this.view.zoom };
+  }
   /** What the hero looks like behind things: 0 a white outline, 1 a dark shape with that outline, 2 his own colours. */ hide = 0; /** Draws whoever is hidden, in red by what they are: .35 a foe, .65 the child, 1 a foe that strikes. */ hidden: (() => void) | null = null; private kin!: { f: WebGLFramebuffer; t: WebGLTexture[] };
   /** While this is set, nothing is drawn outside of it: left, top, right, bottom. */ clip: [number, number, number, number] | null = null;
-  push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (this.clip && mode < 6) { const [l, t, r, d] = this.clip, X = Math.max(x, l), Y = Math.max(y, t); w = Math.min(x + w, r) - X; h = Math.min(y + h, d) - Y; if (w <= 0 || h <= 0) return; if (mode !== 2) { sx += X - x; sy += Y - y; } x = X; y = Y; } if (mode !== 12 && (x + w < 0 || y + h < 0 || x > this.W || y > this.H)) return;
+  push(x: number, y: number, w: number, h: number, sx: number, sy: number, r = 1, g = 1, b = 1, a = 1, mode = 0, flash = 0, foot = 0, who = 0, bx = 0, by = 0, frost = 0, cuts = 0, tall = 0, mid = 0) { if (this.clip && mode < 6) { const [l, t, r, d] = this.clip, X = Math.max(x, l), Y = Math.max(y, t); w = Math.min(x + w, r) - X; h = Math.min(y + h, d) - Y; if (w <= 0 || h <= 0) return; if (mode !== 2) { sx += X - x; sy += Y - y; } x = X; y = Y; } if (this.onHud) { x += this.from[0]; y += this.from[1]; } if (mode !== 12 && (x + w < 0 || y + h < 0 || x > this.W || y > this.H)) return;
     if (this.calm > 0 && !tall) { this.spent += (Math.min(x + w, this.W) - Math.max(x, 0)) * (Math.min(y + h, this.H) - Math.max(y, 0)) * Math.min(1, a); const [X, Y] = this.hub, d = Math.hypot(Math.max(x - X, 0, X - x - w), Math.max(y - Y, 0, Y - y - h) * 1.3); frost = Math.min(1, this.calm + this.clear * Math.max(0, Math.min(1, (84 - d) / 50))); }
     if (this.n >= MAX) return; this.buf.set([x, y, w, h, sx, sy, r, g, b, a, mode, flash, foot, who, bx, by, frost, cuts, tall, mid], this.n++ * STRIDE); }
   // Keep the artist's footprint under the object. As daylight rises,
@@ -524,19 +539,19 @@ export class Renderer {
     const { uiW, uiH, zoom } = this.view;
     this.flush(tex.col, tex.nrm, sh, fx, ui);
     this.W = uiW; this.H = uiH;
-    this.onHud = true; this.under = false;
+    this.onHud = true; this.under = false; const P = this.pane; this.from = P ? [P.x, P.y] : [0, 0];
     hud();
-    const apart = zoom !== 1 || this.under;
+    const apart = zoom !== 1 || this.under || !!P && !!this.kept;
     if (apart) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f);
       gl.viewport(0, 0, uiW, uiH);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     }
     this.flush(tex.col, tex.nrm, sh, fx, ui, apart);
-    if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
-    this.onHud = false;
+    if (this.trim) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.thin.f); gl.viewport(0, 0, this.FW, this.FH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.W = this.FW; this.H = this.FH; if (P) this.from = [Math.round(P.x * this.per), Math.round(P.y * this.per)]; this.trim(); this.flush(tex.col, tex.nrm, sh, fx, ui, true); }
+    this.onHud = false; this.from = [0, 0];
     this.W = W; this.H = H;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); gl.uniform1i(u.uUnder, this.under ? 1 : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); if (this.door[3]) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); { const { p, u } = this.pg.out; gl.useProgram(p); this.bind(u, 'uT', this.lit.t[0], 0); this.bind(u, 'uX', this.thin.t[0], 1); this.bind(u, 'uHud', this.scene.t[0], 2); gl.uniform1f(u.uHudOpacity, this.hudOpacity); gl.uniform1i(u.uFine, this.trim ? this.fine : 0); gl.uniform1i(u.uUnder, this.under ? 1 : 0); { const s = this.scale, f = this.fine, FW = this.FW, FH = this.FH, h = this.cv.height; gl.uniform2f(u.uTo, 1 / s, (uiH * s - h) / s); gl.uniform4f(u.uWorld, W, H, zoom, s * zoom); gl.uniform2f(u.uTravel, this.travel[0], -this.travel[1]); gl.uniform4f(u.uBit, 1 / (FW * f), 1 / (FH * f), 0, (FH * f - h) / (FH * f)); } gl.uniform2i(u.uOver, ...this.over); { const K = P && this.kept; gl.uniform4f(u.uPane, ...(K ? [P.x, uiH - P.y - P.h, P.x + P.w, uiH - P.y] as const : [0, 0, 0, 0] as const)); if (K) { this.bind(u, 'uKept', K.t, 4); gl.uniform3f(u.uKeptAt, K.w, K.h, K.scale / this.scale); } } if (this.door[3]) {
       this.bind(u, 'uLeaf', this.leaf, 3);
       gl.uniform2f(u.uScreen, this.cv.width, this.cv.height);
     }

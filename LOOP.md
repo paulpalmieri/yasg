@@ -3,6 +3,7 @@
 ## The game now
 - **Running** is automatic in the church, camp and combat. The knight runs at 130 units/s with the long stride, and dashes recharge as he runs. Tab then B switches the knight’s lighting on and off. Tab then K changes between the three knights the user keeps: the Penitent, Shade and Blood shade (`tools/bake/slice/dusk.ts`).
 - **Camp and runs** share a default zoom of 75%, three steps in from the widest view. During a run, scroll down or press `-` to pull back, scroll up or press `+` to move closer, and press `0` to return to 75%. The courtyard stays at 75% and the museum has its own zoom.
+- **Menus are panels.** Every menu stands in the middle of the window with the world round it, drawn at two thirds of the size of the fight (2 instead of 3 at 1920 by 1080), and none takes more than two thirds of a 1080p window either way. `PANELS` in `src/slice/sizes.ts` holds the room each one gets. The cards you choose a power from are as small and have no panel. Only a window smaller than the panel is filled by it.
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. You choose a class and a sword on one screen as you go through the gate, on every run.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".
 - **Ten miracles fight by themselves** (two sets of five: `miracles.ts` and `engines.ts`, each in `src/sim/` for the rules, `src/slice/` for the looks and `tools/bake/slice/` for the art; plan in `POWERS.md`): the second card is always three of them, at most five at once, three ranks each. All obey the hero's attack speed, size, duration and damage, carry a share of the strike's blessing, and get better by something your hands do.
@@ -309,6 +310,13 @@ Each one is its own pass, finished and polished before the next starts.
 - Waiting on the user: mood, and how the music of pass 94 feels, first of all the title, the camp and the first minutes. The old tracks are in the history before pass 94 if they want one back.
 
 ## Log
+
+**Menus are panels**
+- The user: "I hate that UI menu take the whole screen, for example the sword choice or when I click the gate to start a run. They should be allowed to render much lower. Optimize for 1080p. It's ok if things are smaller."
+- Every menu was drawn at the size of the fight, over a camp that was 86% black. Now each asks for a room of its own (`PANELS`), `Renderer.pane` puts it in the middle, and everything in it counts from its corner, the mouse as well (`at` in `main.ts`). A new menu needs one line in `PANELS`, `H.dim()` first, and nothing else.
+- The world behind keeps its size and place when a menu opens (`Viewport.mag`), also on the end screen, where it used to jump closer. The book has a scene of its own in the renderer, so the camp round it is a picture kept from the moment you opened it (`Renderer.keep`).
+- The talents draw their small pictures one step larger than other panels (`fineFor`), or the ranks could not be read.
+- Checked: every panel at every window size is in the middle and inside the window, the talents and the cards fit at their new size. Opening the cards of a level costs under 1 ms.
 
 **Pass 105: The talents are about their connections**
 - The user: "I don't like that there's drawings behind talent trees. Just black will be fine. Connections are what matters", with the "liquid flowing effect" of the first talent page (pass 63), and then: "i don't like the gradient, maybe just one solid color".
