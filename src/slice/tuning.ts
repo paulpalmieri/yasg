@@ -4,7 +4,7 @@ import { TUNES } from './sound.ts';
 import { BASE_PLAY } from '../sim/sim.ts';
 
 export const PLAY = { ...BASE_PLAY, time: 1, points: 0, ash: 0 };
-export const FX = { shake: 1, flash: 1, sparks: 1, dust: 1, numbers: 1, hide: 0, fell: 0, parts: 1, fps: 0, pauses: 0, tune: 0, mix: 0, level: 0 };
+export const FX = { shake: 1, flash: 1, sparks: 1, dust: 1, numbers: 1, hide: 0, fell: 0, parts: 1, fps: 0, pauses: 0, tune: 0, mix: 0, level: 0, dark: 0 };
 const defaults = { ...ORIGINAL, ...FX, ...PLAY };
 export type Setting = keyof typeof defaults;
 export type Row = {
@@ -70,6 +70,7 @@ export const PAGES = {
     range('sparks', 'Particles', 'Share of combat sparks and trails shown.', 0, 1),
     range('dust', 'Airborne dust', 'How many drifting embers the scene spawns.', 0, 3),
     choice('numbers', 'Damage numbers', 'Show damage above enemies.'),
+    choice('dark', 'Knight', 'Three knights to choose from. Shortcut K.', ['Penitent', 'Shade', 'Blood shade']),
     choice('hide', 'Behind objects', 'How the knight shows through obstacles.', ['Outline', 'Shadow', 'See-through']),
     choice('fell', 'Elite kills', 'Time effect when an elite falls.', ['Slow motion', 'Freeze', 'Simple']),
     choice('parts', 'Body parts', 'Allow fallen enemies to break apart.'),

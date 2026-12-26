@@ -82,7 +82,7 @@ export const ALONE: ReadonlySet<string> = new Set(['axe', 'moth', 'phoenix', 'ha
 export const OWN: ReadonlySet<string> = new Set(['strike', 'cast', 'dash', 'wrath', 'likeness', 'pilgrim', 'head', 'fly']), BRITTLE = 2;
 /** Normal movement in the yard, on the road and in a fight, in world units per second. */
 /** Base running speed, in world units per second. */
-export const RUN_SPEED = 100;
+export const RUN_SPEED = 130;
 // Per simulation to keep the book, tutorial and standalone tests independent.
 export const BASE_PLAY = {
   runSpeed: RUN_SPEED, acceleration: 15, attackRate: 1, dashTime: 1.55,

@@ -1,7 +1,7 @@
 # Improvement loop: Judgment
 
 ## The game now
-- **Running** is automatic in the church, camp and combat. The knight runs at 100 units/s with the long stride, and dashes recharge as he runs. Tab then B switches the knight’s lighting on and off.
+- **Running** is automatic in the church, camp and combat. The knight runs at 130 units/s with the long stride, and dashes recharge as he runs. Tab then B switches the knight’s lighting on and off. Tab then K changes between the three knights the user keeps: the Penitent, Shade and Blood shade (`tools/bake/slice/dusk.ts`).
 - **Camp and runs** share a default zoom of 75%, three steps in from the widest view. During a run, scroll down or press `-` to pull back, scroll up or press `+` to move closer, and press `0` to return to 75%. The courtyard stays at 75% and the museum has its own zoom.
 - **One hero**: three-strike combo that ends in a slam, dash (a perfect one slows foes and starts Vigil), Judgment, Wrath. You choose a class and a sword on one screen as you go through the gate, on every run.
 - **Five gods**: Saint Cinder (burn), The Judge (lightning), Sister Rime (cold), The Red Martyr (bleed), Old Sexton (spirits). They are families of blessings, not characters. `ember storm pale martyr grave` in the playtests means "a player who favours that god".

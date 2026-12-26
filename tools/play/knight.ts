@@ -43,6 +43,12 @@ ok(RUN_GAIT === 'sprint' && GAITS[RUN_GAIT].C === 96, 'the knight must use his l
   }
 }
 for (const up of Object.keys(UPPER)) { const N = UPPER[up].n; for (let q = 0; q < 14; q++) { const d = (q * 5) % 16, f = Math.floor(q / 14 * N), g: GaitId = up === 'run' || up === 'sprint' || up === 'walk' ? up : 'step', p = paint({ d, up, f, g, ph: (q * 3) % PH, rel: g === 'step' ? q % 8 : 0, k: q % 2 ? 3 : 0 }); ok(p.w <= SLOT[0] && p.h <= SLOT[1] && p.sw <= SLOT[2] && p.sh <= SLOT[3], `${up} ${f} from ${d} has no room: ${p.w}x${p.h}, shadow ${p.sw}x${p.sh}`); ok(p.w > 14 && p.h > 24, `${up} ${f} from ${d} is empty`); } }
+// The two dark knights: they have room, keep their feet still, and strike at the same moment as the knight.
+for (const up of Object.keys(UPPER)) for (let q = 0; q < 8; q++) { const N = UPPER[up].n, g: GaitId = up === 'run' || up === 'sprint' || up === 'walk' ? up : 'step', d = (q * 2 + 1) % 16, f = Math.floor(q / 8 * N), p = paint({ d, up, f, g, ph: q * 4, rel: 0, k: q % 2 ? 3 : 0, dark: 1 + q % 2 }); ok(p.w <= SLOT[0] && p.h <= SLOT[1] && p.sw <= SLOT[2] && p.sh <= SLOT[3], `the dark ${up} ${f} from ${d} has no room: ${p.w}x${p.h}, shadow ${p.sw}x${p.sh}`); }
+{ const at = (up: string, q: number) => pose({ d: 0, up, f: Math.floor(q * UPPER[up].n + 1e-6), g: 'step', ph: 0, rel: 0, k: 0, dark: 1 }), low = (up: string, q: number) => { const p = at(up, q); return p.hR[1] + p.wdir[1] * 35; }, g = GAITS[RUN_GAIT];
+  for (const up of ['atk3', 'fell']) { ok(low(up, LANDS[up]) < 24, `the dark ${up}: the blade is ${low(up, LANDS[up]).toFixed(0)} high when it hits`); ok(low(up, LANDS[up] - .12) > 60, `the dark ${up}: the blade is down before it hits`); }
+  for (const up of ['atk1', 'atk2']) ok(at(up, LANDS[up]).wdir[0] * at(up, LANDS[up] + .1).wdir[0] < 0, `the dark ${up}: the blade does not cross in front of him as it hits`);
+  for (let ph = 0; ph < PH; ph++) { const step = (ph % (PH / 2)) / PH, p = pose({ d: 0, up: RUN_GAIT, f: 0, g: RUN_GAIT, ph, rel: 0, k: 3, dark: 1 }), J = solve(HD, p); if (step <= g.duty) ok(Math.abs(J.foot[ph < PH / 2 ? 0 : 1][2] + step * g.C - g.front) < .05, 'the dark running boot slides at ' + ph); ok(J.ha[1][1] + 35 * p.wdir[1] >= 0, 'the dark knight drags his sword through the ground at ' + ph); } }
 // the blade is where the blow is: in front of him, and on the ground when it comes from above. Just before, it is not there yet
 { const at = (up: string, q: number) => pose({ d: 0, up, f: Math.floor(q * UPPER[up].n + 1e-6), g: 'step', ph: 0, rel: 0, k: 0 }), low = (up: string, q: number) => { const p = at(up, q); return p.hR[1] + p.wdir[1] * 35; };
   for (const up of ['atk3', 'fell']) { ok(low(up, LANDS[up]) < 24, `${up}: the blade is ${low(up, LANDS[up]).toFixed(0)} high when it hits`); ok(low(up, LANDS[up] + .06) < 14, `${up}: the blade does not reach the ground`); ok(low(up, LANDS[up] - .12) > 60, `${up}: the blade is down before it hits`); }
@@ -53,7 +59,7 @@ for (const up of Object.keys(UPPER)) { const N = UPPER[up].n; for (let q = 0; q 
 for (const k of ['idle', 'run', 'atk1', 'atk2', 'atk3', 'lunge', 'raise', 'loft', 'bear', 'fell', 'dash', 'cast', 'hurt', 'lurch', 'die']) ok(BAKED[k], `his doubles have no ${k}`);
 { const field = () => { const S = new Sim(5) as any; S.quiet = true; S.hold = 0; S.propAt = () => null; S.pc.clear(); return S; }, go = (S: any, s: number, o: Partial<Input>) => { for (let i = 0; i < s * 60; i++) { S.ev.length = 0; S.step(1 / 60, { ...none, ...o }); } }, S = field(), p = S.p, run: Partial<Input> = { mx: 1, ax: 1e3 };
   go(S, .6, run);
-  ok(Math.abs(p.speed - RUN_SPEED) < .1, 'running must reach 100 units per second');
+  ok(RUN_SPEED === 130 && Math.abs(p.speed - RUN_SPEED) < .1, 'running must reach 130 units per second');
   go(S, .6, { mx: 1, mz: 1 }); ok(Math.abs(p.speed - RUN_SPEED) < .1, 'diagonal motion changes the pace');
   go(S, .05, { ...run, dash: true }); ok(p.act === 'dash' && p.dashes === S.maxDash - 1, 'missing dash');
   go(S, S.dashCd + .3, run); ok(p.dashes === S.maxDash && Math.abs(p.speed - RUN_SPEED) < .1, 'dash must recharge at full speed');

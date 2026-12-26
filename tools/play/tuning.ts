@@ -71,7 +71,7 @@ assert.equal(a.dashCd, .75);
 assert.equal(a.castCd, b.castCd * .5);
 a.strikeMe(10, 'skel', 0, 5);
 assert.equal(a.p.hp, a.p.max);
-assert.equal(b.tuning.runSpeed, 100);
+assert.equal(b.tuning.runSpeed, 130);
 key('KeyI');
 bench.prepare(true, true);
 assert.equal((v.R as {pass: number}).pass, 1);

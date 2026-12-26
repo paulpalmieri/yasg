@@ -7,10 +7,10 @@ const STILL = Math.ceil(N / COLS) * CH, SHELVES = [160, 288], LOW = STILL + SHEL
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, /* stepping out of a dash and staying */ SKID = .24, EASE = 2.6, LOOK = 1;
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
 /** The name a picture is kept under. */
-const shotName = (s: Shot) => `${s.d} ${s.up} ${s.f} ${s.k ? `${s.g} ${s.ph} ${s.rel}` : s.ph} ${s.k} ${s.look ?? 0}`, name = (q: Ask): string => shotName(q) + (q.from && q.b ? ` < ${name(q.from)} ${q.b}` : '');
+const shotName = (s: Shot) => `${s.d} ${s.up} ${s.f} ${s.k ? `${s.g} ${s.ph} ${s.rel}` : s.ph} ${s.k} ${s.look ?? 0}${s.dark ? ` dark${s.dark}` : ''}`, name = (q: Ask): string => shotName(q) + (q.from && q.b ? ` < ${name(q.from)} ${q.b}` : '');
 /** How he calls a Judgment. */ export const verdictOf = (S: Sim) => (S.law.on ? 'stab' : S.grave.on || S.book.mercy ? 'plant' : 'cast');
 export class Knight {
-  /** Paint at once and wait for it: for tests and films, where no time passes between two pictures. */ sync = false; /** Tests that do not look at him leave him as he is. */ lazy = false; /** How many pictures were painted, and how long the last ones took, in milliseconds. */ made = 0; cost = 0;
+  /** Paint at once and wait for it: for tests and films, where no time passes between two pictures. */ sync = false; /** Tests that do not look at him leave him as he is. */ lazy = false; /** 1 and 2 are the dark knights (`dusk.ts`). */ dark = 0; /** How many pictures were painted, and how long the last ones took, in milliseconds. */ made = 0; cost = 0;
   private R: Renderer; private a: Atlas; private base: number; private w: Worker | null = null; private at = new Map<string, number>(); private key: string[] = Array(N).fill(''); private used: number[] = Array(N).fill(-1); private tick = 0; private painting: string | null = null; private accept = false; private next: { key: string; ask: Ask } | null = null; private shown = -1; private sent = 0;
   constructor(R: Renderer, a: Atlas) {
     this.R = R; this.a = a; this.base = a.frames.length; for (let i = 0; i < N; i++) a.frames.push([0, LIVE, 1, 1, 0, 0, 0, LIVE, 0, 0, 0, 0, 0, 0]); R.live = [R.blank(W, LOW + Math.ceil(N / SCOLS) * SH), R.blank(W, LOW)];
@@ -114,7 +114,7 @@ export class Knight {
     const was = this.ph; if (this.left > 0 && blow) { const s = Math.min(dt, this.left); this.ph += this.rate * s; this.left -= s; } else if (legs) this.ph += dist / C; else if (this.turning && still) this.ph += Math.abs(swung) * .42; else { /* he sets his feet */ const to = Math.round(this.ph * 2) / 2, e = to - this.ph; this.ph += Math.max(-dt * 1.6, Math.min(dt * 1.6, e)); }
     if (Math.floor(this.ph * 2) !== Math.floor(was * 2) && dist > .2) { const q = Math.atan2(dx, dz), side = Math.floor(this.ph * 2) % 2 ? 3 : -3; this.steps++; this.foot.x = p.x + Math.sin(q) * 7 + Math.cos(q) * side; this.foot.z = p.z + Math.cos(q) * 7 - Math.sin(q) * side; }
     this.ph = ((this.ph % 1) + 1) % 1; this.k = body ? 0 : Math.max(0, Math.min(1, this.k + (legs ? dt / .07 : this.turning && still && this.k < .5 ? Math.min(dt / .07, .5 - this.k) : -dt / .15))); if (legs && dist > .05) { const r = this.g === 'step' ? wrap(Math.atan2(dx, dz) - d * TAU / 16) / (TAU / 8) : 0; if (Math.abs(((r - this.rel + 12) % 8) - 4) > .62) this.rel = ((Math.round(r) % 8) + 8) % 8; }
-    const shot: Ask = { d, up, f, g: this.g, ph: Math.round(this.ph * PH) % PH, rel: this.rel, k: Math.round(this.k * 3), look: this.look }; if (!shot.k) shot.ph = this.ph > .25 && this.ph < .75 ? PH / 2 : 0;
+    const shot: Ask = { d, up, f, g: this.g, ph: Math.round(this.ph * PH) % PH, rel: this.rel, k: Math.round(this.k * 3), look: this.look, dark: this.dark }; if (!shot.k) shot.ph = this.ph > .25 && this.ph < .75 ? PH / 2 : 0;
     if (up !== this.up) {
       // If the player interrupts a recovery, start from the in-between
       // picture. Bound the history even if input changes on every tick.
@@ -146,7 +146,7 @@ export class Knight {
       } else if (up === RUN_GAIT) {
         if (!shot.from && shot.k === 3) this.soon.push({ ...shot, ph: (shot.ph + 1) % PH });
         if (p.dashes > 0) for (const i of [0, 1]) this.soon.push({
-          d, up: 'dash', f: i, g: 'step', ph: this.ph > .25 && this.ph < .75 ? PH / 2 : 0, rel: 0, k: 0,
+          d, up: 'dash', f: i, g: 'step', ph: this.ph > .25 && this.ph < .75 ? PH / 2 : 0, rel: 0, k: 0, dark: this.dark,
         });
       } else if (still && !shot.from && !shot.k) {
         this.soon.push({ ...shot, f: (f + 1) % UPPER[up].n });

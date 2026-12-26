@@ -1,6 +1,6 @@
 // The knight in motion. His legs follow the ground he covers and his body follows the sword, each on its own, so any step can go with any blow. The game paints him with this while you play (`src/slice/knight.ts`).
 import { type V3, add, sub, mul, mix, lerp, norm, rot, at, aim, mad, smooth, clamp, TAU, D } from '../math.ts';
-import { armour, hood, longsword, mantle } from './armour.ts';
+import { armour, hood, longsword, mantle } from './armour.ts'; import { dusk, shadeGait, shadeTime, shadeUpper } from './dusk.ts';
 import { Model } from '../mesh.ts'; import { type Pose, solve, boot, az } from '../rig.ts'; import { styleA, HD, heroBase } from '../styleA.ts'; import { render, type Style } from '../raster.ts';
 
 /** How his feet move. C: ground covered in one cycle of two steps, duty: the share of it a foot stands, front: how far ahead of him it lands, off: how high the heel is when the toes leave, kick: how high it swings up behind him, knee: how high the foot is when the knee is in front. */
@@ -28,7 +28,7 @@ export function foot(q: number, g: Gait): [number, number, number] {
 }
 
 /** What his body does above the belt. Hands are given for a man who stands straight: his rise and fall is added later. */
-interface Upper { lean: number; yaw: number; roll: number; hp: number; hy: number; hR: V3; hL: V3; eR: V3; eL: V3; wdir: V3; wup: V3; ry: number; rz: number; cape: number; wave: number; side: number; ph: number; /** Where his feet stand when he goes nowhere: front, back, how wide. */ st: [number, number, number]; /** How much his hips turn with the blow. */ hips: number; /** Where the blade came from, for the streak it leaves. */ was?: V3; /** Where his feet are when it matters more than a stance: how wide, how high, how far forward and how steep, the leading one and the other. */ legs?: [number, number, number, number, number, number, number, number]; }
+export interface Upper { lean: number; yaw: number; roll: number; hp: number; hy: number; hR: V3; hL: V3; eR: V3; eL: V3; wdir: V3; wup: V3; ry: number; rz: number; cape: number; wave: number; side: number; ph: number; /** Where his feet stand when he goes nowhere: front, back, how wide. */ st: [number, number, number]; /** How much his hips turn with the blow. */ hips: number; /** Where the blade came from, for the streak it leaves. */ was?: V3; /** Where his feet are when it matters more than a stance: how wide, how high, how far forward and how steep, the leading one and the other. */ legs?: [number, number, number, number, number, number, number, number]; }
 const E0: V3 = [1, -.2, -.6], swap = (v: V3): V3 => [-v[0], v[1], v[2]];
 const up = (o: Partial<Upper>): Upper => ({ lean: 0, yaw: 0, roll: 0, hp: 0, hy: 0, hR: [-11, 27, 4], hL: [9.5, 28, 6], eR: swap(E0), eL: E0, wdir: [0, -1, .2], wup: [1, 0, 0], ry: 0, rz: 0, cape: .16, wave: .11, side: 0, ph: 0, st: [3.4, -3.4, 4.8], hips: .3, ...o });
 
@@ -174,12 +174,12 @@ export const UPPER: Record<string, { n: number; pose: (t: number, ph: number) =>
 /** How far into each of its pictures a blow lands. Whatever the weapon and however fast, the blade is there when it hits. */ export const LANDS: Record<string, number> = { atk1: .352, atk2: .352, atk3: .425, fell: .3, cast: .5, plant: .5, stab: .35 }; /** The picture in which it holds for an instant if it met something. */ export const BITES: Record<string, number> = { atk1: .39, atk2: .39, atk3: .474, lunge: .3, fell: .33 };
 
 /** One picture of him, in whole numbers, so that it can be kept and shown again. */
-export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (in PH parts), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number; }
+export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (in PH parts), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number; /** 1 or 2: one of the two dark knights (`dusk.ts`). */ dark?: number }
 export const PH = 32;
 
 /** Where the point goes down to the floor and must stop there. */ const LOW = new Set(['cast', 'plant', 'stab', 'lurch', 'walk']);
 export function pose(s: Shot): Pose {
-  const ph = s.ph / PH, at = s.f / UPPER[s.up].n, U = UPPER[s.up].pose(at, ph), g = GAITS[s.g], k = s.k / 3, p = heroBase();
+  const ph = s.ph / PH, at = s.f / UPPER[s.up].n, own = UPPER[s.up].pose(s.dark ? shadeTime(at, LANDS[s.up]) : at, ph), U = s.dark ? shadeUpper(s.up, own, at, ph) : own, g = s.dark ? shadeGait(s.g, GAITS[s.g]) : GAITS[s.g], k = s.k / 3, p = heroBase();
   const psi = (s.rel > 4 ? s.rel - 8 : s.rel) * Math.PI / 4, back = Math.abs(psi) > Math.PI / 2 + .1, ly = clamp(back ? psi - Math.sign(psi) * Math.PI : psi, -1.1, 1.1) * .85 * k, c = Math.cos(TAU * ph), lead = c >= -1e-6;
   const L = U.legs, stand = (left: boolean): V3 => { const fore = left === lead, i = left ? 1 : -1; return L ? fore ? [i * L[0], L[1], L[2]] : [i * L[4], L[5], L[6]] : [i * U.st[2], 0, fore ? U.st[0] : U.st[1]]; }, tilt = (left: boolean) => (L ? L[left === lead ? 3 : 7] : 0) * (1 - k);
   const go = (left: boolean): [V3, number] => { const [z, y, r] = foot(ph + (left ? 0 : .5), g), w = (left ? 1 : -1) * g.width; return [[Math.cos(ly) * w + Math.sin(psi) * z, y, -Math.sin(ly) * w + Math.cos(psi) * z], back ? -r * .5 : r]; };
@@ -307,7 +307,7 @@ export function blendedPose(a: Ask): Pose {
   return p;
 }
 export function paint(a: Ask): Painted {
-  const p = blendedPose(a), yaw = a.d * Math.PI / 8, r = render(knight(p, yaw), yaw, KNIGHT.style, KNIGHT.size, KNIGHT.anchor), n = r.nrm.d;
+  const p = blendedPose(a), yaw = a.d * Math.PI / 8, r = a.dark ? dusk(p, yaw, a.dark, KNIGHT.size, KNIGHT.anchor) : render(knight(p, yaw), yaw, KNIGHT.style, KNIGHT.size, KNIGHT.anchor), n = r.nrm.d;
   for (let i = 0; i < n.length; i += 4) if (n[i + 3]) { n[i] = Math.min(255, Math.round(n[i] / 16) * 16); n[i + 1] = Math.min(255, Math.round(n[i + 1] / 16) * 16); n[i + 2] = Math.min(255, Math.round(n[i + 2] / 32) * 32); }
   const [x, y, z] = at(solve(HD, p).head, [0, CAP, 0]), Z = -x * Math.sin(yaw) + z * Math.cos(yaw);
   return { w: r.col.w, h: r.col.h, ox: r.ox, oy: r.oy, col: r.col.d, nrm: n, sw: r.sh.w, sh: r.sh.h, sx: r.sx, sy: r.sy, shade: r.sh.d, hx: Math.round(x * Math.cos(yaw) + z * Math.sin(yaw)), hy: Math.round(y * cp - Z * sp) };
