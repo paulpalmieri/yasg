@@ -310,6 +310,15 @@ Each one is its own pass, finished and polished before the next starts.
 
 ## Log
 
+**Pass 104: The run stands on the floor**
+- The user: "rework the run animation so it's perfectly aligned with the floor and really gives that groundedness we need".
+- Why he floated: the check that a planted foot does not slide measured the ankle. The sole was down for 4 of 32 pictures of a step, the toes hung 1 to 2 px over the floor and slid 3 px while they should have pushed, his hips went up and down 5 px, and the pictures moved 3 px of ground at a time while the floor scrolls 2. The dust came up on the wrong side of him.
+- Now (`foot`, `sole`, `GAITS.sprint` in `tools/bake/slice/knight.ts`): heel, whole boot, ball of the foot, and the point that is down does not move. One foot or the other is on the floor two thirds of the time. He sinks over the foot that lands and comes up more slowly as he pushes off, by half as much as before. Chest, hands and sword follow a moment later. The stride is as long as it was.
+- 96 pictures a cycle, one for each step of ground. `planted` in `src/slice/knight.ts` picks the one that shows the boot on the pixel of the floor it came down on, and has the coming ones painted ahead. Running sideways the boot is exactly still in 99% of the frames (before: none), and with a turn every half second it is within a pixel in 88% (before: 50%).
+- The floor is darker right under a sole (`press`). The dust comes up under the boot that lands. A stick can send him between two of his sixteen sides, and his feet then go that way too.
+- The two dark knights run lower and more level. Their free arm hangs at the side: held out in front it looked like part of the hood.
+- `tools/play/knight.ts` now measures the sole, the time on the floor, the bounce, the lock on the screen and the dust, and was seen to fail when each was broken on purpose. Frame times are the same as before.
+
 **The bell and the campfire**
 - The paths reach farther into the wood and the burial ground. A salvaged bronze bell stands opposite the remaining arch. The class shrine is still one second to the left on foot.
 - Two 48-frame fires share the live atlas with the knight. The open logs and iron bowls have different silhouettes. Each lamp lights the stones in time with its own flame. Candles keep their old wicks.

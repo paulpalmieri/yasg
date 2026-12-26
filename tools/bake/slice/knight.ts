@@ -1,16 +1,17 @@
 // The knight in motion. His legs follow the ground he covers and his body follows the sword, each on its own, so any step can go with any blow. The game paints him with this while you play (`src/slice/knight.ts`).
 import { type V3, add, sub, mul, mix, lerp, norm, rot, at, aim, mad, smooth, clamp, TAU, D } from '../math.ts';
 import { armour, hood, longsword, mantle } from './armour.ts'; import { dusk, shadeGait, shadeTime, shadeUpper } from './dusk.ts';
-import { Model } from '../mesh.ts'; import { type Pose, solve, boot, az } from '../rig.ts'; import { styleA, HD, heroBase } from '../styleA.ts'; import { render, type Style } from '../raster.ts';
+import { Model } from '../mesh.ts'; import { type Pose, solve, boot, az, SPLAY } from '../rig.ts'; import { styleA, HD, heroBase } from '../styleA.ts'; import { render, type Style } from '../raster.ts';
 
-/** How his feet move. C: ground covered in one cycle of two steps, duty: the share of it a foot stands, front: how far ahead of him it lands, off: how high the heel is when the toes leave, kick: how high it swings up behind him, knee: how high the foot is when the knee is in front. */
-export interface Gait { C: number; duty: number; front: number; off: number; kick: number; knee: number; drop: number; bob: number; low: number; width: number; yaw: number }
+/** How his feet move. C: ground covered in one cycle of two steps, duty: the share of it a foot stands, front: how far ahead of him it lands, land: how steeply the toes point up as the heel comes down, roll: how steeply they point down as they push off, kick: how high the boot is off the floor as it swings up behind him, knee: how high when the knee is in front, drop: how low he is, bob: how far he sinks and rises, low: where in the cycle he is lowest, rise: how much of a step he takes to get up again (he sinks in the rest). */
+export interface Gait { C: number; duty: number; front: number; land: number; roll: number; kick: number; knee: number; drop: number; bob: number; low: number; rise: number; width: number; yaw: number; /** How long his boots are, from the ankle. */ boot?: number }
 export const GAITS = {
   /** Footwork under a blow: low, wide, one foot always down. */
-  step: { C: 40, duty: .6, front: 11.5, off: 2.2, kick: 4.4, knee: 4.4, drop: 3.6, bob: .9, low: .02, width: 5, yaw: .14 },
-  walk: { C: 46, duty: .6, front: 13, off: 2.8, kick: 5, knee: 4.6, drop: 1.8, bob: 1.1, low: .02, width: 3.4, yaw: .16 },
-  run: { C: 72, duty: .35, front: 11, off: 4, kick: 14, knee: 10, drop: 2.6, bob: 3, low: .14, width: 2.5, yaw: .26 },
-  sprint: { C: 96, duty: .27, front: 11.5, off: 4.6, kick: 15.6, knee: 11.2, drop: 3.05, bob: 2.55, low: .105, width: 2.45, yaw: .29 },
+  step: { C: 40, duty: .6, front: 11.5, land: .26, roll: .7, kick: 2, knee: 3.2, drop: 3.6, bob: .9, low: .02, rise: .5, width: 5, yaw: .14 },
+  walk: { C: 46, duty: .6, front: 13, land: .3, roll: .8, kick: 2.6, knee: 3.6, drop: 1.8, bob: 1.1, low: .02, rise: .5, width: 3.4, yaw: .16 },
+  run: { C: 72, duty: .4, front: 12, land: .3, roll: .95, kick: 6, knee: 6, drop: 3.4, bob: 1.3, low: .13, rise: .56, width: 2.5, yaw: .22 },
+  /** The run he plays with. One foot is on the floor two thirds of the time, and he takes its weight: down fast as it lands, up again more slowly as he pushes off. */
+  sprint: { C: 96, duty: .335, front: 12.4, land: .34, roll: 1.15, kick: 8.4, knee: 7, drop: 2.8, bob: 1.2, low: .13, rise: .58, width: 2.2, yaw: .26 },
 } satisfies Record<string, Gait>;
 export type GaitId = keyof typeof GAITS;
 
@@ -20,11 +21,14 @@ export function curve(t: number, ks: number[][]): number[] {
   const a = ks[i - 1], b = ks[i], z = ks[Math.max(0, i - 2)], c = ks[Math.min(n - 1, i + 1)], h = b[0] - a[0], q = (t - a[0]) / h, q2 = q * q, q3 = q2 * q;
   return a.slice(1).map((v0, k) => { const v1 = b[k + 1], m0 = (v1 - z[k + 1]) / (b[0] - z[0] || 1) * h, m1 = (c[k + 1] - v0) / (c[0] - a[0] || 1) * h; return (2 * q3 - 3 * q2 + 1) * v0 + (q3 - 2 * q2 + q) * m0 + (3 * q2 - 2 * q3) * v1 + (q3 - q2) * m1; });
 }
-/** Where a foot is `q` of a cycle after it landed: along the way he goes, up, and how far the toes point down. */
+/** A boot that rests on the floor, tilted by `r`: how much higher his ankle is than over a flat foot, and how much further along the boot. Toes up he stands on the heel, toes down on the ball of the foot. That point stays where it is while the boot rolls over it. */
+export function sole(r: number, boot = 1): [number, number] { const b = (r > 0 ? 4.2 : -1.9) * boot, c = Math.cos(r), s = Math.sin(r), a = HD.ankle; return [a * c + b * s - a, b - b * c + a * s]; }
+/** Where a foot is `q` of a cycle after it landed: along the way he goes, how far its lowest point is off the floor, and how steeply the toes point down. While it stands it goes back exactly as fast as he goes forward: heel, flat, ball. */
 export function foot(q: number, g: Gait): [number, number, number] {
   q = ((q % 1) + 1) % 1; const back = g.duty * g.C - g.front;
-  if (q < g.duty) { const s = q / g.duty, o = smooth((s - .58) / .42); return [g.front - s * g.duty * g.C, o * g.off, s < .16 ? -(.16 - s) * 2 : o * .85]; }
-  const [z, y, r] = curve((q - g.duty) / (1 - g.duty), [[0, -back, g.off, .85], [.2, -back - g.kick * .22, g.off + (g.kick - g.off) * .72, 1.35], [.42, -g.front * .35, g.kick, 1.1], [.64, g.front * .8, g.knee, .35], [.85, g.front * 1.32, g.knee * .4, -.22], [1, g.front, 0, -.32]]); return [z, Math.max(0, y), r];
+  if (q < g.duty) { const s = q / g.duty; return [g.front - q * g.C, 0, s < .15 ? -(1 - s / .15) * g.land : Math.pow(clamp((s - .46) / .54), 1.5) * g.roll]; }
+  const v = (1 - g.duty) * g.C * .1, [z, y, r] = curve((q - g.duty) / (1 - g.duty), [[-.1, v - back, 0, g.roll * .8], [0, -back, 0, g.roll], [.2, -back - g.C * .02, g.kick * .7, g.roll + .3], [.42, -g.front * .55, g.kick, g.roll], [.66, g.front * .62, g.knee, .3], [.86, g.front * 1.22, g.knee * .42, -g.land * .7], [1, g.front, 0, -g.land], [1.1, g.front - v, 0, 0]]);
+  return [z, Math.max(0, y), r];
 }
 
 /** What his body does above the belt. Hands are given for a man who stands straight: his rise and fall is added later. */
@@ -153,17 +157,17 @@ export const UPPER: Record<string, { n: number; pose: (t: number, ph: number) =>
   walk: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .06)); return up({ lean: .12, yaw: c * .16, roll: Math.sin(TAU * ph) * .025, hp: -.06, hy: -c * .1, hR: [-11.4, 26 - b * .5, 1 + c * 2.4], hL: [10, 27.4 - b * .4, 4 - c * 5], wdir: norm([-.34, -.62 + b * .02, -.62 - c * .06]), wup: [.3, 1, 0], eR: [-1, 0, -.8], cape: .4 + b * .04, wave: .2, ph }); } },
   run: { n: 1, pose: (_, ph) => { const c = Math.cos(TAU * ph), b = Math.cos(TAU * 2 * (ph - .2)); return up({ lean: .36 + b * .025, yaw: c * .3 - .1, roll: Math.sin(TAU * ph) * .045, hp: -.24, hy: -c * .2 + .06, hR: [-11.5, 26.4 - b * 1.3, -3.6 + c * 3], hL: [10, 28.6 + c * 1.2 - b * .8, 8 - c * 8.6], wdir: norm([-.34, -.3 + b * .09, -1]), wup: [.3, 1, 0], eR: [-1, .1, -.8], eL: [.8, -.5, -1], cape: 1 + b * .09, wave: .3, ph: ph * 2 }); } },
   sprint: { n: 1, pose: (_, ph) => {
-    // The free arm drives forward opposite the lead knee. Keep the
-    // blade low and outside the trailing foot, lagging the wrist.
-    const a = TAU * ph, swing = Math.cos(a - .18), load = Math.cos(2 * (a - .66));
-    const forward = .5 - .5 * swing;
+    // Everything he carries takes the step with him, a moment late: his chest goes down
+    // over the foot that lands, then the hands, then the point of the sword. The free arm
+    // works close to his ribs, and the blade stays above the leg that pushes off.
+    const a = TAU * ph, swing = Math.cos(a - .18), load = Math.cos(2 * (a - .95)), late = Math.cos(2 * (a - 1.3)), fore = .5 - .5 * swing;
     return up({
-      lean: .48 + .044 * load, yaw: .29 * swing - .105, roll: .058 * Math.sin(a + .1),
-      hp: -.325 - .043 * load, hy: .045 - .02 * swing,
-      hR: [-12 - .65 * swing, 27 + .84 * load + .9 * swing, -4.6 + 4.65 * swing],
-      hL: [10.6 - 3.2 * forward, 28.8 + 5.2 * forward * forward + .7 * load, 8.3 - 10.1 * swing],
-      eR: [-1, .06, -.9], eL: [.74, -.72, -1],
-      wdir: dir(-.32, -.21 + .088 * Math.cos(2 * a - 1.3) - .055 * swing, -1), wup: [.3, 1, 0],
+      lean: .5 + .035 * load, yaw: .21 * swing - .12, roll: .045 * Math.sin(a + .1),
+      hp: -.33 - .04 * load, hy: .06 - .02 * swing,
+      hR: [-12.4 - .4 * swing, 27.4 - .7 * late, -5.6 + 2.6 * swing],
+      hL: [10.4 - 2 * fore, 25 + 4 * fore - .7 * late, -2.6 + 12.6 * fore],
+      eR: [-1, .06, -.9], eL: [.8, -.3, -1],
+      wdir: dir(-.36, -.1 - .05 * Math.cos(2 * a - 3.2), -1), wup: [.3, 1, 0],
       cape: 1.2 - .09 * Math.cos(2 * a - 2), wave: .32, side: .14 * Math.sin(a - 1),
       ph: ph * 2,
     });
@@ -175,18 +179,27 @@ export const UPPER: Record<string, { n: number; pose: (t: number, ph: number) =>
 
 /** One picture of him, in whole numbers, so that it can be kept and shown again. */
 export interface Shot { /** The way he faces, in sixteenths of a turn. */ d: number; /** What his body does, and which picture of it. */ up: string; f: number; /** What his legs do, how far through the cycle (in PH parts), which way he goes from where he faces (eighths), and how much of it is step and how much is stance (0 to 3). */ g: GaitId; ph: number; rel: number; k: number; /** How far he looks to a side while his body goes on, -2 to 2. */ look?: number; /** 1 or 2: one of the two dark knights (`dusk.ts`). */ dark?: number }
-export const PH = 32;
+/** How many pictures there are of one cycle of his legs. A stride covers 96 steps of ground, so each picture of the run is one step further than the last. */ export const PH = 96;
 
+/** Which boot bears him in this picture of a gait (0 his left, 1 his right), and the pixel under the ball of it, from where he stands: to the right and down. Nothing while both are in the air. */
+export function tread(s: Pick<Shot, 'd' | 'g' | 'ph' | 'rel' | 'dark'>): [number, number, number] | null {
+  const g: Gait = s.dark ? shadeGait(s.g, GAITS[s.g]) : GAITS[s.g], ph = s.ph / PH, n = ph % .5 >= g.duty ? -1 : ph < .5 ? 0 : 1; if (n < 0) return null;
+  const i = n ? -1 : 1, psi = (s.rel > 4 ? s.rel - 8 : s.rel) * Math.PI / 4, z = g.front - ph % .5 * g.C, ly = psi * .85, b = 4.2 * (g.boot ?? 1), yaw = s.d * Math.PI / 8;
+  const x = Math.cos(ly) * i * g.width + Math.sin(psi) * z + Math.sin(ly + i * SPLAY) * b, f = -Math.sin(ly) * i * g.width + Math.cos(psi) * z + Math.cos(ly + i * SPLAY) * b;
+  return [n, Math.floor(x * Math.cos(yaw) + f * Math.sin(yaw)), Math.floor((-x * Math.sin(yaw) + f * Math.cos(yaw)) * sp)];
+}
+/** 1 when he is deepest in his step, -1 when he is highest. */
+export function weight(ph: number, g: Gait): number { const s = (((ph - g.low) * 2 % 1) + 1) % 1; return s < g.rise ? Math.cos(Math.PI * s / g.rise) : -Math.cos(Math.PI * (s - g.rise) / (1 - g.rise)); }
 /** Where the point goes down to the floor and must stop there. */ const LOW = new Set(['cast', 'plant', 'stab', 'lurch', 'walk']);
 export function pose(s: Shot): Pose {
-  const ph = s.ph / PH, at = s.f / UPPER[s.up].n, own = UPPER[s.up].pose(s.dark ? shadeTime(at, LANDS[s.up]) : at, ph), U = s.dark ? shadeUpper(s.up, own, at, ph) : own, g = s.dark ? shadeGait(s.g, GAITS[s.g]) : GAITS[s.g], k = s.k / 3, p = heroBase();
+  const ph = s.ph / PH, at = s.f / UPPER[s.up].n, own = UPPER[s.up].pose(s.dark ? shadeTime(at, LANDS[s.up]) : at, ph), U = s.dark ? shadeUpper(s.up, own, at, ph) : own, g: Gait = s.dark ? shadeGait(s.g, GAITS[s.g]) : GAITS[s.g], k = s.k / 3, p = heroBase();
   const psi = (s.rel > 4 ? s.rel - 8 : s.rel) * Math.PI / 4, back = Math.abs(psi) > Math.PI / 2 + .1, ly = clamp(back ? psi - Math.sign(psi) * Math.PI : psi, -1.1, 1.1) * .85 * k, c = Math.cos(TAU * ph), lead = c >= -1e-6;
   const L = U.legs, stand = (left: boolean): V3 => { const fore = left === lead, i = left ? 1 : -1; return L ? fore ? [i * L[0], L[1], L[2]] : [i * L[4], L[5], L[6]] : [i * U.st[2], 0, fore ? U.st[0] : U.st[1]]; }, tilt = (left: boolean) => (L ? L[left === lead ? 3 : 7] : 0) * (1 - k);
-  const go = (left: boolean): [V3, number] => { const [z, y, r] = foot(ph + (left ? 0 : .5), g), w = (left ? 1 : -1) * g.width; return [[Math.cos(ly) * w + Math.sin(psi) * z, y, -Math.sin(ly) * w + Math.cos(psi) * z], back ? -r * .5 : r]; };
+  const go = (left: boolean): [V3, number] => { const [z, y, tilt] = foot(ph + (left ? 0 : .5), g), i = left ? 1 : -1, w = i * g.width, r = back ? -tilt * .5 : tilt, [h, on] = sole(r, g.boot), out = ly + i * SPLAY; return [[Math.cos(ly) * w + Math.sin(psi) * z + Math.sin(out) * on, y + h, -Math.sin(ly) * w + Math.cos(psi) * z + Math.cos(out) * on], r]; };
   const [aL, rL] = go(true), [aR, rR] = go(false); p.fL = mix(stand(true), aL, k); p.fR = mix(stand(false), aR, k); p.pL = rL * k + tilt(true); p.pR = rR * k + tilt(false); p.x.toe = ly;
   // whoever stands with one foot well behind him has that heel off the ground
   if (k < 1 && !L) for (const left of [true, false]) if (left !== lead) { const h = clamp((-U.st[1] - 6) / 8) * (1 - k); if (left) { p.pL += h * .8; p.fL[1] += h * 1.6; } else { p.pR += h * .8; p.fR[1] += h * 1.6; } }
-  const bob = -g.drop - g.bob * Math.cos(TAU * 2 * (ph - g.low)), fight = UPPER[s.up].n > 1 && s.up !== 'idle' && s.up !== 'rest', ry = lerp(U.ry, fight ? Math.min(U.ry, bob) : bob, k);
+  const bob = -g.drop - g.bob * weight(ph, g), fight = UPPER[s.up].n > 1 && s.up !== 'idle' && s.up !== 'rest', ry = lerp(U.ry, fight ? Math.min(U.ry, bob) : bob, k);
   p.root = [Math.sin(TAU * ph) * .5 * k, ry, U.rz * (1 - k * .5)]; p.pyaw = ly - c * g.yaw * k + U.yaw * U.hips * (1 - k * .55); p.twist = U.yaw - p.pyaw; p.lean = U.lean; p.roll = U.roll; p.hp = U.hp; p.hy = U.hy + (s.look ?? 0) * .42;
   const lift: V3 = [0, ry, U.rz * (1 - k * .5) - U.rz]; p.hR = add(U.hR, lift); p.hL = add(U.hL, lift); p.eR = U.eR; p.eL = U.eL; p.wdir = U.wdir; p.wup = U.wup; p.cape = U.cape; p.wave = U.wave; p.ph = U.ph; p.x.capeSide = U.side; p.x.step = k; p.x.leg = ph; if (U.was) { p.x.wx = U.was[0]; p.x.wy = U.was[1]; p.x.wz = U.was[2]; }
   if (LOW.has(s.up)) clearGround(p);
@@ -306,8 +319,18 @@ export function blendedPose(a: Ask): Pose {
   p.x.capeSide = lerp(from.x.capeSide, to.x.capeSide, lag);
   return p;
 }
+/** The floor darkens where a sole presses on it: a small patch right under each boot, which shrinks as the boot leaves the floor and is gone two steps above it. Without it he hovers beside his own shadow. */
+function press(r: { sh: { w: number; h: number; d: Uint8Array }; sx: number; sy: number }, p: Pose, yaw: number, boot: number) {
+  const J = solve(HD, p), spots = [0, 1].flatMap(i => { const f = J.toe[i], heel = at(f, [0, -HD.ankle, -2.4 * boot]), toe = at(f, [0, -HD.ankle, 5 * boot]), up = Math.min(heel[1], toe[1]), k = 1 - up / 2; if (k <= .1) return [];
+    /* only the part of the sole that is down */ const flat = clamp(1 - Math.abs(heel[1] - toe[1]) / 5, .35), on = heel[1] < toe[1] ? heel : toe, off = on === heel ? toe : heel, end = mix(on, off, flat), c = Math.cos(yaw), s = Math.sin(yaw), put = (q: V3): [number, number] => [q[0] * c + q[2] * s, (-q[0] * s + q[2] * c) * sp]; return [{ a: put(on), b: put(end), r: 3.1 * Math.sqrt(k) }]; });
+  if (!spots.length) return; const pad = 4, x0 = Math.min(-r.sx, ...spots.flatMap(q => [q.a[0], q.b[0]]).map(v => Math.floor(v) - pad)), x1 = Math.max(r.sh.w - r.sx, ...spots.flatMap(q => [q.a[0], q.b[0]]).map(v => Math.ceil(v) + pad)), y0 = Math.min(-r.sy, ...spots.flatMap(q => [q.a[1], q.b[1]]).map(v => Math.floor(v) - pad)), y1 = Math.max(r.sh.h - r.sy, ...spots.flatMap(q => [q.a[1], q.b[1]]).map(v => Math.ceil(v) + pad));
+  const w = x1 - x0, h = y1 - y0, d = new Uint8Array(w * h * 4); for (let y = 0; y < r.sh.h; y++) d.set(r.sh.d.subarray(y * r.sh.w * 4, (y + 1) * r.sh.w * 4), ((y - r.sy - y0) * w - r.sx - x0) * 4);
+  const ink = r.sh.d.findIndex((v, i) => i % 4 === 3 && v > 0), tone = ink < 0 ? [0, 0, 0, 255] : [...r.sh.d.subarray(ink - 3, ink + 1)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (const q of spots) { const X = x + x0 + .5, Y = (y + y0 + .5 - q.a[1]) / sp, ex = q.b[0] - q.a[0], ey = (q.b[1] - q.a[1]) / sp, t = clamp(((X - q.a[0]) * ex + Y * ey) / (ex * ex + ey * ey || 1)); if (Math.hypot(X - q.a[0] - ex * t, Y - ey * t) < q.r) { const o = (y * w + x) * 4; if (!d[o + 3]) d.set(tone, o); } }
+  r.sh = { ...r.sh, w, h, d }; r.sx = -x0; r.sy = -y0;
+}
 export function paint(a: Ask): Painted {
-  const p = blendedPose(a), yaw = a.d * Math.PI / 8, r = a.dark ? dusk(p, yaw, a.dark, KNIGHT.size, KNIGHT.anchor) : render(knight(p, yaw), yaw, KNIGHT.style, KNIGHT.size, KNIGHT.anchor), n = r.nrm.d;
+  const p = blendedPose(a), yaw = a.d * Math.PI / 8, r = a.dark ? dusk(p, yaw, a.dark, KNIGHT.size, KNIGHT.anchor) : render(knight(p, yaw), yaw, KNIGHT.style, KNIGHT.size, KNIGHT.anchor), n = r.nrm.d; press(r, p, yaw, a.dark ? 1.09 : 1);
   for (let i = 0; i < n.length; i += 4) if (n[i + 3]) { n[i] = Math.min(255, Math.round(n[i] / 16) * 16); n[i + 1] = Math.min(255, Math.round(n[i + 1] / 16) * 16); n[i + 2] = Math.min(255, Math.round(n[i + 2] / 32) * 32); }
   const [x, y, z] = at(solve(HD, p).head, [0, CAP, 0]), Z = -x * Math.sin(yaw) + z * Math.cos(yaw);
   return { w: r.col.w, h: r.col.h, ox: r.ox, oy: r.oy, col: r.col.d, nrm: n, sw: r.sh.w, sh: r.sh.h, sx: r.sx, sy: r.sy, shade: r.sh.d, hx: Math.round(x * Math.cos(yaw) + z * Math.sin(yaw)), hy: Math.round(y * cp - Z * sp) };

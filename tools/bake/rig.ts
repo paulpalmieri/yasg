@@ -1,6 +1,7 @@
 import { type V3, type Frame, add, sub, mul, mad, mix, lerp, norm, frame, rot, at, ik, reach, smooth, clamp, TAU, D, aim } from './math.ts';
 import type { Model, Opt } from './mesh.ts';
 
+/** How far his toes point out. */ export const SPLAY = .16;
 export interface Dims { thigh: number; shin: number; hip: number; spine: number; shoulder: number; upper: number; fore: number; neck: number; ankle: number }
 export interface Pose {
   root: V3; pyaw: number; lean: number; twist: number; roll: number; hp: number; hy: number; hr: number;
@@ -20,7 +21,7 @@ export function solve(d: Dims, p: Pose): Joints {
   const head = rot(frame(at(chest, [0, d.spine * .72 + d.neck, 0.4])), p.lean * .35 + p.hp, p.pyaw + p.twist * .35 + p.hy, p.roll * .5 + p.hr);
   const J: Joints = { d, p, pelvis, chest, neck, head, hip: [], knee: [], foot: [], toe: [], sh: [], el: [], ha: [] };
   [1, -1].forEach((s, i) => {
-    const hip = at(pelvis, [s * d.hip, 0, 0]); const f0 = i ? p.fR : p.fL, pt = i ? p.pR : p.pL; const ly = p.x.toe /* the way his legs are turned, if that is not the way his body is */, ft = rot(frame([f0[0], f0[1] + d.ankle, f0[2]]), pt, (ly ?? p.pyaw * .6) + s * .16);
+    const hip = at(pelvis, [s * d.hip, 0, 0]); const f0 = i ? p.fR : p.fL, pt = i ? p.pR : p.pL; const ly = p.x.toe /* the way his legs are turned, if that is not the way his body is */, ft = rot(frame([f0[0], f0[1] + d.ankle, f0[2]]), pt, (ly ?? p.pyaw * .6) + s * SPLAY);
     const ank = reach(hip, ft.o, (d.thigh + d.shin) * .998); const kn = ik(hip, ank, d.thigh, d.shin, ly === undefined ? [s * .25, .1, 1] : [s * .25 * Math.cos(ly) + Math.sin(ly), .1, Math.cos(ly) - s * .25 * Math.sin(ly)]);
     J.hip.push(hip); J.knee.push(kn); J.foot.push(ank); J.toe.push({ ...ft, o: ank });
     const sh = at(chest, [s * d.shoulder, d.spine * .6, 0]); const ha = reach(sh, i ? p.hR : p.hL, (d.upper + d.fore) * .995); const el = ik(sh, ha, d.upper, d.fore, i ? p.eR : p.eL);

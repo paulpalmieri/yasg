@@ -1,10 +1,11 @@
 // The knight while you play. He is not a row of finished pictures: each one is painted when it is needed, by the painter that bakes the sprites (`tools/bake/slice/knight.ts`), and kept for a while. So his legs can follow the ground he covers while his body follows the sword.
-import { BITES, GAITS, LANDS, RUN_GAIT, runningCut, paint, PH, point, SLOT, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl.ts'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim.ts';
-const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), N = 100;
+import { LOOK as LIGHT } from '../lighting.ts'; import { BITES, GAITS, LANDS, RUN_GAIT, runningCut, paint, PH, point, SLOT, tread, UPPER, type Ask, type GaitId, type Painted, type Shot } from '../../tools/bake/slice/knight.ts'; import { LIVE, type Renderer } from '../gl.ts'; import type { Atlas } from '../game'; import { RAISE, type Sim } from '../sim/sim.ts';
+const TAU = Math.PI * 2, wrap = (a: number) => a - TAU * Math.round(a / TAU), W = 2048, [CW, CH, SW, SH] = SLOT, COLS = Math.floor(W / CW), SCOLS = Math.floor(W / SW), /** How many pictures are kept: three directions of the run, step by step, and what he does in between. */ N = 315, /** How flat the floor lies on the screen, as in `view.ts`. */ SP = LIGHT.sp;
 // Keep permanent scenery between the pose cache and its shadows, on two shelves:
 // a low one, and a tall one for the great sword in the camp.
 const STILL = Math.ceil(N / COLS) * CH, SHELVES = [160, 288], LOW = STILL + SHELVES[0] + SHELVES[1];
 /** How long he takes to die, in seconds. How long he stands about before he leans on his sword, and how far he looks round before his feet follow. */ const DYING = 1.05, HALT = .28, /* stepping out of a dash and staying */ SKID = .24, EASE = 2.6, LOOK = 1;
+/** A boot on the floor: which one, how he is turned over it, and where. */ interface Print { n: number; d: number; rel: number; x: number; y: number }
 /** What struck him, for the moment he reels. */ export interface Struck { pose: number; a: number; t: number; T: number }
 /** The name a picture is kept under. */
 const shotName = (s: Shot) => `${s.d} ${s.up} ${s.f} ${s.k ? `${s.g} ${s.ph} ${s.rel}` : s.ph} ${s.k} ${s.look ?? 0}${s.dark ? ` dark${s.dark}` : ''}`, name = (q: Ask): string => shotName(q) + (q.from && q.b ? ` < ${name(q.from)} ${q.b}` : '');
@@ -58,7 +59,7 @@ export class Knight {
   }
   /** The number of the picture for this moment. If it is not painted yet, the last one stays. */
   private get(ask: Ask): number {
-    const key = name(ask); this.tick++; let s = this.at.get(key);
+    const key = name(ask); this.tick++; let s = this.at.get(key) ?? this.close(ask);
     if (s === undefined && this.w && !this.sync && this.shown >= 0) {
       this.next = key === this.painting ? null : { key, ask };
       if (!this.next) this.accept = true;
@@ -72,11 +73,29 @@ export class Knight {
     this.used[s] = this.tick; this.shown = s; return this.base + s;
   }
 
+  /** The pictures of the run that fit this moment, the best first. */ private fits: number[] = [];
+  /** In a run, the one of them that is painted already. */
+  private close(ask: Ask): number | undefined {
+    if (this.sync || ask.up !== RUN_GAIT || ask.from || ask.k < 3) return undefined;
+    for (const ph of this.fits) { const s = this.at.get(name({ ...ask, ph })); if (s !== undefined) return s; }
+    return undefined;
+  }
+  /** Where the boot that bears him came down, in pixels of the floor. */ private print: Print | null = null;
+  /** Which pictures of the run show that boot where it came down, the best first, for a knight at `x`, `z` whose legs are at `q`. He and the floor both move by whole pixels, not always in the same frame, and a boot that follows him instead of the floor seems to skate. */
+  private planted(q: number, d: number, x: number, z: number, P: Print | null): [number[], Print | null] {
+    const X = Math.round(x), Y = Math.round(z * SP), at = (i: number) => tread({ d, g: RUN_GAIT, ph: (i + PH) % PH, rel: this.rel, dark: this.dark }), first = Math.round(q), here = at(first), all = [0, 1, -1, 2, -2].map(i => first + i);
+    if (!here) P = null; else if (!P || P.n !== here[0] || P.d !== d || P.rel !== this.rel) P = { n: here[0], d, rel: this.rel, x: X + here[1], y: Y + here[2] };
+    const off = (i: number) => { const t = at(i); return Math.abs(i - q) * .3 + (!P ? 0 : !t || t[0] !== P.n ? 2 : Math.abs(X + t[1] - P.x) + Math.abs(Y + t[2] - P.y)); }, far = all.map(off);
+    const best = all.map((_, i) => i).sort((a, b) => far[a] - far[b]); return [best.map(i => (all[i] + 2 * PH) % PH), P && far[best[0]] > 5 ? null : P];
+  }
+
+  private tread(d: number, x: number, z: number): number { [this.fits, this.print] = this.planted(this.ph * PH, d, x, z, this.print); return this.fits[0]; }
+
   // ---- what he does
   /** Which way he is turned, how far his legs are through a cycle, how much of it is step (0 to 1), and the way he goes from where he faces. */ face = 0; ph = 0; k = 0; /** Counts his footfalls, and says where the last one was. */ steps = 0; foot = { x: 0, z: 0 }; private rel = 0; private g: GaitId = 'run'; private x = 0; private z = 0; private t = -1; private up = 'idle'; private act = ''; private from: Ask | null = null; private b = 1; private bT = .1; private last: Ask | null = null; private rate = 0; private left = 0; private pace = 0; private calm = 0; private turning = false; private look = 0; /** Seconds since he stopped out of a run. */ halt = 9; /** He stopped out of a dash. */ low = false; private went = false;
   /** Whether anybody is close enough to keep his sword up for. */ private near(S: Sim) { const p = S.p; for (const e of S.en) if (e.dead < 0 && Math.abs(e.x - p.x) < 230 && Math.abs(e.z - p.z) < 170) return true; return false; }
   /** He is somewhere else, or somebody else: nothing carries over. */
-  reset() { this.next = null; this.soon = []; this.accept = false; this.shown = -1; this.t = -1; this.from = null; this.last = null; this.k = 0; this.ph = 0; this.calm = 0; this.look = 0; this.turning = false; this.halt = 9; this.low = false; this.went = false; this.act = ''; this.up = 'idle'; this.left = this.stuck = this.lag = this.rel = 0; }
+  reset() { this.next = null; this.soon = []; this.accept = false; this.shown = -1; this.t = -1; this.from = null; this.last = null; this.k = 0; this.ph = 0; this.calm = 0; this.look = 0; this.turning = false; this.halt = 9; this.low = false; this.went = false; this.act = ''; this.up = 'idle'; this.left = this.stuck = this.lag = this.rel = 0; this.print = null; }
   /** His blade bites: the swing holds for `s` seconds, then makes up for it. */ stick(s: number) { this.stuck = Math.max(this.stuck, s); } private stuck = 0; /** How far his swing is behind the rules. */ private lag = 0;
   /** Cue either idle pose through the usual blend, without starting an attack. */
   restSword(resting: boolean) { this.calm = resting ? EASE + 1 : 0; }
@@ -112,9 +131,9 @@ export class Knight {
     const body = p.act === 'dash' || p.act === 'dead' || up === 'lunge' && f < 15 || up === 'cast' || up === 'plant', legs = going && !body && (p.moving || p.act !== 'move'); this.g = up === RUN_GAIT ? RUN_GAIT : 'step'; const C = GAITS[this.g].C;
     if (p.act !== this.act) { /* he comes out of a dash on the foot that was in front, and runs on from there */ if (this.act === 'dash' && legs) { this.ph = Math.round(this.ph * 2) / 2 + GAITS[this.g].duty / 2; this.k = 1; } if ((p.act === 'atk1' || p.act === 'atk2' || p.act === 'atk3') && !body) { const foot = p.act === 'atk2' ? .5 : 0, need = ((foot - this.ph) % 1 + 1) % 1, A = S.atk(p.act), q = need < .2 || need > .72 ? ((need + .5) % 1) : need; this.left = A.hit / as; this.rate = q / this.left; } else this.left = 0; /* the foot under his sword hand leads a lunge */ if (up === 'lunge') this.ph = .5; this.act = p.act; }
     const was = this.ph; if (this.left > 0 && blow) { const s = Math.min(dt, this.left); this.ph += this.rate * s; this.left -= s; } else if (legs) this.ph += dist / C; else if (this.turning && still) this.ph += Math.abs(swung) * .42; else { /* he sets his feet */ const to = Math.round(this.ph * 2) / 2, e = to - this.ph; this.ph += Math.max(-dt * 1.6, Math.min(dt * 1.6, e)); }
-    if (Math.floor(this.ph * 2) !== Math.floor(was * 2) && dist > .2) { const q = Math.atan2(dx, dz), side = Math.floor(this.ph * 2) % 2 ? 3 : -3; this.steps++; this.foot.x = p.x + Math.sin(q) * 7 + Math.cos(q) * side; this.foot.z = p.z + Math.cos(q) * 7 - Math.sin(q) * side; }
-    this.ph = ((this.ph % 1) + 1) % 1; this.k = body ? 0 : Math.max(0, Math.min(1, this.k + (legs ? dt / .07 : this.turning && still && this.k < .5 ? Math.min(dt / .07, .5 - this.k) : -dt / .15))); if (legs && dist > .05) { const r = this.g === 'step' ? wrap(Math.atan2(dx, dz) - d * TAU / 16) / (TAU / 8) : 0; if (Math.abs(((r - this.rel + 12) % 8) - 4) > .62) this.rel = ((Math.round(r) % 8) + 8) % 8; }
-    const shot: Ask = { d, up, f, g: this.g, ph: Math.round(this.ph * PH) % PH, rel: this.rel, k: Math.round(this.k * 3), look: this.look, dark: this.dark }; if (!shot.k) shot.ph = this.ph > .25 && this.ph < .75 ? PH / 2 : 0;
+    if (Math.floor(this.ph * 2) !== Math.floor(was * 2) && dist > .2) { /* under the boot that comes down: his left is on the right of the way he goes when he comes towards you */ const q = Math.atan2(dx, dz), G = GAITS[this.g], side = Math.floor(this.ph * 2) % 2 ? -G.width : G.width, on = G.front + 1; this.steps++; this.foot.x = p.x + Math.sin(q) * on + Math.cos(q) * side; this.foot.z = p.z + Math.cos(q) * on - Math.sin(q) * side; }
+    this.ph = ((this.ph % 1) + 1) % 1; this.k = body ? 0 : Math.max(0, Math.min(1, this.k + (legs ? dt / .07 : this.turning && still && this.k < .5 ? Math.min(dt / .07, .5 - this.k) : -dt / .15))); if (legs && dist > .05) { const r = wrap(Math.atan2(dx, dz) - d * TAU / 16) / (TAU / 8); if (this.g !== 'step') { /* he is drawn from sixteen sides. A stick can send him between two of them: then his feet go that way in thirds */ const v = r * 6; if (Math.abs(v) > 2.2) this.rel = 0; else if (Math.abs(v - this.rel * 6) > .62) this.rel = Math.max(-1, Math.min(1, Math.round(v))) / 6; } else if (Math.abs(((r - this.rel + 12) % 8) - 4) > .62) this.rel = ((Math.round(r) % 8) + 8) % 8; }
+    const shot: Ask = { d, up, f, g: this.g, ph: this.g === RUN_GAIT ? up === RUN_GAIT && !body ? this.tread(d, p.x, p.z) : Math.round(this.ph * PH) % PH : /* under a blow every third one will do */ Math.round(this.ph * PH / 3) * 3 % PH, rel: this.rel, k: Math.round(this.k * 3), look: this.look, dark: this.dark }; if (!shot.k) shot.ph = this.ph > .25 && this.ph < .75 ? PH / 2 : 0;
     if (up !== this.up) {
       // If the player interrupts a recovery, start from the in-between
       // picture. Bound the history even if input changes on every tick.
@@ -137,17 +156,23 @@ export class Knight {
       shot.from = { ...this.from, d };
     }
     this.last = shot;
-    this.soon = [];
+    this.soon = []; let ahead: Ask[] = [];
     // The painter uses spare time between requests to prepare one step
     // ahead. Hits and player input always take priority over predictions.
     if (!this.sync && this.w) {
       if (up === 'dash') {
         for (let i = f + 1; i < Math.min(f + 3, UPPER.dash.n); i++) this.soon.push({ ...shot, f: i });
       } else if (up === RUN_GAIT) {
-        if (!shot.from && shot.k === 3) this.soon.push({ ...shot, ph: (shot.ph + 1) % PH });
+        if (!shot.from && shot.k === 3) {
+          // The pictures of the coming frames, chosen as they will be then.
+          const go = dist / GAITS[RUN_GAIT].C * PH, late = Math.max(1, Math.ceil(this.cost / 1000 / Math.max(.004, dt))); let P = this.print;
+          for (let i = 1; i < late + 9; i++) { const [fits, Q] = this.planted((this.ph * PH + go * i) % PH, d, p.x + dx * i, p.z + dz * i, P); P = Q; if (i >= late) ahead.push({ ...shot, ph: fits[0] }); }
+          this.soon.push(...ahead.slice(0, 3));
+        }
         if (p.dashes > 0) for (const i of [0, 1]) this.soon.push({
           d, up: 'dash', f: i, g: 'step', ph: this.ph > .25 && this.ph < .75 ? PH / 2 : 0, rel: 0, k: 0, dark: this.dark,
         });
+        this.soon.push(...ahead);
       } else if (still && !shot.from && !shot.k) {
         this.soon.push({ ...shot, f: (f + 1) % UPPER[up].n });
       }

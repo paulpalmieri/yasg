@@ -10,10 +10,10 @@ import type { Gait, GaitId, Upper } from './knight.ts';
 // ---------------------------------------------------------------- how he moves
 /** He hardly rises and falls, and his feet stay near the floor: he comes at you level, like something carried. Ground covered, share on the floor and landing point stay the knight's, or his feet would slide. */
 const LOWER: Record<GaitId, Partial<Gait>> = {
-  step: { kick: 3.6, knee: 3.6, drop: 4.6, bob: .45, yaw: .11 },
-  walk: { kick: 3.8, knee: 3.4, drop: 2.8, bob: .5, yaw: .12 },
-  run: { kick: 9, knee: 6.4, drop: 4.4, bob: 1.1, yaw: .18 },
-  sprint: { kick: 10.4, knee: 7, drop: 5, bob: 1.05, yaw: .2 },
+  step: { kick: 1.6, knee: 2.6, drop: 4.6, bob: .45, yaw: .11, boot: 1.09 },
+  walk: { kick: 1.8, knee: 2.6, drop: 2.8, bob: .5, yaw: .12, boot: 1.09 },
+  run: { kick: 4.4, knee: 4.2, drop: 4.8, bob: .8, yaw: .16, boot: 1.09 },
+  sprint: { kick: 5.2, knee: 4.4, drop: 5.1, bob: .85, yaw: .18, boot: 1.09 },
 };
 const gaits = new Map<GaitId, Gait>();
 export function shadeGait(id: GaitId, g: Gait): Gait { let q = gaits.get(id); if (!q) gaits.set(id, q = { ...g, ...LOWER[id] }); return q; }
@@ -38,13 +38,14 @@ export function shadeUpper(id: string, U: Upper, t: number, ph: number): Upper {
   if (id === 'rest') return { ...U, hp: U.hp + .16, wave: .24 };
   if (id === 'walk') return { ...U, lean: U.lean + .12, yaw: U.yaw * .6, roll: 0, hp: .02, cape: U.cape + .12, wave: .24 };
   if (id === 'run' || id === 'sprint') {
-    // The blade is dragged behind him, close over the floor, and does not swing. The free hand is held low in front, open.
-    const a = TAU * ph, swing = Math.cos(a - .18), load = Math.cos(2 * (a - .66)), k = id === 'run' ? .8 : 1;
+    // The blade is dragged behind him, close over the floor, and does not swing. The free arm hangs back at his side: held out in front it looks like part of the hood.
+    // Shoulders and hands sink with the foot that lands, a moment after it, and the head stays level.
+    const a = TAU * ph, swing = Math.cos(a - .18), load = Math.cos(2 * (a - .95)), late = Math.cos(2 * (a - 1.3)), k = id === 'run' ? .8 : 1;
     return { ...U,
-      lean: (.62 + .02 * load) * k, yaw: .15 * swing - .2, roll: .025 * Math.sin(a + .1), hp: (-.3 - .015 * load) * k, hy: .17 - .02 * swing,
-      hR: [-13 - .3 * swing, 25.6 + .4 * load, -6.4 + 1.7 * swing], hL: [10.2 + .5 * swing, 26.8 + .4 * load, 9.4 - 3.4 * swing],
-      eR: [-1, .16, -.8], eL: [1, -.2, -.9],
-      wdir: dir(-.4, -.3 + .035 * Math.cos(2 * a - 1.3), -1), wup: [.3, 1, 0],
+      lean: (.62 + .025 * load) * k, yaw: .15 * swing - .16, roll: .03 * Math.sin(a + .1), hp: (-.3 - .03 * load) * k, hy: .13 - .02 * swing,
+      hR: [-13 - .3 * swing, 25.6 - .6 * late, -6.4 + 1.7 * swing], hL: [11.6, 24.4 - .6 * late, .6 - 4.6 * swing],
+      eR: [-1, .16, -.8], eL: [1, .1, -.9],
+      wdir: dir(-.4, -.3 - .03 * Math.cos(2 * a - 3.2), -1), wup: [.3, 1, 0],
       cape: 1.28 - .05 * Math.cos(2 * a - 2), wave: .27, side: .1 * Math.sin(a - 1) };
   }
   if (id === 'atk1' || id === 'atk2') return { ...U, lean: U.lean * 1.25 + .07, hp: U.hp + .05, ry: U.ry - 1.3, cape: Math.min(1.5, U.cape * 1.2 + .06), wave: .28, st: [U.st[0] + 1.2, U.st[1] - 1.4, U.st[2] + .6] };
