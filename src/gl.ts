@@ -136,8 +136,8 @@ void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD
  float A=vT.a;
 #endif
 
- if(m==13){ int q=int(t.r*255.+.5), k=q>>4; float late=float(q&15)/15., e=vE.y-late*.72-(k==4?0.:k==3?.2:k==6?.34:k==5?.5:9.); if(late>vE.x) discard;
-  if(e>0.){ a=vec4(e>.66?vec3(1):e>.44?mix(vT.rgb,vec3(1),.6):e>.24?vT.rgb:e>.1?vT.rgb*vec3(.72,.55,.42):vT.rgb*vec3(.42,.27,.22),A); b=vec4(.5,.82,1.,A); c=vec4(0); return; }
+ if(m==13){ bool warm=vT.r>=max(vT.g,vT.b); vec3 cool=warm?vec3(.72,.55,.42):vT.rgb*.78, cold=warm?vec3(.42,.27,.22):vT.rgb*vT.rgb*.5; int q=int(t.r*255.+.5), k=q>>4; float late=float(q&15)/15., e=vE.y-late*.72-(k==4?0.:k==3?.2:k==6?.34:k==5?.5:9.); if(late>vE.x) discard;
+  if(e>0.){ a=vec4(e>.66?vec3(1):e>.44?mix(vT.rgb,vec3(1),.6):e>.24?vT.rgb:e>.1?vT.rgb*cool:vT.rgb*cold,A); b=vec4(.5,.82,1.,A); c=vec4(0); return; }
   vec4 s2=BROKE[k]; a=vec4(s2.rgb,s2.a*A); b=vec4(t.gb,0.,A*(k==0?.75:k>11?0.:k==11?.4:.95)); c=vec4(0); return; }
  float front=vM.w>3.5?.8:vM.w>2.5?1.:flat_||m==2||m==3||(vM.w>.5&&vM.w<1.5)?0.:vM.w>1.5?.7:1.;
  if(m==12){
