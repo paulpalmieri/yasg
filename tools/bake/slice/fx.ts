@@ -159,26 +159,53 @@ export function gash(o: number, f: number, big: boolean, pal = EMB): Fx {
   if (f && f < 4) for (let i = 0; i < 4; i++) { const g = i % 2 ? 1 : -1, t = g * L * (.4 + i * .15), w = g * (W + 2 + f * (1.6 + i * .5)), x = Math.round(m + dx * t - dy * w), y = Math.round(m + dy * t + dx * w); c.dot(pal[4 - (f >> 1)], [x, y], [x + Math.round(dx * g), y + Math.round(dy * g)]); }
   return done(c.img(), m | 0, m | 0);
 }
-/** One tongue of ground fire, looping over eight frames. A wave climbs each tongue and every inner layer follows a beat behind; a lick tears off the tip. */
-export function fire(R: string[], h0: number, v: number, f: number): Fx {
-  const W = Math.round(h0 + 16) | 1, H = Math.round(h0 * 1.55 + 8), c = new Cel(W, H), ox = W / 2, oy = H - 4, t = f / 8, s = v % 2 ? 1 : -1, candle = h0 < 10, w0 = h0 * .17 + (candle ? .5 : 2.6), A = h0 * .17;
-  const mid = (u: number, ph: number, k: number) => Math.sin(TAU * (t - u * .62 + ph)) * A * k * Math.pow(u, 1.15);
-  const lick = (col: string, x: number, h: number, w: number, ph: number, k = 1, bend = 0) => { const L: P[] = [], Q: P[] = [], n = 9; for (let i = 0; i <= n; i++) { const u = i / n, y = oy + (u < .12 ? 1.2 * (1 - u / .12) * -1 + 1.2 : 0) - u * h, X = ox + x + mid(u, ph, k) + bend * u * u, q = w * (u < .22 ? .74 + .26 * Math.sin(u / .22 * Math.PI / 2) : Math.pow(1 - (u - .22) / .78, .82)); L.push([X - q, y]); Q.unshift([X + q, y]); } const tip = L[n]; L[n] = [tip[0], tip[1], 1]; Q.shift(); c.part(1, col, [...L, ...Q, [ox + x + w * .45, oy + w * .3], [ox + x - w * .45, oy + w * .3]], 2); };
-  const p0 = v * .29, br = (k: number) => .9 + .1 * Math.sin(TAU * (t * 2 + k)), side = (g: number, x: number, h: number, w: number, ph: number) => { lick(R[1], g * x, h * br(ph), w, ph, .8, g * 2.4); lick(R[2], g * x * .92, h * .62 * br(ph + .1), w * .6, ph - .06, .7, g * 1.4); };
-  if (!candle) side(s, w0 * 1.15, h0 * .64, w0 * .74, p0 + .45); if (!candle) side(-s, w0 * .95, h0 * .42, w0 * .66, p0 + .8);
-  lick(R[1], 0, h0 * br(p0), w0, p0); lick(R[2], 0, h0 * .8 * br(p0), w0 * .72, p0 - .04); lick(R[3], 0, h0 * .55 * br(p0 + .2), w0 * .48, p0 - .1, .8); if (h0 > 14) lick(R[4], 0, h0 * .3, w0 * .26, p0 - .14, .6);
-  const q = (t + v * .37) % 1; if (q < .8 && !candle) { const y = oy - h0 * (.95 + q * .42), r = (1 + h0 * .05) * (1 - q * .9), x = ox + mid(1, p0 - q * .3, 1); c.part(1, R[q < .4 ? 2 : 1], [[x + r * .4 * s, y - r * 2.2, 1], [x + r, y], [x - r * .3 * s, y + r * 1.3, 1], [x - r, y]], 2); }
-  return done(c.img(), ox | 0, oy);
+const GAS = ['#a52a17', '#d9431a', '#f56a1c', '#ff9a2b', '#ffc850', '#ffeb95', '#fffbd8'];
+/** The brush for fire that moves: heat is laid down in columns that roll as they rise, and only at the end turned into colour. So flames that meet melt into one. */
+function gas(W: number, H: number) {
+  const heat = new Float32Array(W * H).fill(-1), { sin, cos, abs, max, min, floor, ceil } = Math, put = (x: number, y: number, k: number) => { if (x < 0 || y < 0 || x >= W || y >= H || k < 0) return; const i = y * W + x; heat[i] = max(heat[i], k) + .1 * max(0, min(heat[i], k)); };
+  return { put, dot: (x: number, y: number, k: number) => put(floor(x), floor(y), k),
+    /** A tongue with its foot at x, y. `lean` is how far its tip hangs over, `k` how hot it is, and below `foot` (0 to 1) it has let go of the ground. */
+    column(x: number, y: number, h: number, w: number, lean: number, ph: number, k = 1, foot = 0) {
+      for (let j = floor(foot * h); j < h * 1.2; j++) { const a = ph * 2 - j * .36, b = ph + 1.3 - j * .23, u = j / h / (1 + .1 * sin(a) + .09 * cos(b)); if (u > 1) continue; const cx = x + .5 + lean * Math.pow(u, 1.6) + min(1, h / 22) * u * (2.1 * sin(b) + 1.1 * sin(a + .6)), low = foot ? clamp((u - foot) * 5 + .2) : j ? 1 : .72, r = w * (1 - u * u) * (.78 + min(.26, j * .08) - u * .62 + (.2 * sin(a - .8) + .08 * cos(a + b)) * (.5 + u)) * low; if (r <= 0) continue;
+        for (let X = ceil(cx - r - .5); X <= cx + r - .5; X++) { const d = abs(X + .5 - cx) / r; put(X, floor(y - j), max(0, ((1 - d * d * .87) * (1.12 - u * .9) - .12 * u) * k)); } } },
+    img() { const im = new Img(W, H); for (let i = 0; i < heat.length; i++) if (heat[i] >= 0) im.hex(i % W, floor(i / W), GAS[min(6, floor(5 * heat[i]))]); return im; } };
 }
-/** One flame of the Crown of Cinders, running along the floor: a tall tongue in front and lower ones that lag behind it, melted into one body. Sixteen directions, a loop of six. */
+/** A blast of fire, twelve frames. A ball that bursts from the middle, a wall of flames that rolls out as far as the blow reaches and stands there for a moment, then tongues that let go of the floor one by one. The wall is the true reach. */
+export const BURST = 12;
+export function blast(rad: number, f: number): Fx {
+  const W = rad * 2 + 34, H = Math.ceil(rad * 2 * SP) + 48, ox = W / 2, oy = H - Math.ceil(rad * SP) - 7, g = gas(W, H), r = rng(rad * 3 + 1), t = f / (BURST - 1), run = 1 - Math.pow(1 - Math.min(1, (f + 1.1) / 4.2), 2.4), R = rad * run * .97, m = Math.sqrt(rad / 50);
+  // what rolls over the floor: full at first, then only a band behind the wall
+  const thick = rad * [.9, .62, .4, .27, .19, .13, 0, 0, 0, 0, 0, 0][f], cool = [1.3, 1.2, 1.02, .88, .74, .6, 0, 0, 0, 0, 0, 0][f]; if (thick) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + .5 - ox, Z = (y + .5 - oy) / SP, d = Math.hypot(X, Z), a = Math.atan2(Z, X), q = noise(Math.cos(a) * 4 + 9, Math.sin(a) * 4 + 9 - f * .16, 3) - .5, w = noise(X * .1 + 5, Z * .1 - f * .45, 13) - .5, u = (R * (1 + q * .12) - d) / (thick * (1 + w * 1.5)); /* late, it tears open where it is weak */ if (f > 3 && w < (f - 5) * .12) continue; if (u >= 0 && u < 1) g.put(x, y, cool * (1 - u * .85) + w * .5 - .1); }
+  // the wall, from the back to the front
+  const n = Math.round(rad * .5 + 6), L = [...Array(n).keys()].map(i => ({ a: (i + (r() - .5) * .7) / n * TAU, h: (12 + r() * 13) * m, w: (3.1 + r() * 1.7) * m, ph: r() * 9, end: .5 + r() * .5 })).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
+  for (const o of L) { const s = Math.min(1, (f + 1.4) / 3.4), left = clamp((o.end - t) / .42); if (left <= 0) continue; const foot = left < .75 ? (.75 - left) * .8 : 0, c = Math.cos(o.a), z = Math.sin(o.a); g.column(ox + c * R * .97, oy + z * R * SP * .97, o.h * s * (.5 + .5 * left) * (z > .5 ? .72 : 1), o.w * (.45 + .55 * left), c * o.h * (.5 - t * .3), o.ph + f * 1.05, .55 + .6 * left - t * .15, foot); }
+  for (let i = 0; i < 12; i++) { const a = r() * TAU, k = R * (.35 + r() * .8), up = Math.sin(clamp((f + .8) / 12.4) * Math.PI) * (12 + r() * 22); if (f < 10 + r() * 2) g.dot(ox + Math.cos(a) * k, oy + Math.sin(a) * k * SP - up, 1 - t * .9); }
+  return done(g.img(), Math.round(ox), oy);
+}
+/** Flames that stand on something: burning ground, bodies, bones, candles. Painted like the fire in the braziers (`flames.ts`): columns of rising gas that pinch and roll over as they climb, so a hot knot travels up the tongue and its tip breaks off. `h0` is how tall, `v` which of four, `f` one of `TONGUE` frames that run in a circle. */
+export const TONGUE = 16;
+export function fire(h0: number, v: number, f: number): Fx {
+  const W = Math.round(h0 * .95 + 9) | 1, H = Math.round(h0 * 1.42 + 7), im = new Img(W, H), ox = W >> 1, oy = H - 4, t = f / TONGUE * TAU, s = v % 2 ? 1 : -1, candle = h0 < 10, heat = new Float32Array(W * H).fill(-1), { sin, cos, abs, max, min } = Math;
+  // where each column stands, how wide at the foot, how tall, which way it leans, how often it beats in a round, and where in it it starts
+  const w0 = h0 * .15 + .9, C = candle ? [[0, 1.9, h0, 0, 2, v * 1.7]] : [[s * h0 * .2, w0 * .72, h0 * (.56 + v % 3 * .06), s * 2, 3, v * 2.3 + .4], [-s * h0 * .19, w0 * .66, h0 * (.42 + v % 2 * .1), -s * 1.6, 2, v * 1.1 + 3.1], [s * -.04 * h0, w0, h0, s * .8, 2, v * 1.9 + 2], ...(h0 > 20 ? [[s * h0 * .07, w0 * .62, h0 * .7, -s * 2.2, 3, v * 2.9 + 4.7]] : [])];
+  const wind = (candle ? .35 : .9) * sin(t + v) + (candle ? .2 : .5) * cos(2 * t + v * 2);
+  for (const [root, wide, tall, lean, beat, ph] of C) for (let j = 0; j < H - 3; j++) {
+    const rise = j / tall, a = beat * t + ph - j * .35, b = t - ph - j * .22, u = rise / (1 + .11 * sin(a) + .09 * cos(b) + .04 * sin(a + b)); if (u > 1) continue;
+    const roll = min(1, tall / 20), cx = ox + .5 + root * (1 - .4 * rise) + rise * (wind + (lean + 2.3 * sin(b) + 1.2 * sin(a + .6)) * roll) + .4 * cos(a + ph) * roll, neck = .23 * sin(a - .8) + .09 * cos(a + b), r = wide * (1 - u * u) * (.75 + min(.29, j * .08) - u * .74 + neck * (.5 + u)) * (candle || j > 2 ? 1 : [.56, .8, .94][j]); if (r <= 0) continue;
+    for (let x = max(0, Math.ceil(cx - r - .5)); x <= min(W - 1, cx + r - .5); x++) { const d = abs(x + .5 - cx) / r, i = x + j * W, hot = max(0, (1 - d * d * .87) * (1.12 - u * .92 + .1 * sin(b + d)) - .14 * u); heat[i] = max(heat[i], hot) + .12 * max(0, min(heat[i], hot)); }
+  }
+  // tips that tore off, thinner as they are carried away
+  if (!candle) for (let j = 0; j < 2; j++) { const q = (f / TONGUE + j * .47 + v * .21) % 1; if (q > .8) continue; const x = Math.floor(ox + (j ? -s : s) * h0 * .13 + wind * q * 2 + sin(3 * t + j)), y = Math.floor((.62 + .6 * q) * h0); for (let k = 0; k < 3 - 3 * q; k++) { const i = x + (y + k) * W; if (y + k < H - 3 && x >= 0 && x < W) heat[i] = max(heat[i], .55 * (1 - q)); } }
+  for (let j = 0; j < H - 3; j++) for (let x = 0; x < W; x++) { const k = heat[j * W + x]; if (k >= 0) im.hex(x, oy - j, GAS[min(h0 < 14 && !candle ? 5 : 6, Math.floor(5 * k))]); }
+  return done(im, ox, oy);
+}
+/** A flame thrown from the crown, running along the floor. `d` is one of 16 headings, the picture loops over six frames. The tongues that lag stand left and right of the first and are torn back by the way they go. */
 export function runner(d: number, f: number): Fx {
-  const W = 81, H = 72, ox = 40, oy = 50, c = new Cel(W, H), a = d / 16 * TAU, sx = Math.sin(a), cz = Math.cos(a), t = f / 6, L = [0, 5, 12, 18, 26, 34], T = [21, 26, 14, 17, 8, 5], Wd = [7.4, 6.6, 6.2, 4.6, 3.8, 2.2], back = [.3, .62, .5, .85, .7, .9];
-  /* seen from the front or from behind it is as broad as it is long from the side: the tongues that lag stand left and right of the first and are torn outward */ const wide = Math.pow(Math.abs(cz), 4), off = [0, 6, -6, 8, -8.5, 1].map(v => v * wide), lag = 1 - .35 * wide;
-  const lick = (col: string, k: number, h: number, w: number, q: number) => { const s = L[k] * lag, X0 = ox - sx * s + off[k], Y0 = oy - cz * s * SP, ph = t - k * .19 + q, n = 8, A: P[] = [], B: P[] = [], lean = -sx * h * back[k] + Math.sign(off[k]) * wide * h * (.24 + .05 * k), up = h * (1 - .2 * Math.abs(sx) * back[k]); for (let i = 0; i <= n; i++) { const u = i / n, x = X0 + lean * Math.pow(u, 1.7) + Math.sin(TAU * (ph - u * .7)) * h * .13 * u, y = Y0 - u * up, r = w * (u < .25 ? .72 + .28 * Math.sin(u / .25 * Math.PI / 2) : Math.pow(1 - (u - .25) / .75, .8)); A.push([x - r, y]); B.unshift([x + r, y]); } const tip = A[n]; A[n] = [tip[0], tip[1], 1]; B.shift(); c.part(1, col, [...A, ...B, [X0 + w * .5, Y0 + w * .34], [X0 - w * .5, Y0 + w * .34]], 2); };
-  /* the one nearest to you is painted last, whichever way it runs */ const O = [0, 1, 2, 3, 4, 5].sort((p, q) => cz * (L[q] - L[p])), beat = (k: number) => .88 + .12 * Math.sin(TAU * (t * 2 - k * .23));
-  for (const k of O) lick(EMB[1], k, T[k] * beat(k), Wd[k], 0); for (const k of O) if (k < 5) lick(EMB[2], k, T[k] * .78 * beat(k), Wd[k] * .72, -.05); for (const k of O) if (k < 4) lick(EMB[3], k, T[k] * .5 * beat(k), Wd[k] * .6, -.1); for (const k of O) if (k < 2) lick(EMB[4], k, T[k] * .27, Wd[k] * .42, -.14);
-  /* sparks it sheds */ for (let i = 0; i < 3; i++) { const q = (t + i / 3) % 1, s = 16 + q * 24, x = Math.round(ox - sx * s + cz * (i - 1) * 4), y = Math.round(oy - cz * s * SP - 8 - q * 13); if (q < .85) c.dot(EMB[q < .4 ? 3 : 2], [x, y]); }
-  return done(c.img(), ox, oy);
+  const W = 81, H = 72, ox = 40, oy = 50, g = gas(W, H), a = d / 16 * TAU, sx = Math.sin(a), cz = Math.cos(a), t = f / 6, L = [0, 5, 12, 18, 26, 34], T = [22, 27, 16, 18, 10, 7], Wd = [6.6, 6, 5.4, 4.2, 3.4, 2.2], back = [.3, .62, .6, .9, .8, 1];
+  const wide = Math.pow(Math.abs(cz), 4), off = [0, 6, -6, 8, -8.5, 1].map(v => v * wide), lag = 1 - .35 * wide;
+  for (let k = 0; k < 6; k++) { const s = L[k] * lag, h = T[k] * (.88 + .12 * Math.sin(TAU * (t * 2 - k * .23))); g.column(ox - sx * s + off[k], oy - cz * s * SP, h * (1 - .2 * Math.abs(sx) * back[k]), Wd[k], -sx * h * back[k] + Math.sign(off[k]) * wide * h * (.24 + .05 * k), TAU * (t - k * .19), 1.12 - k * .1); }
+  for (let i = 0; i < 3; i++) { const q = (t + i / 3) % 1, s = 16 + q * 24; if (q < .85) g.dot(Math.round(ox - sx * s + cz * (i - 1) * 4), Math.round(oy - cz * s * SP - 8 - q * 13), .8 - q * .5); }
+  return done(g.img(), ox, oy);
 }
 /** One link of the Abbot's chain, in sixteen slopes over a half turn. 0 seen flat: a ring with a hole. 1 seen on edge: a bar. */
 export function link(d: number, edge: number): Fx {
@@ -199,20 +226,14 @@ export function circlet(front: number): Fx {
 }
 /** A small flame of the crown. */
 export function crownfire(v: number, f: number): Fx { const c = new Cel(17, 22), ox = 8, oy = 18, t = f / 6, h = 11 * (.92 + .08 * Math.sin(TAU * t * 2 + v)), s = Math.sin(TAU * (t + v * .37)) * 1.5, L = (col: string, k: number, w: number) => c.part(1, col, [[ox - w, oy - 1], [ox - w * .9, oy - h * k * .4], [ox - w * .2 + s * .4 * k, oy - h * k * .74], [ox + s * k, oy - h * k, 1], [ox + w * .7 + s * .3 * k, oy - h * k * .5], [ox + w, oy - 1.5], [ox, oy + .6]], 1); L(EMB[1], 1, 3.1); L(EMB[2], .8, 2.3); L(EMB[3], .52, 1.5); return done(c.img(), ox, oy); }
-/** Burned stone under a fire: a ragged black stain whose cracks go from white-hot to dead. */
-export function scorch(v: number, f: number): Fx {
-  const W = 58, H = 38, c = new Cel(W, H), r = rng(31 + v * 17), n = 15, O: P[] = [], I: P[] = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = (i % 2 ? .78 : 1) * (.84 + r() * .2); O.push([29 + Math.cos(a) * 26 * k, 19 + Math.sin(a) * 26 * SP * k, i % 2 ? undefined : 1].filter(q => q !== undefined) as P); I.push([29 + Math.cos(a) * 19 * k, 19 + Math.sin(a) * 19 * SP * k]); }
-  c.part(1, '#1a1016', O).part(1, '#0c070c', I); const hot = [[4, 3], [3, 2], [2, 1], [1, 0], [0, 0]][f], reach = [1, 1, .85, .6, 0][f]; for (let i = 0; i < 7; i++) { let a = i / 7 * TAU + r() * .6, x = 29, y = 19; const L = 11 + r() * 11; for (let s = 0; s < L; s++) { a += (r() - .5) * .9; x += Math.cos(a); y += Math.sin(a) * SP; if (s / L > reach) continue; const i0 = [Math.round(x), Math.round(y)] as [number, number]; if (c.at(...i0) >= 0 && c.c[c.at(...i0)]) c.dot(EMB[s < L * .5 ? hot[0] : hot[1]], i0); } }
-  return done(c.img(), 29, 19);
-}
-/** Ground that burns, in the sizes a fire can have. `f` -1 is the black stain; 0 to 5 is the heat that wanders through its cracks, 6 to 8 the same cracks going cold. Two layers, so that pools that touch become one. */
-export function bed(k: number, f: number): Fx {
-  const R = BEDS[k], r = rng(401 + k * 23), W = R * 2 + 8, H = Math.ceil(R * SP * 2) + 8, im = new Img(W, H), cx = W / 2, cy = H / 2, n = Math.round(R * .62), edge = [...Array(n)].map((_, i) => (i % 2 ? .93 : 1.01) + (r() - .5) * .08);
-  /* how far out a point lies: 1 is the ragged rim */ const out = (x: number, y: number) => { const X = x - cx, Y = (y - cy) / SP, a = (Math.atan2(Y, X) / TAU + 1) % 1 * n, i = Math.floor(a), q = a - i; return Math.hypot(X, Y) / R / (edge[i % n] * (1 - q) + edge[(i + 1) % n] * q); };
-  const cell = R < 30 ? 11 : 14, P: number[][] = []; for (let z = -R - cell; z < R + cell; z += cell) for (let x = -R - cell; x < R + cell; x += cell) P.push([x + (r() - .5) * cell * .9, z + (r() - .5) * cell * .9, r()]);
-  const near = (x: number, y: number) => { const X = x - cx, Y = (y - cy) / SP; let a = 1e9, b = 1e9, i = 0, j = 0; P.forEach((p, k) => { const d = Math.hypot(p[0] - X, p[1] - Y); if (d < a) { b = a; j = i; a = d; i = k; } else if (d < b) { b = d; j = k; } }); return [i, j]; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = out(x, y); if (o > 1) continue; if (f < 0) { im.hex(x, y, o > .9 ? '#1d1218' : '#0d080d'); continue; } if (o > .94) continue; const [i, j] = near(x, y); if (near(x + 1, y)[0] === i && near(x, y + 1)[0] === i) continue;
-    /* every crack has its own hour: heat goes round once in six pictures */ const u = P[Math.min(i, j)][2] * .6 + P[Math.max(i, j)][2] * .4, h = f < 6 ? .55 + o * 1.35 + (.55 + o * .5) * Math.sin((u * 3 + f / 6) * TAU) : [1.3, .3, -.6][f - 6] + o * (f < 7 ? .9 : .7); if (h < 0) continue; im.hex(x, y, EMB[Math.max(0, Math.min(3, Math.floor(h)))]); }
+/** Ground that burns, for each of the sizes in `BEDS`. No picture but a plan, like a broken floor (`rent` in `arms.ts`): red says how far out a point lies (255 is the ragged rim), green is loose embers on the stones, blue where the fire under them is strong. The renderer (mode 20) finds the joints of the paving that is really there and lets the heat shine up through them, so nothing is ever laid over the floor. */
+export function coals(k: number): Fx {
+  const R = BEDS[k], r = rng(401 + k * 23), W = R * 2 + 8, H = Math.ceil(R * SP * 2) + 8, im = new Img(W, H), cx = W / 2, cy = H / 2, cell = 5, P: number[][] = []; for (let z = -R - cell; z < R + cell; z += cell) for (let x = -R - cell; x < R + cell; x += cell) P.push([x + (r() - .5) * cell, z + (r() - .5) * cell, r(), 1.1 + r() * 1.5]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const X = x + .5 - cx, Z = (y + .5 - cy) / SP, a = Math.atan2(Z, X), o = Math.hypot(X, Z) / R / (.94 + (noise(Math.cos(a) * R * .1 + 20, Math.sin(a) * R * .1 + 20, 7 + k) - .5) * .34 + (noise(X * .3, Z * .3, 17 + k) - .5) * .08); if (o > 1) continue;
+    const strong = noise(X * .055 + 9, Z * .055 + 9, 47 + k) * .7 + noise(X * .16 + 3, Z * .16 + 3, 57 + k) * .3; let g = 0; for (const [px, pz, q, big] of P) { if (q < .8) continue; const d = Math.hypot(px - X, (pz - Z) * .8) / big; if (d < 1) g = Math.max(g, (1 - d * .55) * (.35 + strong * .9)); }
+    im.set(x, y, Math.round(o * 255), Math.round(clamp(g) * 255), Math.round(clamp((strong - .5) * 1.7 + .5) * 255));
+  }
   return done(im, Math.round(cx), Math.round(cy));
 }
 export const RAMPS: Record<string, string[]> = { ...Object.fromEntries(Object.entries(PATRONS).map(([k, v]) => [k, v.ramp])), gold: ['#4d2a14', '#80501b', '#bd842a', '#eabd4f', '#fff0ae'] };
@@ -299,15 +320,11 @@ export function cleft(d: number, m = 1): Fx {
   const barb = (col: string, k: number) => { for (const [u, l, w] of [[27, 27, 4.4], [43, 17, 3.2]]) for (const g of [-1, 1]) c.part(1, col, [at((u - w * k) * q, 0), at((u + l * .72 * k) * q, g * l * .8 * k * q), at((u + w * 1.5 * k) * q, 0)], 1); };
   barb(HOT[3], 1); spear(HOT[3], 1.3, 1.06); barb(HOT[4], .84); spear(HOT[4], 1, .98); barb(HOT[6], .55); spear(HOT[6], .66, .86); return done(c.img(), ox, oy);
 }
-/** Shards of fire thrown up out of the split: one tall blade and its splinters, all with hollow flanks. Up at once, then they thin from the foot and break. `v` 0 to 2 lean left, none, right; past 2 the tall ones. */
+/** Jets of fire thrown up out of the split: one tall and its splinters, burning at the foot and torn off at the tip. Up at once, then they let go of the floor and thin out. `v` 0 to 2 lean left, none, right; past 2 the tall ones. */
 export function spike(v: number, f: number): Fx {
-  const tall = v > 2, k = tall ? 1.42 : 1, W = 78, H = 74, x = 39, y = 68, c = new Cel(W, H), lean = (v % 3 - 1) * .3, grow = [.7, 1, 1.05, 1.02, .98, .95][f], thin = [1.15, 1, .74, .5, .32, .2][f], foot = [0, 0, .05, .24, .5, .74][f];
-  // where it stands, how tall, how wide, how far its tip leans
-  const S: [number, number, number, number][] = [[-7, 21, 3.4, -.42], [8, 17, 3, .5], [3, 28, 3.6, .2], [0, 37, 4.6, 0]];
-  const shard = (col: string, [bx, h0, w0, l0]: [number, number, number, number], len: number, fat: number) => { const h = h0 * k * grow, w = w0 * Math.sqrt(k) * thin * fat, X = x + bx * Math.sqrt(k), at = (t: number, g: number): P => [X + (l0 + lean) * h * t + g, y - h * t, 1], a = Math.min(foot, len - .1), mid = lerp(a, len, .3); c.part(1, col, [at(a, -w), at(mid, -w * .5), at(len, 0), at(mid, w * .5), at(a, w)], 1); };
-  const R = [[EMB[2], EMB[3], '#ffffff'], [EMB[2], EMB[3], '#ffffff'], [EMB[1], EMB[2], EMB[3]], [EMB[1], EMB[2], EMB[3]], [EMB[1], EMB[2], ''], [EMB[0], EMB[1], '']][f];
-  for (const s of S) { shard(R[0], s, 1, 1.35); shard(R[1], s, .86, .86); if (R[2]) shard(R[2], s, .64, .46); }
-  return done(c.img(), x, y);
+  const k = v > 2 ? 1.42 : 1, W = 78, H = 78, x = 39, y = 71, g = gas(W, H), lean = (v % 3 - 1) * 11, grow = [.72, 1, 1.08, 1.04, .98, .9][f], thin = [1.2, 1.05, .86, .66, .46, .28][f], foot = [0, 0, .04, .2, .44, .68][f], cool = [1.25, 1.12, .95, .78, .6, .42][f];
+  for (const [bx, h, w, l] of [[-7, 20, 3.4, -7], [8, 17, 3.1, 7], [3, 28, 3.6, 4], [0, 38, 4.7, 0]]) g.column(x + bx * Math.sqrt(k), y, h * k * grow, w * Math.sqrt(k) * thin, l + lean, bx + v * 2 + f * 1.3, cool, foot);
+  return done(g.img(), x, y);
 }
 const GORE = ['#2a0710', '#5a0f1e', '#a81f33', '#ef6a62', '#ffd0c0', '#ffffff'];
 /** A blow that got through to you. The long shard points back at whoever struck it, the splinters leave on the other side. `o` is one of 16 headings on the screen, clockwise from the right. */

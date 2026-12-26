@@ -6,7 +6,7 @@ export interface Gib { c: string; x: number; z: number; h: number; vx: number; v
 export type Fate = 'break' | 'ash' | 'shock' | 'fall' | 'rend' | 'under' | 'rest';
 const KIT: Record<string, string[]> = { skel: ['skull', 'ribs', 'hip', 'bone', 'shin', 'arm', 'sword'], archer: ['skull', 'cowlrag', 'ribs', 'bone', 'arm', 'bow'], wraith: ['hood', 'shred', 'shred', 'wisp', 'wisp'], priest: ['skull', 'robe', 'robe', 'halo', 'staff'], brute: ['maul', 'cuff', 'chip', 'chip', 'grit', 'grit', 'sack'], pall: ['skull', 'hat', 'lid1', 'lid2', 'splint', 'splint', 'coat', 'coat', 'spade'], thur: ['beak', 'censer', 'ashrag', 'ashrag', 'ashrag', 'bone', 'arm'] };
 const ICE = ['ice1', 'ice1', 'ice2', 'ice2', 'ice2', 'ice3', 'ice3', 'ice3'], CLOTH = new Set(['shred', 'wisp', 'robe', 'cowlrag', 'sack', 'hood', 'coat', 'ashrag']);
-const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], CHAR: RGB = [.42, .3, .28];
+const EMBER = ['#fff3c4', '#ffc35c', '#f0762a', '#b2391a', '#4a1420'], BLOOD = ['#c0283a', '#7c1424', '#3d0a1c'], FROST = ['#ffffff', '#bdf2ee', '#6fd0d8'], SPARK = ['#ffffff', '#b8d6ff', '#7f9cf0', '#4a5fc0'], GRAVE = ['#e6f2b0', '#c4dc84', '#7fae52', '#3f6b3a'], /** Burned bones are brown and grey, a step darker than the others, and never black: you still see what they were. */ CHAR: RGB = [.72, .6, .53];
 const FIRE = new Set(['burn', 'field', 'coals', 'stoke', 'burst', 'tongue', 'wheel', 'spark']), BOLT = new Set(['zap', 'cast', 'beam', 'fist']);
 export const fate = (e: Ev): Fate => (e.id === 'boss' ? 'rend' : e.src === 'dawn' ? 'rest' : e.id === 'brute' ? 'fall' : e.ice ? 'break' : e.elite === 'ember' || FIRE.has(e.src) ? 'ash' : BOLT.has(e.src) && !e.off ? 'shock' : 'break');
 const R = Math.random, TAU2 = Math.PI * 2;
@@ -64,7 +64,7 @@ export function tidy(L: Gib[]) {
     if (--n <= LITTER) return;
   }
 }
-/** How bright a piece is drawn. It lands as bright as the blow that threw it, then the light goes out of it in three steps: whatever is bright on the floor is alive. What was burned black is dark enough, and the Abbot's mitre and bell are not litter. */
+/** How bright a piece is drawn. It lands as bright as the blow that threw it, then the light goes out of it in three steps: whatever is bright on the floor is alive. What was burned loses less, for it lands darker, and the Abbot's mitre and bell are not litter. */
 export const COLD = [[.3, .8], [.5, .66], [.75, .54], [Infinity, .43]] as const;
 /** The same for sherds of clay left where an urn stood, `t` seconds after it broke. */
 export const dull = (t: number) => COLD.find(q => t - .4 < q[0])![1] + .12;

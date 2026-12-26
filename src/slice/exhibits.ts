@@ -24,7 +24,7 @@ const names: Record<string,string> = {
   boss:'Hollow Abbot', ringer:'The great swing', unrung:'Unrung', bigbell:'Abbot bell',
   team:'Hearse horses', teamdown:'Fallen horses', coach:'Hearse', coachover:'Wreck', gravegold:'Spoils',
   atk:'Attack', atk1:'Slash', atk2:'Backhand', atk3:'Slam', cast:'Judgment', die:'Death', gavel:'Hammer', daze:'Stagger',
-  rent_0:'Broken floor, small', rent_1:'Broken floor', rent_2:'Broken floor, large', rend_0:'Split floor, small', rend_1:'Split floor', rend_2:'Split floor, large', cleft_0:'Flash of the split, small', cleft_1:'Flash of the split', cleft_2:'Flash of the split, large',
+  rent_0:'Broken floor, small', rent_1:'Broken floor', rent_2:'Broken floor, large', coals:'Burning ground', rend_0:'Split floor, small', rend_1:'Split floor', rend_2:'Split floor, large', cleft_0:'Flash of the split, small', cleft_1:'Flash of the split', cleft_2:'Flash of the split, large',
 };
 export const displayKey = (key: string) => key.replace(/(^|[._])nave(?=[._]|$)/, '$1church');
 const pretty = (k: string) => names[k] ?? displayKey(k).replace(/^b_/,'').replace(/^x_/,'broken ').replaceAll('_',' ').replace(/^./, c => c.toUpperCase());

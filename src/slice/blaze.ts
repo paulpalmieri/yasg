@@ -7,7 +7,7 @@ export interface Flame { x: number; z: number; to: number; /** Which of the pain
 const TAU = Math.PI * 2, SMALL = 28;
 /** With more pools than this burning at once, each burns low: the ground still says where it is hot, and the fight stays in sight. */
 export const MANY = 5;
-export const flameCount = (f: Field): [rim: number, inner: number] => [Math.max(8, Math.round(f.r * TAU / (f.r < SMALL ? 21 : 19))), Math.round(f.r * f.r / 330)];
+export const flameCount = (f: Field): [rim: number, inner: number] => [Math.max(8, Math.round(f.r * TAU / (f.r < SMALL ? 23 : 22))), Math.round(f.r * f.r / 420)];
 /** Pools that are really burning: only these swallow the edge of another. */
 export const alive = (fields: Field[]) => fields.filter(f => !f.foe && f.t >= 0 && f.dur - f.t > .3);
 /** Flames stand along the edge, tall at the back and low in front, so whoever is inside is seen against dark ground. Pools that touch are one pool. `sx`, `sy` turn the ground into the screen. */

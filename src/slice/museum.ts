@@ -286,7 +286,7 @@ export class Museum {
     const u=x-(p.left+p.w/2+f[n+4])*k, v=y-(p.top+p.h/2+f[n+5])*k;
     const draw=(j:number,X:number,Y:number) => {
       const l=Math.round(X), t=Math.round(Y);
-      R.print(f,l,t,Math.max(1,Math.round(X+f[j+2]*k)-l),Math.max(1,Math.round(Y+f[j+3]*k)-t),j===6,/^ren[td]_/.test(p.key));
+      R.print(f,l,t,Math.max(1,Math.round(X+f[j+2]*k)-l),Math.max(1,Math.round(Y+f[j+3]*k)-t),j===6,/^ren[td]_/.test(p.key)?'stone':p.key==='coals'?'coals':'');
     };
     if(!this.layer && f[8] && p.wing!==8 && p.wing!==5) draw(6,u+(f[4]-f[10])*k,v+(f[5]-f[11])*k);
     if(!shadow || f[8])draw(n,u,v);

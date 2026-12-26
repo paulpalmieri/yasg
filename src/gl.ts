@@ -107,14 +107,18 @@ void main(){ vec2 q=vec2(gl_VertexID&1, gl_VertexID>>1); float up=max(0.,misc.z-
    p=vec2(p.x,misc.z)+mark.xy*height;
    vP*=mark.zw/dst.zw;
  }
- else if(misc.x>=6.&&misc.x<12.||misc.x==19.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=misc.x==19.?vec4(1.1,0.,1.,0.):vec4(0.); }
+ else if(misc.x>=6.&&misc.x<12.||misc.x==19.||misc.x==26.){ vP*=mark.xy/dst.zw; vM.x=misc.x-6.; vE=misc.x==19.?vec4(1.1,0.,1.,0.):misc.x==26.?vec4(1.1,1.,0.,0.):vec4(0.); }
  gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0,1); }`;
-// misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust, 12 a shadow thrown along the floor, 13 a broken floor, 14 an effect that is stone or dust: it takes the light of the place   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The green of the third target marks the visible knight. The blue says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
+// misc: mode, flash, footY, who   mode 0 sprite, 1 shadow, 2 solid, 3 glow sprite, 4 one flat colour, 5 a figure of dust, 12 a shadow thrown along the floor, 13 a broken floor, 14 an effect that is stone or dust: it takes the light of the place, 20 burning ground, 21 a body burning away   who: 1 the hero, 2 a foe about to strike or just struck, 3 fire on a body, which hides the hero as the body does, 4 something built or grown. The green of the third target marks the visible knight. The blue says who is in front: 1 a body, .8 a structure, .7 one about to strike, 0 the hero, the ground or an effect
 // A broken floor (13) is a plan, not a picture: see rent() in tools/bake/slice/arms.ts. mark x: how far the break has run, 0 to 1.1, y: how hot it still is down there. The tint is the colour of that heat.
+// Burning ground (20) is a plan as well: see coals() in tools/bake/slice/fx.ts. mark x: how far out it has caught, 0 to 1.1, y: how hot it is, z: the hour, which makes the embers come and go. The alpha is how much soot lies on the floor, and the floor always shows through it.
+// A body that burns away (21) keeps its own drawing: it chars, glows in its dark lines, and embers eat it from the head down. mark x: how much is gone, 0 to 1, y: a number of its own, so no two go alike. The red of the tint is how charred it is.
 // mark: what a foe carries, painted on its own body so that it fits every pose. x: how many pixels of frost have climbed up from the feet, y: how many cuts it has, and 8 more if it is cursed, z: how tall it stands, w: the column its feet are on.
 const F_SPR = HEAD + `
-uniform sampler2D uC,uN,uS,uF,uI,uL,uM,uQ; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
+uniform sampler2D uC,uN,uS,uF,uI,uL,uM,uQ,uG; uniform ivec2 uCam; uniform int uH; in vec2 vP; flat in vec2 vS; flat in vec4 vT; flat in vec4 vM; flat in vec4 vD; flat in vec2 vB; flat in vec4 vE; in float vY; layout(location=0) out vec4 a; layout(location=1) out vec4 b; layout(location=2) out vec4 c;
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+// Smooth patches, 0 to 1.
+float soft(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.-2.*f); float o=i.x+i.y*57.; return mix(mix(h1(o),h1(o+1.),f.x),mix(h1(o+57.),h1(o+58.),f.x),f.y); }
 float seep(float x){ float q=x+65., c=floor(q/4.), r=h1(c+9.); return floor(vE.z*(vE.z>45.?.92:.7))-floor((2.-abs(q-c*4.-1.5))*(.4+2.2*r)); }
 float rime(float x){ float q=x+64., c=floor(q/5.), r=h1(c); return vE.x+floor((2.5-abs(q-c*5.-2.))*(.8+1.9*r)); }
 // What a broken floor is made of, and how much of the floor it hides: the stone and soil of the ground itself. The order is that of M in tools/bake/slice/arms.ts.
@@ -129,6 +133,8 @@ vec4 marked(vec3 raw,vec3 k,float up,float lx){ float glow=0., n=mod(vE.y,8.), l
 vec3 dust(vec3 k,float up,float lx){ float l=dot(k,vec3(.3,.59,.11)); vec3 g=l<.06?vec3(.11,.095,.095):l<.15?vec3(.27,.24,.225):l<.28?vec3(.45,.405,.365):l<.5?vec3(.68,.62,.55):vec3(.84,.79,.7); g=mix(g,k,.2); if(vE.x!=0.){ float q=lx+64., c=floor(q/2.), r=h1(c+5.), e=vE.x+floor(lx*.22)+floor(9.*r*r)-floor(abs(lx)*.12); if(up>=e) discard; /* and a few crumbs just under the break */ float cr=h1(floor(q/2.)*7.3+floor(up/2.)*3.1); if(up>=e-7.&&cr<.34*(up-e+8.)/7.) discard; } return g; }
 // What steps back (x of vE, for anything that is not a foe): colours sink the way embers cool. Cream turns amber, amber red, white goes down to slate, and green stays green. A flat colour stays flat.
 vec3 sunk(vec3 k){ if(vE.z>0.||vE.x<=0.) return k; k=max(k,vec3(0)); float q=vE.x, w=smoothstep(.0,.14,k.r-k.b)*smoothstep(-.06,.0,k.r-k.g); return pow(k,vec3(1.+q*.5))*(1.-.32*q)*mix(vec3(1),vec3(1.,1.-.28*q,1.-.6*q),w); }
+// Is there a gap between two stones of the paving here? The ground is painted in few tones, and only its joints and its soil are this dark.
+float joint(ivec2 w){ ivec2 s=textureSize(uG,0); return dot(texelFetch(uG,((w%s)+s)%s,0).rgb,vec3(.3,.59,.11))<.1?1.:0.; }
 void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD.y,vB); if(at.x<0.||at.y<0.||at.x>=vD.z||at.y>=vD.w) discard; } ivec2 s=ivec2(vS)+(m==2?ivec2(1):ivec2(at)); bool card=s.y>=${DECK}; if(card) s.y-=${DECK}; bool live=!card&&s.y>=${LIVE}; if(live) s.y-=${LIVE}; bool flat_=card||!live&&m!=1&&s.y>=${FLAT},page=!card&&!live&&m!=1&&s.y>=${PAGE}; if(flat_&&!card) s.y-=page?${PAGE}:${FLAT}; vec4 t=card?texelFetch(uQ,s,0):live?texelFetch(uL,s,0):m==1?texelFetch(uS,s,0):page?texelFetch(uI,s,0):flat_?texelFetch(uF,s,0):texelFetch(uC,s,0); if(t.a<.5) discard;
 #if DITHER
  float A=1.; if(m!=1 && vT.a<.99 && bayer(ivec2(gl_FragCoord.xy))>vT.a) discard;
@@ -136,6 +142,11 @@ void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD
  float A=vT.a;
 #endif
 
+ if(m==20){ if(t.r>vE.x) discard; ivec2 w=ivec2(gl_FragCoord.x,float(uH)-gl_FragCoord.y)+uCam; float in_=1.-smoothstep(.62,1.,t.r), j=0., near=0., wide=1.;
+  if(uCam.x>-9999999){ j=joint(w); near=max(max(joint(w+ivec2(1,0)),joint(w-ivec2(1,0))),max(joint(w+ivec2(0,1)),joint(w-ivec2(0,1)))); wide=joint(w+ivec2(4,0))*joint(w-ivec2(4,0))*joint(w+ivec2(0,3))*joint(w-ivec2(0,3)); }
+  float beat=sin(6.2832*(1.6*t.b+vE.z)), front=vE.x<1.05?max(0.,1.-(vE.x-t.r)*7.)*.5:0., h=vE.y*(max(j*(.2+.56*t.b)*(1.-.55*wide),near*(.02+.3*t.b))*(.4+.6*in_)+.62*t.g*step(.2,t.b)*in_+.12*beat*max(j,step(.1,t.g)))+front*vE.y*max(j,near*.7)-.06;
+  if(h>.16){ vec3 k=h>.9?vec3(1.,.84,.48):h>.72?vec3(1.,.58,.19):h>.54?vec3(.86,.38,.1):h>.36?vec3(.58,.25,.09):vec3(.31,.15,.085); a=vec4(k*vT.rgb,h>.36?.95:.7); b=vec4(.5,.82,h>.54?.9:h>.36?.7:.4,1.); c=vec4(0); return; }
+  float s=A*floor((1.-smoothstep(.45,1.,t.r))*4.+.6)/4.; a=vec4(.1,.065,.06,.5*s); b=vec4(0); c=vec4(0); return; }
  if(m==13){ bool warm=vT.r>=max(vT.g,vT.b); vec3 cool=warm?vec3(.72,.55,.42):vT.rgb*.78, cold=warm?vec3(.42,.27,.22):vT.rgb*vT.rgb*.5; int q=int(t.r*255.+.5), k=q>>4; float late=float(q&15)/15., e=vE.y-late*.72-(k==4?0.:k==3?.2:k==6?.34:k==5?.5:9.); if(late>vE.x) discard;
   if(e>0.){ a=vec4(e>.66?vec3(1):e>.44?mix(vT.rgb,vec3(1),.6):e>.24?vT.rgb:e>.1?vT.rgb*cool:vT.rgb*cold,A); b=vec4(.5,.82,1.,A); c=vec4(0); return; }
   vec4 s2=BROKE[k]; a=vec4(s2.rgb,s2.a*A); b=vec4(t.gb,0.,A*(k==0?.75:k>11?0.:k==11?.4:.95)); c=vec4(0); return; }
@@ -146,7 +157,10 @@ void main(){ int m=int(vM.x+.5); vec2 at=vP; if(vB!=vec2(0)){ at=bent(vP,vM.z-vD
    a=vec4(vT.rgb,A*(1.-.72*smoothstep(0.,max(1.,vM.z-vD.y),height)));
    b=vec4(0); c=vec4(0); return;
  }
- if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(sunk(vT.rgb),A); b=vec4(.5,.5,1,A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,A); return; } vec4 n=m==14?vec4(118,150,0,255)/255.:flat_?vec4(128,208,255,255)/255.:live?texelFetch(uM,s,0):texelFetch(uN,s,0); if(m==5){ a=vec4(mix(dust(t.rgb,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w)*vT.rgb,vec3(1),vM.y),1); b=vec4(n.rg,.34,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,1); return; } vec3 k=sunk(t.rgb*vT.rgb); if(vE.z>0.){ vec4 g=marked(t.rgb,k,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w); k=g.rgb; n.b=max(n.b,g.a); } k=mix(k,vec3(1),vM.y); a=vec4(k,A); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),A);
+ if(m==1){ a=vec4(vT.rgb,vT.a); b=vec4(0); c=vec4(0); return; } if(m==4){ a=vec4(sunk(vT.rgb),A); b=vec4(.5,.5,1,A); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,A); return; } vec4 n=m==14?vec4(118,150,0,255)/255.:flat_?vec4(128,208,255,255)/255.:live?texelFetch(uM,s,0):texelFetch(uN,s,0); if(m==5){ a=vec4(mix(dust(t.rgb,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w)*vT.rgb,vec3(1),vM.y),1); b=vec4(n.rg,.34,1); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,1); return; } if(m==21){ float up=vM.z-vD.y-floor(at.y)-1., go=.58*soft(vec2(floor(at.x)-vE.w+vE.y*17.,up+vE.y*5.)/4.5)+.42*(1.-clamp(up/vE.z,0.,1.)), l=dot(t.rgb,vec3(.3,.59,.11)), e=go-vE.x; if(e<0.) discard;
+  vec3 k=t.rgb*mix(vec3(1),vec3(.7,.55,.48),vT.r)+vec3(.05,.03,.025)*vT.r; float hot=e<.05&&vE.x>.02?1.:e<.11&&vE.x>.02?.8:l<.13?.5*vT.r*smoothstep(.34,.12,e):0.; if(hot>.9) k=vec3(1.,.72,.28); else if(hot>.7) k=vec3(.88,.32,.1); else if(hot>.12) k=mix(k,vec3(.62,.2,.08),min(1.,hot*1.6));
+  a=vec4(mix(k,vec3(1.,.8,.45),vM.y),1.); b=vec4(n.rg,max(max(n.b*(1.-vE.x),hot),vM.y),1.); c=vec4(clamp((vM.z-vY)/255.,0.,1.),0,front,1.); return; }
+ vec3 k=sunk(t.rgb*vT.rgb); if(vE.z>0.){ vec4 g=marked(t.rgb,k,vM.z-vD.y-floor(at.y)-1.,floor(at.x)-vE.w); k=g.rgb; n.b=max(n.b,g.a); } k=mix(k,vec3(1),vM.y); a=vec4(k,A); b=vec4(n.rg, max(m==2||m==3?1.:n.b, vM.y),A);
  // Only the knight, never his outline, afterimages or anything covering him.
  float knight=live&&m==0&&vM.w==1.&&vM.y==0.?1.:0.;
  c=vec4(clamp((vM.z-vY)/255.,0.,1.),knight,front,A); }`;
@@ -456,11 +470,11 @@ export class Renderer {
     }
   }
   /** A museum print uses the ordinary sheet, with nearest sampling at any zoom. */
-  print(f: number[], x: number, y: number, w: number, h: number, shadow = false, /** A broken floor is no picture: it is shown as the stone it stands for. */ plan = false) {
+  print(f: number[], x: number, y: number, w: number, h: number, shadow = false, /** A broken floor or burning ground is no picture: it is shown as what it stands for. */ plan: '' | 'stone' | 'coals' = '') {
     const n = shadow ? 6 : 0;
     if (w < 1 || h < 1 || !f[n+2]) return;
     this.push(x, y, w, h, f[n], f[n+1], shadow ? .02 : 1, shadow ? .02 : 1, shadow ? .05 : 1,
-      shadow ? .6 : 1, shadow ? 7 : plan ? 19 : 6, 0, 0, 0, 0, 0, f[n+2], f[n+3]);
+      shadow ? .6 : 1, shadow ? 7 : plan === 'stone' ? 19 : plan ? 26 : 6, 0, 0, 0, 0, 0, f[n+2], f[n+3]);
   }
   /** One full ground repeat, drawn as a picture on the World floor. */
   tile(tex: { col: WebGLTexture; nrm: WebGLTexture; sh: WebGLTexture; fx: WebGLTexture; ui: WebGLTexture; g: WebGLTexture; gn: WebGLTexture }, x: number, y: number, scale: number) {
@@ -513,7 +527,8 @@ export class Renderer {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
     gl.bindVertexArray(null); this.n = 0;
   }
-  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); this.bind(u, 'uQ', this.deck ?? col, 7); gl.uniform2f(u.uRes, this.W, this.H); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.instances(); gl.disable(gl.BLEND); }
+  /** The paving under everything that is drawn now, for what burns or breaks in it. */ private floor: { g: WebGLTexture; cam: [number, number] } | null = null;
+  private flush(col: WebGLTexture, nrm: WebGLTexture, sh: WebGLTexture, fx: WebGLTexture, ui: WebGLTexture, over = false) { const gl = this.gl, { p, u } = this.pg.spr; if (!this.n) return; gl.useProgram(p); this.bind(u, 'uC', col, 0); this.bind(u, 'uN', nrm, 1); this.bind(u, 'uS', sh, 2); this.bind(u, 'uF', fx, 3); this.bind(u, 'uI', ui, 4); this.bind(u, 'uL', this.live?.[0] ?? col, 5); this.bind(u, 'uM', this.live?.[1] ?? nrm, 6); this.bind(u, 'uQ', this.deck ?? col, 7); this.bind(u, 'uG', this.floor?.g ?? col, 8); gl.uniform2i(u.uCam, ...(this.floor?.cam ?? [-99999999, 0] as [number, number])); gl.uniform1i(u.uH, this.H); gl.uniform2f(u.uRes, this.W, this.H); gl.enable(gl.BLEND); if (over) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); this.instances(); gl.disable(gl.BLEND); }
   /** The sheet his picture is on. */ private himself(col: WebGLTexture) { return this.live && (this.own?.f[1] ?? 0) >= LIVE ? this.live[0] : col; }
   private mine(u: any) { const gl = this.gl, w = this.own; gl.uniform4i(u.uOwn, w?.f[0] ?? 0, (w?.f[1] ?? 0) % LIVE, w?.f[2] ?? 0, w?.f[3] ?? 0); gl.uniform2i(u.uAt, w?.x ?? 0, w?.y ?? 0); if (u.uLean) gl.uniform3f(u.uLean, ...(w?.lean ?? [0, 0, 0] as const)); }
   /** `sh` is the sheet of cast shadows, `fx` the one of effects, `ui` the one of letters and interface. The early demos keep all of it in the colour sheet. */
@@ -526,7 +541,7 @@ export class Renderer {
     // At exactly side-on directions the silhouette is edge-on. Fade into
     // the footprint instead of letting it flicker between single pixels.
     this.cast = Math.min(1, rig.cast * rig.key * 1.8) * this.sky * Math.min(1, Math.abs(this.projection[1]) * 5);
-    const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col, ui = tex.ui ?? tex.col; this.n = 0; sprites(); this.flush(tex.col, tex.nrm, sh, fx, ui);
+    const sh = tex.sh ?? tex.col, fx = tex.fx ?? tex.col, ui = tex.ui ?? tex.col; this.n = 0; sprites(); this.floor = { g: tex.g, cam }; this.flush(tex.col, tex.nrm, sh, fx, ui); this.floor = null;
     /* foes behind a structure, as flat shapes on a sheet of their own: the light pass draws an edge round what is hidden of them */ let some = false; if (this.hidden) { const was = this.calm; this.calm = 0; this.hidden(); this.calm = was; if (this.n) { some = true; gl.bindFramebuffer(gl.FRAMEBUFFER, this.kin.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); this.flush(tex.col, tex.nrm, sh, fx, ui); } }
     { const { p, u } = this.pg.mem, [old, now] = this.mem; this.mem = [now, old]; gl.bindFramebuffer(gl.FRAMEBUFFER, now.f); gl.viewport(0, 0, 1, 1); gl.useProgram(p); this.bind(u, 'uC', this.fb.t[2], 0); this.bind(u, 'uO', this.himself(tex.col), 1); this.bind(u, 'uM', old.t, 2); this.mine(u); gl.uniform2f(u.uOn, this.hide === 2 ? .4 : .1, this.hide === 2 ? .22 : .05); gl.uniform1i(u.uH, H); gl.uniform1f(u.uDt, Math.max(0, Math.min(.1, time - this.then))); this.then = time; gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, W, H); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.scene.f); { const { p, u } = this.pg.lit; gl.useProgram(p);
