@@ -359,9 +359,35 @@ export class Sim {
     }
     if (this.state !== 'level' || this.p.rerolls <= 0) return false; this.p.rerolls--; this.makeOffers(this.build.size === 0); return true; }
   // ---------------------------------------------------------------- spawning
+  // Fixed world distances keep the same fight at every window size and wheel setting.
+  private spawnPoint(id: string, near: boolean, at: [number, number] | null): [number, number] {
+    const p = this.p, f = FOES[id];
+    // While only one foe can be alive, keep it in sight at the usual opening distance.
+    const opening = this.t < 5;
+    let x = 0, z = 0;
+    for (let i = 0; i < 8; i++) {
+      const a = this.rnd() * TAU;
+      const close = near || (id === 'skel' && this.rnd() < .45);
+      const d = id === 'boss' ? 130 : close ? (near || opening ? 120 : 140) + this.rnd() * 90
+        : (opening ? 350 : 395) + this.rnd() * 60;
+      // The book's seeded demonstrations depend on these rolls even for fixed positions.
+      if (at) return at;
+      x = p.x + Math.sin(a) * d;
+      z = p.z + Math.cos(a) * d * (d > 300 ? .95 : 1);
+      if (this.arena) {
+        const q = Math.hypot(x - this.arena.x, z - this.arena.z);
+        if (q > this.rim - 20) {
+          x = this.arena.x + (x - this.arena.x) / q * (this.rim - 25);
+          z = this.arena.z + (z - this.arena.z) / q * (this.rim - 25);
+        }
+      }
+      if (!this.props(x, z, 20).some(o => away(o, x, z) < o.r + f.r)) break;
+    }
+    return [x, z];
+  }
   /** `at` is where it has to stand, if that is not left to chance. */
   spawn(id: string, elite = '', near = false, at: [number, number] | null = null): En {
-    const f = FOES[id], p = this.p; let x = 0, z = 0; for (let i = 0; i < 8; i++) { const a = this.rnd() * TAU, d = id === 'boss' ? 130 : near || (id === 'skel' && this.rnd() < .45) ? 120 + this.rnd() * 90 : 350 + this.rnd() * 60; x = p.x + Math.sin(a) * d; z = p.z + Math.cos(a) * d * (d > 300 ? .95 : 1); if (this.arena) { const q = Math.hypot(x - this.arena.x, z - this.arena.z); if (q > this.rim - 20) { x = this.arena.x + (x - this.arena.x) / q * (this.rim - 25); z = this.arena.z + (z - this.arena.z) / q * (this.rim - 25); } } if (!this.props(x, z, 20).some(o => away(o, x, z) < o.r + f.r)) break; } if (at) [x, z] = at;
+    const f = FOES[id], [x, z] = this.spawnPoint(id, near, at);
     const k = swell(this.t) * BULK(this.tier, id === 'boss') * (elite ? (this.pays('twins') ? 3.8 : 3) / (GREAT.has(id) ? 1.43 : 1) : 1) * (id === 'boss' ? 1 / swell(this.t) : 1); const body = Math.max(f.hp, elite ? RITE.body : 0) * k, e: En = { id: this.uid++, f, x, z, a: 0, hp: body, max: body, dmg: f.dmg * (elite ? this.pays('twins') ? 1.4 : 1.15 : 1) * (this.t < 18 ? .5 : 1) * (id === 'boss' ? 1.53 : 1 + Math.max(0, this.t - 110) / 60 * .29), spd: f.speed * (this.pays('hurry') && id !== 'boss' ? 1.18 : 1) * (elite === 'swift' ? 1.35 : 1) * (.93 + this.rnd() * .14), st: 'rise', t: 0, T: id === 'boss' ? 1.8 : .75, cd: .3 + this.rnd() * .8, kx: 0, kz: 0, poise: f.poise * (elite && !GREAT.has(id) ? 1.5 : 1), frozen: 0, burn: 0, burnT: 0, tick: 0, chill: 0, chillT: 0, bleed: 0, curse: 0, elite, ward: elite === 'warded' ? RITE.warded.n : 0, dead: -1, flash: 0, walk: this.rnd() * 3, z0: null, mv: 0, ang: this.rnd() * TAU, phase: 0, stun: 0, seq: 0, pose: 'cast', w: null, band: null, bx: 0, bz: 0, ux: 0, uz: 1, free: true, chief: null, risen: false, weak: false, fix: false, vt: 0, gift: false, gate: false, bear: false, /* every foe has the same fields from birth: adding them later made each step half as slow again */ chain: 0, held: 0, rang: 0, trod: undefined, sips: undefined, says: undefined, reaped: undefined };
     this.en.push(e); this.emit('spawn', x, z, { id, elite }); return e;
   }
@@ -390,14 +416,28 @@ export class Sim {
   }
   /** A clutch of the throng climbs out of the ground together, a few steps from one another, never on top of you. */
   private clutch(n: number, facing?: number) {
-    const p = this.p, a = facing ?? this.rnd() * TAU, d = facing === undefined ? 165 + this.rnd() * 60 : 165, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; for (let i = 0; i < n; i++) { const e = this.spawn('skel'), q = i * 2.4 + a, o = i ? 16 + 11 * Math.sqrt(i) : 0; for (let k = 0; k < 4; k++) { e.x = x + Math.sin(q + k) * o; e.z = z + Math.cos(q + k) * o; if (!this.props(e.x, e.z, 20).some(b => away(b, e.x, e.z) < b.r + e.f.r)) break; } e.weak = true; e.hp = e.max = e.max * THRONG.hp; e.dmg *= THRONG.dmg; e.T = .75 + i * .07; e.a = Math.atan2(p.x - e.x, p.z - e.z); }
+    const p = this.p, a = facing ?? this.rnd() * TAU;
+    // Keep the first group in front of the knight within easy reach of the new skill.
+    const d = facing === undefined ? 190 + this.rnd() * 60 : 165;
+    const x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
+    for (let i = 0; i < n; i++) {
+      const q = i * 2.4 + a, o = i ? 16 + 11 * Math.sqrt(i) : 0;
+      let sx = x, sz = z;
+      for (let k = 0; k < 4; k++) {
+        sx = x + Math.sin(q + k) * o; sz = z + Math.cos(q + k) * o;
+        if (!this.props(sx, sz, 20).some(b => away(b, sx, sz) < b.r + FOES.skel.r)) break;
+      }
+      const e = this.spawn('skel', '', false, [sx, sz]);
+      e.weak = true; e.hp = e.max = e.max * THRONG.hp; e.dmg *= THRONG.dmg;
+      e.T = .75 + i * .07; e.a = Math.atan2(p.x - e.x, p.z - e.z);
+    }
   }
   // ---------------------------------------------------------------- formations
   private next(): March { if (this.waveN >= MARCH.at.length) return 'tide'; if (this.waveN === 1) { const k = this.rnd() < .5 ? 'noose' : 'tide'; /* nothing comes twice before everything has come once */ this.bag = (Object.keys(MARCHES) as March[]).filter(q => q !== k); return this.lastMarch = k; } const ok = (k: March) => k !== this.lastMarch && !(k === 'tide' && this.waveN === MARCH.at.length - 1) && this.t >= MARCHES[k].from; if (!this.bag.some(ok)) this.bag = Object.keys(MARCHES) as March[]; const L = this.bag.filter(ok), k = L[Math.floor(this.rnd() * L.length)]; this.bag.splice(this.bag.indexOf(k), 1); return this.lastMarch = k; }
   /** Raises a formation around, beside or in front of the hero. The last tide of the night comes from both sides. */
   muster(k: March): Wave {
     const p = this.p, M = MARCHES[k], n = Math.round((M.n[0] + M.n[1] * this.t / 60) * (1 + this.tier * .05)), w: Wave = { k, t: 0, d: 0, n: 0, left: 0, pass: 0, st: 'march', stT: 0, out: -1, broke: false, walk: 0 }, both = k === 'tide' && this.t > 295; let a = this.rnd() * TAU; /* never from straight below, where the health bar hides them */ while (k !== 'noose' && (both ? Math.abs(Math.cos(a)) > .5 : Math.cos(a) < -.5)) a = this.rnd() * TAU;
-    const put = (id: string, x: number, z: number, dir: number, hp = M.hp) => { const e = this.spawn(id); e.x = e.bx = x; e.z = e.bz = z; e.ux = Math.sin(dir); e.uz = Math.cos(dir); e.a = dir; e.hp = e.max = e.max * hp; e.T = 1.15; e.w = w; e.free = false; w.n++; w.left++; return e; };
+    const put = (id: string, x: number, z: number, dir: number, hp = M.hp) => { const e = this.spawn(id, '', false, [x, z]); e.bx = x; e.bz = z; e.ux = Math.sin(dir); e.uz = Math.cos(dir); e.a = dir; e.hp = e.max = e.max * hp; e.T = 1.15; e.w = w; e.free = false; w.n++; w.left++; return e; };
     /** A place `s` to the side of and `f` ahead of the hero, for a group that marches along `h`. */
     const at = (h: number, s: number, f: number): [number, number] => [p.x + Math.sin(h) * f + Math.cos(h) * s, p.z + Math.cos(h) * f - Math.sin(h) * s];
     if (k === 'noose') { const inner = n > 17 ? Math.round(n * .42) : n, outer = n - inner; for (let i = 0; i < n; i++) { const o = i >= inner, q = a + (o ? (i - inner + .5) / outer : i / inner) * TAU, r = o ? 192 : 150; put(M.foe, p.x + Math.sin(q) * r, p.z + Math.cos(q) * r, q + Math.PI); } }

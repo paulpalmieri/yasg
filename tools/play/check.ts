@@ -34,6 +34,30 @@ const settle = (S: Sim, t: number) => { for (let i = 0; i < t * 60; i++) { while
   { const { fly, shatter } = await import('../../src/slice/gibs.ts'), L: any[] = []; for (let i = 0; i < 6; i++) shatter({ id: 'skel', src: 'burn', x: 0, z: 0, fx: -10, fz: 0, n: 0 } as any, L, 400); const lit = L.filter(g => g.flame); ok(lit.length > 5, 'nothing of a burned foe burns'); for (const g of lit) { while (!g.down) { ok(g.flame, 'a burning piece goes out in the air'); fly(g, .016); } for (let k = 0; k < 50; k++) fly(g, .016); ok(!g.flame, 'the bones of the dead still burn long after they landed'); g.down = false; g.vh = 60; fly(g, .016); ok(!g.flame, 'dead bones catch fire again'); } }
   { const S = new Sim(3); S.quiet = true; S.p.inv = 1e9; const e = S.spawn('skel', '', true); e.x = S.p.x + 60; e.z = S.p.z; e.hp = e.max = 1e6; e.st = 'chase'; S.fields.push({ ...pool(e.x, e.z, 60, 0, 3), dps: 20 }); let white = 0; for (let i = 0; i < 90; i++) { S.step(1 / 60, none); if (e.flash > 0) white++; } ok(e.hp < 1e6 && !white, `a foe standing in fire is white ${white} frames of 90`); S.hurtFoe(e, 5, 'strike', {}); ok(e.flash > 0, 'a foe the sword hits does not flash'); }
 }
+{ // The opening and summons keep their reach. Later arrivals use the wider rings.
+  const S = new Sim(203);
+  S.p.x = 127; S.p.z = -84;
+  const distance = (e: { x: number; z: number }, depth = 1) => Math.hypot(e.x - S.p.x, (e.z - S.p.z) / depth);
+  for (const t of [2, 60]) {
+    S.t = t;
+    const close = t === 2 ? 120 : 140, far = t === 2 ? 350 : 395;
+    let nearby = 0;
+    for (let i = 0; i < 80; i++) {
+      const e = S.spawn('skel'), d = distance(e);
+      if (d < 300) { nearby++; ok(d >= close && d <= close + 90, 'skeleton outside the close ring'); }
+      else ok(distance(e, .95) >= far && distance(e, .95) <= far + 60, 'skeleton outside the approach ring');
+      const summon = distance(S.spawn('skel', '', true));
+      ok(summon >= 120 && summon <= 210, 'a summoned skeleton moved with the ordinary spawns');
+    }
+    ok(nearby > 0 && nearby < 80, 'one of the two skeleton spawn rings disappeared');
+  }
+  S.en.length = S.ev.length = 0;
+  S['clutch'](8);
+  ok(distance(S.en[0]) >= 190 && distance(S.en[0]) <= 250 && S.en.every(e => distance(e) < THRONG.near), 'a pack rises outside its counted area');
+  S.muster('tide');
+  const effects = S.ev.filter(v => v.k === 'spawn');
+  ok(effects.length === S.en.length && S.en.every((e, i) => effects[i].x === e.x && effects[i].z === e.z), 'spawn dust missing or detached from a group');
+}
 { // one of the throng is worth less than a real skeleton: health, experience, wrath and ash
   const one = (weak: boolean) => { const S = new Sim(5); S.quiet = true; S.t = 200; const e = S.spawn('skel', '', true); e.weak = weak; if (weak) e.hp = e.max *= THRONG.hp; S.p.x = e.x + 500; S.hurtFoe(e, 1e6, 'strike', {}); return { S, xp: S.souls.at(-1)?.xp ?? 0, hp: e.max, rage: S.p.rage ?? 0 }; }, a = one(false), b = one(true); ok(b.hp < a.hp * .6 && b.xp < a.xp * .3 && b.xp > 0, `one of the throng has ${b.hp} health and gives ${b.xp}`); for (const o of [a, b]) { o.S.p.kills = 400; o.S.m.weak = o === b ? 400 : 0; } ok(a.S.ash() === 100 && b.S.ash() === 20, `400 kills are worth ${a.S.ash()} and ${b.S.ash()} ash`); }
 { // Remains outlast debris. Knocking them loose again cannot reset their lifetime.
