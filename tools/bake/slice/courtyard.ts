@@ -1,7 +1,7 @@
 // Stonework and textiles laid over the graveyard, painted once like the live knight.
 // Coordinates below are pixels on the ground, after foreshortening. Clear gaps leave
 // the actual cobbles and grass visible. The second sheet holds the tilt of each face.
-import { rng, hash2, TAU } from '../math.ts';
+import { rng, hash2, noise, TAU } from '../math.ts';
 import { spot, BELL, FIRE, TENT, type SpotId } from '../../../src/sim/camp.ts';
 
 export const STONE = [0x11121b, 0x1b1e29, 0x292d3a, 0x393e4b, 0x505562, 0x686b72, 0x85848a];
@@ -10,6 +10,7 @@ export const BRASS = [0x362322, 0x67452b, 0x976633, 0xbe9051, 0xe7be77];
 export const WOOL = [0x180f1a, 0x2e1726, 0x471c2a, 0x62242e, 0x802f35, 0x9b4240];
 export const FORESHORTEN = .616;
 export const ALTAR_STEP = 6;
+export const TENT_YAW = .59;
 
 export function groundPaint(w: number, h: number, ox: number, oy: number, seed: number) {
   const random = rng(seed);
@@ -241,6 +242,38 @@ export function courtyard() {
         dot(X,Y,BRASS[1]); dot(X+1,Y-1,BRASS[n(3)+1]); dot(X+2,Y-1,BRASS[1]);
       }
     }
+  }
+  // The earth under the fly is dark and sheltered. The trampled strip
+  // outside its door runs into the broken paving towards the chest.
+  {
+    const x = TENT.x, y = Math.round(TENT.z * FORESHORTEN);
+    const c = Math.cos(TENT_YAW), s = Math.sin(TENT_YAW);
+    const soil = [0x100e16, 0x19161c, 0x221d21, 0x2d2526, 0x392e2b];
+    for (let j = -42; j <= 50; j++) for (let i = -72; i <= 65; i++) {
+      // Sample in the tent's own axes so the rush mat slips under both flaps.
+      const u = Math.round(c*i - s*j/FORESHORTEN), v = Math.round(s*i + c*j/FORESHORTEN);
+      const patch = noise(i*.09, j*.16, 37), chip = hash2(i>>2, j>>1, 26);
+      const bed = Math.max(Math.abs(u+5)/45, Math.abs(v)/32);
+      const wear = Math.hypot(u/22, (v-36)/27);
+      const edge = Math.min(bed, wear) + (patch-.5)*.49 + (chip-.5)*.17;
+      if (edge < 1) {
+        const k = bed < .79 ? 0 : wear < .85 ? 2 : 1;
+        dot(x+i,y+j,soil[k + Math.floor(chip*2.7)]);
+      }
+      if (Math.abs(u) > 16 || v < 19 || v > 49) continue;
+      const end = 45 - Math.floor(hash2(u>>1, 0, 9)*3);
+      const fringe = v > end, band = Math.abs(u) === 14 || v === 37 || v === 40;
+      if (fringe && v > end + Math.floor(hash2(u, 1, 7)*5)) continue;
+      const reed = (u+16)%4 === 1 || chip < .23;
+      const col = v < 26 || Math.abs(u) === 16 ? WOOL[0] :
+        band && chip > .1 ? WOOL[3] : fringe ? BRASS[1] : reed ? 0x563a2b : 0x805638;
+      dot(x+i,y+j,col,reed ? 118 : 133,142);
+    }
+    flag(x+33,y+32,9,4,2); flag(x+48,y+39,7,5,3);
+    flag(x+41,y+48,8,4,2); flag(x+58,y+57,10,5,2);
+    bank(x-46,y+11,31,16,58); bank(x-17,y+28,28,12,40);
+    bank(x+44,y+7,19,12,26); bank(x+30,y+48,17,13,16);
+    tuft(x+50,y+44,7); tuft(x+5,y+26,6);
   }
   return { w, h, ox, oy, colour, normals };
 }

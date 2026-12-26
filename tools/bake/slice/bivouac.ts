@@ -4,23 +4,62 @@ import { aim, at, frame, moved, noise, rot, TAU, type V3 } from '../math.ts';
 import { Model } from '../mesh.ts';
 import { render, type Style } from '../raster.ts';
 import { styleA } from '../styleA.ts';
+import { TENT_YAW } from './courtyard.ts';
 
 const cloth: Style = { ...styleA, floor: true, mats: { ...styleA.mats,
   brass: { ramp: ['#52321c','#845027','#af7e41','#cc9d55','#e9c27a','#fff3bd'], glow: .14, weight: 1.7 },
-  flax: { ramp: ['#201b24','#392e32','#554343','#746055','#978571','#bca98a','#dbc9a0'], edge: 1, bias: -.13 },
+  flax: { ramp: ['#181621','#292530','#3b3540','#51494b','#73635a','#94816b','#bfa67d'], edge: 1, bias: -.17 },
   faded: { ramp: ['#1c0c18','#381622','#591e28','#792c2d','#9c4034','#b6593b'], weight: 1.15 },
   binding: { ramp: ['#1e1317','#3b2420','#68432a','#935f36','#c39255','#e9c482'], weight: 1.25, edge: 1 },
   coal: { ramp: ['#481116','#902117','#e74617','#ff9430'], glow: .93, weight: 1.25 },
 } };
 
+// Supplies on the tree side, between the guy line and the rolled blanket.
+function stores(m: Model) {
+  const cask = frame([-53,0,-12]);
+  m.loft('leather',cask,[{y:0,rx:9,rz:9},{y:10,rx:10.5,rz:10.5},{y:21,rx:9,rz:9}],
+    {seg:14,flat:true,frag(u,v) {
+      const stave = u*14;
+      return {tone: stave%1 < .15 ? -.24 : .16 + .1*Math.sin(Math.floor(stave)*6.8) + .08*noise(u*50,v*3)};
+    }});
+  for (const [y,r] of [[2,10],[14,10.6],[20,9.7]]) {
+    m.loft('iron',cask,[{y,rx:r,rz:r},{y:y+1.8,rx:r-.2,rz:r-.2}],
+      {seg:14,cap:false,flat:true,frag:(_,v)=>({tone:v>.58 ? .27 : .04})});
+  }
+  for (let i=-2; i<=2; i++) {
+    m.box('bark',moved(cask,[i*3.3,21,0]),[1.52,.46,Math.sqrt(70-i*i*11)],{frag:()=>({tone:.12+.06*i})});
+  }
+  const flask = moved(cask,[-2,21.5,1]);
+  m.loft('cowl',flask,[{y:0,rx:2.5,rz:2.5},{y:4,rx:3,rz:3},{y:6,rx:1.2,rz:1.2},{y:9,rx:1.2,rz:1.2}],{seg:9});
+  m.ball('binding',moved(flask,[0,9,0]),1.3);
+  m.mark(at(flask,[-1,5,2]),'#99a8a4');
+  // Split logs stacked beside the pack.
+  for (const [x,z,r] of [[-49,1,2.4],[-44,2,2.8],[-46,7,2.1]]) {
+    const log = rot(frame([x,r,z]),Math.PI/2,.14);
+    m.loft('bark',log,[{y:-9,rx:r,rz:r},{y:9,rx:r,rz:r}],{seg:7,flat:true});
+    m.ball('binding',moved(log,[0,9,0]),[r-.6,.4,r-.5],{frag:()=>({tone:.3})});
+  }
+}
+
 function shelter() {
   const m = new Model();
+  stores(m);
   // Bent ashen poles with a ridgepiece that projects over the door.
   for (const z of [-22,22]) {
     m.limb('bark',[0,0,z],[0,56,z],1.6,1.3);
     m.ball('binding',frame([0,55,z]),1.85);
   }
   m.limb('leather',[0,51,-26],[0,51,33],1.4,1.2);
+  // A rear guy pulled out towards the tree. Knotted scraps mark the rope.
+  const guy = (t: number): V3 => [-52*t,54-49*t-4*Math.sin(Math.PI*t),-22-14*t];
+  m.limb('bark',[-53,0,-36],[-52,8,-36],1.5,1);
+  m.tube('binding',Array.from({length:9},(_,i)=>guy(i/8)),()=>.65);
+  for (const [t,len] of [[.28,10],[.39,6],[.69,9]]) {
+    const [x,y,z] = guy(t);
+    m.ball('binding',frame([x,y,z]),1.45);
+    m.grid('faded',4,6,(u,v)=>[x+4*(u-.5)+v*2,y-len*v,z+Math.sin(v*6+u*2)],
+      {frag(u,v) {return v > .75+Math.abs(u-.5)*.5 ? {cut:true} : {tone:.51-.23*v};}});
+  }
   m.plate('void',frame([0,0,10]),[[-27,0],[0,47],[27,0]],.5);
   m.box('dark',frame([0,1,16]),[21,1,8]);
   // One corner of an old striped blanket catches the lantern light.
@@ -33,21 +72,23 @@ function shelter() {
     // The fly sags along the ridge and pulls into folds at the three pegs.
     const fly = (u: number, v: number): V3 => {
       const bell = Math.sin(v*Math.PI), pull = Math.sin(TAU*(u*2 + .11*bell));
-      const x = 33*v - 3.8*bell + 1.25*pull*pull*v + .65*bell*Math.sin(24*u+v*3);
-      const h = 52*(1-v) - 4.2*Math.sin(Math.PI*u)*(1-v) + v*(1.9+1.6*pull*pull);
+      const x = 33*v - 4.5*bell + 1.75*pull*pull*v + .92*bell*Math.sin(24*u+v*3);
+      const h = 52*(1-v) - 6*Math.sin(Math.PI*u)*(1-v) + v*(1.4+2*pull*pull);
       return [side*x,h,48*u-24];
     };
     m.grid('flax',36,15,fly,{ frag(u,v) {
       // Sewn-on pieces of replacement cloth, a red border worn to threads.
       const spot = noise(u*8,v*11,7);
-      const d = Math.min(u,1-u,v,1-v);
-      if (v > .98 && spot < .29) return {cut:true};
+      const d = Math.min(u,1-u);
+      if (v > .94 + .07*noise(u*28,v,17)) return {cut:true};
       const patch = Math.max(Math.abs(u+v*.12-.42)*8, Math.abs(v-u*.07-.55)*12);
       if (patch < 1) return {mat: patch > .77 && (u*14+v*21)%1 < .5?'binding':'rag', tone: -.08};
-      if (d < .024 || d > .088 && d < .112 && spot > .24) return {mat:'binding', tone:-.1};
-      if (d <= .088) return {mat:'faded', tone: -.12};
+      if (v < .1 + .07*spot) return {mat:'faded', tone: -.19};
+      if (d < .028 || d < .072 && spot > .6) return {mat:'binding', tone:-.32};
+      if (d < .065 || v > .88 + spot*.07) return {mat:'faded', tone: -.28};
       const seam = Math.abs(.5-u);
-      return {tone:(spot-.5)*.35 - (seam < .014 ? .22 : 0) - v*.1};
+      const wet = Math.max(0, v-.5-.22*spot);
+      return {tone:(spot-.5)*.31 - (seam < .014 ? .22 : 0) - v*.12 - wet*.86};
     }});
     for (const u of [0,.5,1]) {
       const p = fly(u,.86), peg: V3 = [side*(u === .5 ? 46 : 41),3,(u-.5)*54];
@@ -70,7 +111,7 @@ function shelter() {
   // A black iron lantern on the overhang.
   m.limb('iron',[0,50,31],[0,37,31],.68,.7);
   m.loft('iron',frame([0,34,31]),[{y:0,rx:4,rz:4},{y:3,rx:1,rz:1}],{seg:6});
-  m.box('lamp',frame([0,31,31]),[2.5,3,2.5],{frag(){ return {tone:.2}; }});
+  m.box('lamp',frame([0,31,31]),[2.5,3,2.5],{frag(_,v){ return {tone:.38 - .3*Math.abs(v-.5)}; }});
   m.box('iron',frame([0,27,31]),[3.4,.9,3.4]);
   for (const x of [-2.4,2.4]) m.limb('iron',[x,27,33.5],[x,34,33.5],.53,.53);
   // A traveller's pack: two buckles, a blanket rolled up over it.
@@ -101,7 +142,15 @@ function shelter() {
   m.ball('gold',moved(shield,[0,4,3]),1.6);
   for (const x of [-7,7]) m.mark(at(shield,[x,8,2]),'#dfb779',.3);
   for (let h=-7; h<10; h++) m.mark(at(shield,[0,h,3]),h===4?'#fce4b5':'#cfa064',.2);
-  return render(m,.59,cloth,152);
+  // Long blades lean across the lower edges of the cask, pack and guy pegs.
+  for (const [x,z,height] of [[-60,-5,7],[-52,-1,5],[-40,15,6],[-37,26,8],[32,30,6]]) {
+    for (let i=-3; i<=3; i++) {
+      const h = height - Math.abs(i) + Math.sin(i*4+x)*1.7;
+      m.grid('moss',1,3,(u,v)=>[x+i*(1+v*v)+u*1.7*(1-v),v*h,z+v*2],
+        {frag:(_,v)=>({tone:.64*v+.04})});
+    }
+  }
+  return render(m,TENT_YAW,cloth,152);
 }
 
 function hearth() {
