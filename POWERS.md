@@ -1,5 +1,7 @@
 # Miracles: the powers that fight beside you
 
+**Names on the screen changed in pass 106** (`LOOP.md`, "Words on the screen"). This file still uses many of the old ones. The ids are the same: look a thing up by its id in `src/sim/data.ts`, `ways.ts` or `arms.ts`.
+
 **On hold since 24 December.** The user wants no more powers at this stage. Groups D to G wait until they ask.
 
 The plan for the automatic powers the user asked for on 24 December: "projectiles, auto shoot stuff, summons, axe whirling, auras… We want crazy effects, crazy combos, with attack speed/area of effect that applies to those skills… it's a non-exhaustive list, we want a lot of power… so you invent them yourself."

@@ -95,7 +95,7 @@ export class Bag extends Chest {
         const hot = enabled && H.btn(d < 0 ? 'page-' : 'page+', px-11, cy-8, 22, 17);
         for (let j=-4; j<=4; j++) v.rect(px+d*(2-Math.abs(j)), cy+j, 2, 1, hot ? HOT : enabled ? '#eabd4f' : '#675044');
       }
-    } else if (!low) v.text('Equipped items are used in your next run.', W >> 1, y0+34, DIM, 1);
+    } else if (!low) v.text('Used in your next run', W >> 1, y0+34, DIM, 1);
     if (k < .12) return;
     const cur = this.it;
     if (cur && H.in > .5) this.fresh.delete(cur);
@@ -146,8 +146,8 @@ export class Bag extends Chest {
       H.frame(x, y, w, least || h);
       const slot = SLOTS[this.look];
       v.name(slot ? `No ${slot.name.toLowerCase()}` : 'Empty slot', X, y+15, '#ffffff');
-      const Y = H.para(slot ? WHY[slot.id] : 'You can win up to three items per run.', X, y+32, iw, TXT) + 6;
-      H.para('Win one for killing your first elite, one for reaching the Abbot, and one for beating him. The last is always Epic or Legendary.', X, Y, iw, DIM);
+      const Y = H.para(slot ? WHY[slot.id] : 'Max 3 items per run', X, y+32, iw, TXT) + 6;
+      H.para('First elite killed: 1 item\nAbbot reached: 1 item\nAbbot beaten: 1 Epic or Legendary item', X, Y, iw, DIM, '#eabd4f');
       return;
     }
     const names = H.wrap(called(it), iw-H.size()-7, true);

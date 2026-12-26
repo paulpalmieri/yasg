@@ -5,6 +5,7 @@ import { armOf, ARMS, PAIRS, type ArmId } from '../sim/arms.ts';
 import { WAYS } from '../sim/ways.ts';
 import type { Hud } from './hud';
 import { ARM_HUE } from './monolith.ts';
+import { aloud } from './inks.ts';
 
 const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', HOT = '#fff0ae', LINE = '#3a2c22', FAINT = '#6c6d74';
 /** The colour of each class, as on its tree. */
@@ -56,7 +57,7 @@ export class Armory {
   /** For screen readers: the sword, and what it does with each class. */
   tell(): string {
     const a = ARMS[this.look], on = a.id === this.arm, best = WAYS.find(w => PAIRS[w.id]?.[a.id].best);
-    return `${a.name}. ${a.text} Speed ${a.speed}, reach ${a.reach}, weight ${a.weight} of 5. ` +
+    return `${a.name}. ${aloud(a.text)}. Speed ${a.speed}, reach ${a.reach}, weight ${a.weight} of 5. ` +
       `${best ? `Best with ${best.name}. ` : ''}${on ? 'This is your sword.' : `Press ${this.H.say('ok')} to equip.`}`;
   }
 
@@ -138,8 +139,8 @@ export class Armory {
   private info({ x, y, w, h }: Box, wide: boolean, step: number) {
     const { H } = this, { v } = H, a = ARMS[this.look], X = x + 13; let Y = y + (wide ? 9 : 8); H.frame(x, y, w, h);
     if (wide) { v.name(`${a.name} with each class`, X, Y, '#ffffff'); Y += 14; }
-    else if (step < 14) { H.rich(v.textW(a.text) <= w - 26 ? a.text : a.says, X, Y, TXT); Y = y + 21; }
-    else { const L = H.wrap(a.text, w - 26); Y = H.para(a.text, X, Y + (L.length < 2 ? 5 : 0), w - 26, TXT, LT, 10); Y = y + 31; }
+    else if (step < 14) { H.para(v.textW(aloud(a.text)) <= w - 26 ? aloud(a.text) : a.says, X, Y, w - 26, TXT, LT); Y = y + 21; }
+    else { const s = aloud(a.text), L = H.wrap(s, w - 26); Y = H.para(s, X, Y + (L.length < 2 ? 5 : 0), w - 26, TXT, LT, 10); Y = y + 31; }
     const full = WAYS.map(q => q.name), long = w > 430, names = long ? full : full.map(s => s.replace(/^The /, '')), nw = Math.max(...names.map(s => v.textW(s))) + 20;
     const pw = wide ? Math.max(...WAYS.map(q => v.textW(PAIRS[q.id][a.id].name))) + 12 : 0, end = x + w - 13;
     WAYS.forEach((q, r) => {
@@ -152,7 +153,7 @@ export class Armory {
       // Where the words do not fit beside it, the star alone marks the best match.
       const tag = p.best && need <= free - v.textW('Best match') - 22 ? 'Best match' : '', fits = need <= free - (p.best ? 16 : 0);
       // In a narrow window the name stands for it: no line is ever cut off.
-      v.text(fits ? p.text : p.name, tx, ry, p.best ? TXT : DIM); if (p.best) { this.star(end - (tag ? v.textW(tag) + 9 : 4), ry + 3); v.text(tag, end, ry, LT, 2); }
+      H.para(fits ? p.text : p.name, tx, ry, w, p.best ? TXT : DIM, p.best ? LT : '#c9c4b4'); if (p.best) { this.star(end - (tag ? v.textW(tag) + 9 : 4), ry + 3); v.text(tag, end, ry, LT, 2); }
     });
   }
   private star(x: number, y: number) { const { v } = this.H; v.rect(x, y - 3, 1, 7, LT); v.rect(x - 3, y, 7, 1, LT); v.rect(x - 1, y - 1, 3, 3, HOT); }

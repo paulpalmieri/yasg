@@ -11,7 +11,7 @@ const field = (o: { boots?: boolean; hz?: number; arm?: string; give?: [string, 
     /** He stands there and you stand here, wherever the dash would have ended. */ leave: (x = 0, z = 0) => { S.pilgrim.dashed(40 + x, 40 + z); }, his: (e: any) => L.filter(h => h.k === 'hit' && h.id === e.id && h.src === 'pilgrim'), mine: (e: any) => L.filter(h => h.k === 'hit' && h.id === e.id && h.src === 'strike') };
 };
 { // the card says what they do
-  const r = PIECE.get('g_steps')!, w = r.rule!; ok(r.slot === 'boots' && !!r.own && /A dash leaves a copy of you behind/.test(w) && /strikes when you strike/.test(w) && /moves back to you/.test(w) && STEPS.both === 3 && /Enemies you both hit take three times/.test(w), 'the card does not say what the boots do');
+  const r = PIECE.get('g_steps')!, w = r.rule!; ok(r.slot === 'boots' && !!r.own && /Dash: leave a copy of you/.test(w) && /strikes when you strike/.test(w) && w.includes(`${STEPS.part * 100}% of your damage`) && w.includes(`Enemies you both hit: ${STEPS.both}x copy damage`), 'the card does not say what the boots do');
 }
 { // a dash leaves him where it began, the next one moves him, and without the boots nobody stays
   const q = field(); q.run(.1); ok(!q.S.pilgrim.at, 'he is there before the first dash'); q.run(.02, { dash: true, mx: 1 }); q.run(.4); const a = q.S.pilgrim.at; ok(!!a && near(a.x, 40, .02) && near(a.z, 40, .02) && q.S.p.x > 100, `he stands at ${a?.x.toFixed(0)}, ${a?.z.toFixed(0)}`); ok(q.of('left').length === 1 && near(q.of('left')[0].x, 40, .02), 'it is not told where he was left'); const x = q.S.p.x; q.run(1.5); q.run(.02, { dash: true, mz: 1 }); q.run(.4); ok(near(q.S.pilgrim.at.x, x, .03) && q.of('left').length === 2 && !q.of('gone').length, 'the second dash does not move him');

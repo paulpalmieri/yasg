@@ -11,7 +11,7 @@ const field = (book: Book, o: { give?: [string, number][]; way?: string; got?: s
 };
 const lost = (e: any) => e.max - e.hp;
 { // what is written
-  const rule = (b: Book) => PIECE.get(NAMES[b])!.rule ?? ''; ok(rule('pillar').includes(`${BOOK.pillar.last} seconds`), 'the card of the Pillar is wrong'); ok(rule('swords').includes(['', 'one', 'two', 'three', 'four', 'five', 'six'][BOOK.swords.n]), 'the card of Swords is wrong'); ok(rule('mercy').includes(`heals ${BOOK.mercy.heal} `) && rule('mercy').includes(`up to ${BOOK.mercy.most}`), 'the card of Mercy is wrong'); ok(!rule('book'), 'the Psalter has a rule');
+  const rule = (b: Book) => PIECE.get(NAMES[b])!.rule ?? ''; ok(rule('pillar').includes(`lasts ${BOOK.pillar.last}s`), 'the card of the Pillar is wrong'); ok(rule('swords').includes(`${BOOK.swords.n} swords`), 'the card of Swords is wrong'); ok(rule('mercy').includes(`Heals ${BOOK.mercy.heal} per enemy hit, max ${BOOK.mercy.most}`), 'the card of Mercy is wrong'); ok(!rule('book'), 'the Prayer Book has a rule');
   for (const b of ['pillar', 'swords', 'mercy'] as const) { const it = { id: NAMES[b], q: 1 as const, m: [['k_cruel', 5]] as [string, number][], v: 10, c: 'c_alms' }; ok(!!real({ ...it, q: 0, m: [['k_ember', 5]], v: 6, c: undefined }) || PIECE.has(it.id), `${b} is lost in a save`); }
 }
 { // the Psalter is Judgment as it always was

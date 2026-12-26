@@ -1,5 +1,7 @@
 # Specializations: which knight you are
 
+**Names on the screen changed in pass 106** (`LOOP.md`, "Words on the screen"). This file still uses many of the old ones. The ids are the same: look a thing up by its id in `src/sim/data.ts`, `ways.ts` or `arms.ts`.
+
 The user's wish of 24 December: "I think having a talent tree for some passive boosts is great. But I also want a world of warcraft style talent. Where we can choose different specilizations for our character. Reasearch before making it."
 
 Read this before touching specializations. `LOOP.md` says where the work stands. All four are built, and since pass 103 all four have a deep tree.

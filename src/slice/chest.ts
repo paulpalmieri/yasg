@@ -1,14 +1,15 @@
 // The chest has no capacity limit. Only its visible tray is limited, to five by four.
 // Storage order is most recently put away first. Sorting the wardrobe never
 // changes that order, even after saving and loading.
-import { called, charmed, FIRST, mainOf, marked, PATRONS, PIECE, QUALITY, real, SLOT, SLOTS, wearOf, worthAsh, type Item, type Patron, type Wear } from '../sim/data.ts';
+import { called, charmed, fill, FIRST, mainOf, marked, PATRONS, PIECE, QUALITY, real, SLOT, SLOTS, wearOf, worthAsh, type Item, type Patron, type Wear } from '../sim/data.ts';
 import { ARM, type ArmId } from '../sim/arms.ts';
 import { COLS, ROOM } from './bagmap.ts';
+import { aloud } from './inks.ts';
 
 export const DIM = '#a29ca8', HOT = '#fff0ae', TXT = '#ece9d8', UP = '#a9db88', DOWN = '#ff8876';
 export const QC = ['#c5c6cb', '#80b7ff', '#d39bff', '#ffa354'];
 export const markC = (id: string) => PATRONS[id.slice(2) as Patron]?.ramp[3] ?? '#a9c4f5';
-export const WHY: Record<Wear, string> = { libram: 'Librams add Judgment damage.', helm: 'Helms charge Wrath faster.', mail: 'Armor adds health.', boots: 'Boots make you faster.', relic: 'Relics have a special effect.' };
+export const WHY: Record<Wear, string> = { libram: '+Judgment damage\nSome change how Judgment works', helm: '+Wrath charge speed', mail: '+Max health', boots: '+Movement speed', relic: 'Every relic has its own effect' };
 /** How many places there are for what you wear. They come first, then the tray. */
 export const seats = SLOTS.length;
 const slot = (it: Item) => SLOTS.findIndex(s => s.id === wearOf(it));
@@ -41,10 +42,10 @@ export function compare(it: Item, worn?: Item) {
 
 // Short descriptions for reward cards in a small window.
 export const short: Record<string, string> = {
-  g_mercy: 'Judgment hits around you, pushes enemies back and heals 2 per hit, up to 12.',
-  g_choir: 'Your kills and hits on elites, giants and the Abbot extend Wrath and strengthen its final wave.',
-  g_coat: 'Third strikes add nails. A hit clears them. At 12, block the hit and fire the nails.',
-  g_steps: 'Dash to leave a copy. It strikes with you and steps back to you. Shared targets take triple damage from it.',
+  g_mercy: 'Judgment lands on you\nHeals 2 per enemy hit, max 12',
+  g_choir: 'During Wrath: your kills extend it\nWrath ends: wave, 60 damage, +20 per kill',
+  g_coat: '3rd strike hit: +1 nail\nAt 12 nails: block a hit, shoot all nails',
+  g_steps: 'Dash: leave a copy, 70% of your damage\nEnemies you both hit: 3x copy damage',
 };
 
 export interface Line { s: string; c: string; hi?: string; b?: [string, string]; k?: string; gap?: number }
@@ -139,7 +140,7 @@ export class Store {
     if (!p) lines.push({ s: mainOf(it), c: TXT, hi: '#ffffff' });
     else {
       const row = rows[0], d = row.value - row.old;
-      const line: Line = { s: SLOT.get(slot)!.text.replace('{v}', String(row.value)), c: TXT, hi: '#ffffff' };
+      const line: Line = { s: fill(SLOT.get(slot)!.text, row.value), c: TXT, hi: '#ffffff' };
       if (compareRoll && worn) line.b = [d > 0 ? '+' + d : d < 0 ? String(d) : 'same', d > 0 ? UP : d < 0 ? DOWN : DIM];
       lines.push(line);
       if (p.rule) lines.push({ s: (brief && short[it.id]) || p.rule, c: '#e6eef4', hi: '#ffffff', gap: 5 });
@@ -151,14 +152,14 @@ export class Store {
     }
     if (it.c) lines.push({ s: charmed(it.c), c: '#ffc35c', hi: HOT, gap: 5 });
     const other = this.rival(it);
-    if (other) lines.push({ s: 'Only one Legendary. Removes ' + called(other) + '.', c: DOWN, hi: DOWN, gap: 5 });
+    if (other) lines.push({ s: 'Max 1 Legendary\nUnequips ' + called(other), c: DOWN, hi: DOWN, gap: 5 });
     if (p?.set) {
       const n = this.watch(it);
-      lines.push({ s: `${FIRST.name}, ${n} of 3`, c: QC[1], hi: QC[1], gap: 5 });
-      lines.push({ s: n >= 3 ? FIRST.three.replace('{v}', String(FIRST.edge)) : FIRST.two.replace('{v}', String(FIRST.ward)),
+      lines.push({ s: `${FIRST.name}: ${n}/3`, c: QC[1], hi: QC[1], gap: 5 });
+      lines.push({ s: n >= 3 ? fill(FIRST.three, FIRST.edge) : fill(FIRST.two, FIRST.ward),
         c: n > 1 ? TXT : DIM, hi: n > 1 ? '#ffffff' : DIM });
     } else if (worn && PIECE.get(worn.id)?.set && this.watch(worn) > 1) {
-      lines.push({ s: `Lose the ${this.watch(worn)}-piece First Watch bonus.`, c: DOWN, hi: DOWN, gap: 5 });
+      lines.push({ s: `Lose the ${this.watch(worn)}-piece set bonus`, c: DOWN, hi: DOWN, gap: 5 });
     }
     return lines;
   }
@@ -255,9 +256,9 @@ export class Chest extends Store {
   kind(it: Item) { return `${QUALITY[it.q]} ${SLOT.get(wearOf(it))!.name.toLowerCase()}`; }
   tell() {
     const it = this.it;
-    if (!it) return this.look < seats ? `${SLOTS[this.look].name} empty. ${WHY[SLOTS[this.look].id]}` : 'Empty slot.';
+    if (!it) return this.look < seats ? `${SLOTS[this.look].name} empty. ${aloud(WHY[SLOTS[this.look].id])}.` : 'Empty slot.';
     const worn = this.worn.get(wearOf(it));
     const status = worn === it ? 'Equipped.' : '';
-    return [called(it), this.kind(it), ...this.facts(it, false, false).map(l => l.s), status].filter(Boolean).join('. ').replaceAll('..', '.');
+    return [called(it), this.kind(it), ...this.facts(it, false, false).map(l => aloud(l.s)), status].filter(Boolean).join('. ').replaceAll('..', '.');
   }
 }

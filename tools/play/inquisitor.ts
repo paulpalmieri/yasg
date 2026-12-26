@@ -42,10 +42,10 @@ const field = (got: string[] | null = [], { arm = 'g_sword' as ArmId, hold = tru
 
 { // what the cards say is what the rules do
   const heart = WAY.get('inquisitor')!.heart.text, says = (id: string, s: string, q: boolean) => ok(q && (id === 'n_nail' ? heart : GIFTS.get(id)!.text).includes(s), `the card of ${id} is wrong about "${s}"`);
-  says('n_nail', 'refill three Judgments', NAIL.holds === 3); says('n_nail', 'Catch three enemies', LAW.hammer.foes === 3); says('n_shut', 'three enemies', LAW.shut === 3); says('n_conf', 'for 5 seconds', LAW.conf === 5); says('n_four', 'four Judgments', field(['n_four']).S.maxCast === 4);
-  says('n_asyl', 'half damage', LAW.asyl.part === .5); says('n_asyl', '2 seconds', LAW.asyl.last === 2); says('n_tithe', 'five enemies', LAW.tithe === 5); says('n_pyre', '3 seconds', LAW.pyre.last === 3); says('n_swift', '4 seconds', LAW.swift === 4);
-  says('n_after', 'Half a second', LAW.after.late === .5); says('n_after', 'half its damage', LAW.after.part === .5); says('n_after', 'wider circle', LAW.after.r > 1); says('n_rose', '6 seconds', LAW.rose.last === 6); says('n_rose', 'half damage', LAW.rose.part === .5); says('n_hammer', '60 damage instead of 16', LAW.hammer.hit === 60 && LAW.hammer.small === 16);
-  const P = PAIRS.inquisitor, D = DUET.inquisitor; ok(P.g_sword.text.includes(`Every ${D.g_sword.every} seconds`) && P.g_even.text.includes(`${D.g_even.fed * 100}% faster`), 'a card of a sword is wrong');
+  says('n_nail', 'Max 3 Judgments', NAIL.holds === 3); says('n_nail', 'for 6s', NAIL.stay === 6); says('n_nail', '3 enemies hit', LAW.hammer.foes === 3); says('n_shut', '3 enemies', LAW.shut === 3); says('n_conf', 'for 5s', LAW.conf === 5); says('n_four', '+1 max Judgments', field(['n_four']).S.maxCast === NAIL.holds + 1);
+  says('n_asyl', '-50% damage taken', LAW.asyl.part === .5); says('n_asyl', 'for 2s', LAW.asyl.last === 2); says('n_tithe', '5 enemies', LAW.tithe === 5); says('n_pyre', 'Lasts 3s', LAW.pyre.last === 3); says('n_swift', 'for 4s', LAW.swift === 4);
+  says('n_after', 'after 0.5s', LAW.after.late === .5); says('n_after', '50% hammer damage', LAW.after.part === .5); says('n_after', '+60% hammer size', LAW.after.r === 1.6); says('n_rose', 'last 6s', LAW.rose.last === 6); says('n_rose', '50% damage', LAW.rose.part === .5); says('n_hammer', `+${LAW.hammer.hit - LAW.hammer.small} hammer damage`, true);
+  const P = PAIRS.inquisitor, D = DUET.inquisitor; ok(P.g_sword.text.includes(`Every ${D.g_sword.every}s`) && P.g_even.text.includes(`+${D.g_even.fed * 100}% Judgment recharge`), 'a card of a sword is wrong');
 }
 
 { // the pictures: the hammer and the nail have every pose, and the hand never slides on the handle

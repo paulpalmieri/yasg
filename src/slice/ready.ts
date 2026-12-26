@@ -4,14 +4,15 @@ import { PATRONS, type Patron } from '../sim/data';
 import { WAYS } from '../sim/ways';
 import { HAMMER, hammerPose } from './hammer';
 import type { Hud } from './hud';
+import { aloud } from './inks';
 
 const GOLD = '#eabd4f', IVORY = '#fff3cf', TEXT = '#e7e0d1', DIM = '#a79f90';
 /** What the class does with Judgment, short enough for a card, and its colour. */
 const CARD: Record<string, [string, string]> = {
-  headsman: ['#ff8871', 'Drop a giant blade. Your third strike sends it flying.'],
-  inquisitor: ['#94c6ff', 'Place three nails. Everyone between them is hit.'],
-  gravecaller: ['#82e1b5', 'Raise the enemies you killed as soldiers.'],
-  exorcist: ['#cfc8ff', 'Your bolts bounce. Judgment is a mirror that splits them.'],
+  headsman: ['#ff8871', 'Judgment: giant blade\n3rd strike: throw it'],
+  inquisitor: ['#94c6ff', 'Judgment: 3 nails\nHits all between them'],
+  gravecaller: ['#82e1b5', 'Judgment: raise dead\nSoldiers fight for you'],
+  exorcist: ['#cfc8ff', 'Strikes throw bolts\nJudgment: mirror'],
 };
 const ELEMENT: Record<Patron, string> = { ember: 'Fire', storm: 'Lightning', pale: 'Frost', martyr: 'Blood', grave: 'Spirit' };
 const GLINT = ['#ffb09a', '#cfe2ff', '#9be8c4', '#e4deff'];
@@ -48,8 +49,8 @@ export class Ready {
   }
   tell() {
     const w = WAYS[this.at], a = ARMS.find(q => q.id === this.arm)!, p = this.pair;
-    return this.line ? `${a.name}. ${a.text} With ${w.name}: ${p.name}. ${p.text}${p.best ? ' Best match.' : ''}`
-      : `${w.name}. ${CARD[w.id][1]} ${w.kin.map(k => ELEMENT[k]).join(' and ')}. ${this.L.free(w.id) ? this.L.free(w.id) + ' points to spend.' : ''}`;
+    return this.line ? `${a.name}. ${aloud(a.text)}. With ${w.name}: ${p.name}. ${aloud(p.text)}.${p.best ? ' Best match.' : ''}`
+      : `${w.name}. ${aloud(CARD[w.id][1])}. ${w.kin.map(k => ELEMENT[k]).join(' and ')}. ${this.L.free(w.id) ? this.L.free(w.id) + ' points to spend.' : ''}`;
   }
 
   draw() {
@@ -67,7 +68,7 @@ export class Ready {
     // What the two do together, the one line that changes with either choice.
     const { name, text, best } = this.pair, y = sy + sh + 8, tag = best ? 'Best match: ' : 'Together: ';
     const tw = v.nameW(tag + name); v.name(tag, cx - (tw >> 1), y, best ? GOLD : DIM); v.name(name, cx - (tw >> 1) + v.nameW(tag), y, IVORY);
-    v.text(text, cx, y + 13, TEXT, 1);
+    H.centre(text, cx, y + 13, W - 16, TEXT, GOLD);
     H.row([['back', '{back}Back'], ['way', '{e}Talents'], ['go', '{ok}Start run', true]]);
   }
 
@@ -78,7 +79,7 @@ export class Ready {
     if (focus) this.ring(x, y, w, h);
     v.R.clip = [x + 4, y + 4, x + w - 4, y + 6 + glass]; this.glass(i, X, y + 6 - ((112 - glass) * .62 | 0), on, on ? 1 : hot ? .9 : .5); v.R.clip = null;
     const Y = y + glass + 10; v.name(W.name.replace('The ', ''), X, Y, on ? IVORY : hot ? color : '#c9bda6', 1);
-    H.wrap(does, w - 12).slice(0, 3).forEach((s, j) => v.text(s, X, Y + 12 + j * 10, on || hot ? TEXT : DIM, 1));
+    H.centre(does, X, Y + 12, w - 12, on || hot ? TEXT : DIM, on || hot ? GOLD : DIM, undefined, 10);
     // The two elements it is good with, each a small stone of its colour.
     const names = W.kin.map(k => ELEMENT[k]), tw = names.reduce((s, q) => s + v.textW(q) + 9, 8); let X0 = X - (tw >> 1);
     W.kin.forEach((k, j) => { const r = PATRONS[k].ramp; v.rect(X0, y + h - 14, 5, 5, '#07060b'); v.rect(X0 + 1, y + h - 13, 3, 3, r[2]); v.rect(X0 + 1, y + h - 13, 2, 1, r[3]); v.text(names[j], X0 + 9, y + h - 15, on || hot ? r[3] : DIM); X0 += v.textW(names[j]) + 17; });

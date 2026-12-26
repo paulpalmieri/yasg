@@ -10,7 +10,7 @@ for (const e of all) { ok(!!e.name && !!e.kind && e.text.every(s => s.length > 3
 // it all stands under the window, on every size of leaf, in the type the game writes with
 {
   const width = (s: string, type: Record<string, number[]>, k: number, space: number) => Math.max(0, [...s].reduce((w, ch) => w + (ch === ' ' ? space : (type[ch]?.[k] ?? 3) + 1), 0) - 1), textW = (s: string) => width(s, art.glyph, 2, 3), nameW = (s: string) => width(s, art.name, 2, 4);
-  const wrap = (s: string, w: number) => { const o: string[] = []; let l = ''; for (const q of s.split(' ')) { const t = l ? l + ' ' + q : q; if (textW(t) > w && l) { o.push(l); l = q; } else l = t; } return [...o, l]; };
+  const wrap = (s: string, w: number): string[] => { if (s.includes('\n')) return s.split('\n').flatMap(q => wrap(q, w)); const o: string[] = []; let l = ''; for (const q of s.split(' ')) { const t = l ? l + ' ' + q : q; if (textW(t) > w && l) { o.push(l); l = q; } else l = t; } return [...o, l]; };
   for (const M of LEAVES) for (const e of all) {
     const big = M.id !== 's', y = M.pic.y + M.pic.h + (big ? 28 : 20) + (nameW(e.name) + textW(e.kind) + 14 > M.R.w ? 12 : 0), end = M.R.y + M.R.h, tie = e.ties?.length ? big ? 24 : 13 : 0, q = telling(M, e, y, end - tie, wrap);
     ok(q.foot <= end - tie + (tie ? 9 : 3), `${e.id} runs ${q.foot - end + tie} off the leaf ${M.id}`); if (M.id === 'l') ok(q.text === e.text, `${e.id} leaves something out on the largest leaf`);

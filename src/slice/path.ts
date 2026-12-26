@@ -3,7 +3,7 @@
 import { PATRONS, type Patron } from '../sim/data.ts';
 import { above, DEEP, DEPTHS, GATE, KIN, ONCE, opened, points, rankOf, ranks, ROWS, says, settle, WAYS, type Gift, type Walk, type Way } from '../sim/ways.ts';
 import { beside, HEADS, next, PLATE, plan, ROADS, seatAt, SEATS, trace, type Box, type Plan, type Road, type XY } from './pathmap.ts';
-import type { Hud } from './hud';
+import type { Hud } from './hud'; import { aloud } from './inks.ts';
 
 const INK = '#07060c', TXT = '#ece9d8', DIM = '#8c97a3', LT = '#eabd4f', HOT = '#fff0ae', FAINT = '#6c6d74', /** A point can go here. */ FREE = '#c4dc84', /** What is still missing. */ NEED = '#ef8a5a';
 /** The colours of each class, from its shadow to its light. */
@@ -126,10 +126,10 @@ export class PathPage {
   /** Why no further rank can be had, or nothing if only a point is missing. */
   private why(w: Way, g: Gift): string[] {
     const L = this.has(w), n = GATE * (g.row - 1), have = above(L, g.row, w), q = g.needs ? w.gifts.find(x => x.id === g.needs)! : null, o: string[] = [];
-    if (q && rankOf(L, q.id) < ranks(q)) o.push(ranks(q) > 1 ? `Needs ${pts(ranks(q))} in ${q.name}` : `Needs ${q.name}`); if (have < n) o.push(`Needs ${n} points in the rows above. You have ${have}.`); return o;
+    if (q && rankOf(L, q.id) < ranks(q)) o.push(ranks(q) > 1 ? `Needs ${pts(ranks(q))} in ${q.name}` : `Needs ${q.name}`); if (have < n) o.push(`Needs ${have}/${n} points in the rows above`); return o;
   }
   /** How far the next point of a class is. */
-  private ahead(w: Way) { const n = this.earned(w), b = DEPTHS[n], left = b ? Math.ceil(b - (this.merit[w.id] ?? 0)) : 0; return this.saved ? 'Debug: all points' : !b ? 'All points earned' : n || this.merit[w.id] ? `Next point: play ${clock(left)} more` : `Play this class for ${clock(left)} to earn a point`; }
+  private ahead(w: Way) { const n = this.earned(w), b = DEPTHS[n], left = b ? Math.ceil(b - (this.merit[w.id] ?? 0)) : 0; return this.saved ? 'Debug: all points' : !b ? 'All points earned' : n || this.merit[w.id] ? `Next point: play ${clock(left)} more` : `First point: play ${clock(left)}`; }
   private hint(can: boolean, some: boolean): Line[] {
     if (this.finger) return []; if (this.H?.dev !== 'mouse' && this.H?.dev) { const s = [can ? '{ok}Learn' : '', some ? '{t}Take back' : ''].filter(Boolean).join('   '); return s ? [{ s, c: can ? FREE : DIM, gap: 5, rich: true }] : []; }
     return [...can ? [{ s: 'Click to learn', c: FREE, gap: 4 }] : [], ...some ? [{ s: 'Right click to take back', c: DIM, gap: can ? 0 : 4 }] : []];
@@ -139,19 +139,19 @@ export class PathPage {
     const { way: w, g } = SEATS[i], o: Line[] = [];
     if (!g) {
       const [a, b] = w.kin, A = PATRONS[a].ramp, B = PATRONS[b].ramp, n = this.earned(w); o.push({ s: w.heart.name, c: '#ffffff', bold: true }, { s: 'Class ability, always active', c: LT }, { s: w.heart.text, c: TXT, hi: LT, gap: 3 });
-      o.push({ s: `${KIN}% more ${ELEMENT[a].toLowerCase()} damage`, c: A[3], gap: 3 }, { s: `Talents for ${ELEMENT[a].toLowerCase()} and ${ELEMENT[b].toLowerCase()}`, c: B[3] }); return [...o, { s: DEPTHS[n] || this.saved ? `${n} of ${pts(DEEP)} earned` : `All ${pts(DEEP)} earned`, c: DIM, gap: 3 }, ...(DEPTHS[n] || this.saved ? [{ s: this.ahead(w), c: DIM }] : [])];
+      o.push({ s: `+${KIN}% ${ELEMENT[a].toLowerCase()} damage`, c: A[3], gap: 3 }, { s: `Talents: ${ELEMENT[a].toLowerCase()} and ${ELEMENT[b].toLowerCase()}`, c: B[3] }); return [...o, { s: DEPTHS[n] || this.saved ? `${n} of ${pts(DEEP)} earned` : `All ${pts(DEEP)} earned`, c: DIM, gap: 3 }, ...(DEPTHS[n] || this.saved ? [{ s: this.ahead(w), c: DIM }] : [])];
     }
     const L = this.has(w), n = rankOf(L, g.id), R = ranks(g), why = this.why(w, g), full = n >= R, can = this.can(w, g), E = g.el ? PATRONS[g.el].ramp : null, asks = this.asking === 'undo' + g.id;
     o.push({ s: g.name, c: E ? E[3] : '#ffffff', bold: true }, { s: `Rank ${n}/${R}`, c: full ? LT : can || n ? FREE : DIM, tag: g.el ? [ELEMENT[g.el], E![2]] : undefined });
     if (!full) for (const s of why) o.push({ s, c: this.H?.v && this.H.v.t - this.no < .16 ? '#ffffff' : NEED });
-    o.push({ s: says(g, n), c: n || can ? TXT : '#b9b6aa', hi: E ? E[3] : LT, gap: 3 }); if (n && !full) { const u = /\{\}%/.test(g.text) ? '%' : ''; o.push({ s: `Next rank: ${g.v![n]}${u}`, c: FREE, hi: '#ffffff', gap: 2 }); }
+    o.push({ s: says(g, n), c: n || can ? TXT : '#b9b6aa', hi: E ? E[3] : LT, gap: 3 }); if (n && !full) { const [, sign, unit] = g.text.match(/([+-]?)\{\}([%s]?)/)!; o.push({ s: `Next rank: ${sign}${g.v![n]}${unit}`, c: FREE, hi: '#ffffff', gap: 2 }); }
     if (asks) return [...o, { s: `This also takes back ${pts(this.ask.n)} that need it. ${this.finger ? 'Tap again.' : this.H.dev === 'mouse' ? 'Right click again.' : 'Press again.'}`, c: NEED, hi: NEED, gap: 4 }, ...this.H.dev === 'mouse' ? [] : [{ s: '{t}Take them back', c: NEED, gap: 4, rich: true }]];
     if (!full && !why.length && this.spare(w) < 1) o.push({ s: `${this.earned(w) ? 'No points left. ' : ''}${this.ahead(w)}.`, c: DIM, hi: DIM, gap: 3 }); return [...o, ...this.hint(can, n > 0)];
   }
   /** The same for screen readers. */
   tell() {
     const { way: w } = SEATS[this.look]; if (this.asking.startsWith('reset')) return `Take back all points of ${WAYS[+this.asking.slice(5)].name}? Press again.`;
-    const s = this.tip(this.look).filter(l => !l.rich && !/lick to /.test(l.s)).map(l => l.s.replace(/([^.?])$/, '$1.')).join(' '); return `${w.name}. ${s} ${pts(this.spare(w))} to spend.`;
+    const s = this.tip(this.look).filter(l => !l.rich && !/lick to /.test(l.s)).map(l => aloud(l.s).replace(/([^.?])$/, '$1.')).join(' '); return `${w.name}. ${s} ${pts(this.spare(w))} to spend.`;
   }
 
   // ---------------------------------------------------------------- how it looks
@@ -231,7 +231,7 @@ export class PathPage {
     v.rect(x, y, w, h, INK); v.rect(x + 1, y + 1, w - 2, h - 2, '#5a4632'); v.rect(x + 1, y + 1, w - 2, 1, '#8d6b42'); v.rect(x + 2, y + 2, w - 4, h - 4, '#100e17'); v.rect(x + 2, y + 2, w - 4, 1, FLOW[WAYS[at].id][1]);
     lines.forEach((l, j) => {
       Y += l.gap ?? 0; if (l.tag) v.text(l.tag[0], x + w - 8, Y, l.tag[1], 2);
-      if (l.bold) for (const s of rows[j]) { v.name(s, X, Y, l.c); Y += 11; } else if (l.rich) { H.rich(l.s, X, Y + 1, l.c); Y += 12; } else Y = H.para(rows[j].join('\n'), X, Y, iw, l.c, l.hi ?? l.c, 10);
+      if (l.bold) for (const s of rows[j]) { v.name(s, X, Y, l.c); Y += 11; } else if (l.rich) { H.rich(l.s, X, Y + 1, l.c); Y += 12; } else Y = H.para(l.s, X, Y, l.tag ? iw - v.textW(l.tag[0]) - 6 : iw, l.c, l.hi ?? l.c, 10);
     });
     if (!buttons || !g) return; const { way } = SEATS[i], B = [...this.can(way, g) ? [['use', 'Learn']] : [], ...this.has(way).includes(g.id) ? [['undo', this.asking ? 'Sure?' : 'Take back']] : []], bw = (iw - 6) >> 1; B.forEach(([id, t], j) => H.button(id, t, X + j * (bw + 6), Y + 3, bw, 19));
   }

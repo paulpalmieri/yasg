@@ -1,5 +1,7 @@
 # Items: what you bring home and wear
 
+**Names on the screen changed in pass 106** (`LOOP.md`, "Words on the screen"). This file still uses many of the old ones. The ids are the same: look a thing up by its id in `src/sim/data.ts`, `ways.ts` or `arms.ts`.
+
 The user's wish of 24 December, in the form that holds: an inventory that can only be changed between runs, nothing drawn on the hero, 1 to 3 items a run, very powerful ones from the Abbot, a simple set of armor, two weapons and a Libram that changes Judgment. "Items must bring meaningful stats and have cool additionnal effects sometimes, like unique affixes."
 
 Read this before touching items. `LOOP.md` says where the work stands.

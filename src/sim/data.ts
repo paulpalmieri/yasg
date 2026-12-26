@@ -8,115 +8,117 @@ export const PATRONS: Record<Patron, { name: string; title: string; line: string
   martyr: { name: 'The Red Martyr', title: 'God of Blood', line: 'Pay in blood. Be paid in blood.', ramp: ['#3d0a14', '#7c1424', '#c0283a', '#ef6a62', '#ffd0c0'] },
   grave: { name: 'Old Sexton', title: 'God of the Dead', line: 'They still owe me labour.', ramp: ['#1f3324', '#3f6b3a', '#7fae52', '#c4dc84', '#f4f8d0'] },
 };
+/** Writes a number into a text where `{v}` stands. `(s)` is an s, unless there is just one. */
+export const fill = (text: string, v: string | number, mark = '{v}') => text.replaceAll(mark, String(v)).replaceAll('(s)', String(v) === '1' ? '' : 's');
 const b = (id: string, p: Patron, slot: Slot, name: string, v: [number, number, number], text: string, x: Partial<Boon> = {}): Boon => ({ id, p, slot, name, v, text, ...x });
 /** {v} is the value for the current rarity and level. */
 export const BOONS: Boon[] = [
-  b('em_strike', 'ember', 'strike', 'Searing Edge', [2, 3, 4], 'Attacks inflict {v} Burn.'),
-  b('em_dash', 'ember', 'dash', 'Trail of Coals', [22, 33, 44], 'Dashing leaves fire that deals {v} per second and Burns.'),
-  b('em_cast', 'ember', 'cast', 'Pyre', [26, 39, 52], 'Judgment leaves a fire for 4s that deals {v} per second and Burns.'),
-  b('em_wrath', 'ember', 'wrath', 'Immolation', [50, 75, 100], 'During Wrath, enemies close to you Burn and take {v} per second.'),
-  b('em_kindle', 'ember', 'passive', 'Kindling', [1.7, 2.5, 3.4], 'Hitting a Burning enemy deals {v} more per Burn, up to 10.'),
-  b('em_wild', 'ember', 'passive', 'Wildfire', [40, 60, 80], 'Enemies that die Burning leave fire. While you stand in fire, your strikes deal {v}% more.'),
-  b('em_back', 'ember', 'passive', 'Backdraft', [60, 90, 120], 'Your third strike makes Burn explode for {v}% of what is left.'),
-  b('em_fever', 'ember', 'passive', 'Fever', [7, 10, 14], '{v}% attack speed for each Burning enemy nearby, up to 5.'),
-  b('em_L', 'ember', 'legend', 'Crown of Cinders', [40, 40, 40], 'Third strikes on Burning enemies light up to 7 flames and throw them for {v} each. A hit on you bursts them.', { need: ['em_strike', 'em_kindle'] }),
-  b('st_strike', 'storm', 'strike', 'Verdict', [15, 22, 30], 'Every third hit calls lightning for {v}. It jumps to a second enemy, or hits the same one again.'),
-  b('st_dash', 'storm', 'dash', 'Thunderstep', [17, 25, 34], 'Dashing sets off a shock for {v} where you start and where you land.'),
-  b('st_cast', 'storm', 'cast', 'Rolling Thunder', [1, 2, 3], 'Stand where Judgment lands to block one hit. Then it lands {v} more times where you aim.'),
-  b('st_wrath', 'storm', 'wrath', 'Tempest', [28, 42, 56], 'During Wrath, lightning hits random enemies for {v}.'),
-  b('st_prec', 'storm', 'passive', 'Precision', [10, 15, 20], '{v}% critical chance.'),
-  b('st_exec', 'storm', 'passive', 'Execution', [30, 45, 60], 'Critical hits deal {v}% more. Enemies under 20% health always take critical hits.'),
-  b('st_static', 'storm', 'passive', 'Static Charge', [40, 60, 80], 'After a dash, your next strike counts as the third. It always crits, for {v}% more.'),
-  b('st_cond', 'storm', 'passive', 'Conductor', [8, 12, 16], 'Your lightning charges your sword, up to 12. Your third strike uses every charge for {v} each.'),
-  b('st_L', 'storm', 'legend', 'Final Verdict', [80, 80, 80], 'Critical hits hang swords over enemies. Judgment drops them all for {v} each and stops their attacks.', { need: ['st_strike', 'st_prec'] }),
-  b('fr_strike', 'pale', 'strike', 'Frostbite', [1, 1.5, 2], 'Attacks inflict {v} Chill. 6 Chill Freezes. Your third strike breaks the ice for 40 and 0.5% of its health.'),
-  b('fr_dash', 'pale', 'dash', 'Glacial Step', [26, 39, 52], 'Dashing leaves an ice burst: {v} damage and 3 Chill.'),
-  b('fr_cast', 'pale', 'cast', 'Frozen Sentence', [1.2, 1.7, 2.2], 'Judgment is wider and Freezes enemies for {v}s.'),
-  b('fr_wrath', 'pale', 'wrath', 'Long Winter', [2.6, 3.6, 4.6], 'Wrath Freezes every enemy on screen for {v}s.'),
-  b('fr_shat', 'pale', 'passive', 'Shatter', [70, 105, 140], 'Frozen enemies take {v}% more damage from you.'),
-  b('fr_brit', 'pale', 'passive', 'Brittle', [26, 39, 52], 'Enemies that thaw or die Chilled burst into ice for {v}. Double if your own attack killed them.'),
-  b('fr_still', 'pale', 'passive', 'Stillness', [45, 70, 95], 'A perfect dash Freezes enemies around you, and its slow motion lasts {v}% longer.'),
-  b('fr_armor', 'pale', 'passive', 'Hoarfrost', [9, 13, 17], 'You take {v}% less damage.'),
-  b('fr_L', 'pale', 'legend', 'Absolute Zero', [1, 1, 1], 'Enemies Freeze at 4 Chill and take double damage. Killing a Frozen enemy Freezes those around it.', { need: ['fr_strike', 'fr_shat'] }),
-  b('bl_strike', 'martyr', 'strike', 'Lacerate', [1, 1.4, 1.8], 'Attacks inflict {v} Bleed. At 5 Bleed, it bursts for 45 and 0.4% of the enemy\'s health.'),
-  b('bl_dash', 'martyr', 'dash', 'Crimson Step', [26, 39, 52], 'Dashing through enemies deals {v} and inflicts 2 Bleed.'),
-  b('bl_cast', 'martyr', 'cast', 'Blood Price', [30, 50, 70], 'Judgment deals {v}% more. When it is not ready, you can still use it for 6 health.'),
-  b('bl_wrath', 'martyr', 'wrath', 'Sanguine Rite', [2, 3, 4], 'During Wrath, each kill heals {v}.'),
-  b('bl_leech', 'martyr', 'passive', 'Leech', [0.5, 0.75, 1], 'Heal for {v}% of strike damage dealt.'),
-  b('bl_open', 'martyr', 'passive', 'Open Wounds', [25, 38, 50], 'Bleed bursts deal {v}% more and hit nearby enemies.'),
-  b('bl_pen', 'martyr', 'passive', 'Penance', [0.6, 0.85, 1.1], '{v}% more damage for each 1% of health you are missing.'),
-  b('bl_vit', 'martyr', 'passive', 'Vitality', [16, 24, 32], '{v} maximum health, and heal that much now.'),
-  b('bl_L', 'martyr', 'legend', 'Red Communion', [2, 2, 2], 'Bleed bursts leave blood. Dash through it to heal {v} and call seven swords: 40 damage and 2 Bleed.', { need: ['bl_strike', 'bl_open'] }),
-  b('gr_strike', 'grave', 'strike', 'Gravebite', [44, 66, 88], 'Attacks Curse: enemies explode for {v} when they die. Third strikes call a spirit.'),
-  b('gr_dash', 'grave', 'dash', 'Bone Ward', [5, 7, 10], 'Dashing gives you a shield that blocks {v} damage.'),
-  b('gr_cast', 'grave', 'cast', 'Ossuary', [1, 2, 3], 'Judgment calls {v} spirits that attack when you attack.'),
-  b('gr_wrath', 'grave', 'wrath', 'Exhume', [6, 9, 12], 'Wrath calls {v} spirits that attack when you attack.'),
-  b('gr_rest', 'grave', 'passive', 'Restless Dead', [16, 23, 30], 'Kills have a {v}% chance to call a spirit. Spirits attack only while you attack.'),
-  b('gr_choir', 'grave', 'passive', 'Bone Choir', [22, 34, 45], 'Spirits deal {v}% more damage.'),
-  b('gr_reap', 'grave', 'passive', 'Reaper', [2.5, 3.8, 5], '{v}% more damage per kill in the last 4s, up to 10.'),
-  b('gr_thorn', 'grave', 'passive', 'Barrow Guard', [45, 68, 90], 'Stop attacking and three spirits guard you. They block the next hit and strike back for {v}.'),
-  b('gr_L', 'grave', 'legend', 'The Ferryman', [90, 90, 90], 'Six spirits call a boat. Your third strike launches it for {v}, and spirits attack twice as fast for 5s.', { need: ['gr_rest', 'gr_choir'] }),
-  b('d_plasma', 'ember', 'duo', 'White Fire', [3, 3, 3], 'Lightning inflicts {v} Burn. Burning enemies take 30% more from lightning.', { p2: 'storm' }),
-  b('d_steam', 'ember', 'duo', 'Thermal Shock', [80, 80, 80], 'Freezing a Burning enemy causes a {v} damage blast.', { p2: 'pale' }),
-  b('d_pact', 'martyr', 'duo', 'Pauper\'s Grave', [1, 1, 1], 'Bleed bursts release a spirit that attacks.', { p2: 'grave' }),
-  b('d_super', 'storm', 'duo', 'Black Ice', [100, 100, 100], 'Lightning always crits Chilled enemies.', { p2: 'pale' }),
-  b('d_boil', 'ember', 'duo', 'Boiling Blood', [35, 35, 35], 'Burn has a {v}% chance each tick to cause Bleed.', { p2: 'martyr' }),
-  b('d_wisp', 'ember', 'duo', 'Funeral Pyre', [55, 55, 55], 'Enemies that die Burning release a spirit. Spirits end in a burst of fire for {v} damage.', { p2: 'grave' }),
-  b('d_rod', 'storm', 'duo', 'Blood Storm', [70, 70, 70], 'Every Bleed burst calls lightning on that enemy for {v}. It jumps to 3 more.', { p2: 'martyr' }),
-  b('d_crow', 'storm', 'duo', 'Storm Crows', [4, 4, 4], 'A perfect dash calls {v} spirits. During its slow motion, your spirits strike with lightning.', { p2: 'grave' }),
-  b('d_red', 'pale', 'duo', 'Red Ice', [120, 120, 120], 'Your third strike shatters Frozen enemies: {v} damage and 3 Bleed to all near them.', { p2: 'martyr' }),
-  b('d_reap', 'pale', 'duo', 'Cold Harvest', [60, 60, 60], 'Dash through a Chilled or Frozen enemy to deal {v} damage and call a spirit.', { p2: 'grave' }),
+  b('em_strike', 'ember', 'strike', 'Burning Strikes', [2, 3, 4], '+{v} Burn on hit'),
+  b('em_dash', 'ember', 'dash', 'Fire Trail', [22, 33, 44], 'Dash: leave fire for 2.6s\n{v} damage per second\nInflicts Burn'),
+  b('em_cast', 'ember', 'cast', 'Burning Ground', [26, 39, 52], 'Judgment: leave fire for 4s\n{v} damage per second\nInflicts Burn'),
+  b('em_wrath', 'ember', 'wrath', 'Fire Aura', [50, 75, 100], 'During Wrath: burn nearby enemies\n{v} damage per second\nInflicts Burn'),
+  b('em_kindle', 'ember', 'passive', 'Damage vs Burn', [1.7, 2.5, 3.4], '+{v} damage per Burn\nMax 10 Burn'),
+  b('em_wild', 'ember', 'passive', 'Wildfire', [40, 60, 80], 'Burning enemies leave fire on death\nStanding in fire:\n+{v}% strike damage'),
+  b('em_back', 'ember', 'passive', 'Burn Explosion', [60, 90, 120], '3rd strike: Burn explodes\n{v}% of remaining Burn damage'),
+  b('em_fever', 'ember', 'passive', 'Fever', [7, 10, 14], '+{v}% attack speed\nper Burning enemy nearby\nMax 5 enemies'),
+  b('em_L', 'ember', 'legend', 'Crown of Fire', [40, 40, 40], '3rd strike: throw flames\n+1 per Burning enemy hit\n{v} damage each, max 7\nWhen hit: flames burst', { need: ['em_strike', 'em_kindle'] }),
+  b('st_strike', 'storm', 'strike', 'Lightning Strikes', [15, 22, 30], 'Every 3 hits: lightning\n{v} damage\nJumps once'),
+  b('st_dash', 'storm', 'dash', 'Lightning Dash', [17, 25, 34], 'Dash: shock at start and end\n{v} area damage each'),
+  b('st_cast', 'storm', 'cast', 'Judgment Echo', [1, 2, 3], 'Judgment: +{v} repeat(s)\nStand on the mark:\nBlock 1 hit'),
+  b('st_wrath', 'storm', 'wrath', 'Lightning Storm', [28, 42, 56], 'During Wrath: lightning hits random enemies\n{v} damage each'),
+  b('st_prec', 'storm', 'passive', 'Critical Chance', [10, 15, 20], '+{v}% critical chance'),
+  b('st_exec', 'storm', 'passive', 'Critical Damage', [30, 45, 60], '+{v}% critical damage\nEnemies under 20% health: always crit'),
+  b('st_static', 'storm', 'passive', 'Dash Strike', [40, 60, 80], 'After a dash: next strike is a 3rd strike\nAlways crits\n+{v}% damage'),
+  b('st_cond', 'storm', 'passive', 'Charged Sword', [8, 12, 16], 'Lightning hit: +1 charge\nMax 12 charges\n3rd strike: use them all\n{v} damage each'),
+  b('st_L', 'storm', 'legend', 'Hanging Swords', [80, 80, 80], 'Crit: hang a sword, max 12\nJudgment: drop them all\n{v} damage each\nInterrupts attacks', { need: ['st_strike', 'st_prec'] }),
+  b('fr_strike', 'pale', 'strike', 'Freezing Strikes', [1, 1.5, 2], '+{v} Chill on hit\n6 Chill: Freeze\n3rd strike on Frozen:\n40 + 0.5% health damage'),
+  b('fr_dash', 'pale', 'dash', 'Frost Dash', [26, 39, 52], 'Dash: ice burst\n{v} area damage\n+3 Chill'),
+  b('fr_cast', 'pale', 'cast', 'Freezing Judgment', [1.2, 1.7, 2.2], 'Judgment: Freeze for {v}s\n+40% Judgment size'),
+  b('fr_wrath', 'pale', 'wrath', 'Freezing Wrath', [2.6, 3.6, 4.6], 'Wrath: Freeze every enemy on screen\nLasts {v}s'),
+  b('fr_shat', 'pale', 'passive', 'Damage vs Frozen', [70, 105, 140], '+{v}% damage vs Frozen'),
+  b('fr_brit', 'pale', 'passive', 'Ice Explosion', [26, 39, 52], 'On thaw or Chilled death:\n{v} area damage\nKilled by your own attack:\n+100% damage'),
+  b('fr_still', 'pale', 'passive', 'Freezing Dodge', [45, 70, 95], 'Perfect dash: Freeze nearby enemies\n+{v}% slow motion duration'),
+  b('fr_armor', 'pale', 'passive', 'Damage Reduction', [9, 13, 17], '-{v}% damage taken'),
+  b('fr_L', 'pale', 'legend', 'Absolute Zero', [1, 1, 1], '4 Chill: Freeze\n+100% damage vs Frozen\nKill a Frozen enemy:\nFreeze nearby enemies', { need: ['fr_strike', 'fr_shat'] }),
+  b('bl_strike', 'martyr', 'strike', 'Bleeding Strikes', [1, 1.4, 1.8], '+{v} Bleed on hit\n5 Bleed: burst\n45 + 0.4% health damage'),
+  b('bl_dash', 'martyr', 'dash', 'Bleeding Dash', [26, 39, 52], 'Dash through enemies:\n{v} damage\n+2 Bleed'),
+  b('bl_cast', 'martyr', 'cast', 'Blood Price', [30, 50, 70], '+{v}% Judgment damage\nNot ready: cast for 6 health'),
+  b('bl_wrath', 'martyr', 'wrath', 'Healing Wrath', [2, 3, 4], 'During Wrath: heal {v} per kill'),
+  b('bl_leech', 'martyr', 'passive', 'Life Steal', [0.5, 0.75, 1], 'Heal {v}% of strike damage'),
+  b('bl_open', 'martyr', 'passive', 'Burst Damage', [25, 38, 50], '+{v}% Bleed burst damage\nBursts hit nearby enemies'),
+  b('bl_pen', 'martyr', 'passive', 'Berserk', [0.6, 0.85, 1.1], '+{v}% damage\nper 1% missing health'),
+  b('bl_vit', 'martyr', 'passive', 'Max Health', [16, 24, 32], '+{v} max health\nHeal {v} now'),
+  b('bl_L', 'martyr', 'legend', 'Blood Swords', [2, 2, 2], 'Bleed bursts leave blood\nDash through it: heal {v}\n7 swords, 40 damage\n+2 Bleed', { need: ['bl_strike', 'bl_open'] }),
+  b('gr_strike', 'grave', 'strike', 'Cursed Strikes', [44, 66, 88], 'Hits Curse enemies\nCursed enemy dies:\n{v} area damage\n3rd strike: +1 spirit'),
+  b('gr_dash', 'grave', 'dash', 'Dash Shield', [5, 7, 10], 'Dash: shield for 3s\nBlocks {v} damage'),
+  b('gr_cast', 'grave', 'cast', 'Spirit Judgment', [1, 2, 3], 'Judgment: +{v} spirit(s)\nSpirits attack with you'),
+  b('gr_wrath', 'grave', 'wrath', 'Spirit Wrath', [6, 9, 12], 'Wrath: +{v} spirits\nSpirits attack with you'),
+  b('gr_rest', 'grave', 'passive', 'Spirit on Kill', [16, 23, 30], 'On kill: {v}% chance for +1 spirit\nSpirits attack with you'),
+  b('gr_choir', 'grave', 'passive', 'Spirit Damage', [22, 34, 45], '+{v}% spirit damage'),
+  b('gr_reap', 'grave', 'passive', 'Kill Streak', [2.5, 3.8, 5], 'On kill: +{v}% damage for 4s\nMax 10 kills'),
+  b('gr_thorn', 'grave', 'passive', 'Spirit Guard', [45, 68, 90], 'Idle with 3 spirits:\nBlock 1 hit\n{v} damage around you'),
+  b('gr_L', 'grave', 'legend', 'Ghost Ship', [90, 90, 90], 'Every 6 spirits: +1 ship\n3rd strike: launch it\n{v} damage\n2x spirit attacks for 5s', { need: ['gr_rest', 'gr_choir'] }),
+  b('d_plasma', 'ember', 'duo', 'Burning Lightning', [3, 3, 3], 'Lightning: +{v} Burn\n+30% lightning damage vs Burning', { p2: 'storm' }),
+  b('d_steam', 'ember', 'duo', 'Steam Explosion', [80, 80, 80], 'Freeze a Burning enemy:\n{v} area damage', { p2: 'pale' }),
+  b('d_pact', 'martyr', 'duo', 'Blood Spirits', [1, 1, 1], 'Bleed burst: +1 spirit', { p2: 'grave' }),
+  b('d_super', 'storm', 'duo', 'Black Ice', [100, 100, 100], 'Lightning always crits Chilled enemies', { p2: 'pale' }),
+  b('d_boil', 'ember', 'duo', 'Boiling Blood', [35, 35, 35], 'Burn damage: {v}% chance for +1 Bleed', { p2: 'martyr' }),
+  b('d_wisp', 'ember', 'duo', 'Fire Spirits', [55, 55, 55], 'Burning enemy dies:\n+1 spirit\nWhen a spirit ends:\n{v} area damage', { p2: 'grave' }),
+  b('d_rod', 'storm', 'duo', 'Blood Lightning', [70, 70, 70], 'Bleed burst: lightning\n{v} damage\nJumps 3 times', { p2: 'martyr' }),
+  b('d_crow', 'storm', 'duo', 'Storm Spirits', [4, 4, 4], 'Perfect dash: +{v} spirits\nDuring slow motion:\nSpirits strike lightning', { p2: 'grave' }),
+  b('d_red', 'pale', 'duo', 'Red Ice', [120, 120, 120], '3rd strike on Frozen:\n{v} area damage\n+3 Bleed', { p2: 'martyr' }),
+  b('d_reap', 'pale', 'duo', 'Cold Harvest', [60, 60, 60], 'Dash through Chilled or Frozen:\n{v} damage\n+1 spirit', { p2: 'grave' }),
   // Miracles fight by themselves. {v} is the damage of one blow. How each moves is in miracles.ts.
-  b('mi_moths', 'ember', 'miracle', 'Cinder Moths', [7, 10, 14], 'Moths fly at enemies that do not Burn yet, for {v} and Burn. Each enemy that dies Burning adds one more.', { ranks: ['A third moth each time.', 'A fourth moth each time.'], rise: { with: 'em_wild', name: 'Phoenix', text: 'A bird of fire flies through the crowd. Each enemy that dies Burning brings the next one sooner.' } }),
-  b('mi_halo', 'storm', 'miracle', 'Halo', [19, 27, 35], 'A disc of light flies out and back and cuts for {v}. Strike it as it returns and it flies again, harder.', { ranks: ['It is wider and flies farther.', 'A second halo.'], rise: { with: 'st_prec', name: 'Trinity', text: 'Three halos fly out, and the beams between them cut. Strike as they return to send all three back.' } }),
-  b('mi_breath', 'pale', 'miracle', 'Breath of Winter', [5, 7, 10], 'A ring of cold deals {v} a second and Chills. It grows while you do not attack. A dash makes it burst.', { ranks: ['The ring is wider.', 'Wider again, and the burst reaches much farther.'], rise: { with: 'fr_still', name: 'The Long Dark', text: 'The ring turns dark. Arrows drop, Frozen enemies never thaw, and the burst Freezes.' } }),
-  b('mi_axes', 'martyr', 'miracle', 'Whirling Axes', [8, 11, 14], "Headsman's axes circle you and cut for {v}. Your third strike flings them out to twice the distance.", { ranks: ['A third axe, and a wider circle.', 'A fourth axe, and a wider circle.'], rise: { with: 'bl_open', name: "Headsman's Round", text: 'A second ring turns against the first. Third strikes swap them. They cause Bleed and kill weak enemies.' } }),
-  b('mi_hounds', 'grave', 'miracle', 'Grave Hounds', [11, 16, 21], 'Two bone hounds bite for {v}. They attack the enemy you hit last, and a kill makes them faster.', { ranks: ['Their bite can stun enemies.', 'A third hound.'], rise: { with: 'gr_rest', name: 'The Wild Hunt', text: 'A ghost pack runs through the crowd, again and again, at the enemy you hit last.' } }),
-  b('mi_wheel', 'ember', 'miracle', 'Burning Wheel', [15, 22, 29], 'A wheel rolls out for {v} and Burn, and comes back. Hit it then and it rolls harder, where you aim.', { ranks: ['It is larger and rolls faster.', 'A second wheel.'], rise: { with: 'em_kindle', name: 'Catherine Wheel', text: 'It throws sparks to all sides as it rolls.' } }),
-  b('mi_fist', 'storm', 'miracle', 'The Heavy Hand', [62, 88, 116], 'A hand of light hits the biggest group for {v}. A perfect dash drops it on whoever attacked you.', { ranks: ['It is wider and sends out a shock.', 'The other hand falls as well.'], rise: { with: 'st_cast', name: 'Court in Session', text: 'Both hands strike the same spot, three times, each time wider.' } }),
-  b('mi_shard', 'pale', 'miracle', 'The Splinter', [6, 9, 12], 'Ice jumps between enemies for {v} and Chills. Frozen ones split it in three. A third strike adds one.', { ranks: ['It jumps two more times.', 'A second splinter.'], rise: { with: 'fr_shat', name: 'The North Star', text: 'Where a splinter ends, six ice spears shoot out through the crowd.' } }),
-  b('mi_mirror', 'martyr', 'miracle', 'Blood Mirror', [30, 42, 54], 'When you strike, a red copy of you strikes behind you for {v}% of the damage.', { ranks: ['It reaches farther and causes Bleed.', 'A second copy.'], rise: { with: 'bl_wrath', name: 'Hall of Mirrors', text: 'Your third strike calls six more copies around the crowd. They all strike inward.' } }),
-  b('mi_hands', 'grave', 'miracle', 'Hands of the Dead', [20, 28, 36], 'Hands grab enemies from the ground for {v}. Your third strike hits grabbed enemies twice.', { ranks: ['The grave is wider and holds longer.', 'A second grave.'], rise: { with: 'gr_strike', name: 'Mass Grave', text: 'The ground opens under the whole crowd. When it closes, weak enemies die.' } }),
+  b('mi_moths', 'ember', 'miracle', 'Fire Moths', [7, 10, 14], 'Every 2.3s: 2 moths\n{v} damage, +2 Burn\nBurning enemy dies:\n+1 moth', { ranks: ['+1 moth', '+1 moth'], rise: { with: 'em_wild', name: 'Phoenix', text: 'Every 7.5s: a firebird\n+7 Burn\nBurning enemy dies:\nNext bird 0.35s sooner' } }),
+  b('mi_halo', 'storm', 'miracle', 'Halo', [19, 27, 35], 'Disc flies out and back\n{v} damage\nHit it on its way back:\n+25% damage, flies again', { ranks: ['+33% size\n+19% range', '+1 halo'], rise: { with: 'st_prec', name: 'Three Halos', text: '3 halos joined by beams\nHit them on the way back:\nAll 3 fly again' } }),
+  b('mi_breath', 'pale', 'miracle', 'Frost Aura', [5, 7, 10], '{v} damage per second\nInflicts Chill\nNot attacking: +45% size\nDash: aura bursts', { ranks: ['+24% size', '+19% size\n+50% burst size'], rise: { with: 'fr_still', name: 'Dark Winter', text: 'Aura stops arrows\n+100% Chill\nFrozen enemies never thaw\nBurst: Freeze for 1.5s' } }),
+  b('mi_axes', 'martyr', 'miracle', 'Whirling Axes', [8, 11, 14], '2 axes circle you\n{v} damage\n3rd strike: +95% range', { ranks: ['+1 axe\n+17% range', '+1 axe\n+14% range'], rise: { with: 'bl_open', name: 'Double Ring', text: '+1 outer ring of axes\n3rd strike: rings swap\nInflicts Bleed\nExecutes under 12% health' } }),
+  b('mi_hounds', 'grave', 'miracle', 'Bone Hounds', [11, 16, 21], '2 hounds bite\n{v} damage\nAttack your last target\nOn kill: +50% speed for 2s', { ranks: ['Bites can stun', '+1 hound'], rise: { with: 'gr_rest', name: 'Wild Hunt', text: 'Every 7.5s: 9 ghost hounds\nCharge your last target' } }),
+  b('mi_wheel', 'ember', 'miracle', 'Burning Wheel', [15, 22, 29], 'Wheel rolls out and back\n{v} damage, +1.5 Burn\nHit it on its way back:\n+25% damage, rolls again', { ranks: ['+33% size\n+14% speed', '+1 wheel'], rise: { with: 'em_kindle', name: 'Spark Wheel', text: 'Every 0.24s: 3 sparks\n+1 Burn each' } }),
+  b('mi_fist', 'storm', 'miracle', 'Hand of Light', [62, 88, 116], 'Hits the biggest group\n{v} area damage\nPerfect dash:\nHits your attacker', { ranks: ['+15% size\nShockwave: 40% damage', '+1 hand'], rise: { with: 'st_cast', name: 'Triple Slam', text: 'Hits 3 times\n75% damage per hit\nEach hit is wider' } }),
+  b('mi_shard', 'pale', 'miracle', 'Ice Splinter', [6, 9, 12], 'Jumps 4 times\n{v} damage, +1 Chill\nOn Frozen: splits into 3\n3rd strike: +1 splinter', { ranks: ['+2 jumps', '+1 splinter'], rise: { with: 'fr_shat', name: 'Ice Star', text: 'Last jump: 6 ice spears\n+3 Chill' } }),
+  b('mi_mirror', 'martyr', 'miracle', 'Blood Copy', [30, 42, 54], 'A copy strikes with you\n{v}% of your damage', { ranks: ['+17% range\n+1 Bleed on hit', '+1 copy'], rise: { with: 'bl_wrath', name: 'Blood Circle', text: '3rd strike: +6 copies\nThey surround enemies and strike inward' } }),
+  b('mi_hands', 'grave', 'miracle', 'Dead Hands', [20, 28, 36], 'Every 3s: grab enemies\n{v} damage per 0.4s\n3rd strike on grabbed:\nHits twice', { ranks: ['+26% size\n+0.4s duration', '+1 grave'], rise: { with: 'gr_strike', name: 'Mass Grave', text: 'Grabs the whole crowd\nLasts 2s\nAt the end: executes under 25% health' } }),
 ];
 export const BOON = new Map(BOONS.map(q => [q.id, q]));
 /** The miracle a blessing helps to ascend, by the id of that blessing. */
 export const MATE = new Map(BOONS.filter(q => q.rise).map(q => [q.rise!.with, q]));
 export interface Relic { id: string; name: string; text: string }
 export const RELICS: Relic[] = [
-  { id: 'nail', name: "Executioner's Nail", text: '50% more damage to enemies under 35% health.' },
-  { id: 'chalice', name: 'Cracked Chalice', text: 'All healing is 60% stronger. 15 less maximum health.' },
-  { id: 'clapper', name: 'Bell Clapper', text: 'Every 9th hit deals 34 damage around you and stuns.' },
-  { id: 'glass', name: 'Broken Hourglass', text: 'A perfect dash slows time for 1.5s longer. 10% less damage at other times.' },
-  { id: 'feather', name: 'Crow Feather', text: 'One more dash charge.' },
-  { id: 'mask', name: "Martyr's Mask", text: 'Deal 35% more damage. Take 25% more damage.' },
-  { id: 'ring', name: "Courier's Ring", text: '15% attack speed and 8% movement speed.' },
-  { id: 'tome', name: 'Choir Book', text: 'Judgment recovers 35% faster.' },
-  { id: 'relic', name: "Saint's Finger", text: 'Wrath charges 50% faster.' },
-  { id: 'whet', name: 'Grave Whetstone', text: 'Your third strike deals 60% more in a wider area.' },
-  { id: 'candle', name: 'The Last Candle', text: 'Once per run, come back to life with 40% health.' },
-  { id: 'chain', name: 'Penitent Chain', text: 'All your attacks are 30% larger. 10% slower movement.' },
-  { id: 'eye', name: 'Glass Eye', text: '18% critical chance. 15 less maximum health.' },
-  { id: 'coin', name: 'Ferry Coin', text: 'Two more rerolls and better choices.' },
+  { id: 'nail', name: "Executioner's Nail", text: '+50% damage vs enemies under 35% health' },
+  { id: 'chalice', name: 'Cracked Chalice', text: '+60% healing\n-15 max health' },
+  { id: 'clapper', name: 'Bell Clapper', text: 'Every 9 hits: 34 area damage and stun' },
+  { id: 'glass', name: 'Broken Hourglass', text: '+1.5s slow motion\nOutside slow motion: -10% damage' },
+  { id: 'feather', name: 'Crow Feather', text: '+1 max dashes' },
+  { id: 'mask', name: "Martyr's Mask", text: '+35% damage\n+25% damage taken' },
+  { id: 'ring', name: "Courier's Ring", text: '+15% attack speed\n+8% movement speed' },
+  { id: 'tome', name: 'Choir Book', text: '-35% Judgment recharge time' },
+  { id: 'relic', name: "Saint's Finger", text: '+50% Wrath charge speed' },
+  { id: 'whet', name: 'Grave Whetstone', text: '3rd strike: +60% damage\n3rd strike: +20% size' },
+  { id: 'candle', name: 'Last Candle', text: 'On death: revive with 40% health\nOnce per run' },
+  { id: 'chain', name: 'Heavy Chain', text: '+30% attack size\n-10% movement speed' },
+  { id: 'eye', name: 'Glass Eye', text: '+18% critical chance\n-15 max health' },
+  { id: 'coin', name: 'Ferry Coin', text: '+2 rerolls\n+12% chance for Epic blessings' },
 ];
 export const RELIC = new Map(RELICS.map(q => [q.id, q]));
 /** Every relic found is rolled: the rule above, a quality, and a mark or two that also name it ("Cruel Glass Eye of the Ox"). A mark before the name is about you and your blade, one after it about your body and your gods. */
 export interface Mark { id: string; front: boolean; name: string; text: string; lo: number; hi: number }
 export const MARKS: Mark[] = [
-  { id: 'k_cruel', front: true, name: 'Cruel', text: '{v}% more damage', lo: 3, hi: 6 },
-  { id: 'k_keen', front: true, name: 'Keen', text: '{v}% more critical chance', lo: 2, hi: 5 },
-  { id: 'k_vast', front: true, name: 'Vast', text: '{v}% larger attacks', lo: 3, hi: 7 },
-  { id: 'k_quick', front: true, name: 'Restless', text: '{v}% more attack speed', lo: 3, hi: 6 },
-  { id: 'k_fleet', front: true, name: 'Fleet', text: '{v}% more movement speed', lo: 3, hi: 8 },
-  { id: 'k_long', front: true, name: 'Lasting', text: 'Effects last {v}% longer', lo: 10, hi: 22 },
-  { id: 'k_ox', front: false, name: 'of the Ox', text: '{v} more health', lo: 5, hi: 10 },
-  { id: 'k_breath', front: false, name: 'of Breath', text: '{v}% faster cooldowns', lo: 6, hi: 12 },
-  { id: 'k_mercy', front: false, name: 'of Mercy', text: '{v}% stronger healing', lo: 12, hi: 24 },
-  { id: 'k_grace', front: false, name: 'of Grace', text: '{v}% faster Wrath charge', lo: 8, hi: 16 },
-  { id: 'k_ember', front: false, name: 'of Embers', text: '{v}% more fire damage', lo: 20, hi: 40 },
-  { id: 'k_storm', front: false, name: 'of Storms', text: '{v}% more lightning damage', lo: 20, hi: 40 },
-  { id: 'k_pale', front: false, name: 'of Frost', text: '{v}% more frost damage', lo: 20, hi: 40 },
-  { id: 'k_martyr', front: false, name: 'of Blood', text: '{v}% more bleeding damage', lo: 20, hi: 40 },
-  { id: 'k_grave', front: false, name: 'of the Grave', text: '{v}% more spirit damage', lo: 20, hi: 40 },
+  { id: 'k_cruel', front: true, name: 'Cruel', text: '+{v}% damage', lo: 3, hi: 6 },
+  { id: 'k_keen', front: true, name: 'Keen', text: '+{v}% critical chance', lo: 2, hi: 5 },
+  { id: 'k_vast', front: true, name: 'Vast', text: '+{v}% attack size', lo: 3, hi: 7 },
+  { id: 'k_quick', front: true, name: 'Quick', text: '+{v}% attack speed', lo: 3, hi: 6 },
+  { id: 'k_fleet', front: true, name: 'Swift', text: '+{v}% movement speed', lo: 3, hi: 8 },
+  { id: 'k_long', front: true, name: 'Lasting', text: '+{v}% effect duration', lo: 10, hi: 22 },
+  { id: 'k_ox', front: false, name: 'of Health', text: '+{v} max health', lo: 5, hi: 10 },
+  { id: 'k_breath', front: false, name: 'of Speed', text: '+{v}% recharge speed', lo: 6, hi: 12 },
+  { id: 'k_mercy', front: false, name: 'of Healing', text: '+{v}% healing', lo: 12, hi: 24 },
+  { id: 'k_grace', front: false, name: 'of Wrath', text: '+{v}% Wrath charge speed', lo: 8, hi: 16 },
+  { id: 'k_ember', front: false, name: 'of Fire', text: '+{v}% fire damage', lo: 20, hi: 40 },
+  { id: 'k_storm', front: false, name: 'of Lightning', text: '+{v}% lightning damage', lo: 20, hi: 40 },
+  { id: 'k_pale', front: false, name: 'of Frost', text: '+{v}% frost damage', lo: 20, hi: 40 },
+  { id: 'k_martyr', front: false, name: 'of Blood', text: '+{v}% blood damage', lo: 20, hi: 40 },
+  { id: 'k_grave', front: false, name: 'of Spirits', text: '+{v}% spirit damage', lo: 20, hi: 40 },
 ];
 export const MARK = new Map(MARKS.map(q => [q.id, q])); export const QUALITY = ['Common', 'Rare', 'Epic', 'Legendary'] as const;
 /** One thing as it was found: a relic, or a piece you wear. `q` is its quality. `v` is the main number of a piece, `c` the charm on it. */
@@ -125,60 +127,60 @@ export interface Item { id: string; q: 0 | 1 | 2 | 3; m: [string, number][]; v?:
 export type Wear = 'libram' | 'helm' | 'mail' | 'boots' | 'relic';
 /** Each slot belongs to one thing you do. `text` is what it always gives, `of` the lowest and highest roll by quality: the worst is about two thirds of the best. */
 export const SLOTS: { id: Wear; name: string; act: string; text: string; of: [number, number][] }[] = [
-  { id: 'libram', name: 'Libram', act: 'Judgment', text: '{v}% more Judgment damage', of: [[5, 8], [9, 14], [15, 21]] },
-  { id: 'helm', name: 'Helm', act: 'Wrath', text: '{v}% faster Wrath charge', of: [[4, 6], [7, 10], [11, 14]] },
-  { id: 'mail', name: 'Armor', act: 'Health', text: '{v} more health', of: [[3, 5], [6, 9], [10, 13]] },
-  { id: 'boots', name: 'Boots', act: 'Dash', text: '{v}% more movement speed', of: [[1, 2], [2, 3], [4, 5]] },
+  { id: 'libram', name: 'Libram', act: 'Judgment', text: '+{v}% Judgment damage', of: [[5, 8], [9, 14], [15, 21]] },
+  { id: 'helm', name: 'Helm', act: 'Wrath', text: '+{v}% Wrath charge speed', of: [[4, 6], [7, 10], [11, 14]] },
+  { id: 'mail', name: 'Armor', act: 'Health', text: '+{v} max health', of: [[3, 5], [6, 9], [10, 13]] },
+  { id: 'boots', name: 'Boots', act: 'Dash', text: '+{v}% movement speed', of: [[1, 2], [2, 3], [4, 5]] },
   { id: 'relic', name: 'Relic', act: 'A rule', text: '', of: [[0, 0], [0, 0], [0, 0]] },
 ];
 export const SLOT = new Map(SLOTS.map(q => [q.id, q]));
 /** Pieces to wear. `set` pieces help each other, the others give half as much again of their main number. */
 export interface Piece { id: string; slot: Wear; name: string; set?: 'watch'; /** Hallowed: one of its kind. Only the Abbot guards it, and what it does stands in the place of a charm. */ own?: true; more?: number; /** What it changes about the thing you do. */ rule?: string }
 export const PIECES: Piece[] = [
-  { id: 'g_book', slot: 'libram', name: 'Psalter' },
-  { id: 'g_pillar', slot: 'libram', name: 'Libram of the Pillar', rule: 'Judgment stays for 2 seconds and follows your aim.' },
-  { id: 'g_swords', slot: 'libram', name: 'Libram of Swords', rule: 'Judgment becomes five swords in a line from you to where you aim.' },
-  { id: 'g_mercy', slot: 'libram', name: 'Libram of Mercy', rule: 'Judgment lands on you. It pushes enemies back and heals 2 for each of them, up to 12.' },
-  { id: 'g_choir', slot: 'helm', name: 'Crown of the Drowned Choir', own: true, rule: 'Wrath lasts longer when you kill enemies yourself or hit elites, giants and the Abbot. When it ends, a wave hits everyone near you, stronger for each of those kills and hits.' },
+  { id: 'g_book', slot: 'libram', name: 'Prayer Book' },
+  { id: 'g_pillar', slot: 'libram', name: 'Libram of the Pillar', rule: 'Judgment lasts 2s\nJudgment follows your aim' },
+  { id: 'g_swords', slot: 'libram', name: 'Libram of Swords', rule: 'Judgment: 5 swords in a line towards your aim' },
+  { id: 'g_mercy', slot: 'libram', name: 'Libram of Mercy', rule: 'Judgment lands on you\nPushes enemies back\nHeals 2 per enemy hit, max 12' },
+  { id: 'g_choir', slot: 'helm', name: 'Drowned Crown', own: true, rule: 'During Wrath: your kills extend it\nHits on elites, giants and the Abbot extend it too\nWrath ends: wave around you\n60 damage, +20 per kill or hit' },
   { id: 'g_helm', slot: 'helm', name: 'Watch Helm', set: 'watch' }, { id: 'g_hood', slot: 'helm', name: 'Choir Hood', more: 1.5 },
-  { id: 'g_coat', slot: 'mail', name: 'Coat of Nails', own: true, rule: 'Every third strike that hits adds a nail. Getting hit removes them all. With twelve nails, the next hit does no damage to you and the nails fly out at your enemies.' },
+  { id: 'g_coat', slot: 'mail', name: 'Coat of Nails', own: true, rule: '3rd strike hit: +1 nail\nWhen hit: lose all nails\nAt 12 nails: block the next hit and shoot all nails' },
   { id: 'g_mail', slot: 'mail', name: 'Watch Mail', set: 'watch' }, { id: 'g_robe', slot: 'mail', name: 'Choir Robe', more: 1.5 },
-  { id: 'g_steps', slot: 'boots', name: "The Pilgrim's Last Steps", own: true, rule: 'A dash leaves a copy of you behind. It strikes when you strike, and moves back to you step by step. Enemies you both hit take three times its damage.' },
+  { id: 'g_steps', slot: 'boots', name: "Pilgrim's Boots", own: true, rule: 'Dash: leave a copy of you\nIt strikes when you strike\n70% of your damage\nEnemies you both hit: 3x copy damage' },
   { id: 'g_boots', slot: 'boots', name: 'Watch Boots', set: 'watch' }, { id: 'g_shoes', slot: 'boots', name: 'Choir Sandals', more: 1.5 },
 ];
 export const PIECE = new Map(PIECES.map(q => [q.id, q]));
 /** What the pieces of the First Watch do together. */
-export const FIRST = { name: 'The First Watch', two: 'With two: a perfect dash gives a shield of {v}.', three: 'With three: while shielded you deal {v}% more damage.', ward: 14, last: 4, edge: 15 } as const;
+export const FIRST = { name: 'The First Watch', two: '2 pieces: perfect dash gives a {v} shield', three: '3 pieces: +{v}% damage while shielded', ward: 14, last: 4, edge: 15 } as const;
 /** Charms change what the thing you do does. Every Holy piece has one, and some Blessed ones. */
 export interface Charm { id: string; slot: Wear; text: string; v: number }
 export const CHARMS: Charm[] = [
-  { id: 'c_crowd', slot: 'libram', text: 'Judgment deals {v}% more for each enemy it hits.', v: 5 },
-  { id: 'c_alms', slot: 'libram', text: 'Judgment heals 1 for each enemy it hits, up to {v}.', v: 5 },
-  { id: 'c_verse', slot: 'libram', text: 'Each third strike that hits makes Judgment ready {v} seconds sooner.', v: .6 },
-  { id: 'c_vesper', slot: 'helm', text: 'Wrath lasts {v} seconds longer.', v: 2 },
-  { id: 'c_vow', slot: 'helm', text: 'Each perfect dash charges Wrath by {v}% more.', v: 10 },
-  { id: 'c_embers', slot: 'helm', text: 'When Wrath ends, you keep {v}% of its charge.', v: 30 },
-  { id: 'c_duel', slot: 'helm', text: 'Strikes deal {v}% more to elites, giants and the Abbot.', v: 40 },
-  { id: 'c_spite', slot: 'mail', text: 'Whoever hits you is pushed back, with all around it, for {v} damage.', v: 60 },
-  { id: 'c_last', slot: 'mail', text: 'Below a third of your health you take {v}% less damage.', v: 30 },
-  { id: 'c_feast', slot: 'mail', text: 'Flasks heal {v}% more and give back a dash.', v: 50 },
-  { id: 'c_spree', slot: 'mail', text: 'Every kill gives 1% attack speed, up to {v}%. Getting hit resets it.', v: 20 },
-  { id: 'c_wind', slot: 'boots', text: 'For 2 seconds after a dash you move {v}% faster.', v: 25 },
-  { id: 'c_again', slot: 'boots', text: 'A perfect dash gives back every dash.', v: 2 },
-  { id: 'c_trample', slot: 'boots', text: 'Enemies you dash through are stunned and take {v} damage.', v: 25 },
-  { id: 'c_reap', slot: 'boots', text: 'A third strike that kills three or more gives back a dash.', v: 3 },
+  { id: 'c_crowd', slot: 'libram', text: '+{v}% Judgment damage per enemy hit', v: 5 },
+  { id: 'c_alms', slot: 'libram', text: 'Judgment: heal 1 per enemy hit, max {v}', v: 5 },
+  { id: 'c_verse', slot: 'libram', text: '3rd strike hit: -{v}s Judgment recharge', v: .6 },
+  { id: 'c_vesper', slot: 'helm', text: '+{v}s Wrath duration', v: 2 },
+  { id: 'c_vow', slot: 'helm', text: 'Perfect dash: +{v}% Wrath charge', v: 10 },
+  { id: 'c_embers', slot: 'helm', text: 'Wrath ends: keep {v}% charge', v: 30 },
+  { id: 'c_duel', slot: 'helm', text: '+{v}% strike damage vs elites, giants and the Abbot', v: 40 },
+  { id: 'c_spite', slot: 'mail', text: 'When hit: push enemies back, {v} area damage', v: 60 },
+  { id: 'c_last', slot: 'mail', text: 'Under 33% health: -{v}% damage taken', v: 30 },
+  { id: 'c_feast', slot: 'mail', text: '+{v}% flask healing\nFlask: +1 dash', v: 50 },
+  { id: 'c_spree', slot: 'mail', text: 'On kill: +1% attack speed, max {v}%\nWhen hit: resets', v: 20 },
+  { id: 'c_wind', slot: 'boots', text: 'After a dash: +{v}% movement speed for 2s', v: 25 },
+  { id: 'c_again', slot: 'boots', text: 'Perfect dash: refill all dashes', v: 2 },
+  { id: 'c_trample', slot: 'boots', text: 'Dash through enemies: stun and {v} damage', v: 25 },
+  { id: 'c_reap', slot: 'boots', text: '3rd strike kills 3 enemies: +1 dash', v: 3 },
 ];
 export const CHARM = new Map(CHARMS.map(q => [q.id, q]));
 export const wearOf = (it: Item): Wear => PIECE.get(it.id)?.slot ?? 'relic';
 /** What a thing is called without its marks. */
 export const plain = (it: Item) => PIECE.get(it.id)?.name ?? RELIC.get(it.id)!.name;
 /** What it always does: the main number of a piece, or the rule of a relic. */
-export const mainOf = (it: Item) => (PIECE.has(it.id) ? SLOT.get(wearOf(it))!.text.replace('{v}', String(it.v)) : RELIC.get(it.id)!.text);
-export const charmed = (id: string) => CHARM.get(id)!.text.replace('{v}', String(CHARM.get(id)!.v));
+export const mainOf = (it: Item) => (PIECE.has(it.id) ? fill(SLOT.get(wearOf(it))!.text, it.v!) : RELIC.get(it.id)!.text);
+export const charmed = (id: string) => fill(CHARM.get(id)!.text, CHARM.get(id)!.v);
 /** A thing's name in three parts: what stands before it, its own name, what stands after. */
 export const titled = (it: Item): [string, string, string] => { const f = it.m.find(q => MARK.get(q[0])!.front), b = it.m.find(q => !MARK.get(q[0])!.front), n = plain(it); /* there is only one of each Hallowed thing, so it goes by its own name */ if (it.q === 3) return ['', n, '']; return [f ? MARK.get(f[0])!.name : '', f ? n.replace(/^The /, '') : n, b ? MARK.get(b[0])!.name : '']; };
 export const called = (it: Item) => titled(it).filter(Boolean).join(' ');
-export const marked = ([id, v]: [string, number]) => MARK.get(id)!.text.replace('{v}', String(v));
+export const marked = ([id, v]: [string, number]) => fill(MARK.get(id)!.text, v);
 /** How far a mark can roll. You wear four pieces and one relic, so a mark on a piece is smaller, and smallest on a Worn one. */
 const span = (k: Mark, piece: Item['q'] | null): [number, number] => { const f = piece === null ? 1 : [.4, .5, .55, .55][piece]; return [Math.max(1, Math.round(k.lo * f)), Math.max(1, Math.round(k.hi * f))]; };
 const some = (rnd: () => number, front: boolean, piece: Item['q'] | null): [string, number] => { const L = MARKS.filter(k => k.front === front), k = L[Math.floor(rnd() * L.length)], [lo, hi] = span(k, piece); return [k.id, lo + Math.floor(rnd() * (hi - lo + 1))]; };
@@ -216,15 +218,15 @@ export const worthAsh = (it: Item) => [5, 12, 30, 60][it.q];
 /** Virtues belong to no god. They are plain numbers that touch everything you do, won by holding the ground at a shrine. `v` is what one rank gives. */
 export interface Virtue { id: string; name: string; text: string; short: string; v: number }
 export const VIRTUES: Virtue[] = [
-  { id: 'v_reach', name: 'Reach', text: 'Your attacks and effects are {v}% larger.', short: '+{v}% size', v: 15 },
-  { id: 'v_might', name: 'Might', text: 'Everything you do deals {v}% more damage.', short: '+{v}% damage', v: 15 },
-  { id: 'v_zeal', name: 'Zeal', text: 'You attack {v}% faster.', short: '+{v}% attack speed', v: 12 },
-  { id: 'v_swift', name: 'Swiftness', text: 'You move {v}% faster.', short: '+{v}% movement speed', v: 15 },
-  { id: 'v_ready', name: 'Readiness', text: 'Dash and Judgment recharge {v}% faster.', short: '+{v}% cooldown speed', v: 25 },
-  { id: 'v_endure', name: 'Endurance', text: 'Fire, frost, spirits, slow motion and Wrath last {v}% longer.', short: '+{v}% duration', v: 50 },
-  { id: 'v_vigour', name: 'Vigour', text: '{v} more maximum health.', short: '+{v} health', v: 20 },
-  { id: 'v_call', name: 'Calling', text: 'Pick up souls from twice as far and gain {v}% more experience.', short: '+{v}% experience', v: 15 },
-  { id: 'v_many', name: 'Multitude', text: 'Every auto power gets {v} more: axe, moth, halo, hound or gust of cold.', short: '+{v} to auto powers', v: 1 },
+  { id: 'v_reach', name: 'Size', text: '+{v}% attack and effect size', short: '+{v}% size', v: 15 },
+  { id: 'v_might', name: 'Damage', text: '+{v}% damage', short: '+{v}% damage', v: 15 },
+  { id: 'v_zeal', name: 'Attack Speed', text: '+{v}% attack speed', short: '+{v}% attack speed', v: 12 },
+  { id: 'v_swift', name: 'Movement Speed', text: '+{v}% movement speed', short: '+{v}% movement speed', v: 15 },
+  { id: 'v_ready', name: 'Recharge Speed', text: '+{v}% dash and Judgment recharge speed', short: '+{v}% recharge speed', v: 25 },
+  { id: 'v_endure', name: 'Duration', text: '+{v}% effect duration\n+{v}% Wrath duration', short: '+{v}% duration', v: 50 },
+  { id: 'v_vigour', name: 'Max Health', text: '+{v} max health', short: '+{v} max health', v: 20 },
+  { id: 'v_call', name: 'Experience', text: '+{v}% experience\n+100% pickup range', short: '+{v}% experience', v: 15 },
+  { id: 'v_many', name: 'Auto Powers', text: '+{v} axe, moth, halo, hound...\nfor every auto power', short: '+{v} to auto powers', v: 1 },
 ];
 export const VIRTUE = new Map(VIRTUES.map(q => [q.id, q]));
 export type Shape = { k: 'circle'; r: number; fwd: number } | { k: 'arc'; r: number; a: number } | { k: 'line'; len: number; w: number } | { /** A coffin lid coming down: as long and as wide as this. */ k: 'lid'; len: number; w: number } | { /** A ring that burns, and the safe middle. */ k: 'band'; r: number; hole: number };
@@ -245,15 +247,15 @@ export const FOES: Record<string, Foe> = {
 /** Harder runs. Each toll adds its rule to all the earlier ones, and each rule asks something of you: none only takes something away. From the first toll on, the first of the four relics is there at the start. */
 export type Toll = 'hurry' | 'twins' | 'mile' | 'volley' | 'standard' | 'double' | 'restless' | 'great' | 'last';
 export const TOLLS: { id: Toll; name: string; text: string }[] = [
-  { id: 'hurry', name: 'Faster enemies', text: 'Enemies move 18% faster. A relic waits for you at the start.' },
-  { id: 'twins', name: 'Twin Elites', text: 'Elites come in pairs and are tougher.' },
-  { id: 'mile', name: 'Burning Hearse', text: 'The Hearse burns from the start and charges again and again.' },
-  { id: 'volley', name: 'Triple arrows', text: 'Archers fire three arrows.' },
-  { id: 'standard', name: 'Group leaders', text: 'A big enemy leads each group. Kill it and the rest flee.' },
-  { id: 'double', name: 'Extra guard', text: 'The Abbot rings twice and has one more guard.' },
-  { id: 'restless', name: 'They get up again', text: 'Enemies killed by auto powers get up again. Hit the bones first.' },
-  { id: 'great', name: 'Giant elites', text: 'Giants, Pallbearers and Thurifers become elites.' },
-  { id: 'last', name: 'Faster Abbot', text: 'The Abbot is faster. While he is shielded, the Hearse helps him.' },
+  { id: 'hurry', name: 'Faster Enemies', text: 'Enemies: +18% movement speed\nStart with a relic' },
+  { id: 'twins', name: 'Twin Elites', text: 'Elites come in pairs\n+27% elite health\n+22% elite damage' },
+  { id: 'mile', name: 'Burning Hearse', text: 'The Hearse burns from the start\nIt charges again and again' },
+  { id: 'volley', name: 'Triple Arrows', text: 'Archers shoot 3 arrows' },
+  { id: 'standard', name: 'Group Leaders', text: 'A big enemy leads each group\nKill it: the rest flee' },
+  { id: 'double', name: 'Extra Guard', text: 'The Abbot: +1 guard\nHis bell: +1 ring' },
+  { id: 'restless', name: 'They Rise Again', text: 'Enemies killed by auto powers rise again\nHit their bones first' },
+  { id: 'great', name: 'Giant Elites', text: 'Giants, Pallbearers and Thurifers are elites' },
+  { id: 'last', name: 'Faster Abbot', text: 'The Abbot is faster\nWhile he is shielded: the Hearse helps him' },
 ];
 export const AFFIX = ['swift', 'ember', 'warded', 'vampiric'] as const; export type Affix = typeof AFFIX[number];
 /** What the four rules weigh. `body`: an elite has at least the health of a foe with this much. */
@@ -284,18 +286,18 @@ export const MARCHES: Record<March, { foe: string; n: [number, number]; hp: numb
 export interface Candle { id: string; limb: 'blade' | 'crown' | 'vigil'; /** Must have at least one rank first. */ need: string; name: string; /** `{v}` is the total at the rank shown. */ text: string; v: number; /** Ash for each rank. */ cost: number[] }
 const LOW = [30, 60, 100], MID = [50, 90, 140], HIGH = [80, 140], TIP = [250];
 export const TREE: Candle[] = [
-  { id: 'm_edge', limb: 'blade', need: '', name: 'Whetted Edge', text: '{v}% more damage.', v: 4, cost: LOW },
-  { id: 'm_keen', limb: 'blade', need: 'm_edge', name: 'Keen Eye', text: '{v}% more critical chance.', v: 2, cost: MID },
-  { id: 'm_long', limb: 'blade', need: 'm_keen', name: 'Long Arm', text: 'Your attacks are {v}% larger.', v: 4, cost: HIGH },
-  { id: 'm_surge', limb: 'blade', need: 'm_long', name: 'Surge', text: 'A third strike that kills gives a dash back.', v: 1, cost: TIP },
-  { id: 'm_hardy', limb: 'crown', need: '', name: 'Hardwood', text: '{v} more health.', v: 8, cost: LOW },
-  { id: 'm_lore', limb: 'crown', need: 'm_hardy', name: 'Old Prayers', text: '{v}% more experience.', v: 3, cost: MID },
-  { id: 'm_choice', limb: 'crown', need: 'm_lore', name: 'Second Thought', text: '{v} more rerolls in every run.', v: 1, cost: HIGH },
-  { id: 'm_fury', limb: 'crown', need: 'm_choice', name: 'Holy Fury', text: 'Each kill during Wrath makes it last longer, up to 4 seconds more.', v: 4, cost: TIP },
-  { id: 'm_stride', limb: 'vigil', need: '', name: 'Light Step', text: '{v}% faster movement.', v: 3, cost: LOW },
-  { id: 'm_breath', limb: 'vigil', need: 'm_stride', name: 'Deep Breath', text: 'Dashes recharge {v}% faster.', v: 4, cost: MID },
-  { id: 'm_flask', limb: 'vigil', need: 'm_breath', name: 'Strong Wine', text: 'Flasks heal {v}% more.', v: 35, cost: HIGH },
-  { id: 'm_mercy', limb: 'vigil', need: 'm_flask', name: 'Mercy', text: 'A perfect dash heals {v} health.', v: 3, cost: TIP },
+  { id: 'm_edge', limb: 'blade', need: '', name: 'Damage', text: '+{v}% damage', v: 4, cost: LOW },
+  { id: 'm_keen', limb: 'blade', need: 'm_edge', name: 'Critical Chance', text: '+{v}% critical chance', v: 2, cost: MID },
+  { id: 'm_long', limb: 'blade', need: 'm_keen', name: 'Attack Size', text: '+{v}% attack size', v: 4, cost: HIGH },
+  { id: 'm_surge', limb: 'blade', need: 'm_long', name: 'Dash on Kill', text: '3rd strike kill: +1 dash', v: 1, cost: TIP },
+  { id: 'm_hardy', limb: 'crown', need: '', name: 'Max Health', text: '+{v} max health', v: 8, cost: LOW },
+  { id: 'm_lore', limb: 'crown', need: 'm_hardy', name: 'Experience', text: '+{v}% experience', v: 3, cost: MID },
+  { id: 'm_choice', limb: 'crown', need: 'm_lore', name: 'Rerolls', text: '+{v} reroll(s) per run', v: 1, cost: HIGH },
+  { id: 'm_fury', limb: 'crown', need: 'm_choice', name: 'Longer Wrath', text: 'During Wrath: kills extend it\nMax +4s', v: 4, cost: TIP },
+  { id: 'm_stride', limb: 'vigil', need: '', name: 'Movement Speed', text: '+{v}% movement speed', v: 3, cost: LOW },
+  { id: 'm_breath', limb: 'vigil', need: 'm_stride', name: 'Dash Recharge', text: '+{v}% dash recharge speed', v: 4, cost: MID },
+  { id: 'm_flask', limb: 'vigil', need: 'm_breath', name: 'Flask Healing', text: '+{v}% flask healing', v: 35, cost: HIGH },
+  { id: 'm_mercy', limb: 'vigil', need: 'm_flask', name: 'Healing Dodge', text: 'Perfect dash: heal {v}', v: 3, cost: TIP },
 ];
 export const CANDLE = new Map(TREE.map(q => [q.id, q])); /** Ranks by candle. */ export type Lit = Record<string, number>;
 export const spent = (t: Lit) => TREE.reduce((a, q) => a + q.cost.slice(0, t[q.id] ?? 0).reduce((x, y) => x + y, 0), 0);
