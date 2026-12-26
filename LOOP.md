@@ -330,6 +330,14 @@ Each one is its own pass, finished and polished before the next starts.
 - No new recordings. All sounds of both classes come from the ones we had, and none is a sound of the sword.
 - Waiting on the user: how both feel, how they look, how they sound. A gamepad on the new page has only been tried by the checks, not by a hand.
 
+**Pass 102: Sound from the beginning, picked by the user**
+
+- The user: "Right now, it still doesn't feel good. I want us to go back to first principles … I want us to add sounds 1 by 1 … we've been trying to overengineer things." Then: "I want a lot more options, and I will compose from there", and "things that go deeper in ambiance".
+- What plays now is the basic mix (`src/slice/basics.ts`, `SOUND.md`): one action, one sound, foes silent, music and a night in quiet layers. The user chose every sound and every level on the desk behind Tab (`src/slice/desk.ts`): 26 lines, 253 sounds from every version of the game that used recordings only. The full mix from before is whole and silent behind **compare with the old sound**.
+- Measured over one whole night with a test player: 3.3 sounds a second, at most 10, where the old mix had 13 late in a run. A swing is loudest 55 ms before the blade lands, and a blow is heard within 3 ms of it (the bones of a normal hit 15 ms later, because the user moved them).
+- New check, `tools/play/basics.ts`. 4,371 of the 5,000 ElevenLabs credits the user allowed are used.
+- Nobody but the user has heard it. No kill, no soul and no warning from a foe is heard: if players say they are hit out of nowhere, that is the first place to look.
+
 **Pass 101: The dash is a shadow step**
 
 - The user on pass 98: "I hate the dash. … It should be like a shadow step kind of thing, with a shadow trail like other similar effects in game. Right now it feels like a hop." The hop was four things: he rose in the middle, came down in a deep crouch, dust flew at both ends, and a boot landed.

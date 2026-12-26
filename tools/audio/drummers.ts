@@ -7,6 +7,8 @@ let s = 9; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, some = (
 /** O everyone on one, o the taiko, x the toms, - a tom played softly. Sixteenths, one bar a line. */
 const PART: Record<string, string[]> = {
   /* three slow beats a bar, under the lute: one deep hit and a soft answer */ pulse: ['o.......-...', 'o.....-.-...', 'o.......-...', 'o...-...-.-.', 'o.......-...', 'o.....--....'],
+  /* the basic mix, at 64 beats a minute: one deep hit and air after it, then the drums that push you through the last minutes */ slow: ['o...............', 'o.........-.....', 'o...............', 'o.......-...-...', 'o...............', 'o.........-.....', 'o.......o.......', 'o.....-...-.-...'],
+  war: ['O..-..x.o..-x...', 'O..-..x.o.-.x.-.', 'O..-..x.o..-x...', 'O..x..x.o.x.x.xx', 'O..-..x.o..-x...', 'O..-..x.o.-.x.-.', 'O..x..x.O..x..x.', 'O.-.x.-.x-x-xxxx'],
   toms: ['O..-..x.O.-.x.x.', 'O..-..x.o..x.xx.', 'O..-..x.O.-.x.x.', 'O..x..x.O.xxxxOO', 'O..-..x.O.-.x.x.', 'O..-..x.o..x.xx.', 'O..x..O.-..O..x.', 'O.-x-x-xO-xxxxxx'],
   fills: ['........x.x.xxxx', '....x..x..x.xxxx', '--------xxxxxxxx', 'O...O...O.O.OOOO', '..x...x.x.x.OxOx', 'x.x.x.x.xxxxxxxx', '......x...x.xxxx', 'O..O..O..O..O.O.'] };
 /** One turn of a part with a second of it before and two after, so that it can be cut like any recording. First beat at 1 s. */

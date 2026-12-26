@@ -1,5 +1,5 @@
 // What the game sounds like and why. Rules are in SOUND.md: the bell belongs to the Abbot, threat is louder than reward, and quiet is part of the mix.
-import type { Ev, Sim } from '../sim/sim.ts'; import { BOON } from '../sim/data.ts'; import { BOSS_AT, COME, HUSH } from '../sim/sim.ts'; import { HEARSE } from '../sim/hearse.ts'; import type { Audio2, Cue, Play, Snd } from './audio'; import { GRAND } from './audio.ts';
+import type { Ev, Sim } from '../sim/sim.ts'; import { BOON } from '../sim/data.ts'; import { BOSS_AT, COME, HUSH } from '../sim/sim.ts'; import { HEARSE } from '../sim/hearse.ts'; import type { Audio2, Cue, Play, Snd } from './audio'; import type { Basics } from './basics.ts'; import { GRAND } from './audio.ts';
 const cl = (v: number) => Math.max(0, Math.min(1, v)), ss = (a: number, b: number, x: number) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** When he can be heard during the run. The gaps shrink until he arrives. */
 /** When the lute hands the night over to the violins, in seconds. */
@@ -19,6 +19,7 @@ const VOW: Record<string, Snd> = { ember: 'take_ember', storm: 'take_storm', pal
 /** What can be heard far off, and from when in the run. The camp has the first four. */
 const FAR: [Snd, number][] = [['raven', 0], ['gate', 0], ['wolf', 0], ['beam', 0], ['stone', 90], ['moan', 150]];
 export class Sound {
+  /** While it is on, everything below is silent and this plays instead. */ basics: Basics | null = null;
   a: Audio2; heat = 0; fear = 0; levels: number[] = []; onToll: (n: number) => void = () => { /* set by the view */ }; startBoss: (delay: number) => void; startToll: (delay: number) => void; private toll = 0; /** When the last toll began: its first bars play in full although he is still dazed. */ private last = -9; private beat = 0; private far = 6; private heard: Snd | '' = ''; /** Which way of playing the run was picked. */ tune = 0; /** Which of the GRAND a new level sounds like. */ grand = 0; /** Whether what is heard now was done by you. */ private mine = false; private arm = 1; private px = 0; private pz = 0; private blow: Blow = { n: 0, slam: 0, crit: false, id: '', at: null, kills: 0, elite: false, dead: '', on: null }; private blowAt = -9; private fellAt = -9; /** Lines cut since the third strike fell. */ private panes = 0; private necks = 0; private clock = 0; private base = 6; private stepAt = 0;
   constructor(a: Audio2) { this.a = a; this.startBoss = d => { a.music('boss', d, .25); a.warm('toll'); }; this.startToll = d => { a.music('toll', d, .1); }; }
   /** A run begins. */
@@ -31,6 +32,7 @@ export class Sound {
 /** The Abbot comes apart: his bell cracks, and nothing rings again. */
   unbind(e: { x: number; z: number }) { const a = this.a; a.play('bellEnd', { vary: 0, db: 2, bus: 'tell' }); this.put('quake', e, { db: 2, rate: .8, key: true }); this.put('fire', e, { db: 2, rate: .75 }); }
   event(e: Ev, S: Sim) {
+    if (this.basics?.on) { this.basics.event(e, S); return; }
     const a = this.a; this.mine = MINE.has(e.k); this.play(e, S, a); this.mine = false; }
   private wipe() { const b = this.blow; b.n = b.slam = b.kills = 0; b.crit = b.elite = false; b.id = b.dead = ''; b.at = b.on = null; }
   /** One blow of yours: one hit, and one kill if it killed. More foes make it heavier, never more of it. Called once a picture, when everything the blade met is known. */
@@ -144,7 +146,7 @@ export class Sound {
   heft(x: number, z: number) { this.put('dash', { x, z }, { db: 2, rate: .5, gap: .42, max: 2, vary: .04 }); }
   /** A giant's body reaching the ground. */
   fall(x: number, z: number) { this.put('quake', { x, z }, { db: -7, max: 1, gap: .2 }); }
-  step(x: number, z: number) { if (this.clock - this.stepAt > .17) { this.stepAt = this.clock; this.a.play('step', { vary: .08 }); this.px = x; this.pz = z; } }
+  step(x: number, z: number) { if (this.basics?.on) { this.basics.step(); return; } if (this.clock - this.stepAt > .17) { this.stepAt = this.clock; this.a.play('step', { vary: .08 }); this.px = x; this.pz = z; } }
   /** A formation on the march puts its feet down together. */
   private tread(S: Sim) { const w = S.waves.find(q => q.out < 0 && (q.k === 'noose' || q.k === 'tide' || q.k === 'cortege')); if (!w || w.t < 1.15) return; const n = Math.floor(w.walk / .42); if (n === this.trod) return; this.trod = n; let x = 0, z = 0, c = 0, d = 1e9; for (const e of S.en) if (e.w === w && !e.free && e.dead < 0) { const q = Math.hypot(e.x - this.px, e.z - this.pz); if (q < d) { d = q; x = e.x; z = e.z; } c++; } if (c > 2) this.put('step', { x, z }, { db: Math.min(5, c * .3), rate: .62, vary: .05, gap: 0, max: 2, far: cl(d / 420) }); }
   private trod = -1; private had = 9; private bare = 0; /** How hard you are killing, 0 to 1, against what this minute can bring. */ fury = 0; private slain = 0; private pace = 0;
@@ -153,6 +155,7 @@ export class Sound {
   /** How much danger there is right now, 0 to 1, against what this minute usually brings. */
   threat(S: Sim) { const p = S.p; let q = 0; for (const e of S.en) { if (e.dead >= 0) continue; const d = Math.hypot(e.x - p.x, e.z - p.z), near = cl(1 - (d - 45) / 210); q += (.55 + e.f.cost * .45) * near * (e.elite ? 1.8 : 1) + (e.st === 'wind' ? 1.1 * near : 0); } for (const z of S.zones) if (!z.done && z.src && Math.hypot(z.x - p.x, z.z - p.z) < 60) q += .8; if (S.hearse.e) q += 3.4; /* it is a fight of its own, also while it is far off or lies there */ return q; }
   update(dt: number, S: Sim, o: { live: boolean; card: boolean }) {
+    if (this.basics?.on) { if (!S.camp) this.basics.update(S); return; }
     this.strike(); const a = this.a, p = S.p; this.clock += dt; this.px = p.x; this.pz = p.z; const hp = p.hp / p.max, q = S.state === 'play' ? this.threat(S) : 0; this.base += (4.5 + S.t * .035 + Math.max(0, S.t - 60) * .036 - this.base) * Math.min(1, dt * .3); const raw = q / (q + this.base), T = cl((raw - .25) / .36 + .16 * cl(S.t / BOSS_AT) - .04); this.heat += (T - this.heat) * Math.min(1, dt * (T > this.heat ? 1.1 : .42)); const f = ss(.42, .16, hp); this.fear += (f - this.fear) * Math.min(1, dt * (f > this.fear ? 4 : .5)); if (!o.live) return; { const k = p.kills - this.slain; this.slain = p.kills; if (dt > 0) this.pace += ((k > 0 && k < 200 ? k : 0) / dt - this.pace) * Math.min(1, dt / 3.2); this.fury = ss(.72, 1.5, this.pace / (.8 + S.t * .029)); } if (S.state === 'play') { this.tread(S); this.hands(S); }
     a.muffle(o.card ? 2 : S.slow > 0 || p.vigil > 0 && S.slow > 0 ? 1 : 0); if (S.state !== 'play') { /* while you choose, the drummers step back */ if (o.card && !S.boss) { a.layer(1, this.levels[1] * .5, .4); this.halt(); } return; } const t = S.t, boss = S.boss, end = boss ? 0 : ss(BOSS_AT - HUSH - .1, BOSS_AT - HUSH, t);
     if (!boss) { while (this.toll < TOLLS_AT.length && t >= TOLLS_AT[this.toll]) { const k = this.toll / (TOLLS_AT.length - 1); if (k < .55) a.play('bellFar', { vary: 0, db: -7 + k * 11, pan: .4 - k * .6, bus: 'tell' }); else a.play('bell', { vary: 0, db: -15 + k * 12, far: .55 * (1 - k) + .12, cut: 500 + 2600 * k * k, pan: -.2, bus: 'tell' }); a.duck(.75 - k * .5, .6 + k, 1); this.onToll(this.toll++); }
@@ -184,5 +187,5 @@ export class Sound {
   /** One thing far off, never the same twice running. */
   private distant(dt: number, t: number, least: number, more: number, db = 0) { if ((this.far -= dt) > 0) return; const a = this.a, can = FAR.filter(([n, from]) => t >= from && n !== this.heard), n = can[a.rnd() * can.length | 0][0]; this.far = least + a.rnd() * more; this.heard = n; a.play(n, { db: db + 4, pan: (a.rnd() < .5 ? -1 : 1) * (.35 + a.rnd() * .4), vary: .06, max: 1, bus: 'fx' }); }
   /** Where nobody fights: the empty map behind the title, and the camp with its fire. */
-  rest(dt: number, camp: boolean) { const a = this.a; a.bed('night', camp ? -6 : -5); a.bed('fire', camp ? 3 : -8, 0, 1.5); a.bed('crypt', -60, 0, 1); this.distant(dt, 0, 22, 30, camp ? -1 : 1); }
+  rest(dt: number, camp: boolean) { if (this.basics?.on) { this.basics.rest(); return; } const a = this.a; a.bed('night', camp ? -6 : -5); a.bed('fire', camp ? 3 : -8, 0, 1.5); a.bed('crypt', -60, 0, 1); this.distant(dt, 0, 22, 30, camp ? -1 : 1); }
 }

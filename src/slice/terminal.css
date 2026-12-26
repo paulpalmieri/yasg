@@ -138,6 +138,56 @@
 .devterm.scrub .term-head, .devterm.scrub .term-tools { opacity: 0; }
 .devterm.scrub .term-col { border-color: transparent; }
 .devterm.scrub .scrubbing { background: #0a1614; }
+/* The sound page. It takes the place of the settings. */
+.devterm:not(.sound) .desk, .devterm.sound > .term-controls, .devterm.sound > .term-grid { display: none; }
+.desk { order: 1; flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+.term-bottom { order: 2; }
+.desk-guide { padding: .6em var(--pad) .7em; border-bottom: 1px solid var(--line); background: #0d1617; }
+.desk-guide b { font-size: 1.25em; margin-left: .4em; }
+.desk-guide p { margin: .35em 0 0; max-width: 110ch; color: #e8efe9; user-select: text; }
+.devterm .desk-next { background: #193d31; color: var(--key); }
+.desk-cols { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); padding: .5em 0; }
+/* each side scrolls by itself, so the volumes stay in sight while you look for a sound */
+.desk-cols > .term-col { overflow: auto; overscroll-behavior: contain; scrollbar-color: #53625c transparent; }
+.desk-item { padding: .12em .5em .12em .7em; border-left: 2px solid transparent; }
+.desk-item:hover { background: #1a2825; }
+.desk-item.selected { background: #1b3029; border-color: var(--key); }
+.desk-item.waiting:not(.selected) > .desk-line { opacity: .5; }
+.desk-now button:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; text-align: left; color: var(--key); }
+.term-col:first-child .desk-line:not(:has(> :nth-child(4))) { grid-template-columns: 11ch 34ch minmax(6ch, 1fr); }
+.term-col:first-child .desk-shelf-line { grid-template-columns: 11ch minmax(0, 1fr); }
+.desk-shelf { margin: .35em 0 .2em; }
+.desk-shelf-line { display: grid; grid-template-columns: 18ch minmax(0, 1fr); gap: 0 .6em; margin-bottom: .3em; }
+.desk-shelf-line > span { color: var(--dim); padding-top: .23em; }
+.desk-shelf-line > div { display: flex; flex-wrap: wrap; gap: .2em; place-content: flex-start; align-items: flex-start; }
+.devterm .desk-shelf-line button { border: 1px solid var(--line); padding: .15em .5em; }
+.devterm .desk-shelf-line .desk-more { color: var(--key); border-style: dashed; }
+.desk-line { display: grid; grid-template-columns: 18ch 24ch minmax(6ch, 1fr); align-items: center; gap: 0 .6em; }
+.desk-line > button:first-child { text-align: left; padding-left: 0; }
+.desk-picks { display: flex; }
+.desk-picks button { border: 1px solid var(--line); border-right-width: 0; }
+.desk-picks button:last-child { border-right-width: 1px; color: var(--dim); }
+.desk-line:has(> :nth-child(4)) { grid-template-columns: 11ch 28ch 5ch minmax(6ch, 1fr); }
+.desk-knob { display: grid; grid-template-columns: 12ch minmax(0, 1fr) 7ch; align-items: center; height: 1.6em; gap: 0 .5em; }
+.desk-knob.bare { grid-template-columns: minmax(0, 1fr) 7ch; }
+.desk-knob > span:first-child { color: var(--dim); }
+.desk-knob .term-value { text-align: right; color: #add8ee; }
+.desk-knob input[type=range] { width: 100%; height: 100%; cursor: ew-resize; touch-action: none; background: linear-gradient(to right, #73a993 var(--pos), #3b4b47 var(--pos)) center / 100% 2px no-repeat; }
+.desk-knob input[type=range]::-webkit-slider-thumb { appearance: none; width: 5px; height: 1em; background: var(--key); }
+.desk-knob input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 5px; height: 1em; background: var(--key); }
+.desk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5em; }
+.desk-detail .desk-knob { grid-template-columns: 14ch minmax(0, 1fr) 6ch; }
+.desk-pair .desk-knob { grid-template-columns: 9ch minmax(0, 1fr) 4.5ch; font-size: .9em; }
+.desk-item:not(.selected):not(:hover) .desk-pair { display: none; }
+.desk-strip { position: relative; height: 5px; margin: .15em 0; background: #222d2a; }
+.desk-strip i { position: absolute; inset: 0; }
+.desk-strip u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ffcb82; }
+.desk-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5em; padding: .2em 0; }
+.desk-gap { margin-top: .8em; }
+.desk-meter { display: grid; grid-template-columns: 12ch 1fr 7ch; gap: 0 .5em; align-items: center; height: 1.2em; color: var(--dim); }
+.desk-meter div { height: 6px; background: #222d2a; }
+.desk-meter i { display: block; height: 100%; width: 0; background: var(--key); }
+.desk-meter i.hot { background: #ff7a6b; }
 @media (max-width: 1020px) {
   .term-line { column-gap: .15em; }
   .term-meter { white-space: normal; }

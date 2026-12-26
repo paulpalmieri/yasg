@@ -1,6 +1,7 @@
 import { AIRS, LOOKS, MOODS, PASSES } from '../lighting.ts';
 import { bank, display, PAGES, ROWS, STORAGE, TABS, Tuning, type Page, type Row, type Setting } from './tuning.ts';
 import { GRAND } from './audio.ts';
+import type { Basics } from './basics.ts';
 import type { Hud } from './hud.ts';
 import type { Sim } from '../sim/sim.ts';
 import { Terminal } from './terminal.ts';
@@ -28,6 +29,9 @@ export class Bench {
   private inRun = false;
   private next = false;
   hud = true;
+  /** The console shows the sound page. */ sound = false;
+  get basics(): Basics | null { return this.H.v.sound?.basics ?? null; }
+  flip() { this.sound = !this.sound; this.ui?.invalidate(); try { localStorage.setItem('ashen.page', this.sound ? 'sound' : 'looks'); } catch { /* storage may be blocked */ } }
   pass = 0;
   canSave = true;
   open = false;
@@ -38,6 +42,7 @@ export class Bench {
     this.H = H; this.say = say; this.onAction = leave;
     try { this.settings.load(k => localStorage.getItem(k)); }
     catch { this.feedback('Settings unavailable. Using defaults.'); }
+    try { this.sound = !!this.basics && localStorage.getItem('ashen.page') !== 'looks'; } catch { /* storage may be blocked */ }
     this.apply(false);
   }
   // Which points are lent for trying builds: class points, ash or both.
@@ -160,6 +165,7 @@ export class Bench {
     catch { window.prompt('Copy your Judgment settings', text); }
   }
   paste(text: string) {
+    if (text.includes('"basics"') && this.ui?.desk) { this.ui.desk.load(text); return; }
     try {
       const saved = structuredClone(this.settings);
       this.settings.importRecipe(text);
@@ -309,12 +315,16 @@ export class Bench {
     const k = e.code || e.key, mod = e.metaKey || e.ctrlKey;
     if (e.altKey) return false;
     if (this.drag) return true;
+    const desk = this.sound ? this.ui?.desk : undefined;
     if (mod) {
-      if (k === 'KeyZ') { if (!e.repeat) this.undo(); return true; }
-      if (k === 'KeyC') { if (!e.repeat) void this.copy(); return true; }
+      if (k === 'KeyZ') { if (!e.repeat) (desk ?? this).undo(); return true; }
+      if (k === 'KeyC') { if (!e.repeat) void (desk ?? this).copy(); return true; }
       return false;
     }
     if (k === 'KeyV') { this.peek = true; return true; }
+    if (this.sound && !this.ui) return true; // not drawn yet
+    if (desk?.key(e, this.compact)) return true;
+    if (k === 'KeyS' && !this.compact && this.basics) { if (!e.repeat) this.flip(); return true; }
     if (k.startsWith('Arrow') || k === 'BracketLeft' || k === 'BracketRight') {
       if (this.compact) return false;
       this.ui?.navigate(k, e.shiftKey);

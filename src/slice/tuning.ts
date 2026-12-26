@@ -74,9 +74,9 @@ export const PAGES = {
     choice('fell', 'Elite kills', 'Time effect when an elite falls.', ['Slow motion', 'Freeze', 'Simple']),
     choice('parts', 'Body parts', 'Allow fallen enemies to break apart.'),
     choice('pauses', 'Hit pauses', 'What freezes when you land a hit. Shortcut 7.', ['Sword only', 'Whole game', 'Off']),
-    choice('tune', 'Run music', 'Switch the track during a run. Shortcut 8.', TUNES.map(t => t[0])),
-    choice('mix', 'Sound mix', 'Balance music and combat. Shortcut M.', MIXES.map(m => m[0])),
-    choice('level', 'Level-up sound', 'Two recordings. Changing it plays it.', GRAND.map(g => g[0])),
+    choice('tune', 'Run music', 'Old sound only. Switch the track during a run. Shortcut 8.', TUNES.map(t => t[0])),
+    choice('mix', 'Sound mix', 'Old sound only. Balance music and combat. Shortcut M.', MIXES.map(m => m[0])),
+    choice('level', 'Level-up sound', 'Old sound only. Changing it plays it.', GRAND.map(g => g[0])),
     choice('fps', 'Show FPS', 'Keep the frame counter after closing the panel.'),
   ],
   Play: [

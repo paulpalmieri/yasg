@@ -4,6 +4,8 @@ import type { Sim } from '../sim/sim.ts';
 import { AIRS, LOOKS, PASSES } from '../lighting.ts';
 import { display, PAGES, type Page, type Row } from './tuning.ts';
 import { assignment, limits, normalize, parseValue } from './commands.ts';
+import { SoundDesk } from './desk.ts';
+import { button, el, label, pressed } from './dom.ts';
 
 const columns: Page[][] = [['Talents', 'Light', 'Play'], ['Shade', 'Air'], ['FX', 'Color']];
 const helpText = [
@@ -17,27 +19,6 @@ const helpText = [
   'Click a value to edit. Right-click a row to reset. Shift takes larger steps.',
 ].join('\n');
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, cls = '', text = '') {
-  const node = document.createElement(tag);
-  node.className = cls;
-  if (text) node.textContent = text;
-  parent.appendChild(node);
-  return node;
-}
-function label(node: HTMLElement, s: string) {
-  if (node.textContent !== s) node.textContent = s;
-}
-function button(parent: HTMLElement, text: string, fn: () => void, tip = '') {
-  const node = el('button', parent, '', text);
-  node.type = 'button'; node.tabIndex = -1;
-  node.onclick = fn;
-  if (tip) node.title = tip;
-  return node;
-}
-function pressed(node: HTMLElement, on: boolean) {
-  node.setAttribute('aria-pressed', String(on));
-}
-
 type Entry = { row: Row; line: HTMLElement; group: Page; value: HTMLElement; slider?: HTMLInputElement };
 
 // This is a separate, native-resolution layer. Only telemetry changes on
@@ -48,6 +29,8 @@ export class Terminal {
   private top = el('div', this.root, 'term-line term-top');
   private controls = el('div', this.root, 'term-controls');
   private grid = el('div', this.root, 'term-grid');
+  readonly desk?: SoundDesk;
+  private page: HTMLElement;
   private bottom = el('div', this.root, 'term-bottom');
   private manual = el('pre', this.bottom, '', helpText);
   private status = el('div', this.bottom, 'term-status');
@@ -90,6 +73,9 @@ export class Terminal {
     root.oncontextmenu = e => e.preventDefault();
     this.manual.hidden = true;
     el('b', top, 'term-title', 'judgment');
+    this.page = button(top, '', () => b.flip(), 'Sound, or everything else');
+    this.page.hidden = !b.basics;
+    if (b.basics) this.desk = new SoundDesk(root, b.basics, s => b.feedback(s));
     this.freeze = button(top, '', () => b.pause());
     button(top, '[.] step', () => b.frame());
     this.hud = button(top, '', () => b.hud = !b.hud);
@@ -332,7 +318,7 @@ export class Terminal {
   }
   close() {
     if (this.root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-    this.endDrag(); this.root.hidden = true;
+    this.endDrag(); this.root.hidden = true; this.desk?.close();
     this.manual.hidden = true; this.command.value = ''; this.hover = undefined;
     this.changedOnly = false; this.dirty = true;
   }
@@ -350,10 +336,14 @@ export class Terminal {
       label(this.stats, sim ? 'hp ' + Math.ceil(sim.p.hp) + '/' + sim.p.max + '   enemies ' + sim.en.length +
         '   t ' + sim.t.toFixed(1) + 's' : '');
     }
+    this.root.classList.toggle('sound', b.sound);
+    label(this.page, b.sound ? '[s] settings' : '[s] sound');
+    if (b.sound) this.desk?.draw();
     label(this.freeze, b.frozen ? '[f] resume' : '[f] freeze');
     label(this.hud, b.hud ? '[h] hud on' : '[h] hud off');
     label(this.fold, b.compact ? '[~] expand' : '[~] collapse');
     if (b.compact) {
+      if (b.sound && this.desk) { label(this.meter, this.desk.line); return; }
       label(this.meter, 'AB'[s.at] + ' ' + LOOKS[s.current.preset].name + '   ' + PASSES[b.pass] + '   ' + H.fps.n + ' fps');
       return;
     }
@@ -373,6 +363,7 @@ export class Terminal {
     const hit = this.dragging ?? this.hover ?? this.selected;
     let message = '';
     if (now < b.until) message = b.note;
+    else if (b.sound) message = 'Tab to play and hear it, Tab again to come back. Up and down choose a line, left and right its level, [ and ] another sound. Right-click a slider to reset it.';
     else if (this.changedOnly && !this.entries.some(a => !a.line.hidden)) message = 'No changes. Click show all to return.';
     else if (hit && !hit.line.hidden) {
       const r = hit.row;
